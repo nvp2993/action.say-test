@@ -1961,6 +1961,7 @@ window.ownerActions = {
     const n = parseInt(String(el.value).replace(/\D/g, ''), 10) || 0;
     ensureOwnerFinRecord(id)[f] = n;
     el.value = n ? n.toLocaleString('vi-VN') : '';
+    state.hasDirtyFinanceChanges = true;
     saveOwnerFinanceState();
   },
   handleCrewSelfExpenseInput(id, el) {
@@ -1969,12 +1970,14 @@ window.ownerActions = {
     if (!r.crewMemberMeta[state.currentUserId]) r.crewMemberMeta[state.currentUserId] = { ctpStatus: 'unpaid', selfExpense: 0, selfExpenseNote: '' };
     r.crewMemberMeta[state.currentUserId].selfExpense = n;
     el.value = n ? n.toLocaleString('vi-VN') : '';
+    state.hasDirtyFinanceChanges = true;
     saveOwnerFinanceState();
   },
   handleCrewNoteInput(id, val) {
     const r = ensureOwnerFinRecord(id);
     if (!r.crewMemberMeta[state.currentUserId]) r.crewMemberMeta[state.currentUserId] = { ctpStatus: 'unpaid', selfExpense: 0, selfExpenseNote: '' };
     r.crewMemberMeta[state.currentUserId].selfExpenseNote = val;
+    state.hasDirtyFinanceChanges = true;
     saveOwnerFinanceState();
   },
   _recalcMemberCost(shId, mid) {
@@ -1994,6 +1997,7 @@ window.ownerActions = {
       rec.crewTasks[mid][taskKey] = getDefaultRateForTask(taskKey, sh);
     }
     this._recalcMemberCost(shId, mid);
+    state.hasDirtyFinanceChanges = true;
     saveOwnerFinanceState();
     renderApp();
   },
@@ -2003,6 +2007,7 @@ window.ownerActions = {
     if (!rec.crewTasks[mid]) rec.crewTasks[mid] = {};
     rec.crewTasks[mid][taskKey] = num;
     this._recalcMemberCost(shId, mid);
+    state.hasDirtyFinanceChanges = true;
     saveOwnerFinanceState();
   },
   toggleSyncedCtpTask(shId, taskKey) {
@@ -2015,6 +2020,7 @@ window.ownerActions = {
     } else {
       state.ctpItems[shId].tasks[taskKey] = getDefaultRateForTask(taskKey, sh);
     }
+    state.hasDirtyFinanceChanges = true;
     saveCtpState();
     renderApp();
   },
@@ -2023,6 +2029,7 @@ window.ownerActions = {
     if (!state.ctpItems[shId]) state.ctpItems[shId] = { tasks: {}, extras: [] };
     if (!state.ctpItems[shId].tasks) state.ctpItems[shId].tasks = {};
     state.ctpItems[shId].tasks[taskKey] = num;
+    state.hasDirtyFinanceChanges = true;
     saveCtpState();
   },
   startEditOwnerExpense(key, shId = '', expId = '') {
@@ -2071,12 +2078,15 @@ window.ownerActions = {
 
     state.ownerEditingExpenseKey = null;
     state._ownerEditingExpenseMeta = null;
+    state.hasDirtyFinanceChanges = false;
+    state.isTypingFinanceInput = false;
     renderApp();
     try {
       await saveOwnerFinanceState(true);
       showToast('✅ Đã lưu khoản chi!');
     } catch (err) {
       console.error('SAVE_OWNER_EXP_ERR:', err);
+      state.hasDirtyFinanceChanges = true;
       showToast('❌ Lỗi lưu khoản chi: ' + (err?.message || err), 'error');
     }
   },
@@ -2088,6 +2098,7 @@ window.ownerActions = {
     rec.otherExpenses.push({ id: newId, name: '', amount: 0, payerId: state.currentUserId });
     state.ownerEditingExpenseKey = `${shId}_${newId}`;
     state._ownerEditingExpenseMeta = { shId, expId: newId };
+    state.hasDirtyFinanceChanges = true;
     renderApp();
     requestAnimationFrame(() => {
       const inp = document.getElementById(`debt-exp-name-${shId}_${newId}`);
@@ -2098,6 +2109,7 @@ window.ownerActions = {
     const rec = ensureOwnerFinRecord(shId);
     const target = expId ? rec.otherExpenses.find(x => x && x.id === expId) : rec.otherExpenses[idx];
     if (!target) return;
+    state.hasDirtyFinanceChanges = true;
 
     if (field === 'amount') {
       const val = parseFlexibleMoneyInput(el.value);
@@ -2126,6 +2138,7 @@ window.ownerActions = {
       rec.otherExpenses.splice(idx, 1);
     }
     state.ownerEditingExpenseKey = null;
+    state.hasDirtyFinanceChanges = true;
     saveOwnerFinanceState(true);
     renderApp();
   },
@@ -2140,6 +2153,8 @@ window.ownerActions = {
     state._ownerEditingExpenseMeta = null;
     state.ctpEditingExtraKey = null;
     state._ctpEditingExtraMeta = null;
+    state.hasDirtyFinanceChanges = false;
+    state.isTypingFinanceInput = false;
     state.ownerExpandedShowId = null;
     renderApp();
     try {
@@ -2147,6 +2162,7 @@ window.ownerActions = {
       showToast('💾 Đã lưu & đồng bộ thông tin Công nợ + CTP!');
     } catch (err) {
       console.error('SAVE_SHOW_FIN_ERR:', err);
+      state.hasDirtyFinanceChanges = true;
       showToast('❌ Lỗi đồng bộ Cloud: ' + (err?.message || err), 'error');
     }
   },
