@@ -1263,4 +1263,8 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     font-size: 10.5px !important;
     font-weight: 700 !important;
   }
+
+  .as-ctp-bottom-bar {
+    display: none !important;
+  }
 }
