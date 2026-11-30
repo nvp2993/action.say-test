@@ -298,18 +298,17 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   border: 1.5px dashed #f59e0b;
 }
 
-/* ================= 9. MÀN HÌNH NGANG THẤP — CÂN ĐỐI & GIỮ ĐỦ NÚT ================= */
+/* ================= 9. CHẾ ĐỘ MÀN HÌNH NGANG THẤP (CHỈ KÍCH HOẠT KHI XOAY NGANG ĐIỆN THOẠI) ================= */
 @media (orientation: landscape) and (max-height: 520px) {
-  /* Căn đều 2 mép theo safe-area, không đẩy lệch sang phải */
   html,
   body,
   #app {
-    padding-left: max(12px, env(safe-area-inset-left, 0px)) !important;
-    padding-right: max(12px, env(safe-area-inset-right, 0px)) !important;
+    padding-left: max(10px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(10px, env(safe-area-inset-right, 0px)) !important;
     box-sizing: border-box !important;
   }
 
-  /* Bóp gọn header thành 1 dòng cân đối */
+  /* Header gọn 1 dòng */
   header.bg-slate-900 {
     padding-top: 2px !important;
     padding-bottom: 2px !important;
@@ -326,7 +325,6 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   }
   header.bg-slate-900 #as-two-line-brand-title .as-title-bottom-row {
     margin-top: 0 !important;
-    gap: 4px !important;
   }
   header.bg-slate-900 #as-two-line-brand-title .as-title-year {
     font-size: 11.5px !important;
@@ -344,10 +342,37 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     height: 24px !important;
   }
 
-  /* Bóp mỏng thanh chọn năm/tháng & giữ nguyên nút chuyển Nhân sự rảnh */
-  .as-date-bar-wrap {
+  /* Hàng tiêu đề CTP: bỏ Năm 2026, nút Ẩn/Hiện tiền chỉ giữ icon, đưa Tổng T... lên cùng hàng */
+  .as-ctp-top-bar {
+    gap: 6px !important;
+  }
+  .as-ctp-year-label,
+  .as-hide-money-label {
+    display: none !important;
+  }
+  .as-hide-money-btn {
+    padding: 2px 7px !important;
+    height: 22px !important;
+    font-size: 11px !important;
+    border-radius: 999px !important;
+  }
+  .as-ctp-month-total-top {
+    display: inline-flex !important;
+  }
+  .as-ctp-month-total-mobile {
+    display: none !important;
+  }
+
+  /* Đưa bộ lọc Sếp lên chung hàng ngang với thanh chọn năm/tháng */
+  .as-ctp-date-and-boss-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  .as-ctp-date-and-boss-row .as-date-bar-wrap {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
     padding: 2px 6px !important;
-    gap: 4px !important;
     border-radius: 10px !important;
   }
   .as-year-btn,
@@ -355,8 +380,32 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     padding: 2px 7px !important;
     font-size: 10px !important;
   }
+  .as-ctp-boss-bar {
+    display: inline-flex !important;
+    padding-top: 0 !important;
+    border-top: none !important;
+    flex-shrink: 0 !important;
+  }
+  .as-ctp-boss-filter {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    padding: 1px 6px !important;
+    height: 25px !important;
+  }
+  .as-ctp-boss-label {
+    display: none !important;
+  }
+  .as-ctp-boss-filter select {
+    padding: 0 2px !important;
+    border: none !important;
+    background: transparent !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    max-width: 116px !important;
+  }
 
-  /* Ép thanh phân đoạn (Công nợ) gọn trên 1 hàng */
+  /* Thanh phân đoạn Công nợ gọn 1 hàng */
   .as-ios-seg-bar {
     margin: 2px 0 !important;
     padding: 2px !important;
@@ -367,33 +416,43 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     font-size: 10px !important;
   }
 
-  /* Ép 4 ô thống kê thành 1 strip ngang gọn, bỏ sticky để không cắt chân */
+  /* 4 ô thống kê đẹp gọn trên 1 strip ngang, không cắt chân */
   .as-landscape-strip,
   [class*="grid-cols-2"][class*="sm:grid-cols-4"] {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
-    align-items: center !important;
+    align-items: stretch !important;
     overflow-x: auto !important;
     position: static !important;
     top: auto !important;
     gap: 6px !important;
-    margin-top: 2px !important;
-    margin-bottom: 4px !important;
-    padding-top: 2px !important;
-    padding-bottom: 2px !important;
+    padding: 2px 0 4px 0 !important;
+    margin: 0 !important;
     border: none !important;
     background: transparent !important;
   }
   .as-landscape-strip > div,
   [class*="grid-cols-2"][class*="sm:grid-cols-4"] > div {
-    flex: 0 0 auto !important;
-    min-width: 116px !important;
-    padding: 4px 8px !important;
-    border-radius: 10px !important;
+    flex: 1 1 0 !important;
+    min-width: 122px !important;
+    padding: 5px 9px !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.06) !important;
+  }
+  .as-landscape-strip > div > span:first-child,
+  [class*="grid-cols-2"][class*="sm:grid-cols-4"] > div > span:first-child {
+    font-size: 8.5px !important;
+    letter-spacing: 0.04em !important;
+  }
+  .as-landscape-strip span[id$="-display"],
+  [class*="grid-cols-2"][class*="sm:grid-cols-4"] span[id$="-display"] {
+    font-size: 11.5px !important;
+    line-height: 1.15 !important;
+    margin-top: 1px !important;
   }
 
-  /* Thu gọn bảng & vùng nội dung để lộ rõ show */
+  /* Bảng & danh sách show thoáng hơn */
   table th,
   table td {
     padding-top: 2.5px !important;
@@ -401,160 +460,54 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     font-size: 10.5px !important;
   }
   #ctp-shows-scroll-list {
-    padding-bottom: 48px !important;
+    padding-top: 2px !important;
+    padding-bottom: 44px !important;
   }
 
-  /* Thu gọn thanh nút LỤM/LƯU & thanh điều hướng đáy */
-  .lg\:hidden.p-3.bg-\[\#f8fafc\].border-t,
-  div.p-3.bg-\[\#f8fafc\].border-t {
-    padding-top: 3px !important;
-    padding-bottom: 3px !important;
+  /* Thu gọn thanh nút LỤM & Bottom Nav siêu thấp */
+  .as-ctp-bottom-actions {
+    padding: 3px 8px !important;
   }
-  .lg\:hidden.p-3.bg-\[\#f8fafc\].border-t button,
-  div.p-3.bg-\[\#f8fafc\].border-t button {
+  .as-ctp-bottom-actions button {
     padding-top: 5px !important;
     padding-bottom: 5px !important;
     font-size: 10.5px !important;
+    border-radius: 12px !important;
   }
+
   nav.fixed.bottom-0 {
     padding-top: 2px !important;
     padding-bottom: max(2px, env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 30px !important;
+    max-height: 34px !important;
+    transition: transform 0.2s ease, opacity 0.18s ease !important;
+  }
+  nav.fixed.bottom-0.as-nav-hidden-landscape {
+    transform: translateY(115%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  nav.fixed.bottom-0 button {
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+    gap: 1px !important;
+  }
+  nav.fixed.bottom-0 button i,
+  nav.fixed.bottom-0 button svg {
+    font-size: 11px !important;
+    width: 12px !important;
+    height: 12px !important;
+  }
+  nav.fixed.bottom-0 button span {
+    font-size: 8px !important;
+    line-height: 1 !important;
   }
 
-  /* Giữ modal gọn trong khung nhìn ngang */
+  /* Modal gọn trong màn ngang */
   .fixed.inset-0 > div[class*="max-w-"],
   .fixed.inset-0 > div.bg-white {
     max-height: 86dvh !important;
     overflow-y: auto !important;
     padding: 10px 12px !important;
-  }
-}
-
-/* ================= 10. TỐI ƯU SÂU TAB CTP & BOTTOM NAV KHI XOAY NGANG THẤP ================= */
-@media (orientation: landscape) and (max-height: 520px) {
-  /* Gom dòng tiêu đề CTP + nút icon ẩn/hiện tiền + ô TỔNG T11 cùng 1 hàng */
-  .as-ctp-top-bar {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    padding-top: 2px !important;
-    padding-bottom: 2px !important;
-  }
-  .as-ctp-top-bar .as-ctp-year-label {
-    display: none !important;
-  }
-  .as-ctp-top-bar .as-hide-money-btn {
-    padding: 4px 7px !important;
-    min-width: 28px !important;
-    height: 24px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-  .as-ctp-top-bar .as-hide-money-label {
-    display: none !important;
-  }
-  .as-ctp-top-bar .as-ctp-month-total-pill {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 5px !important;
-    padding: 3px 8px !important;
-    border-radius: 999px !important;
-    font-size: 10px !important;
-    line-height: 1.1 !important;
-    white-space: nowrap !important;
-  }
-
-  /* Đưa bộ lọc Sếp lên chung hàng với thanh chọn năm/tháng */
-  .as-ctp-date-and-boss-row {
-    display: flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-    width: 100% !important;
-  }
-  .as-ctp-date-and-boss-row .as-date-bar-wrap {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-  }
-  .as-ctp-boss-filter {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 4px !important;
-    flex-shrink: 0 !important;
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 12px !important;
-    padding: 2px 6px !important;
-  }
-  .as-ctp-boss-filter label,
-  .as-ctp-boss-filter span {
-    display: none !important;
-  }
-  .as-ctp-boss-filter select {
-    padding: 2px 4px !important;
-    font-size: 10.5px !important;
-    font-weight: 800 !important;
-    border: none !important;
-    background: transparent !important;
-    max-width: 118px !important;
-  }
-
-  /* Làm lại 4 ô thống kê đẹp gọn hơn trên 1 hàng ngang */
-  .as-landscape-strip {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: stretch !important;
-    overflow-x: auto !important;
-    gap: 6px !important;
-    padding: 2px 0 4px 0 !important;
-  }
-  .as-landscape-strip > div {
-    flex: 1 1 0 !important;
-    min-width: 122px !important;
-    padding: 6px 9px !important;
-    border-radius: 12px !important;
-    border: 1px solid rgba(15, 23, 42, 0.07) !important;
-    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05) !important;
-  }
-  .as-landscape-strip > div > span:first-child {
-    font-size: 8.5px !important;
-    letter-spacing: 0.04em !important;
-    opacity: 0.85 !important;
-  }
-  .as-landscape-strip span[id$="-display"] {
-    font-size: 12px !important;
-    font-weight: 900 !important;
-    margin-top: 2px !important;
-  }
-
-  /* Bottom Nav: thu nhỏ chữ & icon, chiều cao thấp nhất có thể, tự ẩn khi cuộn */
-  nav.fixed.bottom-0 {
-    padding-top: 2px !important;
-    padding-bottom: max(2px, env(safe-area-inset-bottom, 0px)) !important;
-    min-height: 34px !important;
-    max-height: 40px !important;
-    transition: transform 0.2s ease, opacity 0.18s ease !important;
-  }
-  nav.fixed.bottom-0.as-nav-hidden-landscape {
-    transform: translateY(110%) !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-  nav.fixed.bottom-0 button {
-    padding-top: 2px !important;
-    padding-bottom: 2px !important;
-    gap: 1px !important;
-  }
-  nav.fixed.bottom-0 button i,
-  nav.fixed.bottom-0 button svg {
-    width: 13px !important;
-    height: 13px !important;
-    font-size: 12px !important;
-  }
-  nav.fixed.bottom-0 button span {
-    font-size: 8.5px !important;
-    line-height: 1 !important;
   }
 }
