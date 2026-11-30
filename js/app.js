@@ -1,7 +1,21 @@
 import { state, registerRenderer } from './state/store.js';
 import { initAuthListener, loginMemberWithPin, loginAdminWithEmail, changeMyPin, logoutCurrentUser } from './services/auth.service.js';
 import { attachShowListeners, detachShowListeners, syncShowsToCloud, saveMyProfileToCloud, canEditShow, isYearMonthLocked, getVisiblePartnerText, cleanupMatchingHoldsForOfficialShow } from './services/show.service.js';
-import { attachFinanceListeners, detachFinanceListeners, saveCtpState, saveOwnerFinanceState, getDefaultRateForTask, findAnyCtpShow, getCombinedCtpShows, ensureOwnerFinRecord, calculateOwnerShowMetrics, calculateCrewShowMetrics, saveQuickShowExpensesBatch, getMemberExtrasForShow } from './services/finance.service.js';
+import {
+  attachFinanceListeners,
+  detachFinanceListeners,
+  syncSharedExpenseListenersForActiveShows,
+  saveCtpState,
+  saveOwnerFinanceState,
+  getDefaultRateForTask,
+  findAnyCtpShow,
+  getCombinedCtpShows,
+  ensureOwnerFinRecord,
+  calculateOwnerShowMetrics,
+  calculateCrewShowMetrics,
+  saveQuickShowExpensesBatch,
+  getMemberExtrasForShow
+} from './services/finance.service.js';
 import { pushAdminConfigToCloud, logStudioActivity, applyColorsToAllShows, saveOfficialLegalName, exportFullJsonBackup } from './services/admin.service.js';
 import { getTodayISO, getMember, resolveDynamicLocationColor, playStudioSound, showToast, formatDayMonth, formatCompactMoneyPlain, buildVietQrUrl, escapeHtml } from './utils/helpers.js';
 import { exportShowToAppleCalendar } from './utils/export.js';
@@ -583,6 +597,12 @@ window.appActions = {
     hideBroadcastBannerNow();
   },
   openQuickExpenseModal() {
+    try {
+      syncSharedExpenseListenersForActiveShows();
+    } catch (e) {
+      console.warn('SYNC_SHARED_EXP_LISTENERS_WARN:', e);
+    }
+
     const d = new Date();
     const todayIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const uid = state.currentUserId;
@@ -605,6 +625,7 @@ window.appActions = {
       isSubmitting: false
     };
     renderApp();
+  },
   },
   closeQuickExpenseModal() {
     state.quickExpenseModal = null;
