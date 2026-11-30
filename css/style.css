@@ -80,6 +80,30 @@ header .bg-emerald-500\/20 {
   width: 3.5px; height: 3.5px; border-radius: 999px; background: currentColor; display: inline-block;
 }
 
+/* Giữ chữ LỊCH SHOW 2026 trên 1 dòng gọn gàng trên Header màn ngang */
+  header.bg-slate-900 #as-two-line-brand-title {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  header.bg-slate-900 #as-two-line-brand-title .as-title-top {
+    display: inline-flex !important;
+    align-items: center !important;
+    font-size: 9.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1 !important;
+    color: #64748b !important;
+  }
+  header.bg-slate-900 #as-two-line-brand-title .as-title-bottom-row {
+    margin-top: 0 !important;
+    gap: 4px !important;
+  }
+  header.bg-slate-900 #as-two-line-brand-title .as-title-year {
+    font-size: 11px !important;
+    line-height: 1 !important;
+  }
+
 /* ================= 2. BẢNG LỊCH SHOW & NÚT CHÍNH ================= */
 tr.bg-\[\#d9ead3\], th.bg-\[\#d9ead3\], tr.bg-\[\#f3f3f3\], th.bg-\[\#f3f3f3\] {
   background-color: #f8fafc !important; color: #475569 !important; border-color: #e2e8f0 !important;
