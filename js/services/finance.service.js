@@ -6,13 +6,17 @@ import { getShowDays } from '../utils/helpers.js';
 let finUnsubs = [];
 let ctpTimer = null;
 let ownerTimer = null;
+let _lastFinanceMemberId = '';
+let _lastPeerSignature = '';
 
 export function detachFinanceListeners() {
   finUnsubs.forEach(fn => { try { fn(); } catch {} });
   finUnsubs = [];
+  _lastFinanceMemberId = '';
+  _lastPeerSignature = '';
 }
 
-function mergeCtpItemsFromRemote(remoteItems) {
+function mergeCtpItemsFromRemote(remoteItems, sourcePid = '') {
   if (!remoteItems || typeof remoteItems !== 'object') return;
   Object.entries(remoteItems).forEach(([showId, remoteEntry]) => {
     if (!remoteEntry || typeof remoteEntry !== 'object') return;
@@ -21,14 +25,23 @@ function mergeCtpItemsFromRemote(remoteItems) {
 
     const localExtras = Array.isArray(localEntry.extras) ? localEntry.extras : [];
     const remoteExtras = Array.isArray(remoteEntry.extras) ? remoteEntry.extras : [];
+    const remoteIds = new Set(remoteExtras.map(x => x && x.id).filter(Boolean));
     const byId = new Map();
     const anon = [];
 
     localExtras.forEach(ex => {
       if (!ex) return;
-      if (ex.id) byId.set(ex.id, ex);
-      else anon.push(ex);
+      if (ex.id) {
+        const belongsToSource = sourcePid && (ex.payerId === sourcePid || ex.createdById === sourcePid);
+        if (belongsToSource && !remoteIds.has(ex.id)) {
+          return;
+        }
+        byId.set(ex.id, ex);
+      } else if (!sourcePid) {
+        anon.push(ex);
+      }
     });
+
     remoteExtras.forEach(ex => {
       if (!ex) return;
       if (ex.id) {
@@ -51,13 +64,21 @@ function mergeCtpItemsFromRemote(remoteItems) {
 }
 
 export function attachFinanceListeners(memberId) {
-  detachFinanceListeners();
-  if (!memberId) return;
+  const uid = memberId || state.currentUserId;
+  if (!uid) return;
 
   const peerIds = Array.from(new Set([
-    memberId,
+    uid,
     ...(state.members || []).map(m => m?.id).filter(Boolean)
   ]));
+  const peerSig = `${uid}|${peerIds.slice().sort().join(',')}`;
+  if (uid === _lastFinanceMemberId && peerSig === _lastPeerSignature && finUnsubs.length > 0) {
+    return;
+  }
+
+  detachFinanceListeners();
+  _lastFinanceMemberId = uid;
+  _lastPeerSignature = peerSig;
 
   peerIds.forEach(pid => {
     const ctpRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'user_ctp_data', pid);
@@ -65,14 +86,14 @@ export function attachFinanceListeners(memberId) {
       if (!snap.exists()) return;
       const d = snap.data();
       if (d.items) {
-        if (pid === memberId) {
+        if (pid === uid) {
           state.ctpItems = { ...state.ctpItems, ...d.items };
         } else {
-          mergeCtpItemsFromRemote(d.items);
+          mergeCtpItemsFromRemote(d.items, pid);
         }
         try { localStorage.setItem('as_ctp_items_2026', JSON.stringify(state.ctpItems)); } catch {}
       }
-      if (pid === memberId && Array.isArray(d.customShows)) {
+      if (pid === uid && Array.isArray(d.customShows)) {
         state.ctpCustomShows = d.customShows;
         try { localStorage.setItem('as_ctp_custom_shows_2026', JSON.stringify(state.ctpCustomShows)); } catch {}
       }
