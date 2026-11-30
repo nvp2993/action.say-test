@@ -633,14 +633,9 @@ window.appActions = {
   dismissBroadcast() {
     hideBroadcastBannerNow();
   },
-  openMatrixCell(day, memId) {
-    const { matrix } = getMatrixData();
-    const cellShows = matrix?.[day]?.[memId] || [];
-    const target = cellShows[0];
-    if (target?.id) {
-      state.detailShowId = target.id;
-      renderApp();
-    }
+ openMatrixCell(day, memId) {
+    const dateStr = `${state.selectedYear}-${String(state.selectedMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    this.openDayShowsPicker(dateStr, memId);
   },
   openQuickExpenseModal() {
     try {
