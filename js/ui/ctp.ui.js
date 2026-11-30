@@ -609,50 +609,67 @@ export function renderCtpBillModalHtml() {
 
 if (typeof window !== 'undefined' && !window.__asLandscapeScrollBound) {
   window.__asLandscapeScrollBound = true;
-  let lastScrollTop = 0;
+  const lastScrollMap = new WeakMap();
+  let lastWindowScrollY = 0;
 
-  function isMobilePhoneViewport() {
-    return window.innerWidth <= 960 && Math.min(window.innerWidth, window.innerHeight) <= 560;
+  function isPhoneViewport() {
+    return window.innerWidth <= 960 && Math.min(window.innerWidth, window.innerHeight) <= 600;
   }
 
-  function toggleBottomNav(hide) {
-    const nav = document.querySelector('nav');
-    if (!nav) return;
-    if (!isMobilePhoneViewport()) {
-      nav.classList.remove('as-nav-hidden-landscape', 'as-nav-hidden');
-      return;
-    }
-    nav.classList.toggle('as-nav-hidden-landscape', Boolean(hide));
-    nav.classList.toggle('as-nav-hidden', Boolean(hide));
+  function setNavHidden(hide) {
+    const navs = document.querySelectorAll('nav');
+    if (!navs.length) return;
+    const shouldHide = isPhoneViewport() && Boolean(hide);
+    navs.forEach(nav => {
+      nav.classList.toggle('as-nav-hidden', shouldHide);
+      nav.classList.toggle('as-nav-hidden-landscape', shouldHide);
+    });
   }
 
   window.asHandleLandscapeScroll = function (el) {
-    if (!isMobilePhoneViewport()) {
-      toggleBottomNav(false);
-      lastScrollTop = el ? el.scrollTop : 0;
+    if (!isPhoneViewport()) {
+      setNavHidden(false);
       return;
     }
 
-    const st = el ? el.scrollTop : (window.scrollY || 0);
-    const delta = st - lastScrollTop;
-    if (st <= 8) {
-      toggleBottomNav(false);
-    } else if (delta > 8) {
-      toggleBottomNav(true);
-    } else if (delta < -8) {
-      toggleBottomNav(false);
+    if (el && typeof el.scrollTop === 'number') {
+      const st = el.scrollTop;
+      const prev = lastScrollMap.get(el) ?? 0;
+      const delta = st - prev;
+      lastScrollMap.set(el, st);
+
+      if (st <= 6) {
+        setNavHidden(false);
+      } else if (delta > 5) {
+        setNavHidden(true);
+      } else if (delta < -5) {
+        setNavHidden(false);
+      }
+      return;
     }
-    lastScrollTop = st;
+
+    const wy = window.scrollY || window.pageYOffset || 0;
+    const wDelta = wy - lastWindowScrollY;
+    lastWindowScrollY = wy;
+    if (wy <= 6) {
+      setNavHidden(false);
+    } else if (wDelta > 5) {
+      setNavHidden(true);
+    } else if (wDelta < -5) {
+      setNavHidden(false);
+    }
   };
 
   document.addEventListener('scroll', (e) => {
     const target = e.target;
-    if (target && typeof target.scrollTop === 'number' && !target.closest?.('.fixed.inset-0')) {
+    if (target && target !== document && typeof target.scrollTop === 'number' && !target.closest?.('.fixed.inset-0')) {
       window.asHandleLandscapeScroll(target);
+    } else if (target === document) {
+      window.asHandleLandscapeScroll(null);
     }
   }, { capture: true, passive: true });
 
   window.addEventListener('resize', () => {
-    if (!isMobilePhoneViewport()) toggleBottomNav(false);
+    if (!isPhoneViewport()) setNavHidden(false);
   }, { passive: true });
 }
