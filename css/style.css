@@ -299,54 +299,83 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
 }
 
 /* ================= 9. MÀN HÌNH NGANG THẤP (CHỈ KHI XOAY NGANG) ================= */
+/* ================= 9. MÀN HÌNH NGANG THẤP — TỐI ƯU TOÀN BỘ TABS & MODAL ================= */
 @media (orientation: landscape) and (max-height: 520px) {
+  /* Né cụm camera / Dynamic Island bên trái trên mọi tab */
   html,
   body,
   #app {
-    padding-left: env(safe-area-inset-left, 0px) !important;
-    padding-right: env(safe-area-inset-right, 0px) !important;
+    padding-left: calc(env(safe-area-inset-left, 0px) + 42px) !important;
+    padding-right: max(8px, env(safe-area-inset-right, 0px)) !important;
     box-sizing: border-box !important;
   }
 
-  /* Né cụm camera bên trái nhưng vẫn giữ cân đối mép phải */
-  #app > div,
-  main,
-  #ctp-shows-scroll-list {
-    padding-left: 44px !important;
-    padding-right: 12px !important;
-    box-sizing: border-box !important;
-  }
-
-  /* Bóp mỏng thanh trên & thanh năm/tháng */
+  /* 1. Ép HEADER thành 1 hàng cực mỏng */
   header.bg-slate-900 {
     padding-top: 2px !important;
     padding-bottom: 2px !important;
-    min-height: 0 !important;
+    min-height: 30px !important;
+    max-height: 34px !important;
   }
+  header.bg-slate-900 #as-two-line-brand-title {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  header.bg-slate-900 #as-two-line-brand-title .as-title-top {
+    display: none !important;
+  }
+  header.bg-slate-900 #as-two-line-brand-title .as-title-bottom-row {
+    margin-top: 0 !important;
+    gap: 4px !important;
+  }
+  header.bg-slate-900 #as-two-line-brand-title .as-title-year {
+    font-size: 11.5px !important;
+  }
+  header.bg-slate-900 button,
+  header.bg-slate-900 #as-header-bell-btn {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    font-size: 9.5px !important;
+    line-height: 1.1 !important;
+  }
+  header.bg-slate-900 #as-header-bell-btn,
+  header.bg-slate-900 img {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  /* 2. Ẩn dòng tiêu đề phụ của tab để tiết kiệm chiều dọc */
+  .bg-\[\#f8fafc\] > div.flex.items-center.justify-between.gap-2:first-child {
+    display: none !important;
+  }
+
+  /* 3. Bóp mỏng thanh chọn năm/tháng */
   .as-date-bar-wrap {
     padding: 2px 6px !important;
     gap: 4px !important;
-    border-radius: 12px !important;
+    border-radius: 10px !important;
   }
   .as-year-btn,
   .as-month-btn {
-    padding: 2px 8px !important;
+    padding: 2px 7px !important;
     font-size: 10px !important;
   }
 
-  /* Ép thanh phân đoạn (Công nợ) gọn trên 1 hàng */
+  /* 4. Ép thanh phân đoạn Công nợ & các dải nút/thẻ thành 1 hàng mỏng */
   .as-ios-seg-bar {
     margin: 2px 0 !important;
     padding: 2px !important;
-    border-radius: 10px !important;
+    border-radius: 9px !important;
   }
   .as-ios-seg-item {
-    padding: 4px 6px !important;
+    padding: 3px 6px !important;
     font-size: 10px !important;
   }
 
-  /* Ép 4 ô thống kê thành 1 strip ngang gọn, bỏ sticky */
-  .as-landscape-strip {
+  /* Ép hàng 4 thẻ tổng (CTP & CÔNG NỢ) thành 1 strip ngang gọn, bỏ sticky */
+  .as-landscape-strip,
+  [class*="grid-cols-2"][class*="sm:grid-cols-4"] {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
@@ -355,31 +384,54 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     position: static !important;
     top: auto !important;
     gap: 6px !important;
-    margin: 2px 0 !important;
-    padding: 2px 0 !important;
+    margin-top: 2px !important;
+    margin-bottom: 4px !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
     border: none !important;
     background: transparent !important;
   }
-  .as-landscape-strip > div {
+  .as-landscape-strip > div,
+  [class*="grid-cols-2"][class*="sm:grid-cols-4"] > div {
     flex: 0 0 auto !important;
-    min-width: 112px !important;
+    min-width: 116px !important;
     padding: 4px 8px !important;
     border-radius: 10px !important;
   }
-  .as-landscape-strip span[id$="-display"] {
-    font-size: 11px !important;
-    line-height: 1.15 !important;
-    margin-top: 1px !important;
-  }
 
-  /* Thu gọn bảng & bottom nav */
+  /* 5. Thu gọn bảng & vùng nội dung để lộ rõ show, tránh bị nút LỤM / nav đè */
   table th,
   table td {
+    padding-top: 2.5px !important;
+    padding-bottom: 2.5px !important;
+    font-size: 10.5px !important;
+  }
+  #ctp-shows-scroll-list {
+    padding-bottom: 48px !important;
+  }
+
+  /* Thu gọn thanh nút LỤM/LƯU & thanh điều hướng đáy */
+  .lg\:hidden.p-3.bg-\[\#f8fafc\].border-t,
+  div.p-3.bg-\[\#f8fafc\].border-t {
     padding-top: 3px !important;
     padding-bottom: 3px !important;
+  }
+  .lg\:hidden.p-3.bg-\[\#f8fafc\].border-t button,
+  div.p-3.bg-\[\#f8fafc\].border-t button {
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+    font-size: 10.5px !important;
   }
   nav.fixed.bottom-0 {
     padding-top: 2px !important;
     padding-bottom: max(2px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* 6. Giữ modal (như NỔ SHOW MỚI) gọn trong khung nhìn ngang */
+  .fixed.inset-0 > div[class*="max-w-"],
+  .fixed.inset-0 > div.bg-white {
+    max-height: 86dvh !important;
+    overflow-y: auto !important;
+    padding: 10px 12px !important;
   }
 }
