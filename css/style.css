@@ -976,11 +976,13 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     margin-top: 3px !important;
   }
   .as-debt-top-row {
-    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
   }
   .as-debt-title {
-    font-size: 11px !important;
+    font-size: 10.5px !important;
     flex-shrink: 0 !important;
+    white-space: nowrap !important;
   }
   .as-debt-top-send-btn {
     display: none !important;
