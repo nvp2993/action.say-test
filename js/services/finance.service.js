@@ -380,44 +380,12 @@ export async function saveQuickShowExpensesBatch({ showId, entries = [], deleted
 
   if (ctpChanged) {
     await saveCtpState(true);
-    const ctpPayload = {
-      items: {
-        [showId]: {
-          tasks: state.ctpItems[showId].tasks || {},
-          extras: state.ctpItems[showId].extras
-        }
-      },
-      updatedAt: Date.now()
-    };
-
-    await Promise.all(
-      Array.from(touchedCtpPayers)
-        .filter(pid => pid && pid !== state.currentUserId)
-        .map(pid => {
-          const ref = doc(db, 'artifacts', APP_ID, 'public', 'data', 'user_ctp_data', pid);
-          return setDoc(ref, ctpPayload, { merge: true });
-        })
-    );
   }
 
-  if (ownerChanged) {
+  if (ownerChanged && showOwnerId === state.currentUserId) {
     await saveOwnerFinanceState(true);
-    if (showOwnerId && showOwnerId !== state.currentUserId) {
-      const ownerDocRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'owner_finance_v2', showOwnerId);
-      await setDoc(
-        ownerDocRef,
-        {
-          map: {
-            [showId]: state.ownerFinanceMap[showId]
-          },
-          updatedAt: Date.now()
-        },
-        { merge: true }
-      );
-    }
   }
 
   if (ctpChanged || ownerChanged) {
     triggerRender();
   }
-}
