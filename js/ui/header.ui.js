@@ -1,8 +1,13 @@
 import { state } from '../state/store.js';
 import { escapeHtml, getMember, getTodayISO } from '../utils/helpers.js';
+import { getFilteredShows } from '../services/show.service.js';
 
 const DEFAULT_STUDIO_LOGO = './assets/logo.png';
 const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%23fbbf24'%3EA%C3%97S%3C/text%3E%3C/svg%3E";
+
+function isLandscapePhoneNow() {
+  return typeof window !== 'undefined' && window.innerWidth > window.innerHeight && window.innerHeight <= 560 && window.innerWidth <= 960;
+}
 
 function getHeaderLogoSrc() {
   const custom =
@@ -135,6 +140,9 @@ export function renderHeaderHtml(totalAlerts = 0) {
   const logoSrc = getHeaderLogoSrc();
   const isExpanded = !!state.zenFullscreen;
   const isMatrixOrCrew = state.activeTab === 'matrix' || state.activeTab === 'free_finder';
+  const isShowsTab = state.activeTab === 'shows';
+  const isLandscape = isLandscapePhoneNow();
+  const filteredShowsCount = isShowsTab ? getFilteredShows().length : 0;
 
   const uid = state.currentUserId;
   const activeHolds = (state.shows || []).filter(s =>
@@ -145,7 +153,7 @@ export function renderHeaderHtml(totalAlerts = 0) {
 
   return `
     <header style="padding-top: max(16px, env(safe-area-inset-top));" class="bg-slate-900 text-white px-2.5 pb-2 shrink-0 border-b border-slate-800 z-30 space-y-2">
-      <div class="flex items-center justify-between gap-2">
+      <div class="as-header-top-row flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 shrink-0">
           <div onclick="appActions.tapLogoSecret()" class="w-8 h-8 rounded-lg bg-black overflow-hidden flex items-center justify-center shrink-0 shadow-sm border border-slate-700 cursor-pointer active:scale-90">
             <img data-brand-logo="true" src="${escapeHtml(logoSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Action x Say" class="w-full h-full object-cover" />
@@ -161,6 +169,22 @@ export function renderHeaderHtml(totalAlerts = 0) {
             </span>
           </div>
         </div>
+
+        ${isShowsTab && !isExpanded ? `
+          <div class="as-header-center-search hidden items-center flex-1 min-w-0 max-w-md px-1">
+            <div class="relative w-full">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-[10px] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                id="${isLandscape ? 'search-input-box' : 'search-input-box-landscape'}"
+                type="text"
+                value="${escapeHtml(state.searchQuery)}"
+                oninput="appActions.onSearchInput(this.value)"
+                placeholder="Tìm Hồ Tràm, Đà Nẵng, Phú Quốc, Golf..."
+                class="as-header-search-input w-full pl-7 pr-2.5 bg-slate-100/90 border border-slate-200 rounded-full text-[10.5px] text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500"
+              />
+            </div>
+          </div>
+        ` : ''}
 
         ${isMatrixOrCrew ? `
           <div class="as-header-center-switcher hidden items-center justify-center flex-1 min-w-0 px-1">
@@ -188,7 +212,7 @@ export function renderHeaderHtml(totalAlerts = 0) {
             type="button"
             onclick="appActions.openQuickExpenseModal()"
             title="Note nhanh chi phí phát sinh"
-            class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 active:scale-95 border border-amber-300/90 shadow-2xs flex flex-col items-center justify-center leading-none transition shrink-0 cursor-pointer"
+            class="as-header-note-btn px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 active:scale-95 border border-amber-300/90 shadow-2xs flex flex-col items-center justify-center leading-none transition shrink-0 cursor-pointer"
           >
             <span class="text-[10px] font-black text-amber-950 tracking-tight">Note</span>
             <span class="text-[8px] font-bold text-amber-700 mt-0.5">phát sinh</span>
@@ -230,7 +254,19 @@ export function renderHeaderHtml(totalAlerts = 0) {
         </div>
       ` : ''}
 
-      ${(state.activeTab === 'shows' || state.activeTab === 'matrix') ? renderUnifiedDateBarHtml(state.activeTab) : ''}
+      ${(state.activeTab === 'shows' || state.activeTab === 'matrix') ? `
+        <div class="as-header-datebar-tray">
+          ${renderUnifiedDateBarHtml(state.activeTab)}
+          ${isShowsTab && !isExpanded ? `
+            <div class="as-datebar-show-actions hidden items-center gap-1.5 shrink-0">
+              <button type="button" onclick="appActions.openZaloTomorrowModal()" class="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold bg-emerald-600 text-white shrink-0 whitespace-nowrap">📋 Điểm danh Mai</button>
+              <button type="button" onclick="appActions.toggleAllMonths()" class="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold border shrink-0 whitespace-nowrap ${state.filterAllMonthsInList ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'}">
+                ${state.filterAllMonthsInList ? `Tất cả (${(state.shows || []).length})` : `T${state.selectedMonth} (${filteredShowsCount})`}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
     </header>
   `;
 }
