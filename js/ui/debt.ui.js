@@ -529,7 +529,9 @@ export function renderDebtTabHtml() {
               ${filtered.length === 0 ? `
                 <div class="text-center py-12 bg-white rounded-3xl border border-slate-200 mx-auto max-w-sm space-y-3 p-4">
                   <div class="text-3xl">📭</div>
-                  <div class="text-slate-800 font-bold text-xs">Chưa có show nào trong danh mục lọc này (${unsettledCount} show chờ xử lý)</div>
+                  <div class="as-debt-empty-msg text-slate-800 font-bold text-xs whitespace-nowrap">
+  Chưa có show nào trong danh mục lọc này (${unsettledCount} show chờ xử lý)
+</div>
                   <div class="flex items-center justify-center gap-2">
                     <button type="button" onclick="appActions.openAddModal()" class="px-4 py-2 rounded-full bg-slate-950 text-white font-extrabold text-xs">⚡ Nổ Show Lịch Chung</button>
                     <button type="button" onclick="ctpActions.openAddCustomShowModal()" class="px-4 py-2 rounded-full bg-white text-slate-800 border border-slate-300 font-extrabold text-xs">Note Show Ngoài</button>
