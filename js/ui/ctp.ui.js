@@ -188,41 +188,28 @@ export function renderCtpTabHtml() {
         <div class="as-ctp-top-bar flex items-center justify-between gap-2">
           <span class="as-ctp-title font-black text-xs text-slate-900 uppercase tracking-tight truncate shrink-0">💼 CTP (${escapeHtml(curMem.name)})</span>
 
-          <div class="as-ctp-inline-controls flex items-center gap-2 flex-1 min-w-0 justify-end">
+          <div class="as-ctp-inline-controls flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 justify-end">
             <div class="as-ctp-inline-datebar hidden min-w-0 flex-1">
               ${renderUnifiedDateBarHtml('ctp')}
             </div>
 
-            <div class="as-ctp-inline-boss hidden items-center shrink-0">
-              <select onchange="ctpActions.setOwner(this.value)" class="px-2 py-1 bg-white border border-slate-300 rounded-xl text-[10.5px] font-extrabold text-slate-800">
+            <div class="as-ctp-inline-boss flex lg:hidden items-center shrink-0">
+              <select onchange="ctpActions.setOwner(this.value)" class="h-6 px-2.5 bg-slate-900 text-amber-300 border border-slate-900 rounded-full text-[10px] font-extrabold focus:outline-none">
                 <option value="all">Tất cả Sếp</option>
                 ${state.members.filter(m => m.id !== uid).map(m => `<option value="${m.id}" ${state.ctpOwnerId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
               </select>
             </div>
 
-            <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" class="as-hide-money-btn px-2.5 py-1 rounded-full bg-slate-200/70 hover:bg-slate-200 text-[10px] font-extrabold text-slate-700 transition inline-flex items-center gap-1 shrink-0">
+            <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" class="as-hide-money-btn w-6 h-6 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1 rounded-full bg-slate-200/80 hover:bg-slate-200 text-[10px] font-extrabold text-slate-700 transition inline-flex items-center justify-center gap-1 shrink-0">
               ${getEyeIconSvg(hide)}
               <span class="as-hide-money-label">${hide ? 'Hiện tiền' : 'Ẩn tiền'}</span>
             </button>
-            <span class="as-ctp-year-label text-[10px] font-bold text-slate-400 shrink-0">Năm ${state.selectedYear}</span>
+            <span class="as-ctp-year-label hidden sm:inline text-[10px] font-bold text-slate-400 shrink-0">Năm ${state.selectedYear}</span>
           </div>
         </div>
 
         <div class="as-ctp-portrait-subbar space-y-1.5">
           ${renderUnifiedDateBarHtml('ctp')}
-          <div class="lg:hidden flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70">
-            <div class="flex items-center gap-1.5 flex-1 min-w-0">
-              <span class="text-[10px] font-bold text-slate-500 shrink-0">Sếp:</span>
-              <select onchange="ctpActions.setOwner(this.value)" class="flex-1 min-w-0 px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold">
-                <option value="all">Tất cả Sếp</option>
-                ${state.members.filter(m => m.id !== uid).map(m => `<option value="${m.id}" ${state.ctpOwnerId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
-              </select>
-            </div>
-            <div onclick="appActions.toggleHideMoneyMode()" class="text-right bg-emerald-50 px-3 py-1 rounded-2xl border border-emerald-200 shrink-0 cursor-pointer">
-              <span class="text-[8.5px] text-emerald-700 font-bold uppercase block">Tổng T${state.ctpMonth}</span>
-              <span class="text-xs font-black text-emerald-700 font-mono tabular-nums">${fmtMoney(grandTotal)}</span>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -284,11 +271,11 @@ export function renderCtpTabHtml() {
         <div id="ctp-shows-scroll-list" onscroll="window.asHandleLandscapeScroll && window.asHandleLandscapeScroll(this)" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-2.5 sm:px-4 pb-4">
           <div class="as-ctp-content-inner max-w-6xl mx-auto space-y-2 sm:space-y-3">
             <div class="as-landscape-sidebar-col">
-              <div onclick="appActions.toggleHideMoneyMode()" class="as-landscape-strip sm:sticky sm:top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 bg-[#f1f5f9] sm:-mx-4 sm:px-4 pt-2 sm:pt-3 pb-1.5 sm:pb-2.5 sm:border-b sm:border-slate-200/80 cursor-pointer">
+              <div onclick="appActions.toggleHideMoneyMode()" class="as-landscape-strip sm:sticky sm:top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 bg-[#f1f5f9] sm:-mx-4 sm:px-4 pt-1.5 sm:pt-3 pb-1 sm:pb-2.5 sm:border-b sm:border-slate-200/80 cursor-pointer">
                 ${ctpStatCards.map(c => `
-                  <div class="as-stat-card px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border shadow-2xs transition ${c.wrapCls} ${c.accentCls}">
-                    <span class="text-[8.5px] sm:text-[9px] font-extrabold uppercase tracking-wider block truncate ${c.labelCls}">${c.label}</span>
-                    <span id="${c.id}" class="font-black font-mono tabular-nums text-xs sm:text-sm mt-0.5 block ${c.valCls}">${c.val}</span>
+                  <div class="as-stat-card px-2.5 sm:px-3.5 py-1 sm:py-2 rounded-xl sm:rounded-2xl border shadow-2xs transition ${c.wrapCls} ${c.accentCls}">
+                    <span class="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider block truncate ${c.labelCls}">${c.label}</span>
+                    <span id="${c.id}" class="font-black font-mono tabular-nums text-[11.5px] sm:text-sm mt-0.5 block ${c.valCls}">${c.val}</span>
                   </div>
                 `).join('')}
               </div>
@@ -507,23 +494,24 @@ export function renderCtpTabHtml() {
 
               ${filteredShows.length > 0 ? `
                 <div class="lg:hidden space-y-2 pb-2">
-            <button type="button" onclick="ctpActions.autoFillFromRoles()" class="as-ctp-autofill-btn w-full py-2.5 px-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700/80 font-extrabold text-xs shadow-sm flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
-              <i class="fa-solid fa-bolt text-amber-400"></i>
-              <span>Tự điền nhanh CTP theo vai trò đã gắn</span>
-            </button>
-            <button type="button" onclick="ctpActions.openAddCustomShowModal()" class="as-ctp-custom-note-btn w-full py-2.5 px-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-dashed border-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
-              <span>Tự note thêm Show ngoài lịch</span>
-            </button>
-          </div>
+                  <button type="button" onclick="ctpActions.autoFillFromRoles()" class="as-ctp-autofill-btn w-full py-2.5 px-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700/80 font-extrabold text-xs shadow-sm flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
+                    <i class="fa-solid fa-bolt text-amber-400"></i>
+                    <span>Tự điền nhanh CTP theo vai trò đã gắn</span>
+                  </button>
+                  <button type="button" onclick="ctpActions.openAddCustomShowModal()" class="as-ctp-custom-note-btn w-full py-2.5 px-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-dashed border-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
+                    <span>Tự note thêm Show ngoài lịch</span>
+                  </button>
+                </div>
               ` : ''}
             </div>
           </div>
         </div>
       </div>
-    <div class="as-ctp-bottom-bar lg:hidden p-3 bg-[#f8fafc] border-t border-slate-200/90 shrink-0 flex items-center gap-2">
-            ${hasDirty ? `<button type="button" onclick="ctpActions.saveNow()" class="px-4 py-3.5 rounded-2xl bg-slate-900 text-amber-300 font-black text-xs">💾 LƯU</button>` : ''}
-            <button type="button" onclick="ctpActions.generateBill()" class="flex-1 bg-emerald-600 text-white font-black py-3.5 rounded-2xl text-xs uppercase">🔥 LỤM (TỔNG HỢP BILL)</button>
-          </div>
+
+      <div class="as-ctp-bottom-bar lg:hidden px-3 py-1.5 bg-[#f8fafc] border-t border-slate-200/90 shrink-0 flex items-center gap-2">
+        ${hasDirty ? `<button type="button" onclick="ctpActions.saveNow()" class="as-ctp-lum-save-btn px-3 py-2 rounded-xl bg-slate-900 text-amber-300 font-black text-[11px]">💾 LƯU</button>` : ''}
+        <button type="button" onclick="ctpActions.generateBill()" class="as-ctp-lum-btn flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2 px-3 rounded-xl text-[11px] uppercase shadow-xs transition">🔥 LỤM (TỔNG HỢP BILL)</button>
+      </div>
     </div>
   `;
 }
@@ -623,22 +611,23 @@ if (typeof window !== 'undefined' && !window.__asLandscapeScrollBound) {
   window.__asLandscapeScrollBound = true;
   let lastScrollTop = 0;
 
-  function isLandscapePhone() {
-    return window.innerWidth > window.innerHeight && window.innerHeight <= 560 && window.innerWidth <= 960;
+  function isMobilePhoneViewport() {
+    return window.innerWidth <= 960 && Math.min(window.innerWidth, window.innerHeight) <= 560;
   }
 
   function toggleBottomNav(hide) {
     const nav = document.querySelector('nav');
     if (!nav) return;
-    if (!isLandscapePhone()) {
-      nav.classList.remove('as-nav-hidden-landscape');
+    if (!isMobilePhoneViewport()) {
+      nav.classList.remove('as-nav-hidden-landscape', 'as-nav-hidden');
       return;
     }
     nav.classList.toggle('as-nav-hidden-landscape', Boolean(hide));
+    nav.classList.toggle('as-nav-hidden', Boolean(hide));
   }
 
   window.asHandleLandscapeScroll = function (el) {
-    if (!isLandscapePhone()) {
+    if (!isMobilePhoneViewport()) {
       toggleBottomNav(false);
       lastScrollTop = el ? el.scrollTop : 0;
       return;
@@ -648,9 +637,9 @@ if (typeof window !== 'undefined' && !window.__asLandscapeScrollBound) {
     const delta = st - lastScrollTop;
     if (st <= 8) {
       toggleBottomNav(false);
-    } else if (delta > 12) {
+    } else if (delta > 8) {
       toggleBottomNav(true);
-    } else if (delta < -12) {
+    } else if (delta < -8) {
       toggleBottomNav(false);
     }
     lastScrollTop = st;
@@ -664,6 +653,6 @@ if (typeof window !== 'undefined' && !window.__asLandscapeScrollBound) {
   }, { capture: true, passive: true });
 
   window.addEventListener('resize', () => {
-    if (!isLandscapePhone()) toggleBottomNav(false);
+    if (!isMobilePhoneViewport()) toggleBottomNav(false);
   }, { passive: true });
 }
