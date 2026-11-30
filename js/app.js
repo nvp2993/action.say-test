@@ -38,7 +38,8 @@ import {
   renderHoldBellModalHtml,
   renderCrewManifestModalHtml,
   renderClientDebtBillModalHtml,
-  renderQuickExpenseModalHtml
+  renderQuickExpenseModalHtml,
+  renderDayShowsPickerModalHtml
 } from './ui/modals.ui.js';
 import { renderAdminPortalHtml } from './ui/admin.ui.js';
 
@@ -564,6 +565,7 @@ function renderApp() {
     ${renderCrewManifestModalHtml()}
     ${renderClientDebtBillModalHtml()}
     ${renderQuickExpenseModalHtml()}
+    ${renderDayShowsPickerModalHtml()}
     ${renderToastHtml()}
   `;
   applyCustomLogoToDom();
