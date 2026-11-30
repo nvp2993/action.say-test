@@ -298,17 +298,17 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   border: 1.5px dashed #f59e0b;
 }
 
-/* ================= 9. CHẾ ĐỘ MÀN HÌNH NGANG THẤP (CHỈ KÍCH HOẠT KHI XOAY NGANG ĐIỆN THOẠI) ================= */
-@media (orientation: landscape) and (max-height: 520px) {
+/* ================= 9. CHẾ ĐỘ MÀN HÌNH NGANG ĐIỆN THOẠI (GIỮ NGUYÊN 100% MÀN DỌC & DESKTOP) ================= */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 960px) {
   html,
   body,
   #app {
-    padding-left: max(10px, env(safe-area-inset-left, 0px)) !important;
-    padding-right: max(10px, env(safe-area-inset-right, 0px)) !important;
+    padding-left: max(12px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(12px, env(safe-area-inset-right, 0px)) !important;
     box-sizing: border-box !important;
   }
 
-  /* Header app trên cùng gọn 1 dòng */
+  /* Header app trên cùng gọn 1 dòng thanh thoát */
   header.bg-slate-900 {
     padding-top: 2px !important;
     padding-bottom: 2px !important;
@@ -342,7 +342,7 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     height: 22px !important;
   }
 
-  /* Gộp CTP (PHÚ LỚN) + Tháng/Năm + Sếp + Icon con mắt vào 1 DÒNG DUY NHẤT, bỏ TỔNG T11 góc phải */
+  /* Tab CTP: gộp tiêu đề + năm/tháng + Sếp + icon con mắt vào 1 dòng duy nhất */
   .as-ctp-header-shell {
     padding-top: 3px !important;
     padding-bottom: 3px !important;
@@ -382,7 +382,7 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     font-size: 10px !important;
     height: 24px !important;
     border-radius: 10px !important;
-    max-width: 110px !important;
+    max-width: 112px !important;
   }
   .as-hide-money-btn {
     padding: 2px 6px !important;
@@ -392,103 +392,93 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     border-radius: 999px !important;
   }
 
-  /* 4 ô thống kê: xếp 1 cột dọc cố định bên trái, phần show chiếm toàn bộ bên phải */
+  /* Tab CTP: cột trái cố định chứa 4 ô thống kê liền khối + nút LỤM BILL, toàn bộ bên phải dành cho Show */
   .as-ctp-content-inner {
     display: grid !important;
-    grid-template-columns: 126px minmax(0, 1fr) !important;
+    grid-template-columns: 134px minmax(0, 1fr) !important;
     gap: 8px !important;
     align-items: start !important;
-    space-y: 0 !important;
   }
   .as-ctp-content-inner > * {
     margin-top: 0 !important;
   }
-  .as-landscape-strip {
+  .as-landscape-sidebar-col {
     position: sticky !important;
     top: 4px !important;
     display: flex !important;
     flex-direction: column !important;
+    gap: 6px !important;
+  }
+  .as-landscape-strip {
+    position: static !important;
+    display: flex !important;
+    flex-direction: column !important;
     flex-wrap: nowrap !important;
-    gap: 5px !important;
+    gap: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
-    border: none !important;
-    background: transparent !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.08) !important;
   }
   .as-landscape-strip .as-stat-card {
     width: 100% !important;
     min-width: 0 !important;
-    padding: 5px 7px !important;
-    border-radius: 10px !important;
-    box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.06) !important;
+    padding: 5px 8px !important;
+    border-radius: 0 !important;
+    border: none !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-shadow: none !important;
+  }
+  .as-landscape-strip .as-stat-card:first-child {
+    border-bottom-color: #1e293b !important;
+  }
+  .as-landscape-strip .as-stat-card:last-child {
+    border-bottom: none !important;
   }
   .as-landscape-strip .as-stat-card > span:first-child {
     font-size: 7.5px !important;
     letter-spacing: 0.03em !important;
   }
   .as-landscape-strip .as-stat-card span[id$="-display"] {
-    font-size: 10.5px !important;
+    font-size: 11px !important;
     line-height: 1.15 !important;
     margin-top: 1px !important;
+  }
+  .as-landscape-side-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+  .as-ctp-bottom-actions {
+    display: none !important;
   }
 
   /* Danh sách show bên phải thoáng tối đa */
   #ctp-shows-scroll-list {
     padding-top: 4px !important;
-    padding-bottom: 42px !important;
+    padding-bottom: 24px !important;
   }
   .as-ctp-cards-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 8px !important;
   }
-
-  /* Thu gọn thanh nút LỤM */
-  .as-ctp-bottom-actions {
-    padding: 3px 8px !important;
+  .as-ctp-cards-grid article h4 {
+    font-size: 12.5px !important;
   }
-  .as-ctp-bottom-actions button {
-    padding-top: 5px !important;
-    padding-bottom: 5px !important;
+
+  /* Tab Công nợ: gộp gọn & tránh cắt thẻ show */
+  .as-ios-seg-bar {
+    margin: 2px 0 !important;
+    padding: 2px !important;
+    border-radius: 9px !important;
+  }
+  .as-ios-seg-item {
+    padding: 3px 6px !important;
     font-size: 10px !important;
-    border-radius: 10px !important;
   }
-
-  /* Bottom Nav: siêu thấp & tự ẩn khi cuộn */
-  nav.fixed.bottom-0,
-  nav {
-    padding-top: 1px !important;
-    padding-bottom: max(1px, env(safe-area-inset-bottom, 0px)) !important;
-    min-height: 26px !important;
-    max-height: 30px !important;
-    transition: transform 0.2s ease, opacity 0.18s ease !important;
-  }
-  nav.as-nav-hidden-landscape {
-    transform: translateY(120%) !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-  nav button {
-    padding-top: 1px !important;
-    padding-bottom: 1px !important;
-    gap: 1px !important;
-    min-height: 0 !important;
-  }
-  nav button i,
-  nav button svg {
-    font-size: 10px !important;
-    width: 11px !important;
-    height: 11px !important;
-  }
-  nav button span {
-    font-size: 7.5px !important;
-    line-height: 1 !important;
-  }
-  nav button[data-action="open-add-show"] {
-    padding: 2px 8px !important;
-    font-size: 8.5px !important;
-  }
-
-  /* Tab Công nợ: giữ 4 ô thống kê nằm 1 hàng ngang gọn */
   [class*="grid-cols-2"][class*="sm:grid-cols-4"]:not(.as-landscape-strip) {
     display: flex !important;
     flex-direction: row !important;
@@ -504,6 +494,42 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     border-radius: 10px !important;
   }
 
+  /* Bottom Nav: cân đối, né vạch Home iPhone, không cắt chữ NỔ SHOW & tự ẩn khi cuộn */
+  nav.fixed.bottom-0,
+  nav {
+    padding-top: 3px !important;
+    padding-bottom: max(5px, env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 36px !important;
+    max-height: 44px !important;
+    transition: transform 0.22s ease, opacity 0.18s ease !important;
+  }
+  nav.as-nav-hidden-landscape {
+    transform: translateY(125%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  nav button {
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+    gap: 2px !important;
+    min-height: 0 !important;
+  }
+  nav button i,
+  nav button svg {
+    font-size: 11px !important;
+    width: 12px !important;
+    height: 12px !important;
+  }
+  nav button span {
+    font-size: 8px !important;
+    line-height: 1.05 !important;
+  }
+  nav button[data-action="open-add-show"] {
+    padding: 4px 12px !important;
+    font-size: 9.5px !important;
+    border-radius: 999px !important;
+  }
+
   /* Bảng & Modal gọn trong màn ngang */
   table th,
   table td {
@@ -516,40 +542,5 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     max-height: 86dvh !important;
     overflow-y: auto !important;
     padding: 10px 12px !important;
-  }
-}
-
-/* ================= 10. TINH CHỈNH THỰC TẾ IPHONE 13 PRO NGANG ================= */
-@media (orientation: landscape) and (max-height: 560px) and (max-width: 960px) {
-  /* Né cụm Dynamic Island & tránh chạm Home indicator sát đáy */
-  html,
-  body,
-  #app {
-    padding-left: max(12px, env(safe-area-inset-left, 0px)) !important;
-    padding-right: max(12px, env(safe-area-inset-right, 0px)) !important;
-    padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)) !important;
-  }
-
-  /* Bottom Nav: thu nhỏ thêm & luôn ẩn mượt khi cuộn */
-  nav.fixed.bottom-0,
-  nav {
-    min-height: 24px !important;
-    max-height: 28px !important;
-    padding-top: 1px !important;
-    padding-bottom: max(2px, env(safe-area-inset-bottom, 0px)) !important;
-  }
-  nav.as-nav-hidden-landscape {
-    transform: translateY(130%) !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-
-  /* Tab CTP trên iPhone 13 Pro: giữ thẻ show gọn, không xén quá đà */
-  .as-ctp-content-inner {
-    grid-template-columns: 118px minmax(0, 1fr) !important;
-    gap: 6px !important;
-  }
-  .as-ctp-cards-grid article h4 {
-    font-size: 12px !important;
   }
 }
