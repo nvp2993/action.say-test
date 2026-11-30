@@ -356,7 +356,7 @@ export function renderDebtTabHtml() {
             ${hasDirty ? `<button type="button" onclick="ownerActions.saveShowFinanceNow()" class="px-2.5 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black transition">💾 LƯU</button>` : ''}
             <button type="button" onclick="ownerActions.openClientDebtBill()" class="as-debt-top-send-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 hover:from-slate-800 hover:to-slate-700 text-amber-300 border border-slate-700/80 text-[10px] font-extrabold tracking-wide shadow-xs active:scale-[0.98] transition">
               <span class="text-[11px] leading-none">📤</span>
-              <span>Gửi Phiếu Công Nợ</span>
+              <span>Gửi Phiế Công Nợ</span>
             </button>
             <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" class="as-debt-hide-btn as-hide-money-btn w-7 h-7 rounded-full bg-white hover:bg-slate-100 border border-slate-200/90 text-xs flex items-center justify-center text-slate-700 shadow-2xs transition">
               ${hide
