@@ -577,7 +577,6 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     margin-top: 1px !important;
   }
 
-  /* 2 cột nền trắng sạch, phân biệt tinh tế bằng thanh accent 2.5px trên đỉnh */
   .as-cb-split-board {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
@@ -616,7 +615,6 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     display: none !important;
   }
 
-  /* Danh sách nhân sự dạng dòng kẻ mảnh, không viền hộp rườm rà */
   .as-cb-member-grid {
     grid-template-columns: 1fr !important;
     gap: 0 !important;
@@ -823,7 +821,7 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   }
   .as-bill-modal-body {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 205px !important;
+    grid-template-columns: minmax(0, 1fr) 230px !important;
     gap: 8px !important;
     flex: 1 1 0% !important;
     min-height: 0 !important;
@@ -870,8 +868,8 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     line-height: 1.2 !important;
   }
   .as-bill-qr-box .vietqr-img-el {
-    width: 140px !important;
-    height: 140px !important;
+    width: 124px !important;
+    height: 124px !important;
     padding: 2px !important;
   }
   .as-bill-actions-grid {
@@ -887,29 +885,170 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     white-space: nowrap !important;
   }
 
-  /* ---- H. TAB CÔNG NỢ (KHÔNG ĐỤNG VÀO MODAL) ---- */
-  .as-ios-seg-bar {
-    margin: 2px 0 !important;
-    padding: 2px !important;
-    border-radius: 9px !important;
+  /* ---- H. TAB CÔNG NỢ: GỘP LỌC LÊN TIÊU ĐỀ + CỘT THỐNG KÊ & GỬI CÔNG NỢ TRÁI + LƯỚI 2 CỘT PHẢI ---- */
+  .as-debt-header-shell {
+    padding: 3px 8px !important;
   }
-  .as-ios-seg-item {
-    padding: 3px 6px !important;
-    font-size: 10px !important;
+  .as-debt-header-shell > * + * {
+    margin-top: 3px !important;
   }
-  #app :not(.fixed) [class*="grid-cols-2"][class*="sm:grid-cols-4"]:not(.as-landscape-strip):not(.as-cb-stats-col):not(.as-bill-actions-grid) {
-    display: flex !important;
-    flex-direction: row !important;
+  .as-debt-top-row {
     flex-wrap: nowrap !important;
-    overflow-x: auto !important;
     gap: 6px !important;
-    padding: 2px 0 !important;
   }
-  #app :not(.fixed) [class*="grid-cols-2"][class*="sm:grid-cols-4"]:not(.as-landscape-strip):not(.as-cb-stats-col):not(.as-bill-actions-grid) > div {
+  .as-debt-title {
+    font-size: 10px !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+  .as-debt-portrait-seg {
+    display: none !important;
+  }
+  .as-debt-inline-seg {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 1.5px !important;
+    border-radius: 8px !important;
+    gap: 1.5px !important;
+    overflow-x: auto !important;
+  }
+  .as-debt-inline-seg .as-ios-seg-item {
+    padding: 2px 5px !important;
+    font-size: 8.5px !important;
+    border-radius: 6.5px !important;
     flex: 1 1 0 !important;
-    min-width: 118px !important;
-    padding: 4px 8px !important;
-    border-radius: 10px !important;
+  }
+  .as-debt-top-send-btn {
+    display: none !important;
+  }
+  .as-debt-hide-btn {
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 9.5px !important;
+  }
+  .as-debt-subbar {
+    display: block !important;
+  }
+  .as-debt-datebar-wrap {
+    width: 100% !important;
+  }
+  .as-debt-datebar-wrap .as-date-bar-wrap {
+    padding: 1px 5px !important;
+  }
+
+  #owner-debt-scroll-list {
+    padding: 6px 6px 28px 6px !important;
+  }
+  .as-debt-content-inner {
+    display: grid !important;
+    grid-template-columns: 134px minmax(0, 1fr) !important;
+    gap: 8px !important;
+    align-items: start !important;
+  }
+  .as-debt-content-inner > * {
+    margin-top: 0 !important;
+  }
+  .as-debt-sidebar-col {
+    position: sticky !important;
+    top: 2px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+
+  /* Chặn rule dàn ngang chung để 4 ô thống kê xếp dọc sạch đẹp bên trái */
+  .as-debt-stats-strip,
+  .as-debt-content-inner .as-debt-stats-strip,
+  #app :not(.fixed) .as-debt-stats-strip {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
+    overflow-x: hidden !important;
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    border-radius: 12px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.08) !important;
+  }
+  .as-debt-stats-strip > .as-debt-stat-card {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    padding: 5px 7px !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+  }
+  .as-debt-stats-strip > .as-debt-stat-card:first-child {
+    border-bottom-color: #1e293b !important;
+  }
+  .as-debt-stats-strip > .as-debt-stat-card:last-child {
+    border-bottom: none !important;
+  }
+  .as-debt-stats-strip > .as-debt-stat-card > span:first-child {
+    font-size: 7px !important;
+    letter-spacing: 0.02em !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .as-debt-stats-strip > .as-debt-stat-card .as-debt-stat-val {
+    font-size: 10.5px !important;
+    line-height: 1.15 !important;
+    margin-top: 1px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .as-debt-side-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    width: 100% !important;
+  }
+  .as-debt-side-actions button {
+    width: 100% !important;
+    white-space: nowrap !important;
+    justify-content: center !important;
+  }
+
+  .as-debt-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .as-debt-cards-grid > article {
+    padding: 8px 10px !important;
+    border-radius: 14px !important;
+    gap: 6px !important;
+  }
+  .as-debt-cards-grid > article > div.space-y-3 {
+    gap: 6px !important;
+  }
+  .as-debt-cards-grid > article h4 {
+    font-size: 12px !important;
+    margin-top: 2px !important;
+  }
+  .as-debt-status-btns button {
+    padding: 3px 6px !important;
+    font-size: 9.5px !important;
   }
 
   /* ---- I. BOTTOM NAV: CÂN ĐỐI, NÉ VẠCH HOME IPHONE & TỰ ẨN KHI CUỘN ---- */
@@ -955,221 +1094,137 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   }
 
   /* ---- J. BẢNG & MODAL CHUNG ---- */
-  table:not(.as-matrix-table):not(.ctp-bill-capture-table) th,
-  table:not(.as-matrix-table):not(.ctp-bill-capture-table) td {
+  table:not(.as-matrix-table):not(.ctp-bill-capture-table):not(.as-debt-bill-table) th,
+  table:not(.as-matrix-table):not(.ctp-bill-capture-table):not(.as-debt-bill-table) td {
     padding-top: 2.5px !important;
     padding-bottom: 2.5px !important;
     font-size: 10.5px !important;
   }
-  .fixed.inset-0 > div[class*="max-w-"]:not(#ctp-bill-capture-area),
-  .fixed.inset-0 > div.bg-white:not(#ctp-bill-capture-area) {
+  .fixed.inset-0 > div[class*="max-w-"]:not(#ctp-bill-capture-area):not(#client-debt-bill-capture-area),
+  .fixed.inset-0 > div.bg-white:not(#ctp-bill-capture-area):not(#client-debt-bill-capture-area) {
     max-height: 86dvh !important;
     overflow-y: auto !important;
     padding: 10px 12px !important;
   }
 
-  /* ---- H. TAB CÔNG NỢ: GỌN HEADER + CỘT THỐNG KÊ & GỬI CÔNG NỢ BÊN TRÁI + LƯỚI 2 CỘT PHẢI ---- */
-  .as-debt-header-shell {
-    padding: 3px 8px !important;
-  }
-  .as-debt-header-shell > * + * {
-    margin-top: 3px !important;
-  }
-  .as-debt-top-row {
-    flex-wrap: nowrap !important;
+  /* ---- K. POPUP BẢNG CÔNG NỢ KHÁCH HÀNG: 2 CỘT + LỌC GỌN TRÊN ĐẦU + VUỐT MƯỢT ---- */
+  #client-debt-bill-capture-area.as-debt-bill-modal {
+    max-width: 94vw !important;
+    width: 94vw !important;
+    height: 90dvh !important;
+    max-height: 90dvh !important;
+    padding: 8px 10px !important;
     gap: 6px !important;
+    overflow: hidden !important;
+    border-radius: 18px !important;
   }
-  .as-debt-title {
-    font-size: 10.5px !important;
-    flex-shrink: 0 !important;
-    white-space: nowrap !important;
-  }
-  .as-debt-top-send-btn {
-    display: none !important;
-  }
-  .as-debt-hide-btn {
-    width: 24px !important;
-    height: 24px !important;
-    font-size: 10px !important;
-  }
-  .as-debt-subbar {
-    display: flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-  }
-  .as-debt-subbar > * + * {
+  #client-debt-bill-capture-area > * + * {
     margin-top: 0 !important;
   }
-  .as-ios-seg-bar {
-    margin: 0 !important;
-    padding: 2px !important;
-    border-radius: 9px !important;
-    flex: 0 0 auto !important;
-    width: auto !important;
+  .as-debt-bill-head {
+    align-items: center !important;
+    padding-bottom: 4px !important;
+    gap: 8px !important;
   }
-  .as-ios-seg-item {
-    padding: 3px 7px !important;
-    font-size: 9.5px !important;
-    flex: 0 0 auto !important;
-  }
-  .as-debt-datebar-wrap {
+  .as-debt-bill-head > div:first-child {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
     flex: 1 1 auto !important;
     min-width: 0 !important;
   }
-  .as-debt-datebar-wrap .as-date-bar-wrap {
-    padding: 1px 5px !important;
-  }
-
-  #owner-debt-scroll-list {
-    padding: 6px 6px 28px 6px !important;
-  }
-  .as-debt-content-inner {
-    display: grid !important;
-    grid-template-columns: 134px minmax(0, 1fr) !important;
-    gap: 8px !important;
-    align-items: start !important;
-  }
-  .as-debt-content-inner > * {
-    margin-top: 0 !important;
-  }
-  .as-debt-sidebar-col {
-    position: sticky !important;
-    top: 2px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 6px !important;
-  }
-  .as-debt-stats-strip {
-    position: static !important;
-    display: flex !important;
-    flex-direction: column !important;
-    flex-wrap: nowrap !important;
-    gap: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border-radius: 12px !important;
-    overflow: hidden !important;
-    border: 1px solid #cbd5e1 !important;
-    background: #ffffff !important;
-    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.08) !important;
-  }
-  .as-debt-stat-card {
-    width: 100% !important;
-    min-width: 0 !important;
-    padding: 5px 8px !important;
-    border-radius: 0 !important;
-    border: none !important;
-    border-bottom: 1px solid #e2e8f0 !important;
-    box-shadow: none !important;
-  }
-  .as-debt-stat-card:first-child {
-    border-bottom-color: #1e293b !important;
-  }
-  .as-debt-stat-card:last-child {
-    border-bottom: none !important;
-  }
-  .as-debt-stat-card > span:first-child {
-    font-size: 7.5px !important;
-    letter-spacing: 0.03em !important;
-  }
-  .as-debt-stat-val {
+  .as-debt-bill-head h3 {
     font-size: 11px !important;
-    line-height: 1.15 !important;
-    margin-top: 1px !important;
+    white-space: nowrap !important;
   }
-  .as-debt-side-actions {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 4px !important;
+  .as-debt-bill-meta {
+    font-size: 9px !important;
   }
-  .as-debt-cards-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  .as-debt-bill-head > button {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 11px !important;
+  }
+  .as-debt-bill-filter-row {
+    gap: 6px !important;
+  }
+  .as-debt-bill-filter-label {
+    font-size: 8.5px !important;
+  }
+  .as-debt-bill-filter-select {
+    height: 24px !important;
+    padding: 0 8px !important;
+    font-size: 9.5px !important;
+    border-radius: 9px !important;
+  }
+  .as-debt-bill-body {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 220px !important;
     gap: 8px !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
   }
-  .as-debt-cards-grid > article {
-    padding: 8px 10px !important;
-    border-radius: 14px !important;
-    gap: 6px !important;
+  .as-debt-bill-table-wrap {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    border-radius: 12px !important;
   }
-  .as-debt-cards-grid > article > div.space-y-3 {
-    gap: 6px !important;
-  }
-  .as-debt-cards-grid > article h4 {
-    font-size: 12px !important;
-    margin-top: 2px !important;
-  }
-  .as-debt-status-btns button {
-    padding: 3px 6px !important;
+  .as-debt-bill-table {
+    min-width: 440px !important;
     font-size: 9.5px !important;
   }
-/* Fix triệt để cột 4 ô thống kê + nút Gửi Công Nợ bên trái tab CÔNG NỢ */
-  .as-debt-stats-strip,
-  .as-debt-content-inner .as-debt-stats-strip,
-  #app :not(.fixed) .as-debt-stats-strip {
+  .as-debt-bill-table th,
+  .as-debt-bill-table td {
+    padding: 3px 4px !important;
+    font-size: 9.5px !important;
+  }
+  .as-debt-bill-table input {
+    min-width: 84px !important;
+    padding: 2px 5px !important;
+    font-size: 9px !important;
+  }
+  .as-debt-bill-side {
     display: flex !important;
     flex-direction: column !important;
-    flex-wrap: nowrap !important;
-    overflow: hidden !important;
-    overflow-x: hidden !important;
-    position: static !important;
-    top: auto !important;
-    left: auto !important;
-    right: auto !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    border-radius: 12px !important;
-    border: 1px solid #cbd5e1 !important;
-    background: #ffffff !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
   }
-
-  .as-debt-stats-strip > .as-debt-stat-card {
-    display: flex !important;
-    flex-direction: column !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    flex: 0 0 auto !important;
-    padding: 5px 7px !important;
-    margin: 0 !important;
-    border-radius: 0 !important;
-    border: none !important;
-    border-bottom: 1px solid #e2e8f0 !important;
-    box-shadow: none !important;
-    box-sizing: border-box !important;
-  }
-
-  .as-debt-stats-strip > .as-debt-stat-card:last-child {
-    border-bottom: none !important;
-  }
-
-  .as-debt-stats-strip > .as-debt-stat-card > span:first-child {
-    font-size: 7px !important;
-    letter-spacing: 0.02em !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-  }
-
-  .as-debt-stats-strip > .as-debt-stat-card .as-debt-stat-val {
-    font-size: 10.5px !important;
-    line-height: 1.15 !important;
-    margin-top: 1px !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-  }
-
-  .as-debt-side-actions {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 4px !important;
-    width: 100% !important;
-  }
-
-  .as-debt-side-actions button {
-    width: 100% !important;
-    white-space: nowrap !important;
+  .as-debt-bill-qr {
+    flex: 1 1 auto !important;
+    flex-direction: column-reverse !important;
+    align-items: center !important;
     justify-content: center !important;
+    text-align: center !important;
+    padding: 6px !important;
+    gap: 4px !important;
+    border-radius: 12px !important;
+  }
+  .as-debt-bill-qr > div {
+    width: 100% !important;
+    font-size: 8.5px !important;
+    line-height: 1.2 !important;
+  }
+  .as-debt-bill-qr .vietqr-img-el {
+    width: 108px !important;
+    height: 108px !important;
+    padding: 2px !important;
+  }
+  .as-debt-bill-actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+  .as-debt-bill-actions button {
+    padding: 6px 4px !important;
+    font-size: 9px !important;
+    border-radius: 10px !important;
+    width: 100% !important;
+    white-space: nowrap !important;
   }
 }
