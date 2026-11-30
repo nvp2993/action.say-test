@@ -34,10 +34,8 @@ export function renderMatrixTabHtml() {
     <div class="flex-1 flex flex-col min-h-0 bg-white">
       <div class="bg-[#76a593] text-slate-950 px-2.5 py-1 flex items-center justify-between border-b border-slate-400 shrink-0">
         <span class="text-[11px] font-black uppercase">BẢNG CÔNG TÁC THÁNG ${state.selectedMonth}/${state.selectedYear}</span>
-        <div class="flex items-center gap-1.5">
-          <button onclick="appActions.openAddModal('${state.selectedYear}-${String(state.selectedMonth).padStart(2,'0')}-01')" class="bg-slate-900 text-amber-300 px-2 py-0.5 rounded text-[10px] font-extrabold">+ Nổ show</button>
-          <button onclick="appActions.toggleCompactMatrix()" class="bg-white/90 text-slate-900 px-2 py-0.5 rounded text-[10px] font-extrabold">${compact ? 'Rộng cột' : 'Thu gọn cột'}</button>
-        </div>
+        <button onclick="appActions.toggleCompactMatrix()" class="bg-white/90 text-slate-900 px-2 py-0.5 rounded text-[10px] font-extrabold">${compact ? 'Rộng cột' : 'Thu gọn cột'}</button>
+      </div>
       </div>
       <div class="flex-1 min-h-0 overflow-auto custom-scroll relative">
         <table class="w-full border-collapse select-none table-fixed">
