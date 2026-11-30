@@ -4,114 +4,105 @@ import { state, triggerRender } from '../state/store.js';
 import { getShowDays } from '../utils/helpers.js';
 
 let finUnsubs = [];
+let sharedShowUnsubs = new Map();
 let ctpTimer = null;
 let ownerTimer = null;
-let _lastFinanceMemberId = '';
-let _lastPeerSignature = '';
+
+function getTodayIsoLocal() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function detachSharedShowExpenseListeners() {
+  sharedShowUnsubs.forEach((unsub) => {
+    try { unsub(); } catch {}
+  });
+  sharedShowUnsubs.clear();
+}
+
+export function syncSharedExpenseListenersForActiveShows() {
+  const todayIso = getTodayIsoLocal();
+  const activeIds = new Set(
+    (state.shows || [])
+      .filter(sh => sh && !sh.isCancelled && !sh.isHold && sh.startDate && sh.startDate <= todayIso && (sh.endDate || sh.startDate) >= todayIso)
+      .map(sh => sh.id)
+      .filter(Boolean)
+  );
+
+  if (state.quickExpenseModal?.showId) {
+    activeIds.add(state.quickExpenseModal.showId);
+  }
+
+  sharedShowUnsubs.forEach((unsub, showId) => {
+    if (!activeIds.has(showId)) {
+      try { unsub(); } catch {}
+      sharedShowUnsubs.delete(showId);
+    }
+  });
+
+  activeIds.forEach(showId => {
+    if (sharedShowUnsubs.has(showId)) return;
+    const sharedRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'show_expenses_shared', showId);
+    const unsub = onSnapshot(sharedRef, (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data() || {};
+
+      if (Array.isArray(d.ctpExtras)) {
+        const curItem = state.ctpItems[showId] || { tasks: {}, extras: [] };
+        state.ctpItems[showId] = {
+          ...curItem,
+          tasks: curItem.tasks || {},
+          extras: d.ctpExtras
+        };
+        try { localStorage.setItem('as_ctp_items_2026', JSON.stringify(state.ctpItems)); } catch {}
+      }
+
+      if (Array.isArray(d.ownerExpenses)) {
+        const rec = ensureOwnerFinRecord(showId);
+        rec.otherExpenses = d.ownerExpenses;
+        try { localStorage.setItem('as_owner_finance_2026', JSON.stringify(state.ownerFinanceMap)); } catch {}
+      }
+
+      if (state.activeTab === 'ctp' || state.activeTab === 'owner_stats' || state.quickExpenseModal) {
+        triggerRender();
+      }
+    });
+    sharedShowUnsubs.set(showId, unsub);
+  });
+}
 
 export function detachFinanceListeners() {
   finUnsubs.forEach(fn => { try { fn(); } catch {} });
   finUnsubs = [];
-  _lastFinanceMemberId = '';
-  _lastPeerSignature = '';
-}
-
-function mergeCtpItemsFromRemote(remoteItems, sourcePid = '') {
-  if (!remoteItems || typeof remoteItems !== 'object') return;
-  Object.entries(remoteItems).forEach(([showId, remoteEntry]) => {
-    if (!remoteEntry || typeof remoteEntry !== 'object') return;
-    const localEntry = state.ctpItems?.[showId] || { tasks: {}, extras: [] };
-    const mergedTasks = { ...(localEntry.tasks || {}), ...(remoteEntry.tasks || {}) };
-
-    const localExtras = Array.isArray(localEntry.extras) ? localEntry.extras : [];
-    const remoteExtras = Array.isArray(remoteEntry.extras) ? remoteEntry.extras : [];
-    const remoteIds = new Set(remoteExtras.map(x => x && x.id).filter(Boolean));
-    const byId = new Map();
-    const anon = [];
-
-    localExtras.forEach(ex => {
-      if (!ex) return;
-      if (ex.id) {
-        const belongsToSource = sourcePid && (ex.payerId === sourcePid || ex.createdById === sourcePid);
-        if (belongsToSource && !remoteIds.has(ex.id)) {
-          return;
-        }
-        byId.set(ex.id, ex);
-      } else if (!sourcePid) {
-        anon.push(ex);
-      }
-    });
-
-    remoteExtras.forEach(ex => {
-      if (!ex) return;
-      if (ex.id) {
-        const prev = byId.get(ex.id);
-        if (!prev || Number(ex.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
-          byId.set(ex.id, ex);
-        }
-      } else {
-        anon.push(ex);
-      }
-    });
-
-    state.ctpItems[showId] = {
-      ...localEntry,
-      ...remoteEntry,
-      tasks: mergedTasks,
-      extras: [...byId.values(), ...anon]
-    };
-  });
+  detachSharedShowExpenseListeners();
 }
 
 export function attachFinanceListeners(memberId) {
-  const uid = memberId || state.currentUserId;
-  if (!uid) return;
-
-  const peerIds = Array.from(new Set([
-    uid,
-    ...(state.members || []).map(m => m?.id).filter(Boolean)
-  ]));
-  const peerSig = `${uid}|${peerIds.slice().sort().join(',')}`;
-  if (uid === _lastFinanceMemberId && peerSig === _lastPeerSignature && finUnsubs.length > 0) {
-    return;
-  }
-
   detachFinanceListeners();
-  _lastFinanceMemberId = uid;
-  _lastPeerSignature = peerSig;
+  if (!memberId) return;
 
-  peerIds.forEach(pid => {
-    const ctpRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'user_ctp_data', pid);
-    finUnsubs.push(onSnapshot(ctpRef, (snap) => {
-      if (!snap.exists()) return;
+  const ctpRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'user_ctp_data', memberId);
+  finUnsubs.push(onSnapshot(ctpRef, (snap) => {
+    if (snap.exists()) {
       const d = snap.data();
-      if (d.items) {
-        if (pid === uid) {
-          state.ctpItems = { ...state.ctpItems, ...d.items };
-        } else {
-          mergeCtpItemsFromRemote(d.items, pid);
-        }
-        try { localStorage.setItem('as_ctp_items_2026', JSON.stringify(state.ctpItems)); } catch {}
-      }
-      if (pid === uid && Array.isArray(d.customShows)) {
-        state.ctpCustomShows = d.customShows;
-        try { localStorage.setItem('as_ctp_custom_shows_2026', JSON.stringify(state.ctpCustomShows)); } catch {}
-      }
-      if (state.activeTab === 'ctp' || state.activeTab === 'owner_stats' || state.quickExpenseModal) {
-        triggerRender();
-      }
-    }));
+      if (d.items) state.ctpItems = { ...state.ctpItems, ...d.items };
+      if (Array.isArray(d.customShows)) state.ctpCustomShows = d.customShows;
+      localStorage.setItem('as_ctp_items_2026', JSON.stringify(state.ctpItems));
+      localStorage.setItem('as_ctp_custom_shows_2026', JSON.stringify(state.ctpCustomShows));
+      if (state.activeTab === 'ctp' || state.activeTab === 'owner_stats' || state.quickExpenseModal) triggerRender();
+    }
+  }));
 
-    const ownerRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'owner_finance_v2', pid);
-    finUnsubs.push(onSnapshot(ownerRef, (snap) => {
-      if (!snap.exists() || !snap.data()?.map) return;
+  const ownerRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'owner_finance_v2', memberId);
+  finUnsubs.push(onSnapshot(ownerRef, (snap) => {
+    if (snap.exists() && snap.data()?.map) {
       state.ownerFinanceMap = { ...state.ownerFinanceMap, ...snap.data().map };
-      try { localStorage.setItem('as_owner_finance_2026', JSON.stringify(state.ownerFinanceMap)); } catch {}
-      if (state.activeTab === 'owner_stats' || state.quickExpenseModal) {
-        triggerRender();
-      }
-    }));
-  });
+      localStorage.setItem('as_owner_finance_2026', JSON.stringify(state.ownerFinanceMap));
+      if (state.activeTab === 'owner_stats' || state.quickExpenseModal) triggerRender();
+    }
+  }));
+
+  syncSharedExpenseListenersForActiveShows();
 }
 
 export function saveCtpState(immediate = false) {
@@ -372,6 +363,20 @@ export async function saveQuickShowExpensesBatch({ showId, entries = [], deleted
       ctpChanged = true;
     }
   });
+
+  if (ctpChanged || ownerChanged) {
+    const sharedRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'show_expenses_shared', showId);
+    await setDoc(
+      sharedRef,
+      {
+        showId,
+        ctpExtras: state.ctpItems[showId].extras,
+        ownerExpenses: ownerRec.otherExpenses,
+        updatedAt: Date.now()
+      },
+      { merge: true }
+    );
+  }
 
   if (ctpChanged) {
     await saveCtpState(true);
