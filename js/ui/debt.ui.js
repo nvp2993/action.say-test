@@ -338,11 +338,20 @@ export function renderDebtTabHtml() {
   const taskKeys = ['quay', 'dung', 'chup', 'lamhinh', 'flycam', 'gimbal'];
   const taskLabels = { quay: 'Quay', dung: 'Dựng', chup: 'Chụp', lamhinh: 'Hình', flycam: 'Flycam', gimbal: 'Gimbal' };
 
+  const segItemsHtml = [
+    { id: 'all', label: `ALL (${allInvolved.length})` },
+    { id: 'role_owner', label: `Chủ (${cOwner})` },
+    { id: 'role_crew', label: `CTP (${cCrew})` },
+    { id: 'unsettled', label: 'Chưa thu' },
+    { id: 'settled', label: 'Đã xong' }
+  ].map(f => `<button type="button" onclick="ownerActions.setFilterStatus('${f.id}')" class="as-ios-seg-item ${filterMode === f.id ? 'active' : ''}">${f.label}</button>`).join('');
+
   return `
     <div class="flex-1 flex flex-col min-h-0 bg-[#f1f5f9] text-xs">
       <div class="as-debt-header-shell bg-[#f8fafc] px-3 py-2.5 border-b border-slate-200/90 shrink-0 space-y-2">
         <div class="as-debt-top-row flex items-center justify-between gap-2">
           <span class="as-debt-title font-black text-xs text-slate-900 uppercase tracking-tight truncate">👑 CÔNG NỢ: ${escapeHtml(curMem.name)}</span>
+          <div class="as-ios-seg-bar as-debt-inline-seg hidden">${segItemsHtml}</div>
           <div class="as-debt-top-actions flex items-center gap-1.5 shrink-0">
             ${hasDirty ? `<button type="button" onclick="ownerActions.saveShowFinanceNow()" class="px-2.5 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black transition">💾 LƯU</button>` : ''}
             <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" class="as-debt-hide-btn w-7 h-7 rounded-full bg-slate-200/70 hover:bg-slate-200 text-xs flex items-center justify-center text-slate-700 transition">
@@ -352,15 +361,7 @@ export function renderDebtTabHtml() {
           </div>
         </div>
         <div class="as-debt-subbar space-y-2">
-          <div class="as-ios-seg-bar">
-            ${[
-              { id: 'all', label: `ALL (${allInvolved.length})` },
-              { id: 'role_owner', label: `Chủ (${cOwner})` },
-              { id: 'role_crew', label: `CTP (${cCrew})` },
-              { id: 'unsettled', label: 'Chưa thu' },
-              { id: 'settled', label: 'Đã xong' }
-            ].map(f => `<button type="button" onclick="ownerActions.setFilterStatus('${f.id}')" class="as-ios-seg-item ${filterMode === f.id ? 'active' : ''}">${f.label}</button>`).join('')}
-          </div>
+          <div class="as-ios-seg-bar as-debt-portrait-seg">${segItemsHtml}</div>
           <div class="as-debt-datebar-wrap">
             ${renderUnifiedDateBarHtml('owner')}
           </div>
@@ -508,7 +509,7 @@ export function renderDebtTabHtml() {
 
         <div id="owner-debt-scroll-list" onscroll="window.asHandleLandscapeScroll && window.asHandleLandscapeScroll(this)" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-4 pb-4">
           <div class="as-debt-content-inner max-w-6xl mx-auto space-y-3">
-            <div class="as-debt-sidebar-col contents">
+            <div class="as-debt-sidebar-col">
               <div onclick="appActions.toggleHideMoneyMode()" class="as-debt-stats-strip sticky top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#f1f5f9] -mx-3 sm:-mx-4 px-3 sm:px-4 pt-3 pb-2.5 border-b border-slate-200/80 cursor-pointer">
                 ${statCards.map(c => `
                   <div class="as-debt-stat-card px-3.5 py-2 rounded-2xl border shadow-2xs transition ${c.wrapCls}">
