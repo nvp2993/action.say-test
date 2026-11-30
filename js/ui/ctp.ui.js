@@ -618,14 +618,13 @@ export function renderCtpBillModalHtml() {
 if (typeof window !== 'undefined' && !window.__asLandscapeScrollBound) {
   window.__asLandscapeScrollBound = true;
   let lastScrollTop = 0;
-  let touchStartY = 0;
 
   function isLandscapePhone() {
     return window.innerWidth > window.innerHeight && window.innerHeight <= 560 && window.innerWidth <= 960;
   }
 
   function toggleBottomNav(hide) {
-    const nav = document.querySelector('nav.fixed.bottom-0') || document.querySelector('nav');
+    const nav = document.querySelector('nav');
     if (!nav) return;
     if (!isLandscapePhone()) {
       nav.classList.remove('as-nav-hidden-landscape');
@@ -643,11 +642,11 @@ if (typeof window !== 'undefined' && !window.__asLandscapeScrollBound) {
 
     const st = el ? el.scrollTop : (window.scrollY || 0);
     const delta = st - lastScrollTop;
-    if (st <= 6) {
+    if (st <= 8) {
       toggleBottomNav(false);
-    } else if (delta > 4) {
+    } else if (delta > 12) {
       toggleBottomNav(true);
-    } else if (delta < -4) {
+    } else if (delta < -12) {
       toggleBottomNav(false);
     }
     lastScrollTop = st;
@@ -655,26 +654,10 @@ if (typeof window !== 'undefined' && !window.__asLandscapeScrollBound) {
 
   document.addEventListener('scroll', (e) => {
     const target = e.target;
-    if (target && typeof target.scrollTop === 'number') {
+    if (target && typeof target.scrollTop === 'number' && !target.closest?.('.fixed.inset-0')) {
       window.asHandleLandscapeScroll(target);
     }
   }, { capture: true, passive: true });
-
-  window.addEventListener('touchstart', (e) => {
-    if (e.touches && e.touches[0]) {
-      touchStartY = e.touches[0].clientY;
-    }
-  }, { passive: true });
-
-  window.addEventListener('touchmove', (e) => {
-    if (!isLandscapePhone() || !e.touches || !e.touches[0]) return;
-    const dy = touchStartY - e.touches[0].clientY;
-    if (dy > 14) {
-      toggleBottomNav(true);
-    } else if (dy < -14) {
-      toggleBottomNav(false);
-    }
-  }, { passive: true });
 
   window.addEventListener('resize', () => {
     if (!isLandscapePhone()) toggleBottomNav(false);
