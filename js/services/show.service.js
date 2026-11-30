@@ -64,6 +64,11 @@ export function attachShowListeners() {
         });
       }
     }
+    try {
+      syncSharedExpenseListenersForActiveShows();
+    } catch (e) {
+      console.warn('SHOW_SNAPSHOT_SHARED_EXP_WARN:', e);
+    }
     triggerRender();
   }, () => { state.cloudSynced = false; triggerRender(); }));
 
