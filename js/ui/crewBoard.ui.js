@@ -73,32 +73,32 @@ export function renderCrewBoardTabHtml() {
     const prof = state.memberProfiles?.[m.id] || {};
     const avatarSrc = prof.avatarUrl || prof.avatar || savedAvatars[m.id] || '';
     if (avatarSrc) {
-      return `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(m.name)}" class="w-10 h-10 rounded-2xl object-cover border border-slate-200/90 shrink-0" />`;
+      return `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(m.name)}" class="as-cb-ava w-10 h-10 rounded-2xl object-cover border border-slate-200/90 shrink-0" />`;
     }
     return `
-      <span style="background-color:${m.bg || '#334155'};color:${m.text || '#ffffff'}" class="w-10 h-10 rounded-2xl text-xs font-black uppercase flex items-center justify-center shrink-0">
+      <span style="background-color:${m.bg || '#334155'};color:${m.text || '#ffffff'}" class="as-cb-ava w-10 h-10 rounded-2xl text-xs font-black uppercase flex items-center justify-center shrink-0">
         ${escapeHtml((m.shortLabel || m.name || 'AS').slice(0, 2))}
       </span>
     `;
   };
 
   const statCards = [
-    { label: 'TỔNG NHÂN SỰ', val: `${totalCount} người`, wrapCls: 'bg-slate-900 border-slate-900 text-white', labelCls: 'text-slate-300', valCls: 'text-amber-300' },
-    { label: 'SẴN SÀNG ĐI SHOW', val: `${freeList.length} rảnh`, wrapCls: 'bg-white border-slate-200/90 text-slate-900', labelCls: 'text-slate-400', valCls: 'text-emerald-700' },
-    { label: 'ĐANG CÓ LỊCH', val: `${busyList.length} bận`, wrapCls: 'bg-white border-slate-200/90 text-slate-900', labelCls: 'text-slate-400', valCls: 'text-amber-700' },
-    { label: 'TỶ LỆ RẢNH', val: `${freePct}%`, wrapCls: 'bg-white border-slate-200/90 text-slate-900', labelCls: 'text-slate-400', valCls: 'text-indigo-700' }
+    { label: 'TỔNG NHÂN SỰ', val: `${totalCount} người`, wrapCls: 'bg-slate-900 border-slate-900 text-white', labelCls: 'text-slate-300', valCls: 'text-amber-300', accentCls: 'border-l-2 border-l-amber-400' },
+    { label: 'SẴN SÀNG ĐI SHOW', val: `${freeList.length} rảnh`, wrapCls: 'bg-white border-slate-200/90 text-slate-900', labelCls: 'text-slate-400', valCls: 'text-emerald-700', accentCls: 'border-l-2 border-l-emerald-500' },
+    { label: 'ĐANG CÓ LỊCH', val: `${busyList.length} bận`, wrapCls: 'bg-white border-slate-200/90 text-slate-900', labelCls: 'text-slate-400', valCls: 'text-amber-700', accentCls: 'border-l-2 border-l-amber-500' },
+    { label: 'TỶ LỆ RẢNH', val: `${freePct}%`, wrapCls: 'bg-white border-slate-200/90 text-slate-900', labelCls: 'text-slate-400', valCls: 'text-indigo-700', accentCls: 'border-l-2 border-l-indigo-500' }
   ];
 
   return `
     <div class="flex-1 flex flex-col min-h-0 bg-[#f1f5f9] text-xs">
       <!-- Top Bar gọn -->
-      <div class="bg-[#f8fafc] px-3 py-2 border-b border-slate-200/90 shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="as-cb-topbar bg-[#f8fafc] px-3 py-2 border-b border-slate-200/90 shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div class="leading-none shrink-0">
-          <div class="text-[8.5px] font-extrabold tracking-wider text-slate-400 uppercase">ACTION × SAY • CREW BOARD</div>
-          <h2 class="font-black text-xs text-slate-900 uppercase tracking-tight mt-0.5">NHÂN SỰ RẢNH / BẬN</h2>
+          <div class="as-cb-brand text-[8.5px] font-extrabold tracking-wider text-slate-400 uppercase">ACTION × SAY • CREW BOARD</div>
+          <h2 class="as-cb-heading font-black text-xs text-slate-900 uppercase tracking-tight mt-0.5">NHÂN SỰ RẢNH / BẬN</h2>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200/90 px-2.5 py-1 flex items-center justify-between gap-2 w-full sm:w-auto">
+        <div class="as-cb-datebox bg-white rounded-xl border border-slate-200/90 px-2.5 py-1 flex items-center justify-between gap-2 w-full sm:w-auto">
           <div class="min-w-0 flex items-center gap-1.5">
             <span class="text-[9px] font-black text-slate-400 uppercase shrink-0">Từ</span>
             <span class="font-mono font-black text-[11px] text-slate-900 tabular-nums truncate">${escapeHtml(startDmy)}</span>
@@ -207,92 +207,94 @@ export function renderCrewBoardTabHtml() {
         </aside>
 
         <!-- Main Content -->
-        <div id="crew-board-scroll-list" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-4 pb-3">
-          <div class="max-w-6xl mx-auto space-y-2.5">
+        <div id="crew-board-scroll-list" onscroll="window.asHandleLandscapeScroll && window.asHandleLandscapeScroll(this)" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-4 pb-3">
+          <div class="as-cb-content-inner max-w-6xl mx-auto space-y-2.5">
             <!-- Sticky 4 Stat Cards -->
-            <div class="sticky top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#f1f5f9] -mx-3 sm:-mx-4 px-3 sm:px-4 pt-2 pb-2 border-b border-slate-200/80">
+            <div class="as-cb-stats-col sticky top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#f1f5f9] -mx-3 sm:-mx-4 px-3 sm:px-4 pt-2 pb-2 border-b border-slate-200/80">
               ${statCards.map(c => `
-                <div class="px-3 py-1.5 rounded-2xl border shadow-2xs transition ${c.wrapCls}">
+                <div class="as-cb-stat-card px-3 py-1.5 rounded-2xl border shadow-2xs transition ${c.wrapCls} ${c.accentCls}">
                   <span class="text-[9px] font-extrabold uppercase tracking-wider block truncate ${c.labelCls}">${c.label}</span>
-                  <span class="font-black font-mono tabular-nums text-xs sm:text-sm mt-0.5 block ${c.valCls}">${c.val}</span>
+                  <span class="as-cb-stat-val font-black font-mono tabular-nums text-xs sm:text-sm mt-0.5 block ${c.valCls}">${c.val}</span>
                 </div>
               `).join('')}
             </div>
 
-            <!-- Section 1: Ekip sẵn sàng -->
-            <section class="bg-white rounded-3xl border border-slate-200/90 p-3 space-y-2 shadow-2xs">
-              <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-                  <h3 class="font-black text-xs text-slate-900 uppercase tracking-tight">Ekip sẵn sàng (${freeList.length}/${totalCount})</h3>
+            <div class="as-cb-split-board min-w-0 space-y-2.5">
+              <!-- Section 1: Ekip sẵn sàng -->
+              <section class="as-cb-sec-free bg-white rounded-3xl border border-slate-200/90 p-3 space-y-2 shadow-2xs">
+                <div class="as-cb-sec-head flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span>
+                    <h3 class="font-black text-xs text-slate-900 uppercase tracking-tight truncate">Ekip sẵn sàng (${freeList.length}/${totalCount})</h3>
+                  </div>
+                  <span class="as-cb-sec-hint text-[10px] font-bold text-slate-400 shrink-0">Chạm thẻ để nổ show</span>
                 </div>
-                <span class="text-[10px] font-bold text-slate-400">Chạm thẻ để nổ show</span>
-              </div>
 
-              ${freeList.length === 0 ? `
-                <div class="py-5 text-center text-[11px] text-slate-400 bg-[#f8fafc] rounded-2xl border border-dashed border-slate-200">
-                  Không có nhân sự rảnh trong khoảng ngày này.
-                </div>
-              ` : `
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
-                  ${freeList.map(m => `
-                    <button
-                      type="button"
-                      onclick="appActions.openAddModal('${escapeHtml(state.checkStart)}', '${escapeHtml(m.id)}')"
-                      class="p-2.5 rounded-2xl bg-[#f8fafc] hover:bg-emerald-50/70 border border-slate-200/90 hover:border-emerald-300 flex items-center justify-between gap-2.5 text-left transition active:scale-[0.99]"
-                    >
-                      <div class="flex items-center gap-2.5 min-w-0">
-                        ${renderAvatarBox(m)}
-                        <div class="min-w-0">
-                          <div class="font-black text-xs text-slate-900 uppercase truncate">${escapeHtml(m.name)}</div>
-                          <div class="text-[10px] font-extrabold text-emerald-700 mt-0.5">● Sẵn sàng</div>
-                        </div>
-                      </div>
-                      <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200/90 text-[10px] font-extrabold text-slate-700 shrink-0">+ Show</span>
-                    </button>
-                  `).join('')}
-                </div>
-              `}
-            </section>
-
-            <!-- Section 2: Ekip đang có lịch -->
-            <section class="bg-white rounded-3xl border border-slate-200/90 p-3 space-y-2 shadow-2xs">
-              <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
-                  <h3 class="font-black text-xs text-slate-900 uppercase tracking-tight">Ekip đang có lịch (${busyList.length}/${totalCount})</h3>
-                </div>
-                <span class="text-[10px] font-bold text-slate-400">Lịch trùng ngày</span>
-              </div>
-
-              ${busyList.length === 0 ? `
-                <div class="py-5 text-center text-[11px] text-emerald-700 font-semibold bg-[#f8fafc] rounded-2xl border border-dashed border-slate-200">
-                  ✓ Tất cả nhân sự đều đang rảnh.
-                </div>
-              ` : `
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
-                  ${busyList.map(m => {
-                    const showLabels = busyMap[m.id] || [];
-                    const firstShow = showLabels[0] || 'Có lịch';
-                    const extraCount = showLabels.length > 1 ? ` (+${showLabels.length - 1})` : '';
-                    return `
-                      <div class="p-2.5 rounded-2xl bg-[#f8fafc] border border-slate-200/90 flex items-center justify-between gap-2.5">
+                ${freeList.length === 0 ? `
+                  <div class="py-5 text-center text-[11px] text-slate-400 bg-[#f8fafc] rounded-2xl border border-dashed border-slate-200">
+                    Không có nhân sự rảnh trong khoảng ngày này.
+                  </div>
+                ` : `
+                  <div class="as-cb-member-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+                    ${freeList.map(m => `
+                      <button
+                        type="button"
+                        onclick="appActions.openAddModal('${escapeHtml(state.checkStart)}', '${escapeHtml(m.id)}')"
+                        class="as-cb-member-card as-cb-card-free p-2.5 rounded-2xl bg-[#f8fafc] hover:bg-emerald-50/70 border border-slate-200/90 hover:border-emerald-300 flex items-center justify-between gap-2.5 text-left transition active:scale-[0.99]"
+                      >
                         <div class="flex items-center gap-2.5 min-w-0">
                           ${renderAvatarBox(m)}
                           <div class="min-w-0">
-                            <div class="font-black text-xs text-slate-900 uppercase truncate">${escapeHtml(m.name)}</div>
-                            <div class="text-[10.5px] font-semibold text-slate-600 truncate mt-0.5" title="${escapeHtml(showLabels.join(', '))}">
-                              📍 ${escapeHtml(firstShow + extraCount)}
-                            </div>
+                            <div class="as-cb-mem-name font-black text-xs text-slate-900 uppercase truncate">${escapeHtml(m.name)}</div>
+                            <div class="as-cb-free-sub text-[10px] font-extrabold text-emerald-700 mt-0.5">● Sẵn sàng</div>
                           </div>
                         </div>
-                        <span class="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-300/90 text-amber-800 text-[10px] font-extrabold shrink-0">Đi show</span>
-                      </div>
-                    `;
-                  }).join('')}
+                        <span class="as-cb-badge px-2 py-0.5 rounded-lg bg-white border border-slate-200/90 text-[10px] font-extrabold text-slate-700 shrink-0">+ Show</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                `}
+              </section>
+
+              <!-- Section 2: Ekip đang có lịch -->
+              <section class="as-cb-sec-busy bg-white rounded-3xl border border-slate-200/90 p-3 space-y-2 shadow-2xs">
+                <div class="as-cb-sec-head flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 inline-block shrink-0"></span>
+                    <h3 class="font-black text-xs text-slate-900 uppercase tracking-tight truncate">Ekip đang có lịch (${busyList.length}/${totalCount})</h3>
+                  </div>
+                  <span class="as-cb-sec-hint text-[10px] font-bold text-slate-400 shrink-0">Lịch trùng ngày</span>
                 </div>
-              `}
-            </section>
+
+                ${busyList.length === 0 ? `
+                  <div class="py-5 text-center text-[11px] text-emerald-700 font-semibold bg-[#f8fafc] rounded-2xl border border-dashed border-slate-200">
+                    ✓ Tất cả nhân sự đều đang rảnh.
+                  </div>
+                ` : `
+                  <div class="as-cb-member-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+                    ${busyList.map(m => {
+                      const showLabels = busyMap[m.id] || [];
+                      const firstShow = showLabels[0] || 'Có lịch';
+                      const extraCount = showLabels.length > 1 ? ` (+${showLabels.length - 1})` : '';
+                      return `
+                        <div class="as-cb-member-card as-cb-card-busy p-2.5 rounded-2xl bg-[#f8fafc] border border-slate-200/90 flex items-center justify-between gap-2.5">
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            ${renderAvatarBox(m)}
+                            <div class="min-w-0">
+                              <div class="as-cb-mem-name font-black text-xs text-slate-900 uppercase truncate">${escapeHtml(m.name)}</div>
+                              <div class="as-cb-busy-loc text-[10.5px] font-semibold text-slate-600 truncate mt-0.5" title="${escapeHtml(showLabels.join(', '))}">
+                                📍 ${escapeHtml(firstShow + extraCount)}
+                              </div>
+                            </div>
+                          </div>
+                          <span class="as-cb-badge px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-300/90 text-amber-800 text-[10px] font-extrabold shrink-0">Đi show</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </section>
+            </div>
           </div>
         </div>
       </div>
