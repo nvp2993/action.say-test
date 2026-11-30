@@ -959,6 +959,39 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     width: 100% !important;
     white-space: nowrap !important;
   }
+  /* Fix nút đóng ✕ bị bè ngang & thu gọn phần đầu/QR để bảng + dòng tổng gọn đẹp */
+  #client-debt-bill-capture-area button[onclick*="closeClientDebtBill"],
+  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) button[onclick*="closeClientDebtBill"] {
+    width: 24px !important;
+    min-width: 24px !important;
+    max-width: 24px !important;
+    height: 24px !important;
+    flex: 0 0 24px !important;
+    padding: 0 !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 11px !important;
+  }
+
+  #client-debt-bill-capture-area p,
+  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) p {
+    font-size: 9px !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+  }
+
+  #client-debt-bill-capture-area div:has(> img),
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) div:has(> img) {
+    padding: 4px 8px !important;
+    gap: 6px !important;
+  }
+  #client-debt-bill-capture-area img,
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) img {
+    width: 48px !important;
+    height: 48px !important;
+  }
 
   /* ---- K. BOTTOM NAV & MODAL CHUNG ---- */
   nav.fixed.bottom-0,
