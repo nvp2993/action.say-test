@@ -36,7 +36,6 @@ export function renderMatrixTabHtml() {
         <span class="text-[11px] font-black uppercase">BẢNG CÔNG TÁC THÁNG ${state.selectedMonth}/${state.selectedYear}</span>
         <button onclick="appActions.toggleCompactMatrix()" class="bg-white/90 text-slate-900 px-2 py-0.5 rounded text-[10px] font-extrabold">${compact ? 'Rộng cột' : 'Thu gọn cột'}</button>
       </div>
-      </div>
       <div class="flex-1 min-h-0 overflow-auto custom-scroll relative">
         <table class="w-full border-collapse select-none table-fixed">
           <thead class="sticky top-0 z-20">
