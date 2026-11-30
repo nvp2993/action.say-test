@@ -98,6 +98,7 @@ export function renderCtpTabHtml() {
   const uid = state.currentUserId;
   const curMem = getMember(uid);
   const filteredShows = getCombinedCtpShows();
+  const hasDirty = Boolean(state.hasDirtyFinanceChanges);
 
   let grandTotal = 0;
   let totalExtraCost = 0;
@@ -242,9 +243,11 @@ export function renderCtpTabHtml() {
           </div>
 
           <div class="space-y-2 pt-0.5">
-            <button type="button" onclick="ctpActions.saveNow()" class="w-full py-3 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs transition">
-              💾 LƯU CTP LÊN CLOUD
-            </button>
+            ${hasDirty ? `
+              <button type="button" onclick="ctpActions.saveNow()" class="w-full py-3 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-black text-xs transition">
+                💾 LƯU CTP LÊN CLOUD
+              </button>
+            ` : ''}
             <button type="button" onclick="ctpActions.generateBill()" class="w-full py-3.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase shadow-xs transition">
               🔥 LỤM (TỔNG HỢP BILL)
             </button>
@@ -338,35 +341,35 @@ export function renderCtpTabHtml() {
                               <span class="font-mono font-bold tabular-nums text-[10.5px] text-slate-500">${getShowTaskSum(item).toLocaleString('vi-VN')}đ</span>
                             </div>
                             <div class="grid grid-cols-3 gap-1">
-  ${taskList.map(t => {
-    const checked = item.tasks?.[t.key] !== undefined && item.tasks?.[t.key] !== null;
-    const val = checked ? item.tasks[t.key] : t.def;
-    return `
-      <div class="h-6 rounded-md border px-1.5 flex items-center justify-between gap-1 transition min-w-0 ${
-        checked
-          ? 'bg-slate-100 border-slate-300/90 text-slate-900'
-          : 'bg-slate-50/70 hover:bg-slate-100/80 border-slate-200/75 text-slate-600'
-      }">
-        <button
-          type="button"
-          onclick="ctpActions.toggleTask('${sh.id}', '${t.key}')"
-          class="text-left text-[10px] truncate ${checked ? 'text-slate-900 font-bold shrink-0' : 'text-slate-600 font-medium w-full'}"
-        >${t.label}</button>
-        ${checked ? `
-          <input
-            type="text"
-            inputmode="decimal"
-            value="${formatCompactMoneyPlain(val)}"
-            onfocus="this.value='${Number(val || 0) || ''}';this.select();"
-            oninput="ctpActions.handleTaskPriceInput('${sh.id}', '${t.key}', this)"
-            onblur="const n=Number(state.ctpItems?.['${sh.id}']?.tasks?.['${t.key}']||0);this.value=formatCompactMoneyPlain(n);"
-            class="flex-1 min-w-0 bg-transparent text-right font-mono font-extrabold tabular-nums text-[10px] text-slate-900 focus:outline-none"
-          />
-        ` : ''}
-      </div>
-    `;
-  }).join('')}
-</div>
+                              ${taskList.map(t => {
+                                const checked = item.tasks?.[t.key] !== undefined && item.tasks?.[t.key] !== null;
+                                const val = checked ? item.tasks[t.key] : t.def;
+                                return `
+                                  <div class="h-6 rounded-md border px-1.5 flex items-center justify-between gap-1 transition min-w-0 ${
+                                    checked
+                                      ? 'bg-slate-100 border-slate-300/90 text-slate-900'
+                                      : 'bg-slate-50/70 hover:bg-slate-100/80 border-slate-200/75 text-slate-600'
+                                  }">
+                                    <button
+                                      type="button"
+                                      onclick="ctpActions.toggleTask('${sh.id}', '${t.key}')"
+                                      class="text-left text-[10px] truncate ${checked ? 'text-slate-900 font-bold shrink-0' : 'text-slate-600 font-medium w-full'}"
+                                    >${t.label}</button>
+                                    ${checked ? `
+                                      <input
+                                        type="text"
+                                        inputmode="decimal"
+                                        value="${formatCompactMoneyPlain(val)}"
+                                        onfocus="this.value='${Number(val || 0) || ''}';this.select();"
+                                        oninput="ctpActions.handleTaskPriceInput('${sh.id}', '${t.key}', this)"
+                                        onblur="const n=Number(state.ctpItems?.['${sh.id}']?.tasks?.['${t.key}']||0);this.value=formatCompactMoneyPlain(n);"
+                                        class="flex-1 min-w-0 bg-transparent text-right font-mono font-extrabold tabular-nums text-[10px] text-slate-900 focus:outline-none"
+                                      />
+                                    ` : ''}
+                                  </div>
+                                `;
+                              }).join('')}
+                            </div>
                           </div>
                         ` : ''}
                       </div>
@@ -390,47 +393,47 @@ export function renderCtpTabHtml() {
                               <div class="h-full flex items-center text-[11px] text-slate-400">• Không có phát sinh</div>
                             ` : `
                               <ul class="divide-y divide-slate-100">
-                               ${myExtras.map((ex, exIdx) => {
-                                const rowKey = `${sh.id}_${ex.id || exIdx}`;
-                                const isEditingRow = state.ctpEditingExtraKey === rowKey;
-                                if (isEditingRow) {
-                                return `
-                                  <li class="py-1 flex items-center gap-1.5">
-                                    <div class="flex-1 min-w-0 flex items-center gap-1 p-1 rounded-xl bg-[#f8fafc] border border-slate-200/90">
-                                      <input
-                                        id="ctp-extra-name-${escapeHtml(rowKey)}"
-                                        type="text"
-                                        value="${escapeHtml(ex.name || '')}"
-                                        oninput="ctpActions.saveExtraField('${sh.id}', ${exIdx}, 'name', this, '${escapeHtml(ex.id || '')}')"
-                                        onkeydown="if(event.key==='Enter'){event.preventDefault();ctpActions.finishEditExtra();}"
-                                        placeholder="Khoản chi..."
-                                        class="flex-1 min-w-0 h-7 px-2 bg-white border border-slate-200/90 rounded-lg text-[11px] font-semibold text-slate-900 focus:outline-none focus:border-slate-900"
-                                      />
-                                      <input
-                                        type="text"
-                                        inputmode="decimal"
-                                        value="${ex.amount ? Number(ex.amount) : ''}"
-                                        oninput="ctpActions.saveExtraField('${sh.id}', ${exIdx}, 'amount', this, '${escapeHtml(ex.id || '')}')"
-                                        onkeydown="if(event.key==='Enter'){event.preventDefault();ctpActions.finishEditExtra();}"
-                                        placeholder="Số tiền"
-                                        class="w-20 sm:w-24 shrink-0 h-7 px-2 bg-white border border-slate-200/90 rounded-lg text-[11px] font-mono font-black tabular-nums text-emerald-700 text-right focus:outline-none focus:border-slate-900"
-                                      />
-                                    </div>
-                                    <button
-                                      type="button"
-                                      onclick="ctpActions.finishEditExtra()"
-                                      title="Xong"
-                                      class="px-1 text-emerald-600 hover:text-emerald-700 font-black text-sm shrink-0 transition"
-                                    >✓</button>
-                                    <button
-                                      type="button"
-                                      onclick="ctpActions.removeExtraItem('${sh.id}', ${exIdx}, '${escapeHtml(ex.id || '')}')"
-                                      title="Xóa khoản chi"
-                                      class="px-1 text-slate-400 hover:text-rose-600 font-bold text-xs shrink-0 transition"
-                                    >✕</button>
-                                  </li>
-                                `;
-                              }
+                                ${myExtras.map((ex, exIdx) => {
+                                  const rowKey = `${sh.id}_${ex.id || exIdx}`;
+                                  const isEditingRow = state.ctpEditingExtraKey === rowKey;
+                                  if (isEditingRow) {
+                                    return `
+                                      <li class="py-1 flex items-center gap-1.5">
+                                        <div class="flex-1 min-w-0 flex items-center gap-1 p-1 rounded-xl bg-[#f8fafc] border border-slate-200/90">
+                                          <input
+                                            id="ctp-extra-name-${escapeHtml(rowKey)}"
+                                            type="text"
+                                            value="${escapeHtml(ex.name || '')}"
+                                            oninput="ctpActions.saveExtraField('${sh.id}', ${exIdx}, 'name', this, '${escapeHtml(ex.id || '')}')"
+                                            onkeydown="if(event.key==='Enter'){event.preventDefault();ctpActions.finishEditExtra();}"
+                                            placeholder="Khoản chi..."
+                                            class="flex-1 min-w-0 h-7 px-2 bg-white border border-slate-200/90 rounded-lg text-[11px] font-semibold text-slate-900 focus:outline-none focus:border-slate-900"
+                                          />
+                                          <input
+                                            type="text"
+                                            inputmode="decimal"
+                                            value="${ex.amount ? Number(ex.amount) : ''}"
+                                            oninput="ctpActions.saveExtraField('${sh.id}', ${exIdx}, 'amount', this, '${escapeHtml(ex.id || '')}')"
+                                            onkeydown="if(event.key==='Enter'){event.preventDefault();ctpActions.finishEditExtra();}"
+                                            placeholder="Số tiền"
+                                            class="w-20 sm:w-24 shrink-0 h-7 px-2 bg-white border border-slate-200/90 rounded-lg text-[11px] font-mono font-black tabular-nums text-emerald-700 text-right focus:outline-none focus:border-slate-900"
+                                          />
+                                        </div>
+                                        <button
+                                          type="button"
+                                          onclick="ctpActions.finishEditExtra()"
+                                          title="Xong"
+                                          class="px-1 text-emerald-600 hover:text-emerald-700 font-black text-sm shrink-0 transition"
+                                        >✓</button>
+                                        <button
+                                          type="button"
+                                          onclick="ctpActions.removeExtraItem('${sh.id}', ${exIdx}, '${escapeHtml(ex.id || '')}')"
+                                          title="Xóa khoản chi"
+                                          class="px-1 text-slate-400 hover:text-rose-600 font-bold text-xs shrink-0 transition"
+                                        >✕</button>
+                                      </li>
+                                    `;
+                                  }
 
                                   return `
                                     <li class="flex items-center justify-between gap-1.5 py-1">
@@ -478,7 +481,7 @@ export function renderCtpTabHtml() {
       </div>
 
       <div class="lg:hidden p-3 bg-[#f8fafc] border-t border-slate-200/90 shrink-0 flex items-center gap-2">
-        <button type="button" onclick="ctpActions.saveNow()" class="px-4 py-3.5 rounded-2xl bg-slate-900 text-white font-black text-xs">💾 LƯU</button>
+        ${hasDirty ? `<button type="button" onclick="ctpActions.saveNow()" class="px-4 py-3.5 rounded-2xl bg-slate-900 text-amber-300 font-black text-xs">💾 LƯU</button>` : ''}
         <button type="button" onclick="ctpActions.generateBill()" class="flex-1 bg-emerald-600 text-white font-black py-3.5 rounded-2xl text-xs uppercase">🔥 LỤM (TỔNG HỢP BILL)</button>
       </div>
     </div>
