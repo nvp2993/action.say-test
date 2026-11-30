@@ -429,3 +429,132 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     padding: 10px 12px !important;
   }
 }
+
+/* ================= 10. TỐI ƯU SÂU TAB CTP & BOTTOM NAV KHI XOAY NGANG THẤP ================= */
+@media (orientation: landscape) and (max-height: 520px) {
+  /* Gom dòng tiêu đề CTP + nút icon ẩn/hiện tiền + ô TỔNG T11 cùng 1 hàng */
+  .as-ctp-top-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+  }
+  .as-ctp-top-bar .as-ctp-year-label {
+    display: none !important;
+  }
+  .as-ctp-top-bar .as-hide-money-btn {
+    padding: 4px 7px !important;
+    min-width: 28px !important;
+    height: 24px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .as-ctp-top-bar .as-hide-money-label {
+    display: none !important;
+  }
+  .as-ctp-top-bar .as-ctp-month-total-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 3px 8px !important;
+    border-radius: 999px !important;
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+
+  /* Đưa bộ lọc Sếp lên chung hàng với thanh chọn năm/tháng */
+  .as-ctp-date-and-boss-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .as-ctp-date-and-boss-row .as-date-bar-wrap {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  .as-ctp-boss-filter {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    flex-shrink: 0 !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    padding: 2px 6px !important;
+  }
+  .as-ctp-boss-filter label,
+  .as-ctp-boss-filter span {
+    display: none !important;
+  }
+  .as-ctp-boss-filter select {
+    padding: 2px 4px !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    border: none !important;
+    background: transparent !important;
+    max-width: 118px !important;
+  }
+
+  /* Làm lại 4 ô thống kê đẹp gọn hơn trên 1 hàng ngang */
+  .as-landscape-strip {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    overflow-x: auto !important;
+    gap: 6px !important;
+    padding: 2px 0 4px 0 !important;
+  }
+  .as-landscape-strip > div {
+    flex: 1 1 0 !important;
+    min-width: 122px !important;
+    padding: 6px 9px !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(15, 23, 42, 0.07) !important;
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05) !important;
+  }
+  .as-landscape-strip > div > span:first-child {
+    font-size: 8.5px !important;
+    letter-spacing: 0.04em !important;
+    opacity: 0.85 !important;
+  }
+  .as-landscape-strip span[id$="-display"] {
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    margin-top: 2px !important;
+  }
+
+  /* Bottom Nav: thu nhỏ chữ & icon, chiều cao thấp nhất có thể, tự ẩn khi cuộn */
+  nav.fixed.bottom-0 {
+    padding-top: 2px !important;
+    padding-bottom: max(2px, env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 34px !important;
+    max-height: 40px !important;
+    transition: transform 0.2s ease, opacity 0.18s ease !important;
+  }
+  nav.fixed.bottom-0.as-nav-hidden-landscape {
+    transform: translateY(110%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  nav.fixed.bottom-0 button {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    gap: 1px !important;
+  }
+  nav.fixed.bottom-0 button i,
+  nav.fixed.bottom-0 button svg {
+    width: 13px !important;
+    height: 13px !important;
+    font-size: 12px !important;
+  }
+  nav.fixed.bottom-0 button span {
+    font-size: 8.5px !important;
+    line-height: 1 !important;
+  }
+}
