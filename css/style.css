@@ -1184,4 +1184,12 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     line-height: 1.15 !important;
   }
 }
+@media (max-width: 960px) {
+  nav.as-nav-hidden,
+  nav.as-nav-hidden-landscape {
+    transform: translate3d(0, 115%, 0) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
 }
