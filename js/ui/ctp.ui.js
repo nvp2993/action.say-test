@@ -299,217 +299,219 @@ export function renderCtpTabHtml() {
               </div>
             </div>
 
-            ${filteredShows.length === 0 ? `
-              <div class="text-center py-12 bg-white rounded-3xl border border-slate-200 mx-auto max-w-sm space-y-3 p-4">
-                <div class="text-3xl">📭</div>
-                <div class="text-slate-800 font-bold text-xs">Chưa có show nào trong tháng T${state.ctpMonth}</div>
-                <button type="button" onclick="ctpActions.openAddCustomShowModal()" class="px-4 py-2.5 bg-indigo-600 text-white rounded-full text-xs font-extrabold">Tự note thêm show ngoài</button>
-              </div>
-            ` : `
-              <div class="as-ctp-cards-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3 items-stretch">
-                ${filteredShows.map((sh) => {
-                  const item = state.ctpItems[sh.id] || { tasks: {}, extras: [] };
-                  const myExtras = sh.ownerId === uid ? [] : getMemberExtrasForShow(sh.id, uid);
-                  const days = Math.max(1, Number(getShowDays(sh) || 1));
-                  const dateLabel = formatShowDateRange(sh, days);
-                  const owner = getMember(sh.ownerId);
-                  const rawTotal = getShowRawTotal(sh, item, myExtras);
-                  const isCounted = shouldCountShowMoney(sh);
-                  const subTotal = isCounted ? rawTotal : 0;
-                  const partnerText = getVisiblePartnerText(sh);
-                  const displayLocation = sh.isHold ? cleanHoldTitle(sh.location) : sh.location;
-                  const isCustomShow = Boolean(sh.isCustomCtp) || (state.ctpCustomShows || []).some(cs => cs && cs.id === sh.id);
-                  const myExtrasSum = myExtras.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
+            <div class="as-ctp-main-col min-w-0 space-y-2 sm:space-y-3">
+              ${filteredShows.length === 0 ? `
+                <div class="text-center py-12 bg-white rounded-3xl border border-slate-200 mx-auto max-w-sm space-y-3 p-4">
+                  <div class="text-3xl">📭</div>
+                  <div class="text-slate-800 font-bold text-xs">Chưa có show nào trong tháng T${state.ctpMonth}</div>
+                  <button type="button" onclick="ctpActions.openAddCustomShowModal()" class="px-4 py-2.5 bg-indigo-600 text-white rounded-full text-xs font-extrabold">Tự note thêm show ngoài</button>
+                </div>
+              ` : `
+                <div class="as-ctp-cards-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3 items-stretch">
+                  ${filteredShows.map((sh) => {
+                    const item = state.ctpItems[sh.id] || { tasks: {}, extras: [] };
+                    const myExtras = sh.ownerId === uid ? [] : getMemberExtrasForShow(sh.id, uid);
+                    const days = Math.max(1, Number(getShowDays(sh) || 1));
+                    const dateLabel = formatShowDateRange(sh, days);
+                    const owner = getMember(sh.ownerId);
+                    const rawTotal = getShowRawTotal(sh, item, myExtras);
+                    const isCounted = shouldCountShowMoney(sh);
+                    const subTotal = isCounted ? rawTotal : 0;
+                    const partnerText = getVisiblePartnerText(sh);
+                    const displayLocation = sh.isHold ? cleanHoldTitle(sh.location) : sh.location;
+                    const isCustomShow = Boolean(sh.isCustomCtp) || (state.ctpCustomShows || []).some(cs => cs && cs.id === sh.id);
+                    const myExtrasSum = myExtras.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
 
-                  const taskList = ['quay', 'dung', 'chup', 'lamhinh', 'flycam', 'gimbal'].map(k => ({
-                    key: k,
-                    label: { quay: 'Quay', dung: 'Dựng', chup: 'Chụp', lamhinh: 'Hình', flycam: 'Flycam', gimbal: 'Gimbal' }[k],
-                    def: getDefaultRateForTask(k, sh)
-                  }));
-                  const hasEditingRow = myExtras.some((ex, exIdx) => state.ctpEditingExtraKey === `${sh.id}_${ex.id || exIdx}`);
+                    const taskList = ['quay', 'dung', 'chup', 'lamhinh', 'flycam', 'gimbal'].map(k => ({
+                      key: k,
+                      label: { quay: 'Quay', dung: 'Dựng', chup: 'Chụp', lamhinh: 'Hình', flycam: 'Flycam', gimbal: 'Gimbal' }[k],
+                      def: getDefaultRateForTask(k, sh)
+                    }));
+                    const hasEditingRow = myExtras.some((ex, exIdx) => state.ctpEditingExtraKey === `${sh.id}_${ex.id || exIdx}`);
 
-                  return `
-                    <article id="ctp-show-card-${escapeHtml(sh.id)}" ${sh.isHold ? 'style="background: repeating-linear-gradient(-45deg, #fffbeb, #fffbeb 10px, #fef3c7 10px, #fef3c7 20px); border: 1.5px dashed #f59e0b;"' : ''} class="${sh.isHold ? '' : 'bg-white border border-slate-200/90 hover:border-slate-300'} rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-2xs flex flex-col justify-between gap-2.5 sm:gap-3 min-w-0 transition-colors">
-                      <div class="space-y-2 sm:space-y-3">
-                        <div class="flex items-start justify-between gap-2 min-h-[48px] sm:min-h-[54px] -mx-1 -mt-1 sm:-mx-1.5 sm:-mt-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl ${sh.isHold ? 'bg-white/65 border-b border-amber-200/80' : 'bg-[#f8fafc] border-b border-slate-200/70'}">
-                          <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-1.5 text-[10.5px] text-slate-500">
-                              <span class="font-mono font-bold text-indigo-600 tabular-nums shrink-0">${dateLabel}</span>
-                              <span>•</span>
-                              <span class="font-semibold text-slate-600 tabular-nums shrink-0">${days}n</span>
-                              <span>•</span>
-                              <span class="truncate">Sếp: <b class="text-slate-800">${escapeHtml(owner.name)}</b></span>
+                    return `
+                      <article id="ctp-show-card-${escapeHtml(sh.id)}" ${sh.isHold ? 'style="background: repeating-linear-gradient(-45deg, #fffbeb, #fffbeb 10px, #fef3c7 10px, #fef3c7 20px); border: 1.5px dashed #f59e0b;"' : ''} class="${sh.isHold ? '' : 'bg-white border border-slate-200/90 hover:border-slate-300'} rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-2xs flex flex-col justify-between gap-2.5 sm:gap-3 min-w-0 transition-colors">
+                        <div class="space-y-2 sm:space-y-3">
+                          <div class="flex items-start justify-between gap-2 min-h-[48px] sm:min-h-[54px] -mx-1 -mt-1 sm:-mx-1.5 sm:-mt-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl ${sh.isHold ? 'bg-white/65 border-b border-amber-200/80' : 'bg-[#f8fafc] border-b border-slate-200/70'}">
+                            <div class="min-w-0 flex-1">
+                              <div class="flex items-center gap-1.5 text-[10.5px] text-slate-500">
+                                <span class="font-mono font-bold text-indigo-600 tabular-nums shrink-0">${dateLabel}</span>
+                                <span>•</span>
+                                <span class="font-semibold text-slate-600 tabular-nums shrink-0">${days}n</span>
+                                <span>•</span>
+                                <span class="truncate">Sếp: <b class="text-slate-800">${escapeHtml(owner.name)}</b></span>
+                              </div>
+                              <div class="flex items-center gap-1.5 mt-1 min-w-0">
+                                <h4 class="font-black text-slate-900 text-sm truncate" title="${escapeHtml(displayLocation)}${partnerText ? ` (${escapeHtml(partnerText)})` : ''}">
+                                  ${escapeHtml(displayLocation)}${partnerText ? ` <span class="text-slate-500 font-semibold text-xs">(${escapeHtml(partnerText)})</span>` : ''}
+                                </h4>
+                              ${isCustomShow ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200/80 text-[9px] font-black uppercase shrink-0">Show ngoài</span><button type="button" onclick="ctpActions.removeCustomShow('${escapeHtml(sh.id)}')" title="Xóa show ngoài lịch" class="w-5 h-5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-[10px] flex items-center justify-center shrink-0 transition">✕</button>` : ''}
+                              </div>
                             </div>
-                            <div class="flex items-center gap-1.5 mt-1 min-w-0">
-                              <h4 class="font-black text-slate-900 text-sm truncate" title="${escapeHtml(displayLocation)}${partnerText ? ` (${escapeHtml(partnerText)})` : ''}">
-                                ${escapeHtml(displayLocation)}${partnerText ? ` <span class="text-slate-500 font-semibold text-xs">(${escapeHtml(partnerText)})</span>` : ''}
-                              </h4>
-                            ${isCustomShow ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200/80 text-[9px] font-black uppercase shrink-0">Show ngoài</span><button type="button" onclick="ctpActions.removeCustomShow('${escapeHtml(sh.id)}')" title="Xóa show ngoài lịch" class="w-5 h-5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-[10px] flex items-center justify-center shrink-0 transition">✕</button>` : ''}
-                            </div>
-                          </div>
-                          <div class="text-right shrink-0">
-                            <span class="text-[9px] font-black uppercase tracking-wider text-slate-500 block">${sh.isHold && !sh.countHoldForBilling ? 'Tạm giữ' : 'TỔNG SHOW'}</span>
-                            <span id="ctp-show-total-${sh.id}" class="text-[15px] font-black font-mono tabular-nums tracking-tight ${isCounted ? 'text-slate-950' : 'text-slate-400'}">${subTotal.toLocaleString('vi-VN')}đ</span>
-                          </div>
-                        </div>
-
-                        ${sh.isHold ? `
-                          <div onclick="ctpActions.toggleHoldBilling('${sh.id}')" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border cursor-pointer transition select-none ${
-                            sh.countHoldForBilling
-                              ? 'bg-emerald-50/95 border-emerald-300 text-emerald-900'
-                              : 'bg-white/90 border-amber-300/80 text-amber-900 hover:bg-white'
-                          }">
-                            <span class="text-[10.5px] font-extrabold truncate">
-                              ${sh.countHoldForBilling ? '💰 Đang tính tiền lịch giữ' : '💵 Tính tiền lịch giữ (0đ)'}
-                            </span>
-                            <div class="w-8 h-4.5 rounded-full p-0.5 transition-colors shrink-0 ${sh.countHoldForBilling ? 'bg-emerald-500' : 'bg-slate-300'}">
-                              <div class="w-3.5 h-3.5 rounded-full bg-white shadow-sm transition-transform ${sh.countHoldForBilling ? 'translate-x-3.5' : 'translate-x-0'}"></div>
+                            <div class="text-right shrink-0">
+                              <span class="text-[9px] font-black uppercase tracking-wider text-slate-500 block">${sh.isHold && !sh.countHoldForBilling ? 'Tạm giữ' : 'TỔNG SHOW'}</span>
+                              <span id="ctp-show-total-${sh.id}" class="text-[15px] font-black font-mono tabular-nums tracking-tight ${isCounted ? 'text-slate-950' : 'text-slate-400'}">${subTotal.toLocaleString('vi-VN')}đ</span>
                             </div>
                           </div>
-                        ` : ''}
 
-                        ${isCounted ? `
-                          <div class="space-y-1.5">
-                            <div class="flex items-center justify-between">
-                              <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Nhiệm vụ</span>
-                              <span class="font-mono font-bold tabular-nums text-[10.5px] text-slate-500">${getShowTaskSum(item).toLocaleString('vi-VN')}đ</span>
+                          ${sh.isHold ? `
+                            <div onclick="ctpActions.toggleHoldBilling('${sh.id}')" class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border cursor-pointer transition select-none ${
+                              sh.countHoldForBilling
+                                ? 'bg-emerald-50/95 border-emerald-300 text-emerald-900'
+                                : 'bg-white/90 border-amber-300/80 text-amber-900 hover:bg-white'
+                            }">
+                              <span class="text-[10.5px] font-extrabold truncate">
+                                ${sh.countHoldForBilling ? '💰 Đang tính tiền lịch giữ' : '💵 Tính tiền lịch giữ (0đ)'}
+                              </span>
+                              <div class="w-8 h-4.5 rounded-full p-0.5 transition-colors shrink-0 ${sh.countHoldForBilling ? 'bg-emerald-500' : 'bg-slate-300'}">
+                                <div class="w-3.5 h-3.5 rounded-full bg-white shadow-sm transition-transform ${sh.countHoldForBilling ? 'translate-x-3.5' : 'translate-x-0'}"></div>
+                              </div>
                             </div>
-                            <div class="grid grid-cols-3 gap-1">
-                              ${taskList.map(t => {
-                                const checked = item.tasks?.[t.key] !== undefined && item.tasks?.[t.key] !== null;
-                                const val = checked ? item.tasks[t.key] : t.def;
-                                return `
-                                  <div class="h-6 rounded-md border px-1.5 flex items-center justify-between gap-1 transition min-w-0 ${
-                                    checked
-                                      ? 'bg-slate-100 border-slate-300/90 text-slate-900'
-                                      : 'bg-slate-50/70 hover:bg-slate-100/80 border-slate-200/75 text-slate-600'
-                                  }">
-                                    <button
-                                      type="button"
-                                      onclick="ctpActions.toggleTask('${sh.id}', '${t.key}')"
-                                      class="text-left text-[10px] truncate ${checked ? 'text-slate-900 font-bold shrink-0' : 'text-slate-600 font-medium w-full'}"
-                                    >${t.label}</button>
-                                    ${checked ? `
-                                      <input
-                                        type="text"
-                                        inputmode="decimal"
-                                        value="${formatCompactMoneyPlain(val)}"
-                                        onfocus="this.value='${Number(val || 0) || ''}';this.select();"
-                                        oninput="ctpActions.handleTaskPriceInput('${sh.id}', '${t.key}', this)"
-                                        onblur="const n=Number(state.ctpItems?.['${sh.id}']?.tasks?.['${t.key}']||0);this.value=formatCompactMoneyPlain(n);"
-                                        class="flex-1 min-w-0 bg-transparent text-right font-mono font-extrabold tabular-nums text-[10px] text-slate-900 focus:outline-none"
-                                      />
-                                    ` : ''}
-                                  </div>
-                                `;
-                              }).join('')}
-                            </div>
-                          </div>
-                        ` : ''}
-                      </div>
+                          ` : ''}
 
-                      ${isCounted ? `
-                        <div class="pt-2 border-t ${sh.isHold ? 'border-amber-200/80' : 'border-slate-100'} space-y-1.5">
-                          <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 min-w-0">
-                              <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0">Phát sinh</span>
-                              ${myExtras.length > 0 ? `
-                                <span id="ctp-show-extra-sum-${sh.id}" class="font-mono font-black tabular-nums text-[10.5px] text-emerald-700 shrink-0">
-                                  ${myExtrasSum.toLocaleString('vi-VN')}đ
-                                </span>
-                              ` : ''}
-                            </div>
-                            <button type="button" onclick="ctpActions.addExtraItem('${sh.id}')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-extrabold transition shrink-0">+ Thêm phát sinh</button>
-                          </div>
-
-                          <div class="${hasEditingRow ? 'max-h-44' : myExtras.length === 0 ? 'h-6' : 'max-h-[84px]'} overflow-y-auto custom-scroll pr-0.5">
-                            ${myExtras.length === 0 ? `
-                              <div class="h-full flex items-center text-[11px] text-slate-400">• Không có phát sinh</div>
-                            ` : `
-                              <ul class="divide-y divide-slate-100">
-                                ${myExtras.map((ex, exIdx) => {
-                                  const rowKey = `${sh.id}_${ex.id || exIdx}`;
-                                  const isEditingRow = state.ctpEditingExtraKey === rowKey;
-                                  if (isEditingRow) {
-                                    return `
-                                      <li class="py-1 flex items-center gap-1.5">
-                                        <div class="flex-1 min-w-0 flex items-center gap-1 p-1 rounded-xl bg-[#f8fafc] border border-slate-200/90">
-                                          <input
-                                            id="ctp-extra-name-${escapeHtml(rowKey)}"
-                                            type="text"
-                                            value="${escapeHtml(ex.name || '')}"
-                                            oninput="ctpActions.saveExtraField('${sh.id}', ${exIdx}, 'name', this, '${escapeHtml(ex.id || '')}')"
-                                            onkeydown="if(event.key==='Enter'){event.preventDefault();ctpActions.finishEditExtra();}"
-                                            placeholder="Khoản chi..."
-                                            class="flex-1 min-w-0 h-7 px-2 bg-white border border-slate-200/90 rounded-lg text-[11px] font-semibold text-slate-900 focus:outline-none focus:border-slate-900"
-                                          />
-                                          <input
-                                            type="text"
-                                            inputmode="decimal"
-                                            value="${ex.amount ? Number(ex.amount) : ''}"
-                                            oninput="ctpActions.saveExtraField('${sh.id}', ${exIdx}, 'amount', this, '${escapeHtml(ex.id || '')}')"
-                                            onkeydown="if(event.key==='Enter'){event.preventDefault();ctpActions.finishEditExtra();}"
-                                            placeholder="Số tiền"
-                                            class="w-20 sm:w-24 shrink-0 h-7 px-2 bg-white border border-slate-200/90 rounded-lg text-[11px] font-mono font-black tabular-nums text-emerald-700 text-right focus:outline-none focus:border-slate-900"
-                                          />
-                                        </div>
-                                        <button
-                                          type="button"
-                                          onclick="ctpActions.finishEditExtra()"
-                                          title="Xong"
-                                          class="px-1 text-emerald-600 hover:text-emerald-700 font-black text-sm shrink-0 transition"
-                                        >✓</button>
-                                        <button
-                                          type="button"
-                                          onclick="ctpActions.removeExtraItem('${sh.id}', ${exIdx}, '${escapeHtml(ex.id || '')}')"
-                                          title="Xóa khoản chi"
-                                          class="px-1 text-slate-400 hover:text-rose-600 font-bold text-xs shrink-0 transition"
-                                        >✕</button>
-                                      </li>
-                                    `;
-                                  }
-
+                          ${isCounted ? `
+                            <div class="space-y-1.5">
+                              <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Nhiệm vụ</span>
+                                <span class="font-mono font-bold tabular-nums text-[10.5px] text-slate-500">${getShowTaskSum(item).toLocaleString('vi-VN')}đ</span>
+                              </div>
+                              <div class="grid grid-cols-3 gap-1">
+                                ${taskList.map(t => {
+                                  const checked = item.tasks?.[t.key] !== undefined && item.tasks?.[t.key] !== null;
+                                  const val = checked ? item.tasks[t.key] : t.def;
                                   return `
-                                    <li class="flex items-center justify-between gap-1.5 py-1">
-                                      <div class="flex items-center gap-1.5 min-w-0 flex-1 text-[11px]">
-                                        <span class="text-slate-400 font-black select-none shrink-0">•</span>
-                                        <span class="font-semibold text-slate-800 truncate">${escapeHtml(ex.name || 'Khoản phát sinh')}</span>
-                                        <span class="text-slate-300 shrink-0">—</span>
-                                        <span class="font-mono font-extrabold tabular-nums text-emerald-700 shrink-0">${Number(ex.amount || 0).toLocaleString('vi-VN')}đ</span>
-                                      </div>
-                                      <div class="flex items-center gap-0.5 shrink-0">
-                                        <button
-                                          type="button"
-                                          onclick="ctpActions.startEditExtra('${escapeHtml(rowKey)}')"
-                                          class="px-1.5 py-0.5 rounded text-[10px] font-bold text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition"
-                                        >Sửa</button>
-                                        <button
-                                          type="button"
-                                          onclick="ctpActions.removeExtraItem('${sh.id}', ${exIdx}, '${escapeHtml(ex.id || '')}')"
-                                          title="Xóa khoản chi"
-                                          class="w-5 h-5 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold text-[10px] flex items-center justify-center transition"
-                                        >✕</button>
-                                      </div>
-                                    </li>
+                                    <div class="h-6 rounded-md border px-1.5 flex items-center justify-between gap-1 transition min-w-0 ${
+                                      checked
+                                        ? 'bg-slate-100 border-slate-300/90 text-slate-900'
+                                        : 'bg-slate-50/70 hover:bg-slate-100/80 border-slate-200/75 text-slate-600'
+                                    }">
+                                      <button
+                                        type="button"
+                                        onclick="ctpActions.toggleTask('${sh.id}', '${t.key}')"
+                                        class="text-left text-[10px] truncate ${checked ? 'text-slate-900 font-bold shrink-0' : 'text-slate-600 font-medium w-full'}"
+                                      >${t.label}</button>
+                                      ${checked ? `
+                                        <input
+                                          type="text"
+                                          inputmode="decimal"
+                                          value="${formatCompactMoneyPlain(val)}"
+                                          onfocus="this.value='${Number(val || 0) || ''}';this.select();"
+                                          oninput="ctpActions.handleTaskPriceInput('${sh.id}', '${t.key}', this)"
+                                          onblur="const n=Number(state.ctpItems?.['${sh.id}']?.tasks?.['${t.key}']||0);this.value=formatCompactMoneyPlain(n);"
+                                          class="flex-1 min-w-0 bg-transparent text-right font-mono font-extrabold tabular-nums text-[10px] text-slate-900 focus:outline-none"
+                                        />
+                                      ` : ''}
+                                    </div>
                                   `;
                                 }).join('')}
-                              </ul>
-                            `}
-                          </div>
+                              </div>
+                            </div>
+                          ` : ''}
                         </div>
-                      ` : ''}
-                    </article>
-                  `;
-                }).join('')}
-              </div>
-            `}
 
-            ${filteredShows.length > 0 ? `
-              <div class="lg:hidden space-y-2 pb-2">
-                <button type="button" onclick="ctpActions.openAddCustomShowModal()" class="w-full py-3 rounded-3xl border-2 border-dashed border-slate-300 bg-white text-slate-700 font-extrabold text-xs">Tự note thêm Show ngoài lịch</button>
-                <button type="button" onclick="ctpActions.autoFillFromRoles()" class="w-full py-2.5 rounded-3xl bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">⚡ Tự điền nhanh CTP theo vai trò đã gắn</button>
-              </div>
-            ` : ''}
+                        ${isCounted ? `
+                          <div class="pt-2 border-t ${sh.isHold ? 'border-amber-200/80' : 'border-slate-100'} space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                              <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0">Phát sinh</span>
+                                ${myExtras.length > 0 ? `
+                                  <span id="ctp-show-extra-sum-${sh.id}" class="font-mono font-black tabular-nums text-[10.5px] text-emerald-700 shrink-0">
+                                    ${myExtrasSum.toLocaleString('vi-VN')}đ
+                                  </span>
+                                ` : ''}
+                              </div>
+                              <button type="button" onclick="ctpActions.addExtraItem('${sh.id}')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-extrabold transition shrink-0">+ Thêm phát sinh</button>
+                            </div>
+
+                            <div class="${hasEditingRow ? 'max-h-44' : myExtras.length === 0 ? 'h-6' : 'max-h-[84px]'} overflow-y-auto custom-scroll pr-0.5">
+                              ${myExtras.length === 0 ? `
+                                <div class="h-full flex items-center text-[11px] text-slate-400">• Không có phát sinh</div>
+                              ` : `
+                                <ul class="divide-y divide-slate-100">
+                                  ${myExtras.map((ex, exIdx) => {
+                                    const rowKey = `${sh.id}_${ex.id || exIdx}`;
+                                    const isEditingRow = state.ctpEditingExtraKey === rowKey;
+                                    if (isEditingRow) {
+                                      return `
+                                        <li class="py-1 flex items-center gap-1.5">
+                                          <div class="flex-1 min-w-0 flex items-center gap-1 p-1 rounded-xl bg-[#f8fafc] border border-slate-200/90">
+                                            <input
+                                              id="ctp-extra-name-${escapeHtml(rowKey)}"
+                                              type="text"
+                                              value="${escapeHtml(ex.name || '')}"
+                                              oninput="ctpActions.saveExtraField('${sh.id}', ${exIdx}, 'name', this, '${escapeHtml(ex.id || '')}')"
+                                              onkeydown="if(event.key==='Enter'){event.preventDefault();ctpActions.finishEditExtra();}"
+                                              placeholder="Khoản chi..."
+                                              class="flex-1 min-w-0 h-7 px-2 bg-white border border-slate-200/90 rounded-lg text-[11px] font-semibold text-slate-900 focus:outline-none focus:border-slate-900"
+                                            />
+                                            <input
+                                              type="text"
+                                              inputmode="decimal"
+                                              value="${ex.amount ? Number(ex.amount) : ''}"
+                                              oninput="ctpActions.saveExtraField('${sh.id}', ${exIdx}, 'amount', this, '${escapeHtml(ex.id || '')}')"
+                                              onkeydown="if(event.key==='Enter'){event.preventDefault();ctpActions.finishEditExtra();}"
+                                              placeholder="Số tiền"
+                                              class="w-20 sm:w-24 shrink-0 h-7 px-2 bg-white border border-slate-200/90 rounded-lg text-[11px] font-mono font-black tabular-nums text-emerald-700 text-right focus:outline-none focus:border-slate-900"
+                                            />
+                                          </div>
+                                          <button
+                                            type="button"
+                                            onclick="ctpActions.finishEditExtra()"
+                                            title="Xong"
+                                            class="px-1 text-emerald-600 hover:text-emerald-700 font-black text-sm shrink-0 transition"
+                                          >✓</button>
+                                          <button
+                                            type="button"
+                                            onclick="ctpActions.removeExtraItem('${sh.id}', ${exIdx}, '${escapeHtml(ex.id || '')}')"
+                                            title="Xóa khoản chi"
+                                            class="px-1 text-slate-400 hover:text-rose-600 font-bold text-xs shrink-0 transition"
+                                          >✕</button>
+                                        </li>
+                                      `;
+                                    }
+
+                                    return `
+                                      <li class="flex items-center justify-between gap-1.5 py-1">
+                                        <div class="flex items-center gap-1.5 min-w-0 flex-1 text-[11px]">
+                                          <span class="text-slate-400 font-black select-none shrink-0">•</span>
+                                          <span class="font-semibold text-slate-800 truncate">${escapeHtml(ex.name || 'Khoản phát sinh')}</span>
+                                          <span class="text-slate-300 shrink-0">—</span>
+                                          <span class="font-mono font-extrabold tabular-nums text-emerald-700 shrink-0">${Number(ex.amount || 0).toLocaleString('vi-VN')}đ</span>
+                                        </div>
+                                        <div class="flex items-center gap-0.5 shrink-0">
+                                          <button
+                                            type="button"
+                                            onclick="ctpActions.startEditExtra('${escapeHtml(rowKey)}')"
+                                            class="px-1.5 py-0.5 rounded text-[10px] font-bold text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition"
+                                          >Sửa</button>
+                                          <button
+                                            type="button"
+                                            onclick="ctpActions.removeExtraItem('${sh.id}', ${exIdx}, '${escapeHtml(ex.id || '')}')"
+                                            title="Xóa khoản chi"
+                                            class="w-5 h-5 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold text-[10px] flex items-center justify-center transition"
+                                          >✕</button>
+                                        </div>
+                                      </li>
+                                    `;
+                                  }).join('')}
+                                </ul>
+                              `}
+                            </div>
+                          </div>
+                        ` : ''}
+                      </article>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+
+              ${filteredShows.length > 0 ? `
+                <div class="lg:hidden space-y-2 pb-2">
+                  <button type="button" onclick="ctpActions.openAddCustomShowModal()" class="w-full py-3 rounded-3xl border-2 border-dashed border-slate-300 bg-white text-slate-700 font-extrabold text-xs">Tự note thêm Show ngoài lịch</button>
+                  <button type="button" onclick="ctpActions.autoFillFromRoles()" class="w-full py-2.5 rounded-3xl bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">⚡ Tự điền nhanh CTP theo vai trò đã gắn</button>
+                </div>
+              ` : ''}
+            </div>
           </div>
         </div>
       </div>
