@@ -1069,4 +1069,85 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     overflow-y: auto !important;
     padding: 10px 12px !important;
   }
+/* ================= 11. TỐI ƯU TAB CTP MÀN DỌC & TỰ ẨN BOTTOM NAV ================= */
+@media (orientation: portrait) and (max-width: 767px) {
+  .as-ctp-header-shell {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+  .as-ctp-header-shell > * + * {
+    margin-top: 5px !important;
+  }
+  .as-ctp-portrait-subbar > div.lg\:hidden {
+    display: none !important;
+  }
+
+  .as-ctp-inline-boss select {
+    height: 24px !important;
+    padding: 0 9px !important;
+    font-size: 9.5px !important;
+    font-weight: 800 !important;
+    border-radius: 9999px !important;
+    background-color: #0f172a !important;
+    color: #fbbf24 !important;
+    border: 1px solid #0f172a !important;
+  }
+
+  .as-hide-money-btn {
+    width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .as-hide-money-label {
+    display: none !important;
+  }
+
+  /* 4 ô thống kê CTP gọn chiều cao */
+  #ctp-shows-scroll-list .as-stat-card {
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+    padding-left: 9px !important;
+    padding-right: 9px !important;
+    border-radius: 12px !important;
+  }
+  #ctp-shows-scroll-list .as-stat-card > span:first-child {
+    font-size: 7.5px !important;
+    line-height: 1.1 !important;
+  }
+  #ctp-shows-scroll-list .as-stat-card span[id$="-display"] {
+    font-size: 11.5px !important;
+    line-height: 1.2 !important;
+    margin-top: 2px !important;
+  }
+
+  /* Nút LỤM (TỔNG HỢP BILL) gọn gàng, không to bè */
+  .as-ctp-bottom-bar {
+    padding: 5px 10px !important;
+    gap: 6px !important;
+  }
+  .as-ctp-lum-btn,
+  .as-ctp-lum-save-btn {
+    padding: 7px 10px !important;
+    border-radius: 11px !important;
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+  }
+
+  /* Bottom Nav tự ẩn khi cuộn dọc giống màn ngang */
+  nav.fixed.bottom-0,
+  nav {
+    transition: transform 0.22s ease, opacity 0.18s ease !important;
+    will-change: transform !important;
+  }
+  nav.as-nav-hidden,
+  nav.as-nav-hidden-landscape {
+    transform: translateY(110%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
 }
