@@ -113,6 +113,7 @@ function getColoredStatusBtnClass(statusId, isActive) {
 export function renderDebtTabHtml() {
   const uid = state.currentUserId;
   const curMem = getMember(uid);
+  const hasDirty = Boolean(state.hasDirtyFinanceChanges);
 
   const prevCarryByBoss = new Map();
   let prevCarryCount = 0;
@@ -343,6 +344,7 @@ export function renderDebtTabHtml() {
         <div class="flex items-center justify-between gap-2">
           <span class="font-black text-xs text-slate-900 uppercase tracking-tight truncate">👑 CÔNG NỢ: ${escapeHtml(curMem.name)}</span>
           <div class="flex items-center gap-1.5 shrink-0">
+            ${hasDirty ? `<button type="button" onclick="ownerActions.saveShowFinanceNow()" class="px-2.5 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black transition">💾 LƯU</button>` : ''}
             <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" class="w-7 h-7 rounded-full bg-slate-200/70 hover:bg-slate-200 text-xs flex items-center justify-center text-slate-700 transition">
               ${hide ? '👁️' : '🙈'}
             </button>
@@ -492,6 +494,12 @@ export function renderDebtTabHtml() {
               `;
             })()}
           </div>
+
+          ${hasDirty ? `
+            <button type="button" onclick="ownerActions.saveShowFinanceNow()" class="w-full py-3 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-black text-xs transition">
+              💾 LƯU CÔNG NỢ LÊN CLOUD
+            </button>
+          ` : ''}
         </aside>
 
         <div id="owner-debt-scroll-list" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-4 pb-4">
@@ -689,7 +697,7 @@ export function renderDebtTabHtml() {
                                                         value="${formatCompactMoneyPlain(tVal)}"
                                                         onfocus="this.value='${Number(tVal || 0) || ''}';this.select();"
                                                         oninput="ownerActions.handleOwnerCrewTaskInput('${sh.id}', '${mid}', '${tk}', this)"
-                                                        onblur="renderApp()"
+                                                        onblur="const n=Number(state.ownerFinanceMap?.['${sh.id}']?.crewTasks?.['${mid}']?.['${tk}']||0);this.value=formatCompactMoneyPlain(n);"
                                                         class="flex-1 min-w-0 bg-transparent text-right font-mono font-extrabold tabular-nums text-[10px] text-slate-900 focus:outline-none"
                                                       />
                                                     ` : ''}
@@ -817,7 +825,7 @@ export function renderDebtTabHtml() {
 
                             <div class="flex items-center gap-1.5">
                               <button type="button" onclick="ownerActions.toggleExpandShow('${sh.id}')" class="px-2.5 py-2 rounded-xl bg-[#f8fafc] hover:bg-slate-100 border border-slate-200/90 text-slate-700 font-bold text-[11px] transition">Thu gọn ▲</button>
-                              <button type="button" onclick="ownerActions.saveShowFinanceNow('${sh.id}')" class="flex-1 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-black text-[11px] transition">💾 LƯU</button>
+                              ${hasDirty ? `<button type="button" onclick="ownerActions.saveShowFinanceNow('${sh.id}')" class="flex-1 py-2 bg-slate-900 hover:bg-slate-800 text-amber-300 rounded-xl font-black text-[11px] transition">💾 LƯU</button>` : ''}
                             </div>
                           </div>
                         ` : `
@@ -1005,7 +1013,7 @@ export function renderDebtTabHtml() {
 
                             <div class="flex items-center gap-1.5">
                               <button type="button" onclick="ownerActions.toggleExpandShow('${sh.id}')" class="px-2.5 py-2 rounded-xl bg-[#f8fafc] hover:bg-slate-100 border border-slate-200/90 text-slate-700 font-bold text-[11px] transition">Thu gọn ▲</button>
-                              <button type="button" onclick="ownerActions.saveShowFinanceNow('${sh.id}')" class="flex-1 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-black text-[11px] transition">💾 LƯU</button>
+                              ${hasDirty ? `<button type="button" onclick="ownerActions.saveShowFinanceNow('${sh.id}')" class="flex-1 py-2 bg-slate-900 hover:bg-slate-800 text-amber-300 rounded-xl font-black text-[11px] transition">💾 LƯU</button>` : ''}
                             </div>
                           </div>
                         ` : `
