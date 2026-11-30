@@ -1162,10 +1162,11 @@ export function renderQuickExpenseModalHtml() {
         <!-- Footer -->
         <button
           type="button"
+          ${q.isSubmitting ? 'disabled' : ''}
           onclick="appActions.submitQuickExpense()"
-          class="w-full py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-amber-300 font-black text-xs tracking-wide shadow-sm transition shrink-0 flex items-center justify-center gap-1.5"
+          class="w-full py-2.5 rounded-2xl ${q.isSubmitting ? 'bg-slate-700 opacity-75 cursor-not-allowed' : 'bg-slate-900 hover:bg-slate-800 active:scale-[0.99]'} text-amber-300 font-black text-xs tracking-wide shadow-sm transition shrink-0 flex items-center justify-center gap-1.5"
         >
-          <span>💾 LƯU CHI PHÍ</span>
+          <span>${q.isSubmitting ? '⏳ ĐANG LƯU...' : '💾 LƯU CHI PHÍ'}</span>
         </button>
       </div>
     </div>
