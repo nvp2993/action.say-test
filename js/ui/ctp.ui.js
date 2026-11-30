@@ -184,7 +184,7 @@ export function renderCtpTabHtml() {
 
   return `
     <div class="flex-1 flex flex-col min-h-0 bg-[#f1f5f9] text-xs">
-      <div class="as-ctp-header-shell bg-[#f8fafc] px-3 py-2 sm:py-2.5 border-b border-slate-200/90 shrink-0 space-y-1.5 sm:space-y-2">
+      <div class="as-ctp-header-shell bg-[#f8fafc] px-3 py-1.5 sm:py-2.5 border-b border-slate-200/90 shrink-0 space-y-1.5 sm:space-y-2">
         <div class="as-ctp-top-bar flex items-center justify-between gap-2">
           <span class="as-ctp-title font-black text-xs text-slate-900 uppercase tracking-tight truncate shrink-0">💼 CTP (${escapeHtml(curMem.name)})</span>
 
@@ -202,13 +202,13 @@ export function renderCtpTabHtml() {
 
             <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" class="as-hide-money-btn w-6 h-6 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1 rounded-full bg-slate-200/80 hover:bg-slate-200 text-[10px] font-extrabold text-slate-700 transition inline-flex items-center justify-center gap-1 shrink-0">
               ${getEyeIconSvg(hide)}
-              <span class="as-hide-money-label">${hide ? 'Hiện tiền' : 'Ẩn tiền'}</span>
+              <span class="as-hide-money-label hidden sm:inline">${hide ? 'Hiện tiền' : 'Ẩn tiền'}</span>
             </button>
             <span class="as-ctp-year-label hidden sm:inline text-[10px] font-bold text-slate-400 shrink-0">Năm ${state.selectedYear}</span>
           </div>
         </div>
 
-        <div class="as-ctp-portrait-subbar space-y-1.5">
+        <div class="as-ctp-portrait-subbar">
           ${renderUnifiedDateBarHtml('ctp')}
         </div>
       </div>
@@ -509,8 +509,8 @@ export function renderCtpTabHtml() {
       </div>
 
       <div class="as-ctp-bottom-bar lg:hidden px-3 py-1.5 bg-[#f8fafc] border-t border-slate-200/90 shrink-0 flex items-center gap-2">
-        ${hasDirty ? `<button type="button" onclick="ctpActions.saveNow()" class="as-ctp-lum-save-btn px-3 py-2 rounded-xl bg-slate-900 text-amber-300 font-black text-[11px]">💾 LƯU</button>` : ''}
-        <button type="button" onclick="ctpActions.generateBill()" class="as-ctp-lum-btn flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2 px-3 rounded-xl text-[11px] uppercase shadow-xs transition">🔥 LỤM (TỔNG HỢP BILL)</button>
+        ${hasDirty ? `<button type="button" onclick="ctpActions.saveNow()" class="as-ctp-lum-save-btn px-3 py-1.5 rounded-xl bg-slate-900 text-amber-300 font-black text-[10px]">💾 LƯU</button>` : ''}
+        <button type="button" onclick="ctpActions.generateBill()" class="as-ctp-lum-btn flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-1.5 px-3 rounded-xl text-[10px] uppercase shadow-xs transition">🔥 LỤM (TỔNG HỢP BILL)</button>
       </div>
     </div>
   `;
