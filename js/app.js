@@ -594,6 +594,10 @@ registerRenderer(renderApp);
 
 window.state = state;
 window.appActions = {
+  closeDayShowsPicker() {
+    state.dayShowsPickerModal = null;
+    renderApp();
+  },
   openDayShowsPicker(dateStr, memberId = '') {
     const showsInDay = getActiveNonCancelledShows().filter(sh => {
       if (!sh || !sh.startDate) return false;
