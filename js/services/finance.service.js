@@ -20,11 +20,22 @@ export function detachSharedShowExpenseListeners() {
   sharedShowUnsubs.clear();
 }
 
+function addDaysToIsoLocal(isoStr, daysToAdd = 1) {
+  const m = String(isoStr || '').trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (!m) return String(isoStr || '');
+  const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + Number(daysToAdd || 0));
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
 export function syncSharedExpenseListenersForActiveShows() {
   const todayIso = getTodayIsoLocal();
   const activeIds = new Set(
     (state.shows || [])
-      .filter(sh => sh && !sh.isCancelled && !sh.isHold && sh.startDate && sh.startDate <= todayIso && (sh.endDate || sh.startDate) >= todayIso)
+      .filter(sh => {
+        if (!sh || sh.isCancelled || sh.isHold || !sh.startDate) return false;
+        const graceEndIso = addDaysToIsoLocal(sh.endDate || sh.startDate, 1);
+        return sh.startDate <= todayIso && graceEndIso >= todayIso;
+      })
       .map(sh => sh.id)
       .filter(Boolean)
   );
