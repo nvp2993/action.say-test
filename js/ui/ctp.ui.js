@@ -507,9 +507,14 @@ export function renderCtpTabHtml() {
 
               ${filteredShows.length > 0 ? `
                 <div class="lg:hidden space-y-2 pb-2">
-                  <button type="button" onclick="ctpActions.openAddCustomShowModal()" class="w-full py-3 rounded-3xl border-2 border-dashed border-slate-300 bg-white text-slate-700 font-extrabold text-xs">Tự note thêm Show ngoài lịch</button>
-                  <button type="button" onclick="ctpActions.autoFillFromRoles()" class="w-full py-2.5 rounded-3xl bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">⚡ Tự điền nhanh CTP theo vai trò đã gắn</button>
-                </div>
+            <button type="button" onclick="ctpActions.autoFillFromRoles()" class="as-ctp-autofill-btn w-full py-2.5 px-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700/80 font-extrabold text-xs shadow-sm flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
+              <i class="fa-solid fa-bolt text-amber-400"></i>
+              <span>Tự điền nhanh CTP theo vai trò đã gắn</span>
+            </button>
+            <button type="button" onclick="ctpActions.openAddCustomShowModal()" class="as-ctp-custom-note-btn w-full py-2.5 px-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-dashed border-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
+              <span>Tự note thêm Show ngoài lịch</span>
+            </button>
+          </div>
               ` : ''}
             </div>
           </div>
