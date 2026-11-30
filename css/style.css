@@ -990,8 +990,8 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   }
   #client-debt-bill-capture-area img,
   .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) img {
-    width: 88px !important;
-    height: 88px !important;
+    width: 130px !important;
+    height: 130px !important;
     padding: 2px !important;
     margin: 2px auto 0 auto !important;
     flex-shrink: 0 !important;
