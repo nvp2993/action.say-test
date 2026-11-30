@@ -1040,13 +1040,13 @@ export function renderQuickExpenseModalHtml() {
           <!-- 1. Chọn Show dạng Dropdown -->
           <div class="p-2.5 rounded-2xl bg-[#f8fafc] border border-slate-200/80 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[9.5px] font-black text-slate-500 uppercase tracking-wider">Show đang diễn ra</span>
+              <span class="text-[9.5px] font-black text-slate-500 uppercase tracking-wider">Show gần đây</span>
               <span class="text-[9.5px] font-mono font-bold text-slate-400">${activeShows.length} show</span>
             </div>
 
             ${activeShows.length === 0 ? `
               <div class="p-2.5 rounded-xl bg-white border border-dashed border-slate-200 text-center text-[11px] text-slate-500">
-                Hôm nay không có show nào đang chạy.
+                Không có show nào gần đây.
               </div>
             ` : `
               <select
