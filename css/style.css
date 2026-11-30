@@ -1404,4 +1404,54 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     width: 100% !important;
     white-space: nowrap !important;
   }
+    /* ---- L. HEADER NỀN TRẮNG FULL MÀN HÌNH + ĐỒNG BỘ ĐỘ RỘNG CTP & CÔNG NỢ ---- */
+  header.bg-slate-900 {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.06) !important;
+    margin-left: calc(-1 * max(8px, env(safe-area-inset-left, 0px))) !important;
+    margin-right: calc(-1 * max(8px, env(safe-area-inset-right, 0px))) !important;
+    width: calc(100% + max(8px, env(safe-area-inset-left, 0px)) + max(8px, env(safe-area-inset-right, 0px))) !important;
+    padding: 4px max(8px, env(safe-area-inset-right, 0px)) 4px max(8px, env(safe-area-inset-left, 0px)) !important;
+  }
+
+  header.bg-slate-900 .as-header-top-row,
+  header.bg-slate-900 > div:first-child {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 2px 0 !important;
+    min-height: 30px !important;
+  }
+
+  /* Thống nhất độ rộng cột trái, lưới show và padding giữa CTP và CÔNG NỢ */
+  .as-ctp-content-inner,
+  .as-debt-content-inner {
+    display: grid !important;
+    grid-template-columns: 134px minmax(0, 1fr) !important;
+    gap: 8px !important;
+    align-items: start !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  #ctp-shows-scroll-list,
+  #owner-debt-scroll-list {
+    padding: 6px 6px 28px 6px !important;
+  }
+
+  .as-landscape-sidebar-col,
+  .as-debt-sidebar-col {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .as-ctp-cards-grid,
+  .as-debt-cards-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
 }
