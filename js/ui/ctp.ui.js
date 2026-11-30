@@ -310,7 +310,7 @@ export function renderCtpTabHtml() {
                               <h4 class="font-black text-slate-900 text-sm truncate" title="${escapeHtml(displayLocation)}${partnerText ? ` (${escapeHtml(partnerText)})` : ''}">
                                 ${escapeHtml(displayLocation)}${partnerText ? ` <span class="text-slate-500 font-semibold text-xs">(${escapeHtml(partnerText)})</span>` : ''}
                               </h4>
-                              ${isCustomShow ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200/80 text-[9px] font-black uppercase shrink-0">Show ngoài</span>` : ''}
+                            ${isCustomShow ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200/80 text-[9px] font-black uppercase shrink-0">Show ngoài</span><button type="button" onclick="ctpActions.removeCustomShow('${escapeHtml(sh.id)}')" title="Xóa show ngoài lịch" class="w-5 h-5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-[10px] flex items-center justify-center shrink-0 transition">✕</button>` : ''}
                             </div>
                           </div>
                           <div class="text-right shrink-0">
