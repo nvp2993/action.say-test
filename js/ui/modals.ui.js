@@ -1057,7 +1057,7 @@ export function renderQuickExpenseModalHtml() {
                   const partner = getVisiblePartnerText(sh);
                   const dateShort = formatDayMonth(sh.startDate);
                   const ownerName = getMember(sh.ownerId)?.name || '';
-                  const label = `[${dateShort}] ${sh.location}${partner ? ` (${partner})` : ''}${ownerName ? ` • Chủ: ${ownerName}` : ''}`;
+                  const label = `[${dateShort}] ${sh.location}${partner ? ` (${partner})` : ''}${ownerName ? ` - Sếp: ${ownerName}` : ''}`;
                   return `<option value="${escapeHtml(sh.id)}" ${sh.id === activeShowId ? 'selected' : ''}>${escapeHtml(label)}</option>`;
                 }).join('')}
               </select>
