@@ -2,6 +2,7 @@ import { doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/fir
 import { db, APP_ID } from '../config/firebase.js';
 import { state, triggerRender } from '../state/store.js';
 import { getMember } from '../utils/helpers.js';
+import { syncSharedExpenseListenersForActiveShows } from './finance.service.js';
 
 let unsubs = [];
 
