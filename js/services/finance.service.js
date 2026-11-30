@@ -378,7 +378,7 @@ export async function saveQuickShowExpensesBatch({ showId, entries = [], deleted
     );
   }
 
-  if (ctpChanged) {
+ if (ctpChanged) {
     await saveCtpState(true);
   }
 
@@ -389,3 +389,4 @@ export async function saveQuickShowExpensesBatch({ showId, entries = [], deleted
   if (ctpChanged || ownerChanged) {
     triggerRender();
   }
+}
