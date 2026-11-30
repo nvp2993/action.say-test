@@ -354,13 +354,16 @@ export function renderDebtTabHtml() {
           <div class="as-ios-seg-bar as-debt-inline-seg hidden">${segItemsHtml}</div>
           <div class="as-debt-top-actions flex items-center gap-1.5 shrink-0">
             ${hasDirty ? `<button type="button" onclick="ownerActions.saveShowFinanceNow()" class="px-2.5 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black transition">💾 LƯU</button>` : ''}
-            <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" class="as-debt-hide-btn as-hide-money-btn w-7 h-7 rounded-full bg-slate-200/70 hover:bg-slate-200 text-xs flex items-center justify-center text-slate-700 transition">
+            <button type="button" onclick="ownerActions.openClientDebtBill()" class="as-debt-top-send-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 hover:from-slate-800 hover:to-slate-700 text-amber-300 border border-slate-700/80 text-[10px] font-extrabold tracking-wide shadow-xs active:scale-[0.98] transition">
+              <span class="text-[11px] leading-none">📤</span>
+              <span>Gửi Công Nợ</span>
+            </button>
+            <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" class="as-debt-hide-btn as-hide-money-btn w-7 h-7 rounded-full bg-white hover:bg-slate-100 border border-slate-200/90 text-xs flex items-center justify-center text-slate-700 shadow-2xs transition">
               ${hide
                 ? `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`
                 : `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="m1 1 22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>`
               }
             </button>
-            <button type="button" onclick="ownerActions.openClientDebtBill()" class="as-debt-top-send-btn px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-extrabold transition">📤 Gửi Công Nợ</button>
           </div>
         </div>
         <div class="as-debt-subbar space-y-1.5 sm:space-y-2">
