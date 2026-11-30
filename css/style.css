@@ -621,16 +621,15 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   .as-ctp-inline-datebar .as-date-bar-wrap { padding: 1px 5px !important; }
   .as-ctp-inline-boss { display: inline-flex !important; }
   .as-ctp-inline-boss select {
-    padding: 2px 10px !important;
-    font-size: 10px !important;
-    font-weight: 800 !important;
-    height: 25px !important;
-    border-radius: 999px !important;
-    max-width: 124px !important;
-    background-color: #0f172a !important;
-    color: #fbbf24 !important;
-    border: 1px solid #0f172a !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18) !important;
+    height: 24px !important;
+    padding: 0 10px !important;
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
+    border-radius: 9999px !important;
+    background-color: #ffffff !important;
+    color: #1e293b !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
   }
   .as-hide-money-btn {
     padding: 2px 6px !important;
@@ -1084,13 +1083,14 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
 
   .as-ctp-inline-boss select {
     height: 24px !important;
-    padding: 0 9px !important;
+    padding: 0 10px !important;
     font-size: 9.5px !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
     border-radius: 9999px !important;
-    background-color: #0f172a !important;
-    color: #fbbf24 !important;
-    border: 1px solid #0f172a !important;
+    background-color: #ffffff !important;
+    color: #1e293b !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
   }
 
   .as-hide-money-btn {
