@@ -518,3 +518,38 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     padding: 10px 12px !important;
   }
 }
+
+/* ================= 10. TINH CHỈNH THỰC TẾ IPHONE 13 PRO NGANG ================= */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 960px) {
+  /* Né cụm Dynamic Island & tránh chạm Home indicator sát đáy */
+  html,
+  body,
+  #app {
+    padding-left: max(12px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(12px, env(safe-area-inset-right, 0px)) !important;
+    padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Bottom Nav: thu nhỏ thêm & luôn ẩn mượt khi cuộn */
+  nav.fixed.bottom-0,
+  nav {
+    min-height: 24px !important;
+    max-height: 28px !important;
+    padding-top: 1px !important;
+    padding-bottom: max(2px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+  nav.as-nav-hidden-landscape {
+    transform: translateY(130%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* Tab CTP trên iPhone 13 Pro: giữ thẻ show gọn, không xén quá đà */
+  .as-ctp-content-inner {
+    grid-template-columns: 118px minmax(0, 1fr) !important;
+    gap: 6px !important;
+  }
+  .as-ctp-cards-grid article h4 {
+    font-size: 12px !important;
+  }
+}
