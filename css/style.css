@@ -80,7 +80,6 @@ header .bg-emerald-500\/20 {
   width: 3.5px; height: 3.5px; border-radius: 999px; background: currentColor; display: inline-block;
 }
 
-
 /* ================= 2. BẢNG LỊCH SHOW & NÚT CHÍNH ================= */
 tr.bg-\[\#d9ead3\], th.bg-\[\#d9ead3\], tr.bg-\[\#f3f3f3\], th.bg-\[\#f3f3f3\] {
   background-color: #f8fafc !important; color: #475569 !important; border-color: #e2e8f0 !important;
@@ -857,7 +856,7 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     white-space: nowrap !important;
   }
 
-/* ---- J. POPUP BẢNG CÔNG NỢ KHÁCH HÀNG: 2 CỘT CÂN ĐỐI (BẢNG TRÁI, QR + 3 NÚT PHẢI) ---- */
+  /* ---- J. POPUP BẢNG CÔNG NỢ KHÁCH HÀNG: 2 CỘT CÂN ĐỐI (BẢNG TRÁI, QR + 3 NÚT PHẢI) ---- */
   #client-debt-bill-capture-area,
   .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]),
   .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) {
@@ -990,8 +989,8 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   }
   #client-debt-bill-capture-area img,
   .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) img {
-    width: 130px !important;
-    height: 130px !important;
+    width: 88px !important;
+    height: 88px !important;
     padding: 2px !important;
     margin: 2px auto 0 auto !important;
     flex-shrink: 0 !important;
@@ -1068,7 +1067,9 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     overflow-y: auto !important;
     padding: 10px 12px !important;
   }
-/* ================= 11. TỐI ƯU TAB CTP MÀN DỌC & TỰ ẨN BOTTOM NAV ================= */
+}
+
+/* ================= 11. TỐI ƯU MÀN DỌC ĐIỆN THOẠI (CTP + CÔNG NỢ + BOTTOM NAV) ================= */
 @media (orientation: portrait) and (max-width: 767px) {
   .as-ctp-header-shell {
     padding-top: 6px !important;
@@ -1093,63 +1094,7 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
   }
 
-  .as-hide-money-btn {
-    width: 24px !important;
-    height: 24px !important;
-    padding: 0 !important;
-    border-radius: 9999px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-  .as-hide-money-label {
-    display: none !important;
-  }
-
-  /* 4 ô thống kê CTP gọn chiều cao */
-  #ctp-shows-scroll-list .as-stat-card {
-    padding-top: 5px !important;
-    padding-bottom: 5px !important;
-    padding-left: 9px !important;
-    padding-right: 9px !important;
-    border-radius: 12px !important;
-  }
-  #ctp-shows-scroll-list .as-stat-card > span:first-child {
-    font-size: 7.5px !important;
-    line-height: 1.1 !important;
-  }
-  #ctp-shows-scroll-list .as-stat-card span[id$="-display"] {
-    font-size: 11.5px !important;
-    line-height: 1.2 !important;
-    margin-top: 2px !important;
-  }
-
-  /* Nút LỤM (TỔNG HỢP BILL) gọn gàng, không to bè */
-  .as-ctp-bottom-bar {
-    padding: 5px 10px !important;
-    gap: 6px !important;
-  }
-  .as-ctp-lum-btn,
-  .as-ctp-lum-save-btn {
-    padding: 7px 10px !important;
-    border-radius: 11px !important;
-    font-size: 10px !important;
-    line-height: 1.1 !important;
-  }
-
-  /* Bottom Nav tự ẩn khi cuộn dọc giống màn ngang */
-  nav.fixed.bottom-0,
-  nav {
-    transition: transform 0.22s ease, opacity 0.18s ease !important;
-    will-change: transform !important;
-  }
-  nav.as-nav-hidden,
-  nav.as-nav-hidden-landscape {
-    transform: translateY(110%) !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-  /* Ẩn hẳn chữ "Ẩn tiền" / "Hiện tiền" ở màn dọc, chỉ chừa icon con mắt */
+  /* Ẩn chữ "Ẩn tiền" / "Hiện tiền" trên màn dọc, chỉ chừa icon con mắt */
   .as-ctp-header-shell .as-hide-money-label,
   .as-hide-money-btn .as-hide-money-label,
   .as-hide-money-btn > span:not(:has(svg)) {
@@ -1157,7 +1102,8 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     width: 0 !important;
     overflow: hidden !important;
   }
-  .as-ctp-header-shell .as-hide-money-btn {
+  .as-ctp-header-shell .as-hide-money-btn,
+  .as-hide-money-btn {
     width: 26px !important;
     min-width: 26px !important;
     height: 26px !important;
@@ -1169,27 +1115,108 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     justify-content: center !important;
   }
 
-  /* Thu gọn nút LỤM (TỔNG HỢP BILL) ở màn dọc */
+  /* 4 ô thống kê CTP & Công nợ gọn chiều cao */
+  #ctp-shows-scroll-list .as-stat-card,
+  .as-debt-stat-card {
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+    padding-left: 9px !important;
+    padding-right: 9px !important;
+    border-radius: 12px !important;
+  }
+  #ctp-shows-scroll-list .as-stat-card > span:first-child,
+  .as-debt-stat-card > span:first-child {
+    font-size: 7.5px !important;
+    line-height: 1.1 !important;
+  }
+  #ctp-shows-scroll-list .as-stat-card span[id$="-display"],
+  .as-debt-stat-val {
+    font-size: 11.5px !important;
+    line-height: 1.2 !important;
+    margin-top: 2px !important;
+  }
+
+  /* Ép gọn 3 dòng phía trên của tab Công Nợ */
+  .as-debt-header-shell {
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+  }
+  .as-debt-header-shell > * + *,
+  .as-debt-subbar {
+    margin-top: 4px !important;
+  }
+  .as-debt-top-row {
+    gap: 6px !important;
+    min-height: 26px !important;
+  }
+  .as-debt-title {
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+  }
+  .as-debt-top-send-btn {
+    padding: 4px 10px !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    border-radius: 9999px !important;
+  }
+  .as-debt-portrait-seg .as-ios-seg-bar {
+    margin: 0 !important;
+    padding: 2px !important;
+    border-radius: 10px !important;
+    gap: 2px !important;
+  }
+  .as-debt-portrait-seg .as-ios-seg-item {
+    padding: 4px 3px !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    border-radius: 8px !important;
+  }
+  .as-debt-datebar-wrap .as-date-bar-wrap {
+    padding: 2px 5px !important;
+    gap: 4px !important;
+    border-radius: 11px !important;
+  }
+  .as-debt-datebar-wrap .as-year-btn,
+  .as-debt-datebar-wrap .as-month-btn {
+    padding: 2.5px 7px !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+  }
+  #owner-debt-scroll-list {
+    padding-top: 5px !important;
+  }
+  #owner-debt-scroll-list .as-debt-content-inner {
+    gap: 6px !important;
+  }
+  .as-debt-stats-strip {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    gap: 5px !important;
+  }
+
+  /* Nút LỤM (TỔNG HỢP BILL) gọn gàng */
   .as-ctp-bottom-bar {
     padding: 5px 10px !important;
     gap: 6px !important;
   }
   .as-ctp-bottom-bar button {
-    padding-top: 7px !important;
-    padding-bottom: 7px !important;
-    padding-left: 10px !important;
-    padding-right: 10px !important;
+    padding: 7px 10px !important;
     border-radius: 11px !important;
     font-size: 10px !important;
     line-height: 1.15 !important;
   }
 }
+
 @media (max-width: 960px) {
+  nav.fixed.bottom-0,
+  nav {
+    transition: transform 0.22s ease, opacity 0.18s ease !important;
+    will-change: transform !important;
+  }
   nav.as-nav-hidden,
   nav.as-nav-hidden-landscape {
     transform: translate3d(0, 115%, 0) !important;
     opacity: 0 !important;
     pointer-events: none !important;
   }
-}
 }
