@@ -520,11 +520,6 @@ export function renderCtpTabHtml() {
           </div>
         </div>
       </div>
-
-      <div class="as-ctp-bottom-actions lg:hidden p-3 bg-[#f8fafc] border-t border-slate-200/90 shrink-0 flex items-center gap-2">
-        ${hasDirty ? `<button type="button" onclick="ctpActions.saveNow()" class="px-4 py-3.5 rounded-2xl bg-slate-900 text-amber-300 font-black text-xs">💾 LƯU</button>` : ''}
-        <button type="button" onclick="ctpActions.generateBill()" class="flex-1 bg-emerald-600 text-white font-black py-3.5 rounded-2xl text-xs uppercase">🔥 LỤM (TỔNG HỢP BILL)</button>
-      </div>
     </div>
   `;
 }
