@@ -303,17 +303,17 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   html,
   body,
   #app {
-    padding-left: max(12px, env(safe-area-inset-left, 0px)) !important;
-    padding-right: max(12px, env(safe-area-inset-right, 0px)) !important;
+    padding-left: max(18px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(18px, env(safe-area-inset-right, 0px)) !important;
     box-sizing: border-box !important;
   }
 
-  /* Header app trên cùng gọn 1 dòng thanh thoát */
+  /* Header app trên cùng: gọn chiều cao tự nhiên, KHÔNG khóa max-height để tránh đè thanh dưới */
   header.bg-slate-900 {
     padding-top: 2px !important;
     padding-bottom: 2px !important;
-    min-height: 28px !important;
-    max-height: 32px !important;
+    min-height: 0 !important;
+    height: auto !important;
   }
   header.bg-slate-900 #as-two-line-brand-title {
     flex-direction: row !important;
@@ -338,8 +338,25 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   }
   header.bg-slate-900 #as-header-bell-btn,
   header.bg-slate-900 img {
-    width: 22px !important;
-    height: 22px !important;
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  /* DS SHOW: ô tìm kiếm & thanh năm/tháng tách bạch, không che 13 thành viên */
+  #search-input-box {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    font-size: 11px !important;
+  }
+  .as-date-bar-wrap {
+    padding: 2px 6px !important;
+    gap: 4px !important;
+    border-radius: 10px !important;
+  }
+  .as-year-btn,
+  .as-month-btn {
+    padding: 2px 6px !important;
+    font-size: 9.5px !important;
   }
 
   /* Tab CTP: gộp tiêu đề + năm/tháng + Sếp + icon con mắt vào 1 dòng duy nhất */
@@ -366,13 +383,6 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   }
   .as-ctp-inline-datebar .as-date-bar-wrap {
     padding: 1px 5px !important;
-    gap: 4px !important;
-    border-radius: 10px !important;
-  }
-  .as-year-btn,
-  .as-month-btn {
-    padding: 2px 6px !important;
-    font-size: 9.5px !important;
   }
   .as-ctp-inline-boss {
     display: inline-flex !important;
@@ -392,7 +402,7 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     border-radius: 999px !important;
   }
 
-  /* Tab CTP: cột trái cố định chứa 4 ô thống kê liền khối + nút LỤM BILL, toàn bộ bên phải dành cho Show */
+  /* Tab CTP: cột trái cố định chứa 4 ô thống kê liền khối + nút LỤM BILL, cột phải chứa show + nút phụ */
   .as-ctp-content-inner {
     display: grid !important;
     grid-template-columns: 134px minmax(0, 1fr) !important;
