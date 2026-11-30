@@ -194,8 +194,8 @@ export function renderCtpTabHtml() {
             </div>
 
             <div class="as-ctp-inline-boss flex lg:hidden items-center shrink-0">
-              <select onchange="ctpActions.setOwner(this.value)" class="h-6 px-2.5 bg-slate-900 text-amber-300 border border-slate-900 rounded-full text-[10px] font-extrabold focus:outline-none">
-                <option value="all">Tất cả Sếp</option>
+              <select onchange="ctpActions.setOwner(this.value)" class="h-6 px-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 rounded-full text-[10px] font-bold shadow-2xs focus:outline-none focus:border-slate-400 transition">
+                <option value="all">Tất cả Chủ show</option>
                 ${state.members.filter(m => m.id !== uid).map(m => `<option value="${m.id}" ${state.ctpOwnerId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
               </select>
             </div>
