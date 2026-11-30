@@ -41,18 +41,24 @@ export function renderMatrixTabHtml() {
           <thead class="sticky top-0 z-20">
             <tr class="bg-[#f3f3f3] text-slate-900 border-b-2 border-slate-300">
               <th class="sticky left-0 z-30 bg-[#ffd966] border-r-2 border-slate-300 py-1.5 px-1 text-center font-black text-[10px] w-9 sticky-col-shadow">NGÀY</th>
-              ${cols.map(mem => `<th style="width:${compact ? '54px' : '82px'};" class="border-r border-slate-300 font-black uppercase text-center bg-[#f3f3f3] py-1.5 px-0.5 ${compact ? 'text-[9px]' : 'text-[10px]'} truncate">${escapeHtml(mem.shortLabel)}</th>`).join('')} </tr> </thead> <tbody> ${Array.from({ length: daysInMonth }, (_, i) => i + 1).map(day => { const dateStr = `${state.selectedYear}-${String(state.selectedMonth).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+              ${cols.map(mem => `<th style="width:${compact ? '54px' : '82px'};" class="border-r border-slate-300 font-black uppercase text-center bg-[#f3f3f3] py-1.5 px-0.5 ${compact ? 'text-[9px]' : 'text-[10px]'} truncate">${escapeHtml(mem.shortLabel)}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${Array.from({ length: daysInMonth }, (_, i) => i + 1).map(day => {
+              const dateStr = `${state.selectedYear}-${String(state.selectedMonth).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
               const dow = new Date(dateStr + 'T00:00:00').getDay();
               const isWeekend = dow === 0 || dow === 6;
               return `
                 <tr class="border-b border-slate-200">
-                  <td ondblclick="holdBellActions.openQuickHoldSheet('${dateStr}')" title="Nháy đúp để Giữ lịch nhanh" class="sticky left-0 z-10 border-r-2 border-slate-300 text-center font-extrabold sticky-col-shadow ${isWeekend ? 'bg-amber-50 text-rose-700' : 'bg-white text-slate-900'} py-1 text-[10px] cursor-pointer">${day}</td>${cols.map(mem => {
+                  <td ondblclick="holdBellActions.openQuickHoldSheet('${dateStr}')" title="Nháy đúp để Giữ lịch nhanh" class="sticky left-0 z-10 border-r-2 border-slate-300 text-center font-extrabold sticky-col-shadow ${isWeekend ? 'bg-amber-50 text-rose-700' : 'bg-white text-slate-900'} py-1 text-[10px] cursor-pointer">${day}</td>
+                  ${cols.map(mem => {
                     const cellShows = matrix[day]?.[mem.id] || [];
                     const first = cellShows[0];
                     const bg = first ? (first.isHold ? '#fef3c7' : (first.color || '#dbeafe')) : 'transparent';
                     const cls = first?.isHold ? 'as-is-hold-cell' : '';
                     const clickAttr = first
-                      ? (cellShows.length === 1 ? `onclick="appActions.openShowDetail('${first.id}')"` : `onclick="appActions.openMatrixCell(${day}, '${mem.id}', '${dateStr}')"`)
+                      ? (cellShows.length === 1 ? `onclick="appActions.openShowDetail('${first.id}')"` : `onclick="appActions.openMatrixCell(${day}, '${mem.id}')"`)
                       : `onclick="appActions.openAddModal('${dateStr}', '${mem.id}')"`;
                     return `
                       <td ${clickAttr} style="background-color:${bg};" class="border-r border-slate-200 cursor-pointer px-1 py-1 text-[9px] leading-tight align-top ${cls}">
