@@ -20,6 +20,7 @@ import { pushAdminConfigToCloud, logStudioActivity, applyColorsToAllShows, saveO
 import { getTodayISO, getMember, resolveDynamicLocationColor, playStudioSound, showToast, formatDayMonth, formatCompactMoneyPlain, buildVietQrUrl, escapeHtml } from './utils/helpers.js';
 import { exportShowToAppleCalendar } from './utils/export.js';
 import { initPullToRefresh } from './utils/pullToRefresh.js';
+import { getMatrixData } from './ui/matrix.ui.js';
 
 import { renderHeaderHtml, renderBottomNavHtml } from './ui/header.ui.js';
 import { renderShowsTabHtml, renderDetailModalHtml } from './ui/shows.ui.js';
@@ -474,6 +475,7 @@ function scheduleLiveMarqueeAutoHide() {
     dismissLiveMarqueeNow();
   }, 15000);
 }
+
 function renderApp() {
   const root = document.getElementById('app');
   if (!root) return;
@@ -501,7 +503,7 @@ function renderApp() {
     return;
   }
 
-let main = '';
+  let main = '';
   if (state.activeTab === 'shows') main = renderShowsTabHtml();
   else if (state.activeTab === 'matrix' || state.activeTab === 'free_finder') {
     const isCrewView = state.activeTab === 'free_finder';
@@ -581,10 +583,10 @@ let main = '';
   }
 
   scheduleBroadcastAutoHide();
-    if (typeof scheduleLiveMarqueeAutoHide === 'function') {
-      scheduleLiveMarqueeAutoHide();
-    }
+  if (typeof scheduleLiveMarqueeAutoHide === 'function') {
+    scheduleLiveMarqueeAutoHide();
   }
+}
 
 registerRenderer(renderApp);
 
@@ -603,7 +605,15 @@ window.appActions = {
   dismissBroadcast() {
     hideBroadcastBannerNow();
   },
-
+  openMatrixCell(day, memId) {
+    const { matrix } = getMatrixData();
+    const cellShows = matrix?.[day]?.[memId] || [];
+    const target = cellShows[0];
+    if (target?.id) {
+      state.detailShowId = target.id;
+      renderApp();
+    }
+  },
   openQuickExpenseModal() {
     try {
       syncSharedExpenseListenersForActiveShows();
@@ -711,7 +721,7 @@ window.appActions = {
   async submitQuickExpense() {
     const q = state.quickExpenseModal;
     if (!q || q.isSubmitting) return;
-    if (!q.showId) return showToast('Không có show đang diễn ra để ghi!', 'error');
+    if (!q.showId) return showToast('Không có show gần đây để ghi!', 'error');
 
     const sh = findAnyCtpShow(q.showId);
     const drafts = Array.isArray(q.drafts) ? q.drafts : [];
@@ -1261,6 +1271,7 @@ window.ctpActions = {
     } else {
       state.ctpItems[id].tasks[k] = getDefaultRateForTask(k, findAnyCtpShow(id));
     }
+    state.hasDirtyFinanceChanges = true;
     saveCtpState();
     renderApp();
   },
@@ -1268,6 +1279,7 @@ window.ctpActions = {
     const num = parseFlexibleMoneyInput(el.value);
     if (!state.ctpItems[id]) state.ctpItems[id] = { tasks: {}, extras: [] };
     state.ctpItems[id].tasks[k] = num;
+    state.hasDirtyFinanceChanges = true;
     this._refreshLiveTotals(id);
     saveCtpState();
   },
@@ -1317,12 +1329,14 @@ window.ctpActions = {
 
     state.ctpEditingExtraKey = null;
     state._ctpEditingExtraMeta = null;
+    state.hasDirtyFinanceChanges = false;
     renderApp();
     try {
       await saveCtpState(true);
       showToast('✅ Đã lưu phát sinh!');
     } catch (err) {
       console.error('SAVE_CTP_EXTRA_ERR:', err);
+      state.hasDirtyFinanceChanges = true;
       showToast('❌ Lỗi lưu phát sinh: ' + (err?.message || err), 'error');
     }
   },
@@ -1333,6 +1347,7 @@ window.ctpActions = {
     state.ctpItems[id].extras.push({ id: newId, name: '', amount: 0, payerId: state.currentUserId });
     state.ctpEditingExtraKey = `${id}_${newId}`;
     state._ctpEditingExtraMeta = { shId: id, expId: newId };
+    state.hasDirtyFinanceChanges = true;
     renderApp();
     requestAnimationFrame(() => {
       const inp = document.getElementById(`ctp-extra-name-${id}_${newId}`);
@@ -1343,6 +1358,7 @@ window.ctpActions = {
     const myList = getMemberExtrasForShow(id, state.currentUserId);
     const target = expId ? myList.find(x => x.id === expId) : myList[idx];
     if (!target) return;
+    state.hasDirtyFinanceChanges = true;
 
     if (f === 'amount') {
       const val = parseFlexibleMoneyInput(el.value);
@@ -1366,6 +1382,7 @@ window.ctpActions = {
       }
     }
     state.ctpEditingExtraKey = null;
+    state.hasDirtyFinanceChanges = true;
     saveCtpState(true);
     renderApp();
   },
@@ -1447,6 +1464,7 @@ window.ctpActions = {
       isCustomCtp: true
     });
     state.ctpCustomShowModal = null;
+    state.hasDirtyFinanceChanges = false;
     saveCtpState(true);
     renderApp();
     showToast('✅ Đã thêm show ngoài lịch vào cuối danh sách!');
@@ -1480,12 +1498,14 @@ window.ctpActions = {
         }
       });
     });
+    if (count > 0) state.hasDirtyFinanceChanges = true;
     saveCtpState(true);
     renderApp();
     showToast(count > 0 ? `⚡ Đã tự điền ${count} nhiệm vụ theo vai trò!` : 'ℹ️ Không có nhiệm vụ mới nào cần điền thêm.');
   },
   saveNow() {
     state.ctpEditingExtraKey = null;
+    state.hasDirtyFinanceChanges = false;
     saveCtpState(true);
     renderApp();
     showToast('💾 Đã lưu CTP lên Cloud!');
@@ -1549,7 +1569,6 @@ window.ctpActions = {
     const cols = [52, 82, 185, 250, 171, tableW - 52 - 82 - 185 - 250 - 171];
     const headers = ['STT', 'NGÀY', 'SHOW', 'NHIỆM VỤ', 'PHÁT SINH', 'TỔNG'];
 
-    // Tính chiều cao từng hàng theo số dòng thực tế của NHIỆM VỤ & PHÁT SINH
     const measCanvas = document.createElement('canvas');
     const mCtx = measCanvas.getContext('2d');
     const rowMetrics = (bm.rows || []).map((r, i) => {
@@ -1605,7 +1624,6 @@ window.ctpActions = {
     drawRoundedRect(ctx, tableX, tableY, tableW, tableTotalH, 16);
     ctx.clip();
 
-    // Header
     ctx.fillStyle = '#107c41';
     ctx.fillRect(tableX, tableY, tableW, headerH);
     ctx.fillStyle = '#ffffff';
@@ -1633,7 +1651,6 @@ window.ctpActions = {
       cx += cols[idx];
     });
 
-    // Rows + đường kẻ ô dọc & ngang
     let ry = tableY + headerH;
     rowMetrics.forEach((rm, i) => {
       ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f8fafc';
@@ -1700,7 +1717,6 @@ window.ctpActions = {
       ry += rm.h;
     });
 
-    // Footer tổng cộng
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(tableX, ry, tableW, footerH);
     ctx.fillStyle = '#fbbf24';
@@ -1771,7 +1787,7 @@ window.ctpActions = {
     }
 
     const fileName = `CTP_T${state.ctpMonth}_${state.selectedYear}.png`;
-    try {
+try {
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
       if (blob && isMobile && typeof File !== 'undefined' && navigator.canShare) {
@@ -1986,7 +2002,7 @@ window.ownerActions = {
     state.ctpItems[shId].tasks[taskKey] = num;
     saveCtpState();
   },
-startEditOwnerExpense(key, shId = '', expId = '') {
+  startEditOwnerExpense(key, shId = '', expId = '') {
     state.ownerEditingExpenseKey = key;
     if (shId) state._ownerEditingExpenseMeta = { shId, expId };
     renderApp();
