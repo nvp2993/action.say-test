@@ -134,6 +134,7 @@ export function renderHeaderHtml(totalAlerts = 0) {
   const avatarSrc = prof.avatarUrl || prof.avatar || savedAvatars[state.currentUserId] || '';
   const logoSrc = getHeaderLogoSrc();
   const isExpanded = !!state.zenFullscreen;
+  const isMatrixOrCrew = state.activeTab === 'matrix' || state.activeTab === 'free_finder';
 
   const uid = state.currentUserId;
   const activeHolds = (state.shows || []).filter(s =>
@@ -141,12 +142,11 @@ export function renderHeaderHtml(totalAlerts = 0) {
     (s.ownerId === uid || (s.memberIds || []).includes(uid))
   );
   const alertCount = totalAlerts > 0 ? totalAlerts : activeHolds.length;
-  const quickNoteCount = state.quickExpenses?.length || state.quickNotes?.length || 0;
 
   return `
     <header style="padding-top: max(16px, env(safe-area-inset-top));" class="bg-slate-900 text-white px-2.5 pb-2 shrink-0 border-b border-slate-800 z-30 space-y-2">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0 shrink-0">
           <div onclick="appActions.tapLogoSecret()" class="w-8 h-8 rounded-lg bg-black overflow-hidden flex items-center justify-center shrink-0 shadow-sm border border-slate-700 cursor-pointer active:scale-90">
             <img data-brand-logo="true" src="${escapeHtml(logoSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Action x Say" class="w-full h-full object-cover" />
           </div>
@@ -162,6 +162,21 @@ export function renderHeaderHtml(totalAlerts = 0) {
           </div>
         </div>
 
+        ${isMatrixOrCrew ? `
+          <div class="as-header-center-switcher hidden items-center justify-center flex-1 min-w-0 px-1">
+            <div class="inline-flex items-center bg-slate-200/80 p-0.5 rounded-full border border-slate-300/70">
+              <button type="button" onclick="appActions.setTab('matrix')" class="px-3 py-1 rounded-full text-[10px] font-extrabold transition flex items-center gap-1 whitespace-nowrap ${state.activeTab === 'matrix' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'}">
+                <i class="fa-solid fa-calendar-days text-[9.5px]"></i>
+                <span>Bảng công tác</span>
+              </button>
+              <button type="button" onclick="appActions.setTab('free_finder')" class="px-3 py-1 rounded-full text-[10px] font-extrabold transition flex items-center gap-1 whitespace-nowrap ${state.activeTab === 'free_finder' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'}">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+                <span>Nhân sự rảnh</span>
+              </button>
+            </div>
+          </div>
+        ` : ''}
+
         <div class="flex items-center gap-1.5 shrink-0">
           ${state.isAdminMode ? `
             <button type="button" onclick="appActions.enterBackendPortal()" class="px-2 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-black flex items-center gap-1">
@@ -170,14 +185,14 @@ export function renderHeaderHtml(totalAlerts = 0) {
           ` : ''}
 
           <button
-  type="button"
-  onclick="appActions.openQuickExpenseModal()"
-  title="Note nhanh chi phí phát sinh"
-  class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 active:scale-95 border border-amber-300/90 shadow-2xs flex flex-col items-center justify-center leading-none transition shrink-0 cursor-pointer"
->
-  <span class="text-[10px] font-black text-amber-950 tracking-tight">Note</span>
-  <span class="text-[8px] font-bold text-amber-700 mt-0.5">phát sinh</span>
-</button>
+            type="button"
+            onclick="appActions.openQuickExpenseModal()"
+            title="Note nhanh chi phí phát sinh"
+            class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 active:scale-95 border border-amber-300/90 shadow-2xs flex flex-col items-center justify-center leading-none transition shrink-0 cursor-pointer"
+          >
+            <span class="text-[10px] font-black text-amber-950 tracking-tight">Note</span>
+            <span class="text-[8px] font-bold text-amber-700 mt-0.5">phát sinh</span>
+          </button>
 
           <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" class="relative ${alertCount > 0 ? 'has-alert' : ''}" title="Thông báo & Giữ lịch">
             <i class="fa-solid fa-bell text-xs"></i>
