@@ -1,308 +1,190 @@
 import { state } from '../state/store.js';
-import { escapeHtml, getMember, getTodayISO } from '../utils/helpers.js';
-import { getFilteredShows } from '../services/show.service.js';
-
-const DEFAULT_STUDIO_LOGO = './assets/logo.png';
-const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%23fbbf24'%3EA%C3%97S%3C/text%3E%3C/svg%3E";
+import { POST_STATUS_OPTIONS } from '../config/constants.js';
+import { escapeHtml, formatDayMonth, getMember, renderPillHtml, formatMemberRolesClean } from '../utils/helpers.js';
+import { canEditShow, getFilteredShows, getVisiblePartnerText } from '../services/show.service.js';
 
 function isLandscapePhoneNow() {
   return typeof window !== 'undefined' && window.innerWidth > window.innerHeight && window.innerHeight <= 560 && window.innerWidth <= 960;
 }
 
-function getHeaderLogoSrc() {
-  const custom =
-    state.customLogoDataUrl ||
-    state.customLogoUrl ||
-    state.studioLogoUrl ||
-    (() => {
-      try {
-        return localStorage.getItem('as_custom_logo_2026') || '';
-      } catch {
-        return '';
-      }
-    })();
-
-  if (
-    custom &&
-    (custom.startsWith('data:image/') ||
-      custom.startsWith('http://') ||
-      custom.startsWith('https://') ||
-      custom.startsWith('./') ||
-      custom.startsWith('/'))
-  ) {
-    return custom;
-  }
-  return DEFAULT_STUDIO_LOGO;
-}
-
-export function renderUnifiedDateBarHtml(mode = 'shows') {
-  const activeMonth = mode === 'ctp' ? state.ctpMonth : mode === 'owner' ? state.ownerMonth : state.selectedMonth;
-  const isAllActive = mode === 'shows' ? state.filterAllMonthsInList : mode === 'owner' ? state.ownerAllMonths : false;
-  const showAllBtn = (mode === 'shows' || mode === 'owner');
-  const allLabel = mode === 'owner' ? 'Cả năm' : 'Tất cả';
-  const allClick = mode === 'owner' ? 'ownerActions.toggleAllMonths()' : 'appActions.toggleAllMonths()';
-  const monthClickFn = mode === 'ctp' ? 'ctpActions.setMonth' : mode === 'owner' ? 'ownerActions.setMonth' : 'appActions.setMonth';
-  const isExpanded = !!state.zenFullscreen;
-  const showZenBtn = (mode === 'shows' || mode === 'matrix');
-
-  return `
-    <div class="as-date-bar-wrap">
-      <div class="as-year-pinned">
-        ${(state.visibleYears || [2026, 2027]).map(y => `
-          <button type="button" onclick="appActions.setYear(${y})" class="as-year-btn ${Number(state.selectedYear) === Number(y) ? 'active' : 'inactive'}">${y}</button>
-        `).join('')}
-      </div>
-      <div class="as-divider-v"></div>
-      <div class="as-month-scroller">
-        ${showAllBtn ? `<button type="button" onclick="${allClick}" class="as-month-btn ${isAllActive ? 'active' : 'inactive'}">${allLabel}</button>` : ''}
-        ${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => `
-          <button type="button" onclick="${monthClickFn}(${m})" class="as-month-btn ${!isAllActive && activeMonth === m ? 'active' : 'inactive'}">T${m}</button>
-        `).join('')}
-      </div>
-      ${showZenBtn ? `
-        <div class="as-divider-v"></div>
-        <button type="button" onclick="appActions.toggleZenFullscreen()" title="${isExpanded ? 'Thu gọn về bình thường' : 'Mở rộng bảng'}" class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition ${isExpanded ? 'bg-amber-400 text-slate-950' : 'bg-slate-200/80 hover:bg-slate-300 text-slate-700'}">
-          <i class="fa-solid ${isExpanded ? 'fa-compress' : 'fa-expand'} text-[11px]"></i>
-        </button>
-      ` : ''}
-    </div>
-  `;
-}
-
-function getLiveMarqueeKey(badge, sentence) {
-  return `${badge}::${sentence.replace(/<[^>]+>/g, '').trim()}`;
-}
-
-function isLiveMarqueeDismissed(key) {
-  if (!key) return false;
-  try {
-    return localStorage.getItem('as_live_marquee_dismissed_2026') === key;
-  } catch {
-    return false;
-  }
-}
-
-function renderLiveMarqueeHtml() {
-  const uid = state.currentUserId;
-  const todayIso = getTodayISO();
-  const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
-  const tmrIso = `${tmr.getFullYear()}-${String(tmr.getMonth()+1).padStart(2,'0')}-${String(tmr.getDate()).padStart(2,'0')}`;
-
-  const myActive = (state.shows || []).filter(s => s && !s.isCancelled && !s.isHold && (s.memberIds || []).includes(uid));
-  const todayShows = myActive.filter(s => s.startDate <= todayIso && s.endDate >= todayIso);
-  const tmrShows = myActive.filter(s => s.startDate <= tmrIso && s.endDate >= tmrIso);
-
-  let badge = 'TRỐNG LỊCH', isFree = true, sentence = '';
-  if (todayShows.length > 0) {
-    badge = 'HÔM NAY'; isFree = false;
-    sentence = `Bạn có <b>${todayShows.length} show</b> tại <b class="hl-loc">📍 ${escapeHtml(todayShows[0].location)}</b><span class="hl-reminder">— ⚡ Kiểm tra pin, thẻ nhớ & thiết bị sẵn sàng!</span>`;
-  } else if (tmrShows.length > 0) {
-    badge = 'NGÀY MAI'; isFree = false;
-    sentence = `Ngày mai bạn có <b>${tmrShows.length} show</b> tại <b class="hl-loc">📍 ${escapeHtml(tmrShows[0].location)}</b><span class="hl-reminder">— ⚡ Chuẩn bị thiết bị sẵn sàng!</span>`;
-  } else {
-    sentence = `Hôm nay & Ngày mai không có show — <b class="hl-crew">Tranh thủ trả deadline hoặc nghỉ ngơi, rủ anh em cà phê lụm job thêm đi nhé!!!</b>`;
-  }
-
-  const marqueeKey = getLiveMarqueeKey(badge, sentence);
-  if (isLiveMarqueeDismissed(marqueeKey)) return '';
-
-  return `
-    <div data-live-marquee="true" data-marquee-key="${escapeHtml(marqueeKey)}" class="as-live-banner-upgraded">
-      <div class="as-ticker-wrap flex items-center w-full gap-1.5">
-        <div class="as-fixed-badge shrink-0 ${isFree ? 'free-mode' : ''}">
-          <span class="${isFree ? 'as-green-pulse-dot' : 'as-red-pulse-dot'}"></span>
-          <span>${badge}</span>
-        </div>
-        <div class="as-marquee-viewport flex-1 min-w-0 overflow-hidden">
-          <div class="as-marquee-track flex items-center w-max">
-            <div class="as-marquee-item whitespace-nowrap shrink-0 pr-8">${sentence}</div>
-            <div class="as-marquee-item whitespace-nowrap shrink-0 pr-8">${sentence}</div>
-            <div class="as-marquee-item whitespace-nowrap shrink-0 pr-8">${sentence}</div>
-          </div>
-        </div>
-        <button
-          type="button"
-          onclick="appActions.dismissLiveMarquee()"
-          title="Ẩn dòng thông báo"
-          aria-label="Ẩn dòng thông báo"
-          class="w-5 h-5 rounded-full bg-slate-200/90 hover:bg-slate-300 text-slate-700 text-[10px] font-black flex items-center justify-center shrink-0 cursor-pointer transition mr-1"
-        >✕</button>
-      </div>
-    </div>
-  `;
-}
-
-export function renderHeaderHtml(totalAlerts = 0) {
-  const curMem = getMember(state.currentUserId);
-  const prof = state.memberProfiles?.[state.currentUserId] || {};
-  const savedAvatars = JSON.parse(localStorage.getItem('as_member_avatars_2026') || '{}');
-  const avatarSrc = prof.avatarUrl || prof.avatar || savedAvatars[state.currentUserId] || '';
-  const logoSrc = getHeaderLogoSrc();
-  const isExpanded = !!state.zenFullscreen;
-  const isMatrixOrCrew = state.activeTab === 'matrix' || state.activeTab === 'free_finder';
-  const isShowsTab = state.activeTab === 'shows';
+export function renderShowsTabHtml() {
+  const filtered = getFilteredShows();
   const isLandscape = isLandscapePhoneNow();
-  const filteredShowsCount = isShowsTab ? getFilteredShows().length : 0;
-
-  const uid = state.currentUserId;
-  const activeHolds = (state.shows || []).filter(s =>
-    s && s.isHold && !s.isCancelled &&
-    (s.ownerId === uid || (s.memberIds || []).includes(uid))
-  );
-  const alertCount = totalAlerts > 0 ? totalAlerts : activeHolds.length;
 
   return `
-    <header style="padding-top: max(16px, env(safe-area-inset-top));" class="bg-slate-900 text-white px-2.5 pb-2 shrink-0 border-b border-slate-800 z-30 space-y-2">
-      <div class="as-header-top-row flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0 shrink-0">
-          <div onclick="appActions.tapLogoSecret()" class="w-8 h-8 rounded-lg bg-black overflow-hidden flex items-center justify-center shrink-0 shadow-sm border border-slate-700 cursor-pointer active:scale-90">
-            <img data-brand-logo="true" src="${escapeHtml(logoSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Action x Say" class="w-full h-full object-cover" />
-          </div>
-          <div id="as-two-line-brand-title">
-            <span class="as-title-top">LỊCH SHOW</span>
-            <span class="as-title-bottom-row">
-              <span class="as-title-year">${state.selectedYear}</span>
-              <span id="as-compact-sync-pill" class="${state.cloudSynced ? 'is-cloud' : 'is-local'}">
-                <span class="as-sync-dot"></span>
-                <span>${state.cloudSynced ? 'Cloud' : 'Local'}</span>
-              </span>
-            </span>
-          </div>
-        </div>
-
-        ${isShowsTab && !isExpanded ? `
-          <div class="as-header-center-search hidden items-center flex-1 min-w-0 max-w-md px-1">
-            <div class="relative w-full">
-              <i class="fa-solid fa-magnifying-glass text-slate-400 text-[10px] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input
-                id="${isLandscape ? 'search-input-box' : 'search-input-box-landscape'}"
-                type="text"
-                value="${escapeHtml(state.searchQuery)}"
-                oninput="appActions.onSearchInput(this.value)"
-                placeholder="Tìm Hồ Tràm, Đà Nẵng, Phú Quốc, Golf..."
-                class="as-header-search-input w-full pl-7 pr-2.5 bg-slate-100/90 border border-slate-200 rounded-full text-[10.5px] text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500"
-              />
+    <div class="flex-1 flex flex-col min-h-0 bg-white">
+      ${state.zenFullscreen ? '' : `
+        <div class="as-shows-filter-bar bg-slate-100 px-2.5 py-1.5 border-b border-slate-200 shrink-0 space-y-1.5">
+          <div class="as-shows-search-row flex items-center gap-1.5">
+            <div class="relative flex-1 min-w-0">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-[11px] absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+              <input id="${isLandscape ? 'search-input-box-portrait' : 'search-input-box'}" type="text" value="${escapeHtml(state.searchQuery)}" oninput="appActions.onSearchInput(this.value)"
+                placeholder="Tìm Hồ Tràm, Đà Nẵng, Phú Quốc, Golf..." class="w-full pl-7 pr-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px] focus:outline-none focus:border-indigo-500" />
             </div>
-          </div>
-        ` : ''}
-
-        ${isMatrixOrCrew ? `
-          <div class="as-header-center-switcher hidden items-center justify-center flex-1 min-w-0 px-1">
-            <div class="inline-flex items-center bg-slate-200/80 p-0.5 rounded-full border border-slate-300/70">
-              <button type="button" onclick="appActions.setTab('matrix')" class="px-3 py-1 rounded-full text-[10px] font-extrabold transition flex items-center gap-1 whitespace-nowrap ${state.activeTab === 'matrix' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'}">
-                <i class="fa-solid fa-calendar-days text-[9.5px]"></i>
-                <span>Bảng công tác</span>
-              </button>
-              <button type="button" onclick="appActions.setTab('free_finder')" class="px-3 py-1 rounded-full text-[10px] font-extrabold transition flex items-center gap-1 whitespace-nowrap ${state.activeTab === 'free_finder' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'}">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
-                <span>Nhân sự rảnh</span>
-              </button>
-            </div>
-          </div>
-        ` : ''}
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          ${state.isAdminMode ? `
-            <button type="button" onclick="appActions.enterBackendPortal()" class="px-2 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-black flex items-center gap-1">
-              <i class="fa-solid fa-shield-halved text-amber-600"></i><span>ADMIN</span>
+            <button type="button" onclick="appActions.openZaloTomorrowModal()" class="px-2 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-600 text-white shrink-0">📋 Điểm danh Mai</button>
+            <button type="button" onclick="appActions.toggleAllMonths()" class="px-2 py-1 rounded-lg text-[10px] font-bold border shrink-0 ${state.filterAllMonthsInList ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'}">
+              ${state.filterAllMonthsInList ? `Tất cả (${state.shows.length})` : `T${state.selectedMonth} (${filtered.length})`}
             </button>
-          ` : ''}
+          </div>
+          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+            <button type="button" onclick="appActions.setFilterMember('all')" class="px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 border ${state.filterMemberId === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">
+              Tất cả (${state.members.length})
+            </button>
+            ${[...state.members].sort((a,b) => (a.id === state.currentUserId ? -1 : b.id === state.currentUserId ? 1 : 0))
+              .map(m => renderPillHtml(m.id, 'xs', `shrink-0 cursor-pointer ${state.filterMemberId === m.id ? 'ring-2 ring-indigo-600' : 'opacity-85'}`, `onclick="appActions.setFilterMember('${m.id}')"` )).join('')}
+          </div>
+        </div>
+      `}
 
-          <button
-            type="button"
-            onclick="appActions.openQuickExpenseModal()"
-            title="Note nhanh chi phí phát sinh"
-            class="as-header-note-btn px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 active:scale-95 border border-amber-300/90 shadow-2xs flex flex-col items-center justify-center leading-none transition shrink-0 cursor-pointer"
-          >
-            <span class="text-[10px] font-black text-amber-950 tracking-tight">Note</span>
-            <span class="text-[8px] font-bold text-amber-700 mt-0.5">phát sinh</span>
-          </button>
-
-          <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" class="relative ${alertCount > 0 ? 'has-alert' : ''}" title="Thông báo & Giữ lịch">
-            <i class="fa-solid fa-bell text-xs"></i>
-            ${alertCount > 0 ? `<span id="as-header-bell-badge" style="color: #ffffff !important; background-color: #e11d48 !important;" class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-white text-[10px] font-black flex items-center justify-center leading-none shadow">${alertCount}</span>` : ''}
-          </button>
-
-          <button type="button" onclick="appActions.openCrewPassModal()" title="Thẻ VIP & Hồ sơ" class="flex items-center bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-full p-0.5">
-            ${avatarSrc
-              ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(curMem.name)}" class="w-7 h-7 rounded-full object-cover border border-amber-300/80 shrink-0" />`
-              : `<span style="background-color:${curMem.bg};color:${curMem.text}" class="w-7 h-7 rounded-full text-[10px] font-black uppercase flex items-center justify-center shrink-0">${escapeHtml((curMem.shortLabel || curMem.name || 'AS').slice(0, 2))}</span>`
-            }
+      ${filtered.length === 0 ? `
+        <div class="flex-1 flex flex-col items-center justify-center p-6 text-center bg-slate-50/60 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-slate-200/80 text-slate-500 flex items-center justify-center text-xl"><i class="fa-regular fa-calendar-xmark"></i></div>
+          <div class="text-sm font-black text-slate-500 uppercase">CHƯA CÓ DỮ LIỆU</div>
+          <button type="button" onclick="appActions.openAddModal('${state.selectedYear}-${String(state.selectedMonth).padStart(2,'0')}-01')" class="px-4 py-2 rounded-full bg-indigo-600 text-white text-xs font-extrabold inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt"></i><span>Nổ Show Mới</span>
           </button>
         </div>
-      </div>
-
-      ${!isExpanded ? renderLiveMarqueeHtml() : ''}
-
-      ${!isExpanded && state.readonlyMaintenanceMode ? `
-        <div class="bg-amber-100 border border-amber-400 text-amber-900 rounded-xl px-3 py-1.5 text-[11px] font-extrabold flex items-center gap-1.5">
-          <span>🛡️</span><span>HỆ THỐNG ĐANG KHÓA BẢO TRÌ (Chế độ chỉ xem)</span>
+      ` : `
+        <div onscroll="window.asHandleLandscapeScroll && window.asHandleLandscapeScroll(this)" class="flex-1 min-h-0 overflow-auto custom-scroll relative">
+          <table class="w-full sm:table-fixed border-collapse text-[11px] min-w-[740px]">
+            <thead class="sticky top-0 z-20">
+              <tr class="bg-[#d9ead3] text-slate-800 border-b border-slate-300 font-extrabold text-[10px] uppercase">
+                <th class="py-1.5 px-1.5 border-r border-slate-300 w-9 text-center">STT</th>
+                <th class="sticky left-0 z-20 bg-[#d9ead3] py-1.5 px-2 border-r border-slate-300 text-left w-28 sm:w-36 sticky-col-shadow">THÔNG TIN (ĐỊA ĐIỂM)</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-left w-28 sm:w-36">TÊN SHOW - ĐỐI TÁC</th>
+                <th class="py-1.5 px-1 border-r border-slate-300 text-center w-16 sm:w-20">BĐ</th>
+                <th class="py-1.5 px-1 border-r border-slate-300 text-center w-16 sm:w-20">KT</th>
+                <th class="py-1.5 px-2 border-r border-slate-300 text-left min-w-[200px] sm:w-auto">NHÂN SỰ</th>
+                <th class="py-1.5 px-1 border-r border-slate-300 text-center w-16 sm:w-20">CHỦ SHOW</th>
+                <th class="py-1.5 px-1 text-center w-16 sm:w-20">NGƯỜI TẠO</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              ${filtered.map((sh, idx) => {
+                const editable = canEditShow(sh);
+                const owner = getMember(sh.ownerId);
+                const creator = getMember(sh.creatorId || sh.ownerId);
+                const partner = getVisiblePartnerText(sh);
+                const statusBadge = sh.postStatus === 'done' ? '<span class="text-[9px] ml-1">✅</span>' : sh.postStatus === 'editing' ? '<span class="text-[9px] ml-1">✂️</span>' : '';
+                const rowCls = sh.isCancelled ? 'as-row-cancelled' : sh.isHold ? 'as-is-hold-card' : (editable ? 'bg-white' : 'bg-slate-50/50');
+                return `
+                  <tr onclick="appActions.openShowDetail('${sh.id}')" class="hover:bg-indigo-50/40 cursor-pointer ${rowCls}">
+                    <td class="py-2 px-1.5 border-r border-slate-200 text-center font-mono text-[10px] font-bold text-slate-500">${idx + 1}</td>
+                    <td class="sticky left-0 z-10 ${sh.isCancelled ? 'bg-rose-50' : editable ? 'bg-white' : 'bg-slate-50'} py-2 px-2 border-r border-slate-200 font-extrabold text-slate-900 sticky-col-shadow">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-2 h-2 rounded-full shrink-0 border border-black/15" style="background-color:${sh.color || '#dbeafe'}"></span>
+                        <span class="truncate as-loc-text">${escapeHtml(sh.isHold ? `⏳ GIỮ LỊCH: ${String(sh.location || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim()}` : sh.location)}</span>${statusBadge}
+                        ${sh.isCancelled ? '<span class="as-badge-cancelled">🚫 ĐÃ HỦY</span>' : ''}
+                      </div>
+                    </td>
+                    <td class="py-2 px-2 border-r border-slate-200 text-slate-700 font-semibold truncate">
+                      ${partner ? escapeHtml(partner) : '<span class="text-slate-300">-</span>'}
+                    </td>
+                    <td class="py-2 px-1 border-r border-slate-200 text-center font-bold text-slate-700">${formatDayMonth(sh.startDate)}</td>
+                    <td class="py-2 px-1 border-r border-slate-200 text-center font-bold text-slate-700">${formatDayMonth(sh.endDate)}</td>
+                    <td class="py-2 px-2 border-r border-slate-200 min-w-[200px] sm:w-auto">
+                      <div class="flex flex-wrap gap-1">
+                        ${(sh.memberIds || []).map(mid => renderPillHtml(mid, 'xs')).join('')}
+                        ${(sh.externalCrew || []).map((p, eIdx) => {
+                          const extLabel = String(p?.name || '').trim() || `NS ${eIdx + 1}`;
+                          return `<span style="background:#4f46e5;color:#fff;border:1px dashed #c7d2fe;" class="inline-flex items-center font-extrabold rounded-full px-2 py-0.5 text-[9px]">🤝 ${escapeHtml(extLabel)}</span>`;
+                        }).join('')}
+                      </div>
+                    </td>
+                    <td class="py-2 px-1 border-r border-slate-200 text-center truncate"><span class="text-[10px] font-semibold text-slate-700">${escapeHtml(owner.name)}</span></td>
+                    <td class="py-2 px-1 text-center truncate"><span class="text-[10px] font-bold text-indigo-700">${escapeHtml(creator.name)}</span></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
         </div>
-      ` : ''}
-
-      ${!isExpanded && state.studioBroadcast?.enabled && state.studioBroadcast?.text ? `
-        <div data-studio-broadcast="true" class="bg-rose-50 border border-rose-300 text-rose-700 rounded-xl px-3 py-1.5 text-[11px] font-extrabold flex items-center gap-2">
-          <span style="color: #ffffff !important; background-color: #e11d48 !important;" class="bg-rose-600 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full shrink-0 inline-flex items-center gap-1">📢 THÔNG BÁO</span>
-          <span class="flex-1 text-rose-700 font-extrabold">${escapeHtml(state.studioBroadcast.text)}</span>
-          <button
-            type="button"
-            onclick="if(window.appActions?.dismissBroadcast){window.appActions.dismissBroadcast();}else{document.querySelectorAll('[data-studio-broadcast]').forEach(el=>el.style.display='none');}"
-            title="Đóng thông báo"
-            aria-label="Đóng thông báo"
-            class="w-5 h-5 rounded-full bg-rose-200/80 hover:bg-rose-300 text-rose-800 text-[10px] font-black flex items-center justify-center shrink-0 cursor-pointer transition"
-          >✕</button>
-        </div>
-      ` : ''}
-
-      ${(state.activeTab === 'shows' || state.activeTab === 'matrix') ? `
-        <div class="as-header-datebar-tray">
-          ${renderUnifiedDateBarHtml(state.activeTab)}
-          ${isShowsTab && !isExpanded ? `
-            <div class="as-datebar-show-actions hidden items-center gap-1.5 shrink-0">
-              <button type="button" onclick="appActions.openZaloTomorrowModal()" class="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold bg-emerald-600 text-white shrink-0 whitespace-nowrap">📋 Điểm danh Mai</button>
-              <button type="button" onclick="appActions.toggleAllMonths()" class="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold border shrink-0 whitespace-nowrap ${state.filterAllMonthsInList ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'}">
-                ${state.filterAllMonthsInList ? `Tất cả (${(state.shows || []).length})` : `T${state.selectedMonth} (${filteredShowsCount})`}
-              </button>
-            </div>
-          ` : ''}
-        </div>
-      ` : ''}
-    </header>
+      `}
+    </div>
   `;
 }
 
-export function renderBottomNavHtml() {
-  const isMatrixOrCrew = state.activeTab === 'matrix' || state.activeTab === 'free_finder';
+export function renderDetailModalHtml() {
+  if (!state.detailShowId) return '';
+  const sh = state.shows.find(s => s.id === state.detailShowId);
+  if (!sh) return '';
+  const editable = canEditShow(sh);
+  const owner = getMember(sh.ownerId);
+  const creator = getMember(sh.creatorId || sh.ownerId);
+  const curPost = sh.postStatus || 'pending';
 
   return `
-    <nav style="padding-bottom: clamp(4px, env(safe-area-inset-bottom), 12px);" class="bg-white border-t border-slate-200 px-2 sm:px-6 pt-2 shrink-0 z-30">
-      <div class="max-w-xl sm:max-w-none mx-auto w-full grid grid-cols-[1fr_auto_1fr] sm:flex sm:items-center sm:justify-around items-center gap-1.5 sm:gap-4">
-        <div class="flex items-center justify-around gap-1 min-w-0 sm:contents">
-          <button type="button" onclick="appActions.setTab('shows')" class="flex flex-col items-center py-1 px-1.5 sm:px-2 rounded-xl whitespace-nowrap transition-colors ${state.activeTab === 'shows' ? 'text-slate-900 font-extrabold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
-            <i class="fa-solid fa-table-list text-[15px] sm:text-base transition-colors ${state.activeTab === 'shows' ? 'text-indigo-600' : 'text-slate-400'}"></i>
-            <span class="text-[9px] sm:text-[10.5px] tracking-tighter leading-none mt-1">DS SHOW</span>
-          </button>
-          <button type="button" onclick="appActions.setTab('matrix')" class="flex flex-col items-center py-1 px-1.5 sm:px-2 rounded-xl whitespace-nowrap transition-colors ${isMatrixOrCrew ? 'text-slate-900 font-extrabold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
-            <i class="fa-solid fa-calendar-days text-[15px] sm:text-base transition-colors ${isMatrixOrCrew ? 'text-emerald-600' : 'text-slate-400'}"></i>
-            <span class="text-[9px] sm:text-[10.5px] tracking-tighter leading-none mt-1">CÔNG TÁC T${state.selectedMonth}</span>
-          </button>
+    <div onclick="appActions.closeShowDetail()" class="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center">
+      <div onclick="event.stopPropagation()" class="ios-sheet bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3">
+        <div class="flex items-start justify-between border-b pb-2">
+          <div>
+            <span class="text-[10px] font-mono bg-slate-100 px-2 py-0.5 rounded">STT #${sh.stt || '-'}</span>
+            <h3 class="text-base font-black text-slate-900 mt-1">${escapeHtml(sh.location)}</h3>
+            ${getVisiblePartnerText(sh) ? `<p class="text-xs text-slate-500">Đối tác: <b>${escapeHtml(getVisiblePartnerText(sh))}</b></p>` : ''}
+          </div>
+          <button type="button" onclick="appActions.closeShowDetail()" class="w-7 h-7 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
-        <button type="button" data-action="open-add-show" onclick="appActions.openAddModal()" class="active:scale-95 text-white font-black px-3.5 sm:px-4 py-2 sm:py-2 rounded-full shadow-sm flex items-center justify-center gap-1 text-[10.5px] sm:text-xs whitespace-nowrap shrink-0">
-          <i class="fa-solid fa-bolt text-[10px] sm:text-[11px]"></i><span>NỔ SHOW</span>
+        ${sh.isCancelled ? `
+          <div class="p-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+            <div class="font-black uppercase text-[11px] text-rose-600">🚫 SHOW NÀY ĐÃ BÁO HỦY</div>
+            <div class="mt-0.5">Lý do: ${escapeHtml(sh.cancelReason || 'Đã hủy lịch')}</div>
+          </div>
+        ` : ''}
+
+        <div class="flex justify-between text-xs bg-slate-50 p-2.5 rounded-xl font-bold">
+          <span>Bắt đầu: ${formatDayMonth(sh.startDate)}</span>
+          <span>Kết thúc: ${formatDayMonth(sh.endDate)}</span>
+        </div>
+
+        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/80 space-y-1.5">
+          <div class="text-[10px] font-black text-slate-400 uppercase">Nhân sự & Nhiệm vụ:</div>
+          <div class="space-y-1 text-xs">
+            ${(sh.memberIds || []).map(id => {
+              const roleStr = formatMemberRolesClean(sh.roles?.[id]);
+              return `<div class="flex items-center gap-1.5 font-bold text-slate-800"><span>-</span>${renderPillHtml(id, 'xs')}${roleStr ? `<span>-</span><span class="text-slate-700 font-semibold">${escapeHtml(roleStr)}</span>` : ''}</div>`;
+            }).join('')}
+            ${(sh.externalCrew || []).length > 0 ? `
+              <div class="border-t border-slate-200/80 pt-1.5 mt-1.5 space-y-1">
+                ${(sh.externalCrew || []).map((p, eIdx) => {
+                  const extLabel = String(p?.name || '').trim() || `NS ${eIdx + 1}`;
+                  const rStr = Array.isArray(p?.roles) ? p.roles.filter(Boolean).join(', ') : String(p?.roles || '').trim();
+                  return `<div class="flex items-center gap-1.5 font-bold text-slate-800"><span>-</span><span style="background:#4f46e5;color:#fff;" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold">🤝 ${escapeHtml(extLabel)}</span>${rStr ? `<span>-</span><span class="text-slate-700 font-semibold">${escapeHtml(rStr)}</span>` : ''}</div>`;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-1 border-t border-slate-100">
+          <div class="text-[10px] font-black text-slate-500 uppercase">📦 Tiến độ Hậu kỳ:</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            ${POST_STATUS_OPTIONS.map(st => `
+              <button type="button" onclick="appActions.updatePostStatus('${sh.id}', '${st.id}')" class="py-1.5 px-1 rounded-xl text-[10px] font-extrabold border ${curPost === st.id ? st.cls + ' ring-2 ring-indigo-500' : 'bg-slate-50 text-slate-400 border-slate-200'}">${st.label}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <button type="button" onclick="appActions.exportShowToAppleCalendar('${sh.id}')" class="w-full py-2 px-3 bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-xl font-extrabold text-xs flex items-center justify-center gap-1.5">
+          <i class="fa-regular fa-calendar-plus"></i><span>Lưu vào Lịch iPhone (.ics)</span>
+        </button>
+        <button type="button" onclick="appActions.openCrewManifestModal('${sh.id}')" class="w-full py-2.5 px-3 bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-xl font-extrabold text-xs flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-users-viewfinder"></i><span>DANH SÁCH NHÂN SỰ (CCCD / SĐT)</span>
         </button>
 
-        <div class="flex items-center justify-around gap-1 min-w-0 sm:contents">
-          <button type="button" onclick="appActions.setTab('ctp')" class="flex flex-col items-center py-1 px-1.5 sm:px-2 rounded-xl whitespace-nowrap transition-colors ${state.activeTab === 'ctp' ? 'text-slate-900 font-extrabold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
-            <i class="fa-solid fa-file-invoice-dollar text-[15px] sm:text-base transition-colors ${state.activeTab === 'ctp' ? 'text-sky-600' : 'text-slate-400'}"></i>
-            <span class="text-[9px] sm:text-[10.5px] tracking-tighter leading-none mt-1">TÍNH CTP</span>
-          </button>
-          <button type="button" onclick="appActions.setTab('owner_stats')" class="flex flex-col items-center py-1 px-1.5 sm:px-2 rounded-xl whitespace-nowrap transition-colors ${state.activeTab === 'owner_stats' ? 'text-slate-900 font-extrabold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
-            <i class="fa-solid fa-wallet text-[15px] sm:text-base transition-colors ${state.activeTab === 'owner_stats' ? 'text-amber-500' : 'text-slate-400'}"></i>
-            <span class="text-[9px] sm:text-[10.5px] tracking-tighter leading-none mt-1">CÔNG NỢ</span>
-          </button>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+          <span>Chủ show: <b class="text-slate-800">${escapeHtml(owner.name)}</b></span>
+          <span>Người tạo: <b class="text-slate-800">${escapeHtml(creator.name)}</b></span>
         </div>
+
+        ${editable ? `
+          <div class="flex gap-2">
+            <button type="button" onclick="appActions.openEditModal('${sh.id}')" class="flex-1 bg-indigo-600 text-white font-extrabold py-2.5 rounded-xl text-xs">Chỉnh sửa</button>
+            <button type="button" onclick="appActions.toggleCancelShow('${sh.id}')" class="px-3 py-2.5 rounded-xl text-xs font-extrabold ${sh.isCancelled ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900 border border-amber-300'}">${sh.isCancelled ? 'Khôi phục' : 'Báo Hủy'}</button>
+            <button type="button" onclick="appActions.deleteShow('${sh.id}')" class="px-3.5 py-2.5 bg-rose-50 text-rose-600 rounded-xl text-xs"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+        ` : `<div class="bg-slate-100 p-2 rounded-xl text-center text-xs font-bold text-slate-600">🔒 Chỉ Người tạo (${escapeHtml(creator.name)}) hoặc Admin mới được sửa</div>`}
       </div>
-    </nav>
+    </div>
   `;
 }
