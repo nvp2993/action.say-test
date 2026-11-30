@@ -2987,3 +2987,47 @@ initAuthListener(
 if (window.appActions && typeof dismissLiveMarqueeNow === 'function') {
   window.appActions.dismissLiveMarquee = dismissLiveMarqueeNow;
 }
+
+(() => {
+  let lastY = window.scrollY || 0;
+  let ticking = false;
+
+  function setNavHidden(hidden) {
+    const nav = document.querySelector('nav.fixed.bottom-0');
+    if (!nav) return;
+    nav.classList.toggle('as-nav-hidden-landscape', Boolean(hidden));
+  }
+
+  function onScrollOrTouch() {
+    const isLandscapeLow = window.innerWidth > window.innerHeight && window.innerHeight <= 520;
+    if (!isLandscapeLow) {
+      setNavHidden(false);
+      lastY = window.scrollY || 0;
+      return;
+    }
+
+    const currentY = window.scrollY || document.documentElement.scrollTop || 0;
+    const delta = currentY - lastY;
+
+    if (currentY <= 8) {
+      setNavHidden(false);
+    } else if (delta > 6) {
+      setNavHidden(true);
+    } else if (delta < -6) {
+      setNavHidden(false);
+    }
+    lastY = currentY;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(() => {
+        onScrollOrTouch();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+
+  window.addEventListener('resize', () => setNavHidden(false), { passive: true });
+})();
