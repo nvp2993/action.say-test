@@ -12,30 +12,85 @@ export function detachFinanceListeners() {
   finUnsubs = [];
 }
 
+function mergeCtpItemsFromRemote(remoteItems) {
+  if (!remoteItems || typeof remoteItems !== 'object') return;
+  Object.entries(remoteItems).forEach(([showId, remoteEntry]) => {
+    if (!remoteEntry || typeof remoteEntry !== 'object') return;
+    const localEntry = state.ctpItems?.[showId] || { tasks: {}, extras: [] };
+    const mergedTasks = { ...(localEntry.tasks || {}), ...(remoteEntry.tasks || {}) };
+
+    const localExtras = Array.isArray(localEntry.extras) ? localEntry.extras : [];
+    const remoteExtras = Array.isArray(remoteEntry.extras) ? remoteEntry.extras : [];
+    const byId = new Map();
+    const anon = [];
+
+    localExtras.forEach(ex => {
+      if (!ex) return;
+      if (ex.id) byId.set(ex.id, ex);
+      else anon.push(ex);
+    });
+    remoteExtras.forEach(ex => {
+      if (!ex) return;
+      if (ex.id) {
+        const prev = byId.get(ex.id);
+        if (!prev || Number(ex.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
+          byId.set(ex.id, ex);
+        }
+      } else {
+        anon.push(ex);
+      }
+    });
+
+    state.ctpItems[showId] = {
+      ...localEntry,
+      ...remoteEntry,
+      tasks: mergedTasks,
+      extras: [...byId.values(), ...anon]
+    };
+  });
+}
+
 export function attachFinanceListeners(memberId) {
   detachFinanceListeners();
   if (!memberId) return;
 
-  const ctpRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'user_ctp_data', memberId);
-  finUnsubs.push(onSnapshot(ctpRef, (snap) => {
-    if (snap.exists()) {
-      const d = snap.data();
-      if (d.items) state.ctpItems = { ...state.ctpItems, ...d.items };
-      if (Array.isArray(d.customShows)) state.ctpCustomShows = d.customShows;
-      localStorage.setItem('as_ctp_items_2026', JSON.stringify(state.ctpItems));
-      localStorage.setItem('as_ctp_custom_shows_2026', JSON.stringify(state.ctpCustomShows));
-      if (state.activeTab === 'ctp' || state.activeTab === 'owner_stats') triggerRender();
-    }
-  }));
+  const peerIds = Array.from(new Set([
+    memberId,
+    ...(state.members || []).map(m => m?.id).filter(Boolean)
+  ]));
 
-  const ownerRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'owner_finance_v2', memberId);
-  finUnsubs.push(onSnapshot(ownerRef, (snap) => {
-    if (snap.exists() && snap.data()?.map) {
+  peerIds.forEach(pid => {
+    const ctpRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'user_ctp_data', pid);
+    finUnsubs.push(onSnapshot(ctpRef, (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data();
+      if (d.items) {
+        if (pid === memberId) {
+          state.ctpItems = { ...state.ctpItems, ...d.items };
+        } else {
+          mergeCtpItemsFromRemote(d.items);
+        }
+        try { localStorage.setItem('as_ctp_items_2026', JSON.stringify(state.ctpItems)); } catch {}
+      }
+      if (pid === memberId && Array.isArray(d.customShows)) {
+        state.ctpCustomShows = d.customShows;
+        try { localStorage.setItem('as_ctp_custom_shows_2026', JSON.stringify(state.ctpCustomShows)); } catch {}
+      }
+      if (state.activeTab === 'ctp' || state.activeTab === 'owner_stats' || state.quickExpenseModal) {
+        triggerRender();
+      }
+    }));
+
+    const ownerRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'owner_finance_v2', pid);
+    finUnsubs.push(onSnapshot(ownerRef, (snap) => {
+      if (!snap.exists() || !snap.data()?.map) return;
       state.ownerFinanceMap = { ...state.ownerFinanceMap, ...snap.data().map };
-      localStorage.setItem('as_owner_finance_2026', JSON.stringify(state.ownerFinanceMap));
-      if (state.activeTab === 'owner_stats') triggerRender();
-    }
-  }));
+      try { localStorage.setItem('as_owner_finance_2026', JSON.stringify(state.ownerFinanceMap)); } catch {}
+      if (state.activeTab === 'owner_stats' || state.quickExpenseModal) {
+        triggerRender();
+      }
+    }));
+  });
 }
 
 export function saveCtpState(immediate = false) {
