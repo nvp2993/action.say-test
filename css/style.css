@@ -297,3 +297,96 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   );
   border: 1.5px dashed #f59e0b;
 }
+
+/* ================= 9. MÀN HÌNH NGANG THẤP (CHỈ KHI XOAY NGANG) ================= */
+@media (orientation: landscape) and (max-height: 520px) {
+  /* Né cụm camera / notch bên trái trên mọi tab */
+  html,
+  body,
+  #app {
+    padding-left: calc(env(safe-area-inset-left, 0px) + 46px) !important;
+    padding-right: max(8px, env(safe-area-inset-right, 0px)) !important;
+  }
+
+  /* Bóp mỏng header trên cùng */
+  header.bg-slate-900 {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    min-height: 0 !important;
+  }
+
+  /* Ép thanh năm/tháng mỏng & cuộn ngang gọn trên 1 dòng */
+  .as-date-bar-wrap {
+    padding: 2px 6px !important;
+    gap: 4px !important;
+    border-radius: 12px !important;
+  }
+  .as-year-btn,
+  .as-month-btn {
+    padding: 2px 8px !important;
+    font-size: 10px !important;
+  }
+
+  /* Ép thanh phân đoạn (Công nợ) gọn trên 1 hàng */
+  .as-ios-seg-bar {
+    margin: 2px 0 !important;
+    padding: 2px !important;
+    border-radius: 10px !important;
+  }
+  .as-ios-seg-item {
+    padding: 4px 6px !important;
+    font-size: 10px !important;
+  }
+
+  /* Ép 4 ô thống kê thành 1 strip ngang gọn, bỏ sticky để không cắt chân */
+  .as-landscape-strip {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    overflow-x: auto !important;
+    position: static !important;
+    top: auto !important;
+    gap: 6px !important;
+    margin: 2px 0 !important;
+    padding: 2px 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+  .as-landscape-strip > div {
+    flex: 0 0 auto !important;
+    min-width: 112px !important;
+    padding: 4px 8px !important;
+    border-radius: 10px !important;
+  }
+  .as-landscape-strip span[id$="-display"] {
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+    margin-top: 1px !important;
+  }
+
+  /* Nhường chiều cao cho vùng bảng / danh sách show */
+  #ctp-shows-scroll-list {
+    padding-top: 2px !important;
+    padding-bottom: 52px !important;
+  }
+  table th,
+  table td {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+  }
+
+  /* Thu gọn thanh nút LỤM/LƯU & thanh điều hướng đáy */
+  .lg\:hidden.p-3.bg-\[\#f8fafc\].border-t {
+    padding: 3px 8px !important;
+  }
+  .lg\:hidden.p-3.bg-\[\#f8fafc\].border-t button {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    font-size: 10.5px !important;
+  }
+  nav.fixed.bottom-0 {
+    padding-top: 2px !important;
+    padding-bottom: max(2px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
