@@ -596,6 +596,13 @@ window.appActions = {
   dismissBroadcast() {
     hideBroadcastBannerNow();
   },
+
+  function addDaysToIso(isoStr, daysToAdd = 1) {
+  const m = String(isoStr || '').trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (!m) return String(isoStr || '');
+  const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + Number(daysToAdd || 0));
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
   openQuickExpenseModal() {
     try {
       syncSharedExpenseListenersForActiveShows();
@@ -606,11 +613,12 @@ window.appActions = {
     const d = new Date();
     const todayIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const uid = state.currentUserId;
-    const activeShows = (state.shows || []).filter(sh =>
-      sh && !sh.isCancelled && !sh.isHold && sh.startDate &&
-      sh.startDate <= todayIso && (sh.endDate || sh.startDate) >= todayIso &&
-      (sh.ownerId === uid || (Array.isArray(sh.memberIds) && sh.memberIds.includes(uid)))
-    );
+    const activeShows = (state.shows || []).filter(sh => {
+      if (!sh || sh.isCancelled || sh.isHold || !sh.startDate) return false;
+      const graceEndIso = addDaysToIso(sh.endDate || sh.startDate, 1);
+      return sh.startDate <= todayIso && graceEndIso >= todayIso &&
+        (sh.ownerId === uid || (Array.isArray(sh.memberIds) && sh.memberIds.includes(uid)));
+    });
 
     const firstShow = activeShows[0] || null;
     const defaultPayer = firstShow && (firstShow.memberIds || []).includes(uid)
