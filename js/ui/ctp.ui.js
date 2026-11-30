@@ -281,6 +281,7 @@ export function renderCtpTabHtml() {
                   const subTotal = isCounted ? rawTotal : 0;
                   const partnerText = getVisiblePartnerText(sh);
                   const displayLocation = sh.isHold ? cleanHoldTitle(sh.location) : sh.location;
+                  const isCustomShow = Boolean(sh.isCustomCtp) || (state.ctpCustomShows || []).some(cs => cs && cs.id === sh.id);
                   const myExtrasSum = myExtras.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
 
                   const taskList = ['quay', 'dung', 'chup', 'lamhinh', 'flycam', 'gimbal'].map(k => ({
@@ -302,9 +303,12 @@ export function renderCtpTabHtml() {
                               <span>•</span>
                               <span class="truncate">Sếp: <b class="text-slate-800">${escapeHtml(owner.name)}</b></span>
                             </div>
-                            <h4 class="font-black text-slate-900 text-sm mt-1 truncate" title="${escapeHtml(displayLocation)}${partnerText ? ` (${escapeHtml(partnerText)})` : ''}">
-                              ${escapeHtml(displayLocation)}${partnerText ? ` <span class="text-slate-500 font-semibold text-xs">(${escapeHtml(partnerText)})</span>` : ''}
-                            </h4>
+                            <div class="flex items-center gap-1.5 mt-1 min-w-0">
+                              <h4 class="font-black text-slate-900 text-sm truncate" title="${escapeHtml(displayLocation)}${partnerText ? ` (${escapeHtml(partnerText)})` : ''}">
+                                ${escapeHtml(displayLocation)}${partnerText ? ` <span class="text-slate-500 font-semibold text-xs">(${escapeHtml(partnerText)})</span>` : ''}
+                              </h4>
+                              ${isCustomShow ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200/80 text-[9px] font-black uppercase shrink-0">Show ngoài</span>` : ''}
+                            </div>
                           </div>
                           <div class="text-right shrink-0">
                             <span class="text-[9px] font-black uppercase tracking-wider text-slate-500 block">${sh.isHold && !sh.countHoldForBilling ? 'Tạm giữ' : 'TỔNG SHOW'}</span>
