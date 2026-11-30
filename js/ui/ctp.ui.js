@@ -138,7 +138,8 @@ export function renderCtpTabHtml() {
       val: fmtMoney(grandTotal),
       wrapCls: 'bg-slate-900 border-slate-900 text-white',
       labelCls: 'text-slate-300',
-      valCls: 'text-amber-300'
+      valCls: 'text-amber-300',
+      accentCls: 'border-l-2 border-l-amber-400'
     },
     {
       id: 'ctp-extra-total-display',
@@ -146,7 +147,8 @@ export function renderCtpTabHtml() {
       val: fmtMoney(totalExtraCost),
       wrapCls: 'bg-white border-slate-200/90 text-slate-900',
       labelCls: 'text-slate-400',
-      valCls: 'text-indigo-700'
+      valCls: 'text-indigo-700',
+      accentCls: 'border-l-2 border-l-indigo-500'
     },
     {
       id: 'ctp-unpaid-total-display',
@@ -154,7 +156,8 @@ export function renderCtpTabHtml() {
       val: fmtMoney(unpaidCtpSum),
       wrapCls: 'bg-white border-slate-200/90 text-slate-900',
       labelCls: 'text-slate-400',
-      valCls: 'text-amber-700'
+      valCls: 'text-amber-700',
+      accentCls: 'border-l-2 border-l-amber-500'
     },
     {
       id: 'ctp-settled-total-display',
@@ -162,7 +165,8 @@ export function renderCtpTabHtml() {
       val: fmtMoney(settledCtpSum),
       wrapCls: 'bg-white border-slate-200/90 text-slate-900',
       labelCls: 'text-slate-400',
-      valCls: 'text-emerald-700'
+      valCls: 'text-emerald-700',
+      accentCls: 'border-l-2 border-l-emerald-500'
     }
   ];
 
@@ -174,27 +178,35 @@ export function renderCtpTabHtml() {
   return `
     <div class="flex-1 flex flex-col min-h-0 bg-[#f1f5f9] text-xs">
       <div class="bg-[#f8fafc] px-3 py-2 sm:py-2.5 border-b border-slate-200/90 shrink-0 space-y-1.5 sm:space-y-2">
-        <div class="flex items-center justify-between gap-2">
+        <div class="as-ctp-top-bar flex items-center justify-between gap-2">
           <span class="font-black text-xs text-slate-900 uppercase tracking-tight truncate">💼 CTP (${escapeHtml(curMem.name)})</span>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="appActions.toggleHideMoneyMode()" class="px-2.5 py-1 rounded-full bg-slate-200/70 hover:bg-slate-200 text-[10px] font-extrabold text-slate-700 transition">
-              ${hide ? '👁️ Hiện tiền' : '🙈 Ẩn tiền'}
+            <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" class="as-hide-money-btn px-2.5 py-1 rounded-full bg-slate-200/70 hover:bg-slate-200 text-[10px] font-extrabold text-slate-700 transition inline-flex items-center gap-1">
+              <span>${hide ? '👁️' : '🙈'}</span>
+              <span class="as-hide-money-label">${hide ? 'Hiện tiền' : 'Ẩn tiền'}</span>
             </button>
-            <span class="text-[10px] font-bold text-slate-400">Năm ${state.selectedYear}</span>
+            <span class="as-ctp-year-label text-[10px] font-bold text-slate-400">Năm ${state.selectedYear}</span>
+            <div onclick="appActions.toggleHideMoneyMode()" class="as-ctp-month-total-top hidden text-right bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 shrink-0 cursor-pointer items-center gap-1.5">
+              <span class="text-[8.5px] text-emerald-700 font-bold uppercase">Tổng T${state.ctpMonth}</span>
+              <span class="text-[11px] font-black text-emerald-700 font-mono tabular-nums">${fmtMoney(grandTotal)}</span>
+            </div>
           </div>
         </div>
-        ${renderUnifiedDateBarHtml('ctp')}
-        <div class="lg:hidden flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70">
-          <div class="flex items-center gap-1.5 flex-1 min-w-0">
-            <span class="text-[10px] font-bold text-slate-500 shrink-0">Sếp:</span>
-            <select onchange="ctpActions.setOwner(this.value)" class="flex-1 min-w-0 px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold">
-              <option value="all">Tất cả Sếp</option>
-              ${state.members.filter(m => m.id !== uid).map(m => `<option value="${m.id}" ${state.ctpOwnerId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
-            </select>
-          </div>
-          <div onclick="appActions.toggleHideMoneyMode()" class="text-right bg-emerald-50 px-3 py-1 rounded-2xl border border-emerald-200 shrink-0 cursor-pointer">
-            <span class="text-[8.5px] text-emerald-700 font-bold uppercase block">Tổng T${state.ctpMonth}</span>
-            <span class="text-xs font-black text-emerald-700 font-mono tabular-nums">${fmtMoney(grandTotal)}</span>
+
+        <div class="as-ctp-date-and-boss-row flex flex-col gap-1.5">
+          ${renderUnifiedDateBarHtml('ctp')}
+          <div class="as-ctp-boss-bar lg:hidden flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70">
+            <div class="as-ctp-boss-filter flex items-center gap-1.5 flex-1 min-w-0">
+              <span class="as-ctp-boss-label text-[10px] font-bold text-slate-500 shrink-0">Sếp:</span>
+              <select onchange="ctpActions.setOwner(this.value)" class="flex-1 min-w-0 px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+                <option value="all">Tất cả Sếp</option>
+                ${state.members.filter(m => m.id !== uid).map(m => `<option value="${m.id}" ${state.ctpOwnerId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div onclick="appActions.toggleHideMoneyMode()" class="as-ctp-month-total-mobile text-right bg-emerald-50 px-3 py-1 rounded-2xl border border-emerald-200 shrink-0 cursor-pointer">
+              <span class="text-[8.5px] text-emerald-700 font-bold uppercase block">Tổng T${state.ctpMonth}</span>
+              <span class="text-xs font-black text-emerald-700 font-mono tabular-nums">${fmtMoney(grandTotal)}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -256,9 +268,9 @@ export function renderCtpTabHtml() {
 
         <div id="ctp-shows-scroll-list" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-2.5 sm:px-4 pb-4">
           <div class="max-w-6xl mx-auto space-y-2 sm:space-y-3">
-            <div onclick="appActions.toggleHideMoneyMode()" class="sm:sticky sm:top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 bg-[#f1f5f9] sm:-mx-4 sm:px-4 pt-2 sm:pt-3 pb-1.5 sm:pb-2.5 sm:border-b sm:border-slate-200/80 cursor-pointer">
+            <div onclick="appActions.toggleHideMoneyMode()" class="as-landscape-strip sm:sticky sm:top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 bg-[#f1f5f9] sm:-mx-4 sm:px-4 pt-2 sm:pt-3 pb-1.5 sm:pb-2.5 sm:border-b sm:border-slate-200/80 cursor-pointer">
               ${ctpStatCards.map(c => `
-                <div class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border shadow-2xs transition ${c.wrapCls}">
+                <div class="as-stat-card px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border shadow-2xs transition ${c.wrapCls} ${c.accentCls}">
                   <span class="text-[8.5px] sm:text-[9px] font-extrabold uppercase tracking-wider block truncate ${c.labelCls}">${c.label}</span>
                   <span id="${c.id}" class="font-black font-mono tabular-nums text-xs sm:text-sm mt-0.5 block ${c.valCls}">${c.val}</span>
                 </div>
@@ -480,7 +492,7 @@ export function renderCtpTabHtml() {
         </div>
       </div>
 
-      <div class="lg:hidden p-3 bg-[#f8fafc] border-t border-slate-200/90 shrink-0 flex items-center gap-2">
+      <div class="as-ctp-bottom-actions lg:hidden p-3 bg-[#f8fafc] border-t border-slate-200/90 shrink-0 flex items-center gap-2">
         ${hasDirty ? `<button type="button" onclick="ctpActions.saveNow()" class="px-4 py-3.5 rounded-2xl bg-slate-900 text-amber-300 font-black text-xs">💾 LƯU</button>` : ''}
         <button type="button" onclick="ctpActions.generateBill()" class="flex-1 bg-emerald-600 text-white font-black py-3.5 rounded-2xl text-xs uppercase">🔥 LỤM (TỔNG HỢP BILL)</button>
       </div>
