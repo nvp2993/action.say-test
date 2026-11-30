@@ -626,7 +626,6 @@ window.appActions = {
     };
     renderApp();
   },
-  },
   closeQuickExpenseModal() {
     state.quickExpenseModal = null;
     renderApp();
