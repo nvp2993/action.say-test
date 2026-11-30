@@ -854,8 +854,11 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     overflow-y: auto !important;
   }
   .as-bill-qr-box {
-    flex-direction: column-reverse !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
     align-items: center !important;
+    justify-content: center !important;
     text-align: center !important;
     padding: 6px !important;
     gap: 4px !important;
@@ -863,12 +866,13 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   }
   .as-bill-qr-box > div {
     width: 100% !important;
-    font-size: 9px !important;
-    line-height: 1.25 !important;
+    font-size: 8.5px !important;
+    line-height: 1.2 !important;
   }
   .as-bill-qr-box .vietqr-img-el {
-    width: 72px !important;
-    height: 72px !important;
+    width: 140px !important;
+    height: 140px !important;
+    padding: 2px !important;
   }
   .as-bill-actions-grid {
     display: grid !important;
