@@ -298,23 +298,22 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   border: 1.5px dashed #f59e0b;
 }
 
-/* ================= 9. MÀN HÌNH NGANG THẤP (CHỈ KHI XOAY NGANG) ================= */
-/* ================= 9. MÀN HÌNH NGANG THẤP — TỐI ƯU TOÀN BỘ TABS & MODAL ================= */
+/* ================= 9. MÀN HÌNH NGANG THẤP — CÂN ĐỐI & GIỮ ĐỦ NÚT ================= */
 @media (orientation: landscape) and (max-height: 520px) {
-  /* Né cụm camera / Dynamic Island bên trái trên mọi tab */
+  /* Căn đều 2 mép theo safe-area, không đẩy lệch sang phải */
   html,
   body,
   #app {
-    padding-left: calc(env(safe-area-inset-left, 0px) + 42px) !important;
-    padding-right: max(8px, env(safe-area-inset-right, 0px)) !important;
+    padding-left: max(12px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(12px, env(safe-area-inset-right, 0px)) !important;
     box-sizing: border-box !important;
   }
 
-  /* 1. Ép HEADER thành 1 hàng cực mỏng */
+  /* Bóp gọn header thành 1 dòng cân đối */
   header.bg-slate-900 {
     padding-top: 2px !important;
     padding-bottom: 2px !important;
-    min-height: 30px !important;
+    min-height: 28px !important;
     max-height: 34px !important;
   }
   header.bg-slate-900 #as-two-line-brand-title {
@@ -345,12 +344,7 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     height: 24px !important;
   }
 
-  /* 2. Ẩn dòng tiêu đề phụ của tab để tiết kiệm chiều dọc */
-  .bg-\[\#f8fafc\] > div.flex.items-center.justify-between.gap-2:first-child {
-    display: none !important;
-  }
-
-  /* 3. Bóp mỏng thanh chọn năm/tháng */
+  /* Bóp mỏng thanh chọn năm/tháng & giữ nguyên nút chuyển Nhân sự rảnh */
   .as-date-bar-wrap {
     padding: 2px 6px !important;
     gap: 4px !important;
@@ -362,7 +356,7 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     font-size: 10px !important;
   }
 
-  /* 4. Ép thanh phân đoạn Công nợ & các dải nút/thẻ thành 1 hàng mỏng */
+  /* Ép thanh phân đoạn (Công nợ) gọn trên 1 hàng */
   .as-ios-seg-bar {
     margin: 2px 0 !important;
     padding: 2px !important;
@@ -373,7 +367,7 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     font-size: 10px !important;
   }
 
-  /* Ép hàng 4 thẻ tổng (CTP & CÔNG NỢ) thành 1 strip ngang gọn, bỏ sticky */
+  /* Ép 4 ô thống kê thành 1 strip ngang gọn, bỏ sticky để không cắt chân */
   .as-landscape-strip,
   [class*="grid-cols-2"][class*="sm:grid-cols-4"] {
     display: flex !important;
@@ -399,7 +393,7 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     border-radius: 10px !important;
   }
 
-  /* 5. Thu gọn bảng & vùng nội dung để lộ rõ show, tránh bị nút LỤM / nav đè */
+  /* Thu gọn bảng & vùng nội dung để lộ rõ show */
   table th,
   table td {
     padding-top: 2.5px !important;
@@ -427,7 +421,7 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     padding-bottom: max(2px, env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  /* 6. Giữ modal (như NỔ SHOW MỚI) gọn trong khung nhìn ngang */
+  /* Giữ modal gọn trong khung nhìn ngang */
   .fixed.inset-0 > div[class*="max-w-"],
   .fixed.inset-0 > div.bg-white {
     max-height: 86dvh !important;
