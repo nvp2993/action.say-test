@@ -34,7 +34,10 @@ export function renderMatrixTabHtml() {
     <div class="flex-1 flex flex-col min-h-0 bg-white">
       <div class="bg-[#76a593] text-slate-950 px-2.5 py-1 flex items-center justify-between border-b border-slate-400 shrink-0">
         <span class="text-[11px] font-black uppercase">BẢNG CÔNG TÁC THÁNG ${state.selectedMonth}/${state.selectedYear}</span>
-        <button onclick="appActions.toggleCompactMatrix()" class="bg-white/90 text-slate-900 px-2 py-0.5 rounded text-[10px] font-extrabold">${compact ? 'Rộng cột' : 'Thu gọn cột'}</button>
+        <div class="flex items-center gap-1.5">
+          <button onclick="appActions.openAddModal('${state.selectedYear}-${String(state.selectedMonth).padStart(2,'0')}-01')" class="bg-slate-900 text-amber-300 px-2 py-0.5 rounded text-[10px] font-extrabold">+ Nổ show</button>
+          <button onclick="appActions.toggleCompactMatrix()" class="bg-white/90 text-slate-900 px-2 py-0.5 rounded text-[10px] font-extrabold">${compact ? 'Rộng cột' : 'Thu gọn cột'}</button>
+        </div>
       </div>
       <div class="flex-1 min-h-0 overflow-auto custom-scroll relative">
         <table class="w-full border-collapse select-none table-fixed">
@@ -58,7 +61,9 @@ export function renderMatrixTabHtml() {
                     const bg = first ? (first.isHold ? '#fef3c7' : (first.color || '#dbeafe')) : 'transparent';
                     const cls = first?.isHold ? 'as-is-hold-cell' : '';
                     const clickAttr = first
-                      ? (cellShows.length === 1 ? `onclick="appActions.openShowDetail('${first.id}')"` : `onclick="appActions.openMatrixCell(${day}, '${mem.id}')"`)
+                      ? (cellShows.length === 1
+                        ? `onclick="appActions.openShowDetail('${first.id}')"`
+                        : `onclick="appActions.openDayShowsPicker('${dateStr}', '${mem.id}')"`)
                       : `onclick="appActions.openAddModal('${dateStr}', '${mem.id}')"`;
                     return `
                       <td ${clickAttr} style="background-color:${bg};" class="border-r border-slate-200 cursor-pointer px-1 py-1 text-[9px] leading-tight align-top ${cls}">
