@@ -303,22 +303,37 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   html,
   body,
   #app {
-    padding-left: max(18px, env(safe-area-inset-left, 0px)) !important;
-    padding-right: max(18px, env(safe-area-inset-right, 0px)) !important;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(16px, env(safe-area-inset-right, 0px)) !important;
     box-sizing: border-box !important;
   }
 
-  /* Header app trên cùng: gọn chiều cao tự nhiên, KHÔNG khóa max-height để tránh đè thanh dưới */
+  /* ---- A. TÁCH RIÊNG HEADER TRẮNG KHỎI THANH CHỌN THÁNG & ĐỒNG BỘ NÚT ---- */
   header.bg-slate-900 {
-    padding-top: 2px !important;
-    padding-bottom: 2px !important;
+    background-color: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    padding: 4px 0 0 0 !important;
     min-height: 0 !important;
     height: auto !important;
+  }
+  header.bg-slate-900 > * + * {
+    margin-top: 4px !important;
+  }
+  header.bg-slate-900 .as-header-top-row {
+    background: rgba(255, 255, 255, 0.98) !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    padding: 3px 8px !important;
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.06) !important;
+    min-height: 32px !important;
   }
   header.bg-slate-900 #as-two-line-brand-title {
     flex-direction: row !important;
     align-items: center !important;
-    gap: 6px !important;
+    gap: 5px !important;
   }
   header.bg-slate-900 #as-two-line-brand-title .as-title-top {
     display: none !important;
@@ -327,39 +342,307 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     margin-top: 0 !important;
   }
   header.bg-slate-900 #as-two-line-brand-title .as-title-year {
-    font-size: 11px !important;
+    font-size: 11.5px !important;
   }
-  header.bg-slate-900 button,
+
+  /* Đồng bộ chiều cao 26px cho toàn bộ logo & nút trên thanh Header */
+  header.bg-slate-900 .as-header-top-row > div:first-child > div:first-child {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 8px !important;
+  }
+  header.bg-slate-900 .as-header-note-btn {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 3px !important;
+    height: 26px !important;
+    padding: 0 9px !important;
+    border-radius: 999px !important;
+  }
+  header.bg-slate-900 .as-header-note-btn span {
+    margin-top: 0 !important;
+    font-size: 9.5px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+  }
   header.bg-slate-900 #as-header-bell-btn {
-    padding-top: 1px !important;
-    padding-bottom: 1px !important;
-    font-size: 9px !important;
-    line-height: 1.05 !important;
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 999px !important;
+    padding: 0 !important;
   }
-  header.bg-slate-900 #as-header-bell-btn,
-  header.bg-slate-900 img {
+  header.bg-slate-900 #as-header-bell-badge {
+    top: -4px !important;
+    right: -4px !important;
+    min-width: 15px !important;
+    height: 15px !important;
+    font-size: 8.5px !important;
+  }
+  header.bg-slate-900 .as-header-top-row img:not([data-brand-logo]) {
     width: 24px !important;
     height: 24px !important;
   }
 
-  /* DS SHOW: ô tìm kiếm & thanh năm/tháng tách bạch, không che 13 thành viên */
-  #search-input-box {
-    padding-top: 4px !important;
-    padding-bottom: 4px !important;
-    font-size: 11px !important;
+  /* ---- B. SLOT GIỮA HEADER: Ô TÌM KIẾM (DS SHOW) & CÔNG TẮC (CÔNG TÁC) ---- */
+  .as-header-center-search {
+    display: flex !important;
+  }
+  .as-header-search-input,
+  header .as-header-center-search #search-input-box {
+    height: 26px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: 10.5px !important;
+    border-radius: 999px !important;
+    background-color: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+  }
+  header .as-header-center-search #search-input-box:focus {
+    background-color: #ffffff !important;
+  }
+
+  .as-header-center-switcher {
+    display: flex !important;
+  }
+  .as-header-center-switcher > div {
+    height: 26px !important;
+    padding: 2px !important;
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+  }
+  .as-header-center-switcher button {
+    height: 20px !important;
+    padding: 0 10px !important;
+    font-size: 9.5px !important;
+    line-height: 1 !important;
+  }
+
+  /* Ẩn công tắc Bảng công tác / Nhân sự rảnh bản cũ bên dưới Header */
+  main :is(div, section):has(> button[onclick*="setTab('free_finder')"]):not(nav *):not(header *),
+  #app > div:not(header):not(nav) :is(div):has(> div > button[onclick*="setTab('free_finder')"]) {
+    display: none !important;
+  }
+
+  /* ---- C. KHAY CHỌN THÁNG NẰM RIÊNG DƯỚI HEADER & NÚT DS SHOW ---- */
+  header.bg-slate-900 .as-header-datebar-tray {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 0 0 4px 0 !important;
+  }
+  header.bg-slate-900 .as-header-datebar-tray .as-date-bar-wrap {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
   }
   .as-date-bar-wrap {
     padding: 2px 6px !important;
     gap: 4px !important;
     border-radius: 10px !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
   }
   .as-year-btn,
   .as-month-btn {
     padding: 2px 6px !important;
     font-size: 9.5px !important;
   }
+  .as-datebar-show-actions {
+    display: inline-flex !important;
+  }
+  .as-datebar-show-actions button {
+    height: 26px !important;
+    padding: 0 9px !important;
+    font-size: 9.5px !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
 
-  /* Tab CTP: gộp tiêu đề + năm/tháng + Sếp + icon con mắt vào 1 dòng duy nhất */
+  /* DS SHOW: ẩn hàng tìm kiếm cũ, bóp gọn dải 13 thành viên */
+  .as-shows-search-row {
+    display: none !important;
+  }
+  .as-shows-filter-bar {
+    padding: 2px 6px !important;
+  }
+  .as-shows-filter-bar > * + * {
+    margin-top: 0 !important;
+  }
+
+  /* ---- D. BẢNG CÔNG TÁC: MỎNG TIÊU ĐỀ & FIX CẮT TÊN ĐỨC NHỎ ---- */
+  .as-matrix-subbar {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+  }
+  .as-matrix-table {
+    table-layout: auto !important;
+  }
+  .as-matrix-th-member {
+    width: auto !important;
+    min-width: 62px !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+    font-size: 9px !important;
+    letter-spacing: -0.02em !important;
+  }
+
+  /* ---- E. NHÂN SỰ RẢNH (CREW BOARD): 4 Ô DỌC BÊN TRÁI + 2 CỘT RẢNH/BẬN BÊN PHẢI ---- */
+  .as-cb-topbar {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 3px 8px !important;
+    gap: 8px !important;
+  }
+  .as-cb-brand {
+    display: none !important;
+  }
+  .as-cb-heading {
+    margin-top: 0 !important;
+    font-size: 11px !important;
+  }
+  .as-cb-datebox {
+    width: auto !important;
+    padding: 2px 8px !important;
+    border-radius: 10px !important;
+  }
+  #crew-board-scroll-list {
+    padding: 6px 6px 24px 6px !important;
+  }
+  .as-cb-content-inner {
+    display: grid !important;
+    grid-template-columns: 128px minmax(0, 1fr) !important;
+    gap: 8px !important;
+    align-items: start !important;
+  }
+  .as-cb-content-inner > * {
+    margin-top: 0 !important;
+  }
+  .as-cb-stats-col {
+    position: sticky !important;
+    top: 2px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.08) !important;
+  }
+  .as-cb-stat-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 5px 8px !important;
+    border-radius: 0 !important;
+    border: none !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-shadow: none !important;
+  }
+  .as-cb-stat-card:first-child {
+    border-bottom-color: #1e293b !important;
+  }
+  .as-cb-stat-card:last-child {
+    border-bottom: none !important;
+  }
+  .as-cb-stat-card > span:first-child {
+    font-size: 7.5px !important;
+    letter-spacing: 0.03em !important;
+  }
+  .as-cb-stat-val {
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+    margin-top: 1px !important;
+  }
+
+  /* 2 cột Rảnh (xanh) & Bận (vàng cam) phân biệt rõ ràng */
+  .as-cb-split-board {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    align-items: start !important;
+  }
+  .as-cb-split-board > * {
+    margin-top: 0 !important;
+  }
+  .as-cb-sec-free,
+  .as-cb-sec-busy {
+    padding: 6px !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+  }
+  .as-cb-sec-free {
+    border: 1.5px solid #6ee7b7 !important;
+    background: #f0fdf4 !important;
+  }
+  .as-cb-sec-busy {
+    border: 1.5px solid #fcd34d !important;
+    background: #fffbeb !important;
+  }
+  .as-cb-sec-head {
+    padding: 3px 6px 5px 6px !important;
+    margin: -6px -6px 4px -6px !important;
+  }
+  .as-cb-sec-free .as-cb-sec-head {
+    background: #dcfce7 !important;
+    border-bottom: 1px solid #a7f3d0 !important;
+  }
+  .as-cb-sec-busy .as-cb-sec-head {
+    background: #fef3c7 !important;
+    border-bottom: 1px solid #fde68a !important;
+  }
+  .as-cb-sec-head h3 {
+    font-size: 10px !important;
+  }
+  .as-cb-sec-hint {
+    display: none !important;
+  }
+  .as-cb-member-grid {
+    grid-template-columns: 1fr !important;
+    gap: 4px !important;
+  }
+  .as-cb-member-card {
+    padding: 4px 6px !important;
+    border-radius: 9px !important;
+    gap: 6px !important;
+    background: #ffffff !important;
+  }
+  .as-cb-card-free {
+    border-color: #a7f3d0 !important;
+  }
+  .as-cb-card-busy {
+    border-color: #fde68a !important;
+  }
+  .as-cb-ava {
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 7px !important;
+    font-size: 9px !important;
+  }
+  .as-cb-mem-name {
+    font-size: 10.5px !important;
+    line-height: 1.15 !important;
+  }
+  .as-cb-free-sub {
+    display: none !important;
+  }
+  .as-cb-busy-loc {
+    font-size: 9.5px !important;
+    line-height: 1.1 !important;
+    margin-top: 1px !important;
+  }
+  .as-cb-badge {
+    padding: 1px 6px !important;
+    font-size: 8.5px !important;
+    border-radius: 6px !important;
+  }
+
+  /* ---- F. TAB CTP: 1 DÒNG HEADER + CỘT THỐNG KÊ LIỀN KHỐI TRÁI ---- */
   .as-ctp-header-shell {
     padding-top: 3px !important;
     padding-bottom: 3px !important;
@@ -401,8 +684,6 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     justify-content: center !important;
     border-radius: 999px !important;
   }
-
-  /* Tab CTP: cột trái cố định chứa 4 ô thống kê liền khối + nút LỤM BILL, cột phải chứa show + nút phụ */
   .as-ctp-content-inner {
     display: grid !important;
     grid-template-columns: 134px minmax(0, 1fr) !important;
@@ -465,8 +746,6 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
   .as-ctp-bottom-actions {
     display: none !important;
   }
-
-  /* Danh sách show bên phải thoáng tối đa */
   #ctp-shows-scroll-list {
     padding-top: 4px !important;
     padding-bottom: 24px !important;
@@ -479,7 +758,7 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     font-size: 12.5px !important;
   }
 
-  /* Tab Công nợ: gộp gọn & tránh cắt thẻ show */
+  /* ---- G. TAB CÔNG NỢ ---- */
   .as-ios-seg-bar {
     margin: 2px 0 !important;
     padding: 2px !important;
@@ -489,7 +768,7 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     padding: 3px 6px !important;
     font-size: 10px !important;
   }
-  [class*="grid-cols-2"][class*="sm:grid-cols-4"]:not(.as-landscape-strip) {
+  [class*="grid-cols-2"][class*="sm:grid-cols-4"]:not(.as-landscape-strip):not(.as-cb-stats-col) {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
@@ -497,14 +776,14 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     gap: 6px !important;
     padding: 2px 0 !important;
   }
-  [class*="grid-cols-2"][class*="sm:grid-cols-4"]:not(.as-landscape-strip) > div {
+  [class*="grid-cols-2"][class*="sm:grid-cols-4"]:not(.as-landscape-strip):not(.as-cb-stats-col) > div {
     flex: 1 1 0 !important;
     min-width: 118px !important;
     padding: 4px 8px !important;
     border-radius: 10px !important;
   }
 
-  /* Bottom Nav: cân đối, né vạch Home iPhone, không cắt chữ NỔ SHOW & tự ẩn khi cuộn */
+  /* ---- H. BOTTOM NAV: CÂN ĐỐI, NÉ VẠCH HOME IPHONE & TỰ ẨN KHI CUỘN ---- */
   nav.fixed.bottom-0,
   nav {
     padding-top: 3px !important;
@@ -540,7 +819,7 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     border-radius: 999px !important;
   }
 
-  /* Bảng & Modal gọn trong màn ngang */
+  /* ---- I. BẢNG & MODAL ---- */
   table th,
   table td {
     padding-top: 2.5px !important;
@@ -552,36 +831,5 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     max-height: 86dvh !important;
     overflow-y: auto !important;
     padding: 10px 12px !important;
-  }
-
-  /* Hiện công tắc Bảng công tác / Nhân sự rảnh ở giữa Header */
-  .as-header-center-switcher {
-    display: flex !important;
-  }
-
-  /* Ẩn thanh công tắc cũ nằm bên dưới Header để nhường chiều dọc */
-  main :is(div, section):has(> button[onclick*="setTab('free_finder')"]):not(nav *):not(header *),
-  #app > div:not(header):not(nav) :is(div):has(> div > button[onclick*="setTab('free_finder')"]) {
-    display: none !important;
-  }
-
-  /* Bóp mỏng thanh tiêu đề Bảng công tác & fix cắt tên ĐỨC NHỎ */
-  .as-matrix-subbar {
-    padding-top: 2px !important;
-    padding-bottom: 2px !important;
-  }
-  .as-matrix-table {
-    table-layout: auto !important;
-  }
-  .as-matrix-th-member {
-    width: auto !important;
-    min-width: 62px !important;
-    white-space: nowrap !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-    padding-left: 4px !important;
-    padding-right: 4px !important;
-    font-size: 9px !important;
-    letter-spacing: -0.02em !important;
   }
 }
