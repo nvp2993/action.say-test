@@ -1149,5 +1149,39 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     opacity: 0 !important;
     pointer-events: none !important;
   }
+  /* Ẩn hẳn chữ "Ẩn tiền" / "Hiện tiền" ở màn dọc, chỉ chừa icon con mắt */
+  .as-ctp-header-shell .as-hide-money-label,
+  .as-hide-money-btn .as-hide-money-label,
+  .as-hide-money-btn > span:not(:has(svg)) {
+    display: none !important;
+    width: 0 !important;
+    overflow: hidden !important;
+  }
+  .as-ctp-header-shell .as-hide-money-btn {
+    width: 26px !important;
+    min-width: 26px !important;
+    height: 26px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* Thu gọn nút LỤM (TỔNG HỢP BILL) ở màn dọc */
+  .as-ctp-bottom-bar {
+    padding: 5px 10px !important;
+    gap: 6px !important;
+  }
+  .as-ctp-bottom-bar button {
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    border-radius: 11px !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+  }
 }
 }
