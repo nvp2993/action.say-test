@@ -857,9 +857,10 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     white-space: nowrap !important;
   }
 
-  /* ---- J. POPUP BẢNG CÔNG NỢ KHÁCH HÀNG (2 CỘT RÕ RÀNG: BẢNG TRÁI, QR + 3 NÚT PHẢI) ---- */
+ /* ---- J. POPUP BẢNG CÔNG NỢ KHÁCH HÀNG (MỞ RỘNG BẢNG + GỌN QR & 3 NÚT) ---- */
   #client-debt-bill-capture-area,
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) {
+  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]),
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) {
     max-width: 94vw !important;
     width: 94vw !important;
     height: 90dvh !important;
@@ -872,105 +873,88 @@ tr.as-row-cancelled .as-loc-text { text-decoration: line-through !important; col
     flex-direction: column !important;
   }
   #client-debt-bill-capture-area > * + *,
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) > * + * {
+  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) > * + *,
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) > * + * {
     margin-top: 0 !important;
   }
   #client-debt-bill-capture-area h3,
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) h3 {
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) h3 {
     font-size: 11px !important;
     white-space: nowrap !important;
   }
   #client-debt-bill-capture-area select,
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) select {
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) select {
     height: 24px !important;
     padding: 0 8px !important;
     font-size: 9.5px !important;
     border-radius: 9px !important;
   }
 
-  /* Khung chứa bảng công nợ bên trái & cột QR + 3 nút bên phải */
-  #client-debt-bill-capture-area > div:nth-child(3),
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) > div:nth-child(3) {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 220px !important;
-    gap: 8px !important;
+  /* Khung chứa bảng: mở rộng chiều cao & cho cuộn mượt cả 2 chiều */
+  #client-debt-bill-capture-area div:has(> table),
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) div:has(> table) {
     flex: 1 1 0% !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
-    align-items: stretch !important;
-  }
-
-  /* Bảng bên trái cuộn mượt */
-  #client-debt-bill-capture-area > div:nth-child(3) > div:first-child,
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) > div:nth-child(3) > div:first-child {
-    height: 100% !important;
-    max-height: 100% !important;
-    min-height: 0 !important;
+    min-height: 110px !important;
+    max-height: none !important;
+    height: auto !important;
     overflow: auto !important;
     -webkit-overflow-scrolling: touch !important;
     touch-action: pan-x pan-y !important;
     border-radius: 12px !important;
   }
   #client-debt-bill-capture-area table,
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) table {
-    min-width: 440px !important;
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) table {
+    min-width: 480px !important;
     width: 100% !important;
     font-size: 9.5px !important;
   }
   #client-debt-bill-capture-area th,
   #client-debt-bill-capture-area td,
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) th,
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) td {
-    padding: 3px 4px !important;
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) th,
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) td {
+    padding: 3px 5px !important;
     font-size: 9.5px !important;
   }
   #client-debt-bill-capture-area table input,
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) table input {
-    min-width: 82px !important;
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) table input {
+    min-width: 84px !important;
     padding: 2px 5px !important;
     font-size: 9px !important;
   }
 
-  /* Cột phải: QR code + 3 nút hành động */
-  #client-debt-bill-capture-area > div:nth-child(3) > div:last-child,
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) > div:nth-child(3) > div:last-child {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-    gap: 6px !important;
-    min-height: 0 !important;
-    overflow-y: auto !important;
-  }
-  #client-debt-bill-capture-area > div:nth-child(3) > div:last-child > div:first-child,
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) > div:nth-child(3) > div:last-child > div:first-child {
-    flex: 1 1 auto !important;
-    display: flex !important;
-    flex-direction: column-reverse !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    padding: 6px !important;
-    gap: 4px !important;
+  /* Khối QR: gọn lại nằm ngang, ảnh QR nhỏ vừa vặn để nhường chỗ cho bảng */
+  #client-debt-bill-capture-area div:has(> img),
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) div:has(> img) {
+    padding: 5px 8px !important;
+    gap: 8px !important;
     border-radius: 12px !important;
+    flex-shrink: 0 !important;
+  }
+  #client-debt-bill-capture-area div:has(> img) > div,
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) div:has(> img) > div {
+    font-size: 9px !important;
+    line-height: 1.2 !important;
   }
   #client-debt-bill-capture-area img,
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) img {
-    width: 104px !important;
-    height: 104px !important;
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) img {
+    width: 56px !important;
+    height: 56px !important;
     padding: 2px !important;
     flex-shrink: 0 !important;
   }
-  #client-debt-bill-capture-area > div:nth-child(3) > div:last-child > div:last-child,
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) > div:nth-child(3) > div:last-child > div:last-child {
+
+  /* Cụm 3 nút hành động dưới đáy */
+  #client-debt-bill-capture-area div:has(> button[onclick*="ClientDebtBill"]),
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) div:has(> button[onclick*="ClientDebtBill"]) {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 4px !important;
+    gap: 5px !important;
     flex-shrink: 0 !important;
   }
-  #client-debt-bill-capture-area > div:nth-child(3) > div:last-child > div:last-child button,
-  .fixed.inset-0 > div:has(button[onclick*="exportClientDebtBillExcel"]) > div:nth-child(3) > div:last-child > div:last-child button {
+  #client-debt-bill-capture-area button[onclick*="ClientDebtBill"],
+  .fixed.inset-0 > div:has(button[onclick*="ClientDebtBill"]) button[onclick*="ClientDebtBill"] {
     padding: 6px 4px !important;
-    font-size: 9px !important;
+    font-size: 9.5px !important;
     border-radius: 10px !important;
     width: 100% !important;
     white-space: nowrap !important;
