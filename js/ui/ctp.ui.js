@@ -283,13 +283,20 @@ export function renderCtpTabHtml() {
 
         <div id="ctp-shows-scroll-list" onscroll="window.asHandleLandscapeScroll && window.asHandleLandscapeScroll(this)" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-2.5 sm:px-4 pb-4">
           <div class="as-ctp-content-inner max-w-6xl mx-auto space-y-2 sm:space-y-3">
-            <div onclick="appActions.toggleHideMoneyMode()" class="as-landscape-strip sm:sticky sm:top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 bg-[#f1f5f9] sm:-mx-4 sm:px-4 pt-2 sm:pt-3 pb-1.5 sm:pb-2.5 sm:border-b sm:border-slate-200/80 cursor-pointer">
-              ${ctpStatCards.map(c => `
-                <div class="as-stat-card px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border shadow-2xs transition ${c.wrapCls} ${c.accentCls}">
-                  <span class="text-[8.5px] sm:text-[9px] font-extrabold uppercase tracking-wider block truncate ${c.labelCls}">${c.label}</span>
-                  <span id="${c.id}" class="font-black font-mono tabular-nums text-xs sm:text-sm mt-0.5 block ${c.valCls}">${c.val}</span>
-                </div>
-              `).join('')}
+            <div class="as-landscape-sidebar-col">
+              <div onclick="appActions.toggleHideMoneyMode()" class="as-landscape-strip sm:sticky sm:top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 bg-[#f1f5f9] sm:-mx-4 sm:px-4 pt-2 sm:pt-3 pb-1.5 sm:pb-2.5 sm:border-b sm:border-slate-200/80 cursor-pointer">
+                ${ctpStatCards.map(c => `
+                  <div class="as-stat-card px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border shadow-2xs transition ${c.wrapCls} ${c.accentCls}">
+                    <span class="text-[8.5px] sm:text-[9px] font-extrabold uppercase tracking-wider block truncate ${c.labelCls}">${c.label}</span>
+                    <span id="${c.id}" class="font-black font-mono tabular-nums text-xs sm:text-sm mt-0.5 block ${c.valCls}">${c.val}</span>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="as-landscape-side-actions hidden">
+                ${hasDirty ? `<button type="button" onclick="ctpActions.saveNow()" class="w-full py-1.5 px-2 rounded-xl bg-slate-900 text-amber-300 font-black text-[10px]">💾 LƯU CTP</button>` : ''}
+                <button type="button" onclick="ctpActions.generateBill()" class="w-full py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] uppercase shadow-xs">🔥 LỤM BILL</button>
+              </div>
             </div>
 
             ${filteredShows.length === 0 ? `
@@ -605,14 +612,25 @@ export function renderCtpBillModalHtml() {
 if (typeof window !== 'undefined' && !window.__asLandscapeScrollBound) {
   window.__asLandscapeScrollBound = true;
   let lastScrollTop = 0;
+  let touchStartY = 0;
 
-  window.asHandleLandscapeScroll = function (el) {
-    const isLandscapeLow = window.innerWidth > window.innerHeight && window.innerHeight <= 520;
+  function isLandscapePhone() {
+    return window.innerWidth > window.innerHeight && window.innerHeight <= 560 && window.innerWidth <= 960;
+  }
+
+  function toggleBottomNav(hide) {
     const nav = document.querySelector('nav.fixed.bottom-0') || document.querySelector('nav');
     if (!nav) return;
-
-    if (!isLandscapeLow) {
+    if (!isLandscapePhone()) {
       nav.classList.remove('as-nav-hidden-landscape');
+      return;
+    }
+    nav.classList.toggle('as-nav-hidden-landscape', Boolean(hide));
+  }
+
+  window.asHandleLandscapeScroll = function (el) {
+    if (!isLandscapePhone()) {
+      toggleBottomNav(false);
       lastScrollTop = el ? el.scrollTop : 0;
       return;
     }
@@ -620,11 +638,11 @@ if (typeof window !== 'undefined' && !window.__asLandscapeScrollBound) {
     const st = el ? el.scrollTop : (window.scrollY || 0);
     const delta = st - lastScrollTop;
     if (st <= 6) {
-      nav.classList.remove('as-nav-hidden-landscape');
-    } else if (delta > 5) {
-      nav.classList.add('as-nav-hidden-landscape');
-    } else if (delta < -5) {
-      nav.classList.remove('as-nav-hidden-landscape');
+      toggleBottomNav(false);
+    } else if (delta > 4) {
+      toggleBottomNav(true);
+    } else if (delta < -4) {
+      toggleBottomNav(false);
     }
     lastScrollTop = st;
   };
@@ -636,10 +654,23 @@ if (typeof window !== 'undefined' && !window.__asLandscapeScrollBound) {
     }
   }, { capture: true, passive: true });
 
-  window.addEventListener('resize', () => {
-    const nav = document.querySelector('nav.fixed.bottom-0') || document.querySelector('nav');
-    if (nav && !(window.innerWidth > window.innerHeight && window.innerHeight <= 520)) {
-      nav.classList.remove('as-nav-hidden-landscape');
+  window.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches[0]) {
+      touchStartY = e.touches[0].clientY;
     }
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!isLandscapePhone() || !e.touches || !e.touches[0]) return;
+    const dy = touchStartY - e.touches[0].clientY;
+    if (dy > 14) {
+      toggleBottomNav(true);
+    } else if (dy < -14) {
+      toggleBottomNav(false);
+    }
+  }, { passive: true });
+
+  window.addEventListener('resize', () => {
+    if (!isLandscapePhone()) toggleBottomNav(false);
   }, { passive: true });
 }
