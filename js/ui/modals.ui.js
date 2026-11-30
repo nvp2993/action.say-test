@@ -1180,3 +1180,60 @@ export function renderQuickExpenseModalHtml() {
     </div>
   `;
 }
+
+export function renderDayShowsPickerModalHtml() {
+  const pm = state.dayShowsPickerModal;
+  if (!pm) return '';
+
+  const showsList = (pm.showIds || [])
+    .map(id => (state.shows || []).find(s => s && s.id === id))
+    .filter(Boolean);
+
+  const mem = pm.memberId ? getMember(pm.memberId) : null;
+  const dateLabel = formatDayMonth(pm.dateStr || '');
+
+  return `
+    <div onclick="appActions.closeDayShowsPicker()" class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+      <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-white rounded-3xl p-4 space-y-3 text-xs shadow-2xl border border-slate-200">
+        <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
+          <div>
+            <h3 class="font-black text-sm text-slate-900 uppercase">📅 DANH SÁCH SHOW NGÀY ${escapeHtml(dateLabel)}</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              ${mem ? `Nhân sự: <b>${escapeHtml(mem.name)}</b> • ` : ''}Chọn show để xem chi tiết
+            </p>
+          </div>
+          <button type="button" onclick="appActions.closeDayShowsPicker()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 flex items-center justify-center shrink-0">✕</button>
+        </div>
+
+        <div class="space-y-2 max-h-[60dvh] overflow-y-auto custom-scroll">
+          ${showsList.map((sh, idx) => {
+            const partner = getVisiblePartnerText(sh);
+            const owner = getMember(sh.ownerId);
+            const bg = sh.isHold ? '#fef3c7' : (sh.color || '#f8fafc');
+            return `
+              <button
+                type="button"
+                onclick="appActions.closeDayShowsPicker(); appActions.openShowDetail('${escapeHtml(sh.id)}')"
+                style="background-color:${bg};"
+                class="w-full text-left p-3 rounded-2xl border border-slate-200/90 hover:border-slate-900 transition space-y-1 shadow-2xs"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-black text-xs text-slate-900 truncate">${idx + 1}. ${escapeHtml(sh.location || 'Show')}</span>
+                  ${sh.isHold
+                    ? `<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[9px] shrink-0">GIỮ LỊCH</span>`
+                    : `<span class="px-1.5 py-0.5 rounded bg-slate-900/10 text-slate-800 font-mono font-bold text-[9px] shrink-0">#${sh.stt || ''}</span>`
+                  }
+                </div>
+                ${partner ? `<div class="text-[11px] font-semibold text-slate-700 truncate">🤝 ${escapeHtml(partner)}</div>` : ''}
+                <div class="text-[10.5px] text-slate-600 flex items-center justify-between gap-2">
+                  <span>🗓️ ${escapeHtml(formatDayMonth(sh.startDate))}${sh.endDate && sh.endDate !== sh.startDate ? ' → ' + escapeHtml(formatDayMonth(sh.endDate)) : ''}</span>
+                  <span>Chủ: <b>${escapeHtml(owner.name)}</b></span>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
