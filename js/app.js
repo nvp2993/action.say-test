@@ -1272,6 +1272,21 @@ window.appActions = {
 };
 
 window.ctpActions = {
+  async removeCustomShow(showId) {
+    if (!showId || !Array.isArray(state.ctpCustomShows)) return;
+    const idx = state.ctpCustomShows.findIndex(s => s && s.id === showId);
+    if (idx < 0) return;
+    if (!confirm('Xóa show tự note này khỏi bảng CTP?')) return;
+
+    state.ctpCustomShows.splice(idx, 1);
+    if (state.ctpItems?.[showId]) {
+      delete state.ctpItems[showId];
+    }
+    state.hasDirtyFinanceChanges = false;
+    await saveCtpState(true);
+    renderApp();
+    showToast('🗑️ Đã xóa show ngoài lịch!');
+  },
   async toggleHoldBilling(showId) {
     const sh = state.shows.find(s => s.id === showId);
     if (!sh) return;
