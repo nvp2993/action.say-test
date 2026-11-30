@@ -601,7 +601,8 @@ window.appActions = {
       showId: firstShow?.id || '',
       payerId: defaultPayer,
       drafts: [{ id: '', title: '', amountRaw: '' }],
-      deletedIds: []
+      deletedIds: [],
+      isSubmitting: false
     };
     renderApp();
   },
@@ -680,18 +681,30 @@ window.appActions = {
   },
   async submitQuickExpense() {
     const q = state.quickExpenseModal;
-    if (!q) return;
+    if (!q || q.isSubmitting) return;
     if (!q.showId) return showToast('Không có show đang diễn ra để ghi!', 'error');
 
     const sh = findAnyCtpShow(q.showId);
     const drafts = Array.isArray(q.drafts) ? q.drafts : [];
+    let hasAnyNonEmptyRow = false;
+    let hasHalfFilledRow = false;
+
     const entries = drafts.map((row, idx) => {
       const titleVal = (document.getElementById(`quick-exp-title-${idx}`)?.value ?? row.title ?? '').trim();
-      const amountVal = document.getElementById(`quick-exp-amount-${idx}`)?.value ?? row.amountRaw ?? '';
+      const amountRawVal = String(document.getElementById(`quick-exp-amount-${idx}`)?.value ?? row.amountRaw ?? '').trim();
+      const parsedAmount = parseFlexibleMoneyInput(amountRawVal);
+      if (titleVal || amountRawVal) hasAnyNonEmptyRow = true;
+      if ((titleVal && !(parsedAmount > 0)) || (!titleVal && amountRawVal)) {
+        hasHalfFilledRow = true;
+      }
+      const entryId = row.id || `exp_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+      row.id = entryId;
+      row.title = titleVal;
+      row.amountRaw = amountRawVal;
       return {
-        id: row.id || '',
+        id: entryId,
         title: titleVal,
-        amount: parseFlexibleMoneyInput(amountVal),
+        amount: parsedAmount,
         payerId: q.payerId || state.currentUserId
       };
     });
@@ -700,9 +713,19 @@ window.appActions = {
     const hasDeleted = Array.isArray(q.deletedIds) && q.deletedIds.length > 0;
 
     if (!validEntries.length && !hasDeleted) {
-      return showToast('Nhập nội dung và số tiền hợp lệ (VD: 100k hoặc 100000)!', 'error');
+      if (!hasAnyNonEmptyRow) {
+        state.quickExpenseModal = null;
+        renderApp();
+        return;
+      }
+      if (hasHalfFilledRow) {
+        return showToast('Nhập đủ cả nội dung và số tiền hợp lệ (VD: 100k)!', 'error');
+      }
+      return;
     }
 
+    q.isSubmitting = true;
+    renderApp();
     try {
       await saveQuickShowExpensesBatch({
         showId: q.showId,
@@ -712,12 +735,18 @@ window.appActions = {
       const payerId = q.payerId || state.currentUserId;
       const payerName = getMember(payerId).name;
       const destLabel = sh && sh.ownerId === payerId ? 'Công nợ show' : `CTP ${payerName}`;
-      q.drafts = [{ id: '', title: '', amountRaw: '' }];
-      q.deletedIds = [];
-      renderApp();
+      if (state.quickExpenseModal) {
+        state.quickExpenseModal.drafts = [{ id: '', title: '', amountRaw: '' }];
+        state.quickExpenseModal.deletedIds = [];
+      }
       showToast(`✅ Đã lưu vào ${destLabel}!`);
     } catch (err) {
       showToast('Lỗi lưu chi phí: ' + (err?.message || err), 'error');
+    } finally {
+      if (state.quickExpenseModal) {
+        state.quickExpenseModal.isSubmitting = false;
+      }
+      renderApp();
     }
   },
   openZaloTomorrowModal() {
