@@ -592,6 +592,28 @@ registerRenderer(renderApp);
 
 window.state = state;
 window.appActions = {
+  openDayShowsPicker(dateStr, memberId = '') {
+    const showsInDay = getActiveNonCancelledShows().filter(sh => {
+      if (!sh || !sh.startDate) return false;
+      const end = sh.endDate || sh.startDate;
+      if (!(sh.startDate <= dateStr && end >= dateStr)) return false;
+      if (memberId) return Array.isArray(sh.memberIds) && sh.memberIds.includes(memberId);
+      return true;
+    });
+
+    if (!showsInDay.length) return;
+    if (showsInDay.length === 1) {
+      this.openShowDetail(showsInDay[0].id);
+      return;
+    }
+
+    state.dayShowsPickerModal = {
+      dateStr,
+      memberId,
+      showIds: showsInDay.map(s => s.id)
+    };
+    renderApp();
+  },
   dismissLiveMarquee() {
     if (typeof dismissLiveMarqueeNow === 'function') {
       dismissLiveMarqueeNow();
