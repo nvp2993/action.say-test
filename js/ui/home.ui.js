@@ -126,51 +126,69 @@ function renderMiniAvatarHtml(mem, savedAvatars, sizeCls = 'w-6 h-6 text-[8.5px]
 }
 
 /**
- * Họa tiết Vector Cinema Camera + Khẩu độ ống kính + Khung ngắm Viewfinder chìm nền cho thẻ Hero
+ * Tranh minh họa Flat Editorial mẫu #13 (Cameraman + Flycam + Clapperboard) kèm chuyển động mượt
  */
-function renderHeroVectorArtHtml(isLive = true) {
-  const accent = isLive ? '#38cab3' : '#5eead4';
+function renderHeroIllustrationHtml() {
   return `
-    <!-- Lưới kỹ thuật siêu mảnh + vầng sáng góc phải -->
-    <div
-      class="pointer-events-none absolute inset-0 opacity-[0.06]"
-      style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 24px 24px;"
-    ></div>
-    <div
-      class="pointer-events-none absolute -right-10 -top-10 w-56 h-56 rounded-full blur-2xl opacity-25"
-      style="background: radial-gradient(circle, ${accent} 0%, transparent 70%);"
-    ></div>
-
-    <!-- 4 góc khung ngắm Viewfinder mảnh -->
-    <span class="pointer-events-none absolute top-2.5 left-2.5 w-3 h-3 border-t border-l border-white/20"></span>
-    <span class="pointer-events-none absolute top-2.5 right-2.5 w-3 h-3 border-t border-r border-white/20"></span>
-    <span class="pointer-events-none absolute bottom-2.5 left-2.5 w-3 h-3 border-b border-l border-white/20"></span>
-    <span class="pointer-events-none absolute bottom-2.5 right-2.5 w-3 h-3 border-b border-r border-white/20"></span>
-
-    <!-- Icon Vector Máy quay Cinema + Khẩu độ ống kính chìm nền -->
     <svg
-      viewBox="0 0 240 155"
+      viewBox="0 0 190 150"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      class="pointer-events-none select-none absolute -right-2 -bottom-3 w-[205px] h-[134px] opacity-[0.16]"
+      class="pointer-events-none select-none w-[122px] sm:w-[138px] h-auto shrink-0 -mr-1"
     >
-      <!-- Vòng ống kính ngoài + vòng nét đứt -->
-      <circle cx="156" cy="80" r="58" stroke="${accent}" stroke-width="1.2" stroke-dasharray="4 4"/>
-      <circle cx="156" cy="80" r="43" stroke="#ffffff" stroke-width="1.4"/>
-      <circle cx="156" cy="80" r="24" stroke="${accent}" stroke-width="1.4"/>
-      <circle cx="156" cy="80" r="9" stroke="#ffffff" stroke-width="1.2"/>
-      <!-- 6 lá khẩu độ (Aperture blades) -->
-      <path d="M156 37L178 69M192 59L168 90M190 102L152 100M156 123L134 90M120 100L144 69M122 57L160 59" stroke="#ffffff" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
-      <!-- Thân máy quay Cinema tối giản -->
-      <rect x="34" y="50" width="68" height="52" rx="6" stroke="#ffffff" stroke-width="1.4"/>
-      <path d="M46 50V40C46 37.8 47.8 36 50 36H84C86.2 36 88 37.8 88 40V50" stroke="${accent}" stroke-width="1.3"/>
-      <rect x="44" y="62" width="25" height="16" rx="2" stroke="#ffffff" stroke-width="1.1" opacity="0.75"/>
-      <circle cx="85" cy="66" r="3.2" fill="${accent}"/>
-      <path d="M102 66L114 58V94L102 86V66Z" stroke="#ffffff" stroke-width="1.3"/>
-      <!-- Tâm lấy nét Crosshair -->
-      <path d="M156 67V73M156 87V93M143 80H149M163 80H169" stroke="${accent}" stroke-width="1.2" stroke-linecap="round"/>
-      <!-- Vệt sóng âm thanh / timecode mảnh góc dưới -->
-      <path d="M12 126H24L29 116L35 134L41 120L46 126H76" stroke="${accent}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
+      <!-- Mảng sáng nền dịu -->
+      <circle cx="106" cy="76" r="54" fill="#38cab3" opacity="0.12"/>
+      <circle cx="142" cy="48" r="24" fill="#f7b731" opacity="0.16"/>
+
+      <!-- Flycam bay lơ lửng nhẹ -->
+      <g class="as-hero-drone">
+        <g transform="translate(26 24) rotate(8)">
+          <line x1="6" y1="10" x2="46" y2="10" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="6" cy="7" rx="8" ry="2" fill="#5eead4"/>
+          <ellipse cx="46" cy="7" rx="8" ry="2" fill="#5eead4"/>
+          <rect x="16" y="7" width="20" height="9" rx="4.5" fill="#f8fafc"/>
+          <circle cx="26" cy="18" r="3.5" fill="#f7b731"/>
+        </g>
+      </g>
+
+      <!-- Nhân vật Cameraman -->
+      <path d="M54 128 C54 96, 66 84, 88 84 C108 84, 118 96, 120 128 Z" fill="#38cab3"/>
+      <path d="M70 102 C78 98, 92 98, 100 102" stroke="#0f172a" stroke-width="2" stroke-linecap="round" opacity="0.25"/>
+      <rect x="81" y="72" width="12" height="14" rx="5" fill="#fdba94"/>
+      <circle cx="87" cy="58" r="14.5" fill="#fed7aa"/>
+      <path d="M72 55 C72 43, 80 38, 89 38 C98 38, 103 44, 103 53 L72 55 Z" fill="#f7b731"/>
+      <path d="M72 54 L61 55 C60 52, 64 49, 72 50 Z" fill="#eab308"/>
+      <circle cx="85" cy="58" r="1.4" fill="#181a20"/>
+      <circle cx="94" cy="58" r="1.4" fill="#181a20"/>
+      <path d="M86 64 Q90 67 94 64" stroke="#181a20" stroke-width="1.4" stroke-linecap="round"/>
+
+      <!-- Máy quay Cinema trên vai -->
+      <g class="as-hero-cam">
+        <g transform="translate(94 44) rotate(-5)">
+          <path d="M12 10 V3 H38 V10" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+          <rect x="4" y="10" width="46" height="29" rx="5" fill="#f8fafc"/>
+          <rect x="11" y="17" width="18" height="12" rx="2" fill="#0f172a"/>
+          <circle cx="38" cy="20" r="3" fill="#f43f5e" class="as-hero-rec"/>
+          <circle cx="38" cy="29" r="2.2" fill="#38cab3"/>
+          <path d="M50 15 L63 10 V38 L50 33 Z" fill="#cbd5e1"/>
+          <rect x="61" y="12" width="4" height="24" rx="1.5" fill="#f7b731"/>
+        </g>
+      </g>
+
+      <!-- Bảng Clapperboard gõ nhẹ khi hover -->
+      <g transform="translate(114 94)">
+        <rect x="0" y="10" width="42" height="24" rx="3" fill="#1e293b" stroke="#5eead4" stroke-width="1.4"/>
+        <path d="M17 18 L26 22.5 L17 27 Z" fill="#f7b731"/>
+        <g class="as-hero-clapper-top">
+          <rect x="0" y="3" width="42" height="7" rx="1.5" fill="#f7b731"/>
+          <path d="M8 3 L13 10 M19 3 L24 10 M30 3 L35 10" stroke="#111827" stroke-width="2.8"/>
+        </g>
+      </g>
+
+      <!-- Đường chân đế & ánh sao -->
+      <line x1="20" y1="128" x2="170" y2="128" stroke="#5eead4" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
+      <path class="as-hero-star" d="M158 26 L160 30 L164 32 L160 34 L158 38 L156 34 L152 32 L156 30 Z" fill="#f7b731"/>
+      <circle cx="38" cy="86" r="2.8" fill="#f43f5e" opacity="0.85"/>
     </svg>
   `;
 }
@@ -242,83 +260,125 @@ export function renderHomeTabHtml() {
       : (heroShow.ownerId === uid ? 'Chủ show' : 'Thành viên');
     const crewIds = Array.isArray(heroShow.memberIds) ? heroShow.memberIds : [];
     const isTodayLive = heroMode === 'today';
-    const badgeLabel = isTodayLive
-      ? `LIVE • HÔM NAY (${formatDayMonth(todayIso)})`
+    const statusLabel = isTodayLive
+      ? `Hôm nay · ${formatDayMonth(todayIso)}`
       : heroMode === 'upcoming'
-        ? `SẮP TỚI • ${formatDayMonth(heroShow.startDate)}`
-        : `TEAM HÔM NAY • ${formatDayMonth(todayIso)}`;
+        ? `Sắp tới · ${formatDayMonth(heroShow.startDate)}`
+        : `Team hôm nay · ${formatDayMonth(todayIso)}`;
 
     return `
       <div
         onclick="appActions.openShowDetail('${escapeHtml(heroShow.id)}')"
-        style="background: linear-gradient(135deg, #101622 0%, #172133 58%, #0f2c29 100%);"
-        class="relative overflow-hidden rounded-[8px] border border-slate-800 text-white p-4 space-y-3 cursor-pointer shadow-sm group"
+        style="background: linear-gradient(135deg, #111827 0%, #162235 60%, #0f2b2a 100%); box-shadow: 0 12px 24px -14px rgba(15,23,42,0.5);"
+        class="as-hero-card relative overflow-hidden rounded-[8px] border border-slate-800 text-white p-4 cursor-pointer group transition hover:border-slate-700"
       >
-        ${renderHeroVectorArtHtml(isTodayLive)}
-
-        <div class="relative z-10 flex items-center justify-between gap-2">
-          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] border text-[10px] font-semibold uppercase tracking-wide ${
-            isTodayLive
-              ? 'bg-rose-500/20 border-rose-400/35 text-rose-200'
-              : 'bg-[#38cab3]/15 border-[#38cab3]/35 text-[#99f6e4]'
-          }">
-            <span class="w-1.5 h-1.5 rounded-full ${isTodayLive ? 'bg-rose-400 animate-pulse' : 'bg-[#38cab3]'}"></span>
-            <span>${escapeHtml(badgeLabel)}</span>
-          </span>
-          <span class="px-2 py-0.5 rounded-[4px] bg-white/10 border border-white/10 text-[10px] text-[#5eead4] font-semibold shrink-0">
-            ${todayStats.dayShows.length} show hôm nay
-          </span>
-        </div>
-
-        <div class="relative z-10 space-y-1">
-          <div class="text-[17px] sm:text-[18px] font-bold tracking-tight leading-snug truncate">
-            ${escapeHtml(heroShow.location)}${partner ? ` <span class="font-medium text-slate-300">· ${escapeHtml(partner)}</span>` : ''}
-          </div>
-          <div class="text-[11.5px] text-slate-300">
-            Vai trò: <span class="font-semibold text-white">${escapeHtml(myRoles)}</span> · Chủ show: <span class="font-semibold text-white">${escapeHtml(getMember(heroShow.ownerId).name)}</span>
-          </div>
-        </div>
-
-        <div class="relative z-10 flex items-center justify-between gap-2 pt-2 border-t border-white/10">
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="flex items-center -space-x-1 shrink-0">
-              ${crewIds.slice(0, 4).map(mid => renderMiniAvatarHtml(getMember(mid), savedAvatars, 'w-6 h-6 text-[8.5px]', 'ring-1 ring-[#101622]')).join('')}
-              ${crewIds.length > 4 ? `<span class="w-6 h-6 rounded-[5px] bg-slate-800 text-[9px] font-bold text-white ring-1 ring-[#101622] inline-flex items-center justify-center">+${crewIds.length - 4}</span>` : ''}
+        <div class="relative z-10 flex items-center justify-between gap-3">
+          <!-- Cột nội dung chính bên trái (ưu tiên không gian rộng, rõ nét) -->
+          <div class="flex-1 min-w-0 space-y-2.5">
+            <div class="flex items-center gap-2 text-[10.5px]">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-slate-200">
+                <span class="w-1.5 h-1.5 rounded-full ${isTodayLive ? 'bg-rose-400' : 'bg-[#38cab3]'}"></span>
+                <span>${escapeHtml(statusLabel)}</span>
+              </span>
+              <span class="text-slate-600">•</span>
+              <span class="font-semibold text-[#5eead4]">${todayStats.dayShows.length} show hôm nay</span>
             </div>
-            <span class="text-[11px] text-slate-300 truncate">${escapeHtml(crewIds.map(mid => getMember(mid).name).join(', ') || 'Chưa phân công')}</span>
+
+            <div class="space-y-1">
+              <div class="text-[18px] sm:text-[19px] font-bold tracking-tight leading-snug text-white truncate">
+                ${escapeHtml(heroShow.location)}${partner ? ` <span class="font-normal text-slate-400">· ${escapeHtml(partner)}</span>` : ''}
+              </div>
+              <div class="text-[11.5px] text-slate-300 truncate">
+                Vai trò: <span class="font-semibold text-white">${escapeHtml(myRoles)}</span> · Chủ: <span class="font-semibold text-white">${escapeHtml(getMember(heroShow.ownerId).name)}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="flex items-center -space-x-1 shrink-0">
+                  ${crewIds.slice(0, 4).map(mid => renderMiniAvatarHtml(getMember(mid), savedAvatars, 'w-6 h-6 text-[8.5px]', 'ring-1 ring-[#111827]')).join('')}
+                  ${crewIds.length > 4 ? `<span class="w-6 h-6 rounded-[5px] bg-slate-800 text-[9px] font-bold text-white ring-1 ring-[#111827] inline-flex items-center justify-center">+${crewIds.length - 4}</span>` : ''}
+                </div>
+                <span class="text-[11px] text-slate-300 truncate">${escapeHtml(crewIds.map(mid => getMember(mid).name).join(', ') || 'Chưa phân công')}</span>
+              </div>
+              <span class="text-[10.5px] font-semibold text-[#5eead4] group-hover:translate-x-0.5 transition shrink-0">Chi tiết →</span>
+            </div>
           </div>
-          <button
-            type="button"
-            onclick="event.stopPropagation(); appActions.openQuickExpenseModal();"
-            class="h-7 px-3 rounded-[5px] bg-[#f7b731] hover:bg-[#e5a620] text-[#181a20] text-[11px] font-bold shrink-0 cursor-pointer transition"
-          >Note chi</button>
+
+          <!-- Hình minh họa Flat Editorial gọn bên phải -->
+          ${renderHeroIllustrationHtml()}
         </div>
       </div>
     `;
   })() : `
     <div
-      style="background: linear-gradient(135deg, #101622 0%, #172133 58%, #0f2c29 100%);"
-      class="relative overflow-hidden rounded-[8px] border border-slate-800 text-white p-4 space-y-2.5 shadow-sm"
+      style="background: linear-gradient(135deg, #111827 0%, #162235 60%, #0f2b2a 100%); box-shadow: 0 12px 24px -14px rgba(15,23,42,0.5);"
+      class="as-hero-card relative overflow-hidden rounded-[8px] border border-slate-800 text-white p-4 group"
     >
-      ${renderHeroVectorArtHtml(false)}
-      <div class="relative z-10 flex items-center justify-between">
-        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-[#38cab3]/15 border border-[#38cab3]/35 text-[#99f6e4] text-[10px] font-semibold uppercase tracking-wide">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#38cab3]"></span>Trống lịch • ${escapeHtml(formatDayMonth(todayIso))}
-        </span>
-        <span class="text-[10.5px] text-slate-300 font-medium">${totalCrew} nhân sự</span>
-      </div>
-      <div class="relative z-10">
-        <div class="text-[16px] font-bold tracking-tight">Hôm nay bạn chưa có show</div>
-        <div class="text-[11.5px] text-slate-300 mt-0.5">Tranh thủ trả hậu kỳ, nghỉ ngơi hoặc tạo lịch mới khi có job.</div>
-      </div>
-      <div class="relative z-10 pt-1 flex items-center gap-2">
-        <button type="button" onclick="appActions.openAddModal('${todayIso}')" class="h-7 px-3 rounded-[5px] bg-[#38cab3] hover:bg-[#2eb8a2] text-[#0b0f17] text-[11px] font-bold cursor-pointer transition">+ Nổ Show</button>
-        <button type="button" onclick="appActions.setTab('shows')" class="h-7 px-3 rounded-[5px] bg-white/10 hover:bg-white/15 text-white text-[11px] font-semibold cursor-pointer transition">Xem DS Show →</button>
+      <div class="relative z-10 flex items-center justify-between gap-3">
+        <div class="flex-1 min-w-0 space-y-2.5">
+          <div class="flex items-center gap-2 text-[10.5px]">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-slate-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#38cab3]"></span>
+              <span>Trống lịch · ${escapeHtml(formatDayMonth(todayIso))}</span>
+            </span>
+          </div>
+          <div>
+            <div class="text-[17px] font-bold tracking-tight text-white">Hôm nay bạn chưa có show</div>
+            <div class="text-[11.5px] text-slate-300 mt-0.5">Tranh thủ trả hậu kỳ, nghỉ ngơi hoặc lên lịch mới.</div>
+          </div>
+          <div class="pt-1 flex items-center gap-2">
+            <button type="button" onclick="appActions.openAddModal('${todayIso}')" class="h-7 px-3 rounded-[5px] bg-[#38cab3] hover:bg-[#2eb8a2] text-[#0b0f17] text-[11px] font-bold cursor-pointer transition">+ Nổ Show</button>
+            <button type="button" onclick="appActions.setTab('shows')" class="h-7 px-3 rounded-[5px] bg-white/10 hover:bg-white/15 text-white text-[11px] font-semibold cursor-pointer transition">DS Show →</button>
+          </div>
+        </div>
+        ${renderHeroIllustrationHtml()}
       </div>
     </div>
   `;
 
   return `
+    <style>
+      @keyframes asHeroDroneFloat {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-4.5px); }
+      }
+      @keyframes asHeroStarTwinkle {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.45; transform: scale(0.84); }
+      }
+      @keyframes asHeroRecPulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+      .as-hero-drone {
+        animation: asHeroDroneFloat 3.4s ease-in-out infinite;
+      }
+      .as-hero-star {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: asHeroStarTwinkle 2.8s ease-in-out infinite;
+      }
+      .as-hero-rec {
+        animation: asHeroRecPulse 2.2s ease-in-out infinite;
+      }
+      .as-hero-clapper-top {
+        transform-box: fill-box;
+        transform-origin: 0% 100%;
+        transform: rotate(-14deg);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .as-hero-card:hover .as-hero-clapper-top {
+        transform: rotate(-2deg);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .as-hero-drone,
+        .as-hero-star,
+        .as-hero-rec {
+          animation: none !important;
+        }
+      }
+    </style>
     <main
       style="padding-top: max(12px, env(safe-area-inset-top)); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-overflow-scrolling: touch;"
       class="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll bg-[#f4f6f9] text-[#181a20] tabular-nums"
