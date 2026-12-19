@@ -126,6 +126,30 @@ function renderMiniAvatarHtml(mem, savedAvatars, sizeCls = 'w-6 h-6 text-[8.5px]
 }
 
 /**
+ * Rút gọn danh sách tên nhân sự thông minh (không bị cắt cụt khi show 10+ người)
+ */
+function formatCrewSummaryText(crewIds) {
+  if (!Array.isArray(crewIds) || crewIds.length === 0) return 'Chưa phân công';
+  if (crewIds.length <= 3) {
+    return crewIds.map(mid => getMember(mid).name).join(', ');
+  }
+  const firstTwo = crewIds.slice(0, 2).map(mid => getMember(mid).name).join(', ');
+  return `${firstTwo} và +${crewIds.length - 2} người`;
+}
+
+/**
+ * Tính số ngày còn lại từ todayIso tới targetIso
+ */
+function diffDaysFromToday(todayIso, targetIso) {
+  const p1 = String(todayIso || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  const p2 = String(targetIso || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (!p1 || !p2) return 0;
+  const d1 = new Date(Number(p1[1]), Number(p1[2]) - 1, Number(p1[3]));
+  const d2 = new Date(Number(p2[1]), Number(p2[2]) - 1, Number(p2[3]));
+  return Math.max(0, Math.round((d2 - d1) / 86400000));
+}
+
+/**
  * Tranh minh họa Flat Editorial mẫu #13 (Cameraman + Flycam + Clapperboard) kèm chuyển động mượt
  */
 function renderHeroIllustrationHtml() {
@@ -255,15 +279,17 @@ export function renderHomeTabHtml() {
 
   const heroHtml = heroShow ? (() => {
     const partner = getVisiblePartnerText(heroShow);
-    const myRolesArr = Array.isArray(heroShow.roles?.[uid]) && heroShow.roles[uid].length
-      ? heroShow.roles[uid].filter(Boolean)
-      : [heroShow.ownerId === uid ? 'Chủ show' : 'Thành viên'];
+    const myRolesText = Array.isArray(heroShow.roles?.[uid]) && heroShow.roles[uid].length
+      ? heroShow.roles[uid].filter(Boolean).join(', ')
+      : (heroShow.ownerId === uid ? 'Chủ show' : 'Thành viên');
     const crewIds = Array.isArray(heroShow.memberIds) ? heroShow.memberIds : [];
+    const crewSummary = formatCrewSummaryText(crewIds);
     const isTodayLive = heroMode === 'today';
+    const daysLeft = heroMode === 'upcoming' ? diffDaysFromToday(todayIso, heroShow.startDate) : 0;
     const statusLabel = isTodayLive
       ? `Hôm nay · ${formatDayMonth(todayIso)}`
       : heroMode === 'upcoming'
-        ? `Sắp tới · ${formatDayMonth(heroShow.startDate)}`
+        ? `${daysLeft === 1 ? 'Ngày mai' : `Còn ${daysLeft} ngày`} · ${formatDayMonth(heroShow.startDate)}`
         : `Team hôm nay · ${formatDayMonth(todayIso)}`;
 
     return `
@@ -281,37 +307,30 @@ export function renderHomeTabHtml() {
           <span class="px-2 py-0.5 rounded-[4px] bg-white/[0.07] border border-white/10 font-semibold text-[#5eead4] shrink-0">${todayStats.dayShows.length} show team</span>
         </div>
 
-        <!-- Tầng 2 (Cân đối 2 bên): Thông tin Show + Chip Vai trò bên trái · Hình minh họa bên phải -->
+        <!-- Tầng 2 (Cân đối 2 bên): Tên Show + Meta 1 dòng bên trái · Hình minh họa bên phải -->
         <div class="relative z-10 flex items-center justify-between gap-3 py-0.5">
-          <div class="flex-1 min-w-0 space-y-2">
-            <div class="space-y-0.5">
-              <div class="text-[18px] sm:text-[19px] font-bold tracking-tight leading-snug text-white truncate">
-                ${escapeHtml(heroShow.location)}${partner ? ` <span class="font-normal text-slate-400">· ${escapeHtml(partner)}</span>` : ''}
-              </div>
-              <div class="text-[11px] text-slate-400 truncate">
-                Chủ show: <span class="font-semibold text-slate-200">${escapeHtml(getMember(heroShow.ownerId).name)}</span>
-              </div>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="text-[18px] sm:text-[19px] font-bold tracking-tight leading-snug text-white truncate">
+              ${escapeHtml(heroShow.location)}${partner ? ` <span class="font-normal text-slate-400">· ${escapeHtml(partner)}</span>` : ''}
             </div>
-
-            <!-- Vai trò tách thành chip gọn rõ ràng -->
-            <div class="flex items-center gap-1.5 flex-wrap">
-              ${myRolesArr.map(role => `
-                <span class="px-2 py-0.5 rounded-[4px] bg-[#38cab3]/15 border border-[#38cab3]/35 text-[#5eead4] text-[10px] font-semibold leading-tight">${escapeHtml(role)}</span>
-              `).join('')}
+            <div class="flex items-center gap-1.5 flex-wrap text-[11px] text-slate-400">
+              <span>Chủ: <span class="font-semibold text-slate-100">${escapeHtml(getMember(heroShow.ownerId).name)}</span></span>
+              <span class="text-slate-600">•</span>
+              <span>Vai trò: <span class="font-semibold text-[#5eead4]">${escapeHtml(myRolesText)}</span></span>
             </div>
           </div>
 
           ${renderHeroIllustrationHtml()}
         </div>
 
-        <!-- Tầng 3 (Full chiều ngang): Ekip bên trái · Chi tiết sát góc phải -->
+        <!-- Tầng 3 (Full chiều ngang): Avatar tách rõ + tóm tắt ekip thông minh · Chi tiết góc phải -->
         <div class="relative z-10 flex items-center justify-between gap-2 pt-2.5 border-t border-white/10">
           <div class="flex items-center gap-2 min-w-0">
-            <div class="flex items-center -space-x-1 shrink-0">
-              ${crewIds.slice(0, 4).map(mid => renderMiniAvatarHtml(getMember(mid), savedAvatars, 'w-6 h-6 text-[8.5px]', 'ring-1 ring-[#111827]')).join('')}
-              ${crewIds.length > 4 ? `<span class="w-6 h-6 rounded-[5px] bg-slate-800 text-[9px] font-bold text-white ring-1 ring-[#111827] inline-flex items-center justify-center">+${crewIds.length - 4}</span>` : ''}
+            <div class="flex items-center gap-1 shrink-0">
+              ${crewIds.slice(0, 3).map(mid => renderMiniAvatarHtml(getMember(mid), savedAvatars, 'w-6 h-6 text-[8.5px]', 'border border-white/25')).join('')}
+              ${crewIds.length > 3 ? `<span class="h-6 px-1.5 rounded-[5px] bg-white/10 border border-white/15 text-[9.5px] font-bold text-[#5eead4] inline-flex items-center justify-center">+${crewIds.length - 3}</span>` : ''}
             </div>
-            <span class="text-[11px] text-slate-300 truncate">${escapeHtml(crewIds.map(mid => getMember(mid).name).join(', ') || 'Chưa phân công')}</span>
+            <span class="text-[11px] text-slate-300 truncate">${escapeHtml(crewSummary)}</span>
           </div>
           <span class="text-[10.5px] font-semibold text-[#5eead4] group-hover:translate-x-0.5 transition shrink-0">Chi tiết →</span>
         </div>
