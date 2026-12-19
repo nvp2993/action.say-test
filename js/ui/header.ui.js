@@ -258,7 +258,7 @@ export function renderHeaderHtml(totalAlerts = 0) {
   const alertCount = totalAlerts > 0 ? totalAlerts : activeHolds.length;
 
   return `
-    <header style="padding-top: max(12px, env(safe-area-inset-top)); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;" class="bg-slate-900 text-white px-2 sm:px-2.5 pb-1.5 shrink-0 border-b border-slate-800 z-30 space-y-1.5 tabular-nums">
+    <header style="position: sticky; top: 0; padding-top: max(12px, env(safe-area-inset-top)); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;" class="bg-slate-900 text-white px-2 sm:px-2.5 pb-1.5 shrink-0 border-b border-slate-800 z-30 space-y-1.5 tabular-nums">
       <div class="as-header-top-row flex items-center justify-between gap-1.5">
         <div class="flex items-center gap-1.5 min-w-0 shrink-0">
           <div onclick="appActions.tapLogoSecret()" style="border-radius: 5px !important;" class="w-7 h-7 sm:w-8 sm:h-8 bg-black overflow-hidden flex items-center justify-center shrink-0 border border-slate-700 cursor-pointer active:scale-95">
@@ -366,6 +366,17 @@ export function renderBottomNavHtml() {
   ];
 
   return `
+    <button
+      type="button"
+      onclick="appActions.openAddModal()"
+      aria-label="Nổ Show"
+      title="Nổ Show"
+      style="bottom: calc(68px + env(safe-area-inset-bottom)); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;"
+      class="fixed right-3.5 sm:right-6 z-40 h-11 px-3.5 rounded-[10px] bg-[#0f766e] hover:bg-[#115e59] active:scale-95 text-white text-[11.5px] font-bold inline-flex items-center gap-1.5 shadow-[0_10px_24px_-6px_rgba(15,118,110,0.65)] border border-white/15 cursor-pointer transition"
+    >
+      <i class="fa-solid fa-bolt text-[12px] text-[#f7b731]"></i>
+      <span>Nổ Show</span>
+    </button>
     <nav
       style="padding-bottom: clamp(6px, env(safe-area-inset-bottom), 14px); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;"
       class="bg-white border-t border-[#e5e9f0] px-2 sm:px-4 pt-1.5 shrink-0 z-30"
