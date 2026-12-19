@@ -3903,6 +3903,11 @@ window.holdBellActions = {
       ownerId: state.currentUserId,
       memberIds: [state.currentUserId],
       note: ''
+    };
+    renderApp();
+  }
+};
+
 if (!state._homeBootApplied) {
   state._homeBootApplied = true;
   state.activeTab = 'home';
