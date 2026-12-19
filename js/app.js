@@ -22,8 +22,8 @@ import { getTodayISO, getMember, getShowDays, resolveDynamicLocationColor, playS
 import { exportShowToAppleCalendar } from './utils/export.js';
 import { initPullToRefresh } from './utils/pullToRefresh.js';
 import { getMatrixData } from './ui/matrix.ui.js';
-
-import { renderHeaderHtml, renderBottomNavHtml } from './ui/header.ui.js?v=2026m2';
+import { renderHeaderHtml, renderBottomNavHtml } from './ui/header.ui.js?v=2026m3';
+import { renderHomeTabHtml } from './ui/home.ui.js?v=2026m3';
 import { renderShowsTabHtml, renderDetailModalHtml } from './ui/shows.ui.js';
 import { renderMatrixTabHtml } from './ui/matrix.ui.js';
 import { renderCrewBoardTabHtml } from './ui/crewBoard.ui.js';
@@ -888,7 +888,8 @@ function renderApp() {
   }
 
   let main = '';
-  if (state.activeTab === 'shows') main = renderShowsTabHtml();
+  if (state.activeTab === 'home') main = renderHomeTabHtml();
+  else if (state.activeTab === 'shows') main = renderShowsTabHtml();
   else if (state.activeTab === 'matrix') main = renderMatrixTabHtml();
   else if (state.activeTab === 'free_finder') main = renderCrewBoardTabHtml();
   else if (state.activeTab === 'ctp') main = renderCtpTabHtml();
@@ -899,7 +900,7 @@ function renderApp() {
   const prevModalScroll = document.querySelector('.ios-sheet')?.scrollTop || 0;
 
   root.innerHTML = `
-    ${renderHeaderHtml(getBellAlertsCount())}
+    ${state.activeTab === 'home' ? '' : renderHeaderHtml(getBellAlertsCount())}
     ${main}
     ${renderBottomNavHtml()}
     ${renderDetailModalHtml()}
@@ -1350,6 +1351,8 @@ window.appActions = {
     renderApp();
   },
   setTab(tab) { state.activeTab = tab; renderApp(); },
+  setHomeSelectedDate(iso) { state.homeSelectedDate = iso; renderApp(); },
+  toggleHomeFreeDrawer() { state.homeFreeDrawerOpen = !state.homeFreeDrawerOpen; renderApp(); },
   setYear(y) {
     state.selectedYear = Number(y);
     const m = Number(y) === 2026 ? new Date().getMonth() + 1 : 1;
@@ -3900,10 +3903,10 @@ window.holdBellActions = {
       ownerId: state.currentUserId,
       memberIds: [state.currentUserId],
       note: ''
-    };
-    renderApp();
-  }
-};
+if (!state._homeBootApplied) {
+  state._homeBootApplied = true;
+  state.activeTab = 'home';
+}
 
 initPullToRefresh();
 initAuthListener(
