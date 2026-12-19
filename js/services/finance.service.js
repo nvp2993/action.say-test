@@ -74,7 +74,8 @@ export function syncSharedExpenseListenersForActiveShows() {
         try { localStorage.setItem('as_owner_finance_2026', JSON.stringify(state.ownerFinanceMap)); } catch {}
       }
 
-      if (state.activeTab === 'ctp' || state.activeTab === 'owner_stats' || state.quickExpenseModal) {
+      // Trong syncSharedExpenseListenersForActiveShows (cuối callback onSnapshot của sharedRef):
+      if (!state.isTypingFinanceInput && (state.activeTab === 'ctp' || state.activeTab === 'owner_stats' || state.quickExpenseModal)) {
         triggerRender();
       }
     });
@@ -92,6 +93,7 @@ export function attachFinanceListeners(memberId) {
   detachFinanceListeners();
   if (!memberId) return;
 
+  // Trong attachFinanceListeners:
   const ctpRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'user_ctp_data', memberId);
   finUnsubs.push(onSnapshot(ctpRef, (snap) => {
     if (snap.exists()) {
@@ -100,7 +102,7 @@ export function attachFinanceListeners(memberId) {
       if (Array.isArray(d.customShows)) state.ctpCustomShows = d.customShows;
       localStorage.setItem('as_ctp_items_2026', JSON.stringify(state.ctpItems));
       localStorage.setItem('as_ctp_custom_shows_2026', JSON.stringify(state.ctpCustomShows));
-      if (state.activeTab === 'ctp' || state.activeTab === 'owner_stats' || state.quickExpenseModal) triggerRender();
+      if (!state.isTypingFinanceInput && (state.activeTab === 'ctp' || state.activeTab === 'owner_stats' || state.quickExpenseModal)) triggerRender();
     }
   }));
 
@@ -109,7 +111,7 @@ export function attachFinanceListeners(memberId) {
     if (snap.exists() && snap.data()?.map) {
       state.ownerFinanceMap = { ...state.ownerFinanceMap, ...snap.data().map };
       localStorage.setItem('as_owner_finance_2026', JSON.stringify(state.ownerFinanceMap));
-      if (state.activeTab === 'owner_stats' || state.quickExpenseModal) triggerRender();
+      if (!state.isTypingFinanceInput && (state.activeTab === 'owner_stats' || state.quickExpenseModal)) triggerRender();
     }
   }));
 

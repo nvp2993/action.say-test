@@ -1,7 +1,7 @@
 import { doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { db, APP_ID } from '../config/firebase.js';
 import { state, triggerRender } from '../state/store.js';
-import { getMember } from '../utils/helpers.js';
+import { getMember, getShowActiveDates, getMemberShowDates, expandContiguousDates } from '../utils/helpers.js';
 import { syncSharedExpenseListenersForActiveShows } from './finance.service.js';
 
 let unsubs = [];
@@ -106,18 +106,17 @@ function datesOverlap(aStart, aEnd, bStart, bEnd) {
   return s1 <= e2 && e1 >= s2;
 }
 
-/**
- * Khi một show chính thức (!isHold) được lưu (VD: Đức lớn lên show có cả Phú lớn và Kiên),
- * tự động dọn mọi bản giữ chỗ (isHold: true) cùng chủ show và giao ngày để không lặp dòng.
- */
 export function cleanupMatchingHoldsForOfficialShow(officialShow) {
   if (!officialShow || officialShow.isHold || officialShow.isCancelled) return 0;
+  const officialDates = new Set(getShowActiveDates(officialShow));
   const before = (state.shows || []).length;
   state.shows = (state.shows || []).filter(sh => {
     if (!sh) return false;
     if (!sh.isHold || sh.isCancelled) return true;
     const sameOwner = sh.ownerId && officialShow.ownerId && sh.ownerId === officialShow.ownerId;
-    const overlap = datesOverlap(sh.startDate, sh.endDate, officialShow.startDate, officialShow.endDate);
+    const overlap = officialDates.size > 0
+      ? getShowActiveDates(sh).some(d => officialDates.has(d))
+      : datesOverlap(sh.startDate, sh.endDate, officialShow.startDate, officialShow.endDate);
     return !(sameOwner && overlap);
   });
   return before - state.shows.length;
@@ -167,21 +166,29 @@ export function getActiveNonCancelledShows() {
   return (state.shows || []).filter(sh => sh && !sh.isCancelled);
 }
 
-export function getBusyMembersMap(startDate, endDate, excludeShowId = null) {
+export function getBusyMembersMap(startDate, endDate, excludeShowId = null, customDates = null, memberDatesMap = null) {
   const map = {};
-  if (!startDate || !endDate) return map;
-  const s1 = new Date(startDate + 'T00:00:00');
-  const e1 = new Date(endDate + 'T00:00:00');
+  const fallbackList = Array.isArray(customDates) && customDates.length > 0
+    ? customDates.filter(Boolean)
+    : expandContiguousDates(startDate, endDate || startDate);
+  if (!fallbackList.length) return map;
+
   getActiveNonCancelledShows().forEach(sh => {
     if (excludeShowId && sh.id === excludeShowId) return;
-    const s2 = new Date(sh.startDate + 'T00:00:00');
-    const e2 = new Date(sh.endDate + 'T00:00:00');
-    if (s1 <= e2 && e1 >= s2) {
-      (sh.memberIds || []).forEach(mid => {
+    const cleanLoc = String(sh.location || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim() || sh.location;
+    const label = sh.isHold ? `Giữ: ${cleanLoc}` : cleanLoc;
+
+    (sh.memberIds || []).forEach(mid => {
+      const targetForMid = Array.isArray(memberDatesMap?.[mid]) && memberDatesMap[mid].length > 0
+        ? memberDatesMap[mid]
+        : fallbackList;
+      const targetSet = new Set(targetForMid);
+      const hasOverlap = getMemberShowDates(sh, mid).some(d => targetSet.has(d));
+      if (hasOverlap) {
         if (!map[mid]) map[mid] = [];
-        map[mid].push(sh.location);
-      });
-    }
+        if (!map[mid].includes(label)) map[mid].push(label);
+      }
+    });
   });
   return map;
 }
@@ -190,12 +197,16 @@ export function getFilteredShows() {
   return (state.shows || [])
     .filter(sh => {
       if (!sh || !sh.startDate) return false;
-      const start = new Date(sh.startDate + 'T00:00:00');
-      const end = new Date((sh.endDate < sh.startDate ? sh.startDate : sh.endDate) + 'T00:00:00');
+      const dates = getShowActiveDates(sh);
       if (state.filterAllMonthsInList) {
-        if (end < new Date(state.selectedYear, 0, 1) || start > new Date(state.selectedYear, 11, 31)) return false;
+        const inYear = dates.some(d => Number(String(d).split('-')[0]) === Number(state.selectedYear));
+        if (!inYear) return false;
       } else {
-        if (end < new Date(state.selectedYear, state.selectedMonth - 1, 1) || start > new Date(state.selectedYear, state.selectedMonth, 0)) return false;
+        const inMonth = dates.some(d => {
+          const [y, m] = String(d).split('-').map(Number);
+          return y === Number(state.selectedYear) && m === Number(state.selectedMonth);
+        });
+        if (!inMonth) return false;
       }
       if (state.filterMemberId !== 'all' && !(sh.memberIds || []).includes(state.filterMemberId)) return false;
       if (state.searchQuery.trim() !== '') {

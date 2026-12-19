@@ -25,7 +25,84 @@ export function formatDdMmYyyy(dateStr = '') {
   return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : (dateStr || 'Chọn ngày');
 }
 
+export function expandContiguousDates(startIso, endIso) {
+  const s = String(startIso || '').trim();
+  const e = String(endIso || startIso || '').trim();
+  if (!s) return [];
+  const startDt = new Date(`${s}T00:00:00`);
+  const endDt = new Date(`${e}T00:00:00`);
+  if (Number.isNaN(startDt.getTime()) || Number.isNaN(endDt.getTime())) return [s];
+  if (endDt < startDt) return [s];
+
+  const out = [];
+  for (let dt = new Date(startDt); dt <= endDt; dt.setDate(dt.getDate() + 1)) {
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const d = String(dt.getDate()).padStart(2, '0');
+    out.push(`${y}-${m}-${d}`);
+    if (out.length > 62) break;
+  }
+  return out;
+}
+
+export function getShowActiveDates(sh) {
+  if (!sh) return [];
+  if (Array.isArray(sh.activeDates) && sh.activeDates.length > 0) {
+    return Array.from(new Set(sh.activeDates.filter(Boolean))).sort();
+  }
+  return expandContiguousDates(sh.startDate, sh.endDate || sh.startDate);
+}
+
+export function getMemberShowDates(sh, memberId) {
+  const showDates = getShowActiveDates(sh);
+  if (!sh || !memberId) return showDates;
+  const custom = sh.memberDates?.[memberId];
+  if (Array.isArray(custom) && custom.length > 0) {
+    const valid = custom.filter(d => showDates.includes(d));
+    if (valid.length > 0) return Array.from(new Set(valid)).sort();
+  }
+  return showDates;
+}
+
+export function isContiguousIsoList(dates) {
+  if (!Array.isArray(dates) || dates.length <= 1) return true;
+  for (let i = 1; i < dates.length; i++) {
+    const prev = new Date(`${dates[i - 1]}T00:00:00`).getTime();
+    const cur = new Date(`${dates[i]}T00:00:00`).getTime();
+    if (Math.round((cur - prev) / 86400000) !== 1) return false;
+  }
+  return true;
+}
+
+export function formatShowDatesSmart(sh) {
+  const dates = getShowActiveDates(sh);
+  if (!dates.length) return '-';
+  const toDM = (iso) => {
+    const m = String(iso).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    return m ? { d: Number(m[3]), m: Number(m[2]), y: Number(m[1]) } : null;
+  };
+  if (dates.length === 1) {
+    const p = toDM(dates[0]);
+    return p ? `${p.d}/${p.m}` : dates[0];
+  }
+  if (isContiguousIsoList(dates)) {
+    const s = toDM(dates[0]);
+    const e = toDM(dates[dates.length - 1]);
+    if (s && e) {
+      return s.m === e.m && s.y === e.y ? `${s.d}→${e.d}/${s.m}` : `${s.d}/${s.m}→${e.d}/${e.m}`;
+    }
+  }
+  const parts = dates.map(toDM).filter(Boolean);
+  const sameMonth = parts.every(p => p.m === parts[0].m && p.y === parts[0].y);
+  if (sameMonth) {
+    return `${parts.map(p => p.d).join(', ')}/${parts[0].m}`;
+  }
+  return parts.map(p => `${p.d}/${p.m}`).join(', ');
+}
+
 export function getShowDays(sh) {
+  const active = getShowActiveDates(sh);
+  if (active.length) return active.length;
   if (!sh || !sh.startDate || !sh.endDate) return 1;
   const s = new Date(sh.startDate + 'T00:00:00');
   const e = new Date(sh.endDate + 'T00:00:00');
@@ -86,14 +163,12 @@ export function resolveDynamicLocationColor(location = '', partner = '') {
     return tokens.some(t => combined.includes(t));
   };
 
-  // 1. Ưu tiên địa điểm tùy chỉnh riêng (không bắt đầu bằng def_)
   for (const r of rules) {
     if (!String(r?.id || '').startsWith('def_') && matchKeywords(r?.keyword)) {
       return r.color;
     }
   }
 
-  // 2. 9 nhóm mặc định (có thể chỉnh màu & tên trực tiếp trong Admin)
   const defaultGroups = [
     { id: 'def_muine',   keyword: 'mũi né, mui ne, nha trang, tây ninh, tay ninh', color: '#f4c29f' },
     { id: 'def_hotram',  keyword: 'hồ tràm, ho tram, vũng tàu, vung tau',          color: '#c9b8df' },
@@ -113,7 +188,6 @@ export function resolveDynamicLocationColor(location = '', partner = '') {
     if (matchKeywords(kw)) return col;
   }
 
-  // 3. Nhóm mặc định cho các lịch khác
   const otherEdited = rules.find(r => r?.id === 'def_other');
   return otherEdited ? otherEdited.color : '#dce9fa';
 }
