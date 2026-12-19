@@ -354,33 +354,36 @@ export function renderBottomNavHtml() {
   const isMatrixOrCrew = state.activeTab === 'matrix' || state.activeTab === 'free_finder';
 
   return `
-    <nav style="padding-bottom: clamp(4px, env(safe-area-inset-bottom), 12px); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;" class="bg-white border-t border-[#eaedf1] px-2 sm:px-6 pt-2 shrink-0 z-30">
-      <div class="max-w-xl sm:max-w-none mx-auto w-full grid grid-cols-[1fr_auto_1fr] sm:flex sm:items-center sm:justify-around items-center gap-1.5 sm:gap-4">
-        <div class="flex items-center justify-around gap-1 min-w-0 sm:contents">
-          <button type="button" onclick="appActions.setTab('shows')" class="flex flex-col items-center py-1 px-1.5 sm:px-2 rounded-[5px] whitespace-nowrap transition-colors cursor-pointer ${state.activeTab === 'shows' ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
-            <i class="fa-solid fa-table-list text-[15px] sm:text-base transition-colors ${state.activeTab === 'shows' ? 'text-[#38cab3]' : 'text-slate-400'}"></i>
-            <span class="text-[9px] sm:text-[10.5px] tracking-tight leading-none mt-1.5">DS SHOW</span>
-          </button>
-          <button type="button" onclick="appActions.setTab('matrix')" class="flex flex-col items-center py-1 px-1.5 sm:px-2 rounded-[5px] whitespace-nowrap transition-colors cursor-pointer ${isMatrixOrCrew ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
-            <i class="fa-solid fa-calendar-days text-[15px] sm:text-base transition-colors ${isMatrixOrCrew ? 'text-[#38cab3]' : 'text-slate-400'}"></i>
-            <span class="text-[9px] sm:text-[10.5px] tracking-tight leading-none mt-1.5">CÔNG TÁC T${state.selectedMonth}</span>
-          </button>
-        </div>
-
-        <button type="button" data-action="open-add-show" onclick="appActions.openAddModal()" style="border-radius: 5px !important;" class="active:scale-95 bg-[#38cab3] hover:bg-[#2eb8a2] text-white font-bold px-3.5 py-2 flex items-center justify-center gap-1 text-[10.5px] sm:text-xs whitespace-nowrap shrink-0 transition cursor-pointer">
-          <i class="fa-solid fa-bolt text-[10px]"></i><span>NỔ SHOW</span>
+    <nav style="padding-bottom: clamp(4px, env(safe-area-inset-bottom), 12px); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;" class="bg-white border-t border-[#eaedf1] px-1.5 sm:px-6 pt-2 shrink-0 z-30">
+      <div class="max-w-xl sm:max-w-none mx-auto w-full flex items-center justify-between sm:justify-around gap-0.5 sm:gap-4">
+        <button type="button" onclick="appActions.setTab('home')" class="flex-1 sm:flex-none flex flex-col items-center py-1 px-1 sm:px-2 rounded-[5px] whitespace-nowrap transition-colors cursor-pointer ${state.activeTab === 'home' ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
+          <i class="fa-solid fa-house text-[14px] sm:text-base transition-colors ${state.activeTab === 'home' ? 'text-[#38cab3]' : 'text-slate-400'}"></i>
+          <span class="text-[8.5px] sm:text-[10.5px] tracking-tight leading-none mt-1.5">TRANG CHỦ</span>
         </button>
 
-        <div class="flex items-center justify-around gap-1 min-w-0 sm:contents">
-          <button type="button" onclick="appActions.setTab('ctp')" class="flex flex-col items-center py-1 px-1.5 sm:px-2 rounded-[5px] whitespace-nowrap transition-colors cursor-pointer ${state.activeTab === 'ctp' ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
-            <i class="fa-solid fa-file-invoice-dollar text-[15px] sm:text-base transition-colors ${state.activeTab === 'ctp' ? 'text-[#38cab3]' : 'text-slate-400'}"></i>
-            <span class="text-[9px] sm:text-[10.5px] tracking-tight leading-none mt-1.5">TÍNH CTP</span>
-          </button>
-          <button type="button" onclick="appActions.setTab('owner_stats')" class="flex flex-col items-center py-1 px-1.5 sm:px-2 rounded-[5px] whitespace-nowrap transition-colors cursor-pointer ${state.activeTab === 'owner_stats' ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
-            <i class="fa-solid fa-wallet text-[15px] sm:text-base transition-colors ${state.activeTab === 'owner_stats' ? 'text-[#38cab3]' : 'text-slate-400'}"></i>
-            <span class="text-[9px] sm:text-[10.5px] tracking-tight leading-none mt-1.5">CÔNG NỢ</span>
-          </button>
-        </div>
+        <button type="button" onclick="appActions.setTab('shows')" class="flex-1 sm:flex-none flex flex-col items-center py-1 px-1 sm:px-2 rounded-[5px] whitespace-nowrap transition-colors cursor-pointer ${state.activeTab === 'shows' ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
+          <i class="fa-solid fa-table-list text-[14px] sm:text-base transition-colors ${state.activeTab === 'shows' ? 'text-[#38cab3]' : 'text-slate-400'}"></i>
+          <span class="text-[8.5px] sm:text-[10.5px] tracking-tight leading-none mt-1.5">DS SHOW</span>
+        </button>
+
+        <button type="button" onclick="appActions.setTab('matrix')" class="flex-1 sm:flex-none flex flex-col items-center py-1 px-1 sm:px-2 rounded-[5px] whitespace-nowrap transition-colors cursor-pointer ${isMatrixOrCrew ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
+          <i class="fa-solid fa-calendar-days text-[14px] sm:text-base transition-colors ${isMatrixOrCrew ? 'text-[#38cab3]' : 'text-slate-400'}"></i>
+          <span class="text-[8.5px] sm:text-[10.5px] tracking-tight leading-none mt-1.5">CÔNG TÁC</span>
+        </button>
+
+        <button type="button" data-action="open-add-show" onclick="appActions.openAddModal()" title="Nổ Show mới" style="border-radius: 7px !important;" class="active:scale-95 bg-[#38cab3] hover:bg-[#2eb8a2] text-white font-bold px-2.5 sm:px-3.5 py-2 flex items-center justify-center gap-1 text-[10px] sm:text-xs whitespace-nowrap shrink-0 transition cursor-pointer mx-0.5">
+          <i class="fa-solid fa-bolt text-[11px] sm:text-[10px]"></i><span class="hidden sm:inline">NỔ SHOW</span>
+        </button>
+
+        <button type="button" onclick="appActions.setTab('ctp')" class="flex-1 sm:flex-none flex flex-col items-center py-1 px-1 sm:px-2 rounded-[5px] whitespace-nowrap transition-colors cursor-pointer ${state.activeTab === 'ctp' ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
+          <i class="fa-solid fa-file-invoice-dollar text-[14px] sm:text-base transition-colors ${state.activeTab === 'ctp' ? 'text-[#38cab3]' : 'text-slate-400'}"></i>
+          <span class="text-[8.5px] sm:text-[10.5px] tracking-tight leading-none mt-1.5">TÍNH CTP</span>
+        </button>
+
+        <button type="button" onclick="appActions.setTab('owner_stats')" class="flex-1 sm:flex-none flex flex-col items-center py-1 px-1 sm:px-2 rounded-[5px] whitespace-nowrap transition-colors cursor-pointer ${state.activeTab === 'owner_stats' ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800 font-medium'}">
+          <i class="fa-solid fa-wallet text-[14px] sm:text-base transition-colors ${state.activeTab === 'owner_stats' ? 'text-[#38cab3]' : 'text-slate-400'}"></i>
+          <span class="text-[8.5px] sm:text-[10.5px] tracking-tight leading-none mt-1.5">CÔNG NỢ</span>
+        </button>
       </div>
     </nav>
   `;
