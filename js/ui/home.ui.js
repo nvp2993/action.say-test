@@ -134,7 +134,7 @@ function renderHeroIllustrationHtml() {
       viewBox="0 0 190 150"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      class="pointer-events-none select-none w-[122px] sm:w-[138px] h-auto shrink-0 -mr-1"
+      class="pointer-events-none select-none w-[112px] sm:w-[124px] h-auto shrink-0 -mr-1 -mb-1"
     >
       <!-- Mảng sáng nền dịu -->
       <circle cx="106" cy="76" r="54" fill="#38cab3" opacity="0.12"/>
@@ -255,9 +255,9 @@ export function renderHomeTabHtml() {
 
   const heroHtml = heroShow ? (() => {
     const partner = getVisiblePartnerText(heroShow);
-    const myRoles = Array.isArray(heroShow.roles?.[uid]) && heroShow.roles[uid].length
-      ? heroShow.roles[uid].join(', ')
-      : (heroShow.ownerId === uid ? 'Chủ show' : 'Thành viên');
+    const myRolesArr = Array.isArray(heroShow.roles?.[uid]) && heroShow.roles[uid].length
+      ? heroShow.roles[uid].filter(Boolean)
+      : [heroShow.ownerId === uid ? 'Chủ show' : 'Thành viên'];
     const crewIds = Array.isArray(heroShow.memberIds) ? heroShow.memberIds : [];
     const isTodayLive = heroMode === 'today';
     const statusLabel = isTodayLive
@@ -270,69 +270,77 @@ export function renderHomeTabHtml() {
       <div
         onclick="appActions.openShowDetail('${escapeHtml(heroShow.id)}')"
         style="background: linear-gradient(135deg, #111827 0%, #162235 60%, #0f2b2a 100%); box-shadow: 0 12px 24px -14px rgba(15,23,42,0.5);"
-        class="as-hero-card relative overflow-hidden rounded-[8px] border border-slate-800 text-white p-4 cursor-pointer group transition hover:border-slate-700"
+        class="as-hero-card relative overflow-hidden rounded-[8px] border border-slate-800 text-white p-4 cursor-pointer group transition hover:border-slate-700 space-y-2.5"
       >
-        <div class="relative z-10 flex items-center justify-between gap-3">
-          <!-- Cột nội dung chính bên trái (ưu tiên không gian rộng, rõ nét) -->
-          <div class="flex-1 min-w-0 space-y-2.5">
-            <div class="flex items-center gap-2 text-[10.5px]">
-              <span class="inline-flex items-center gap-1.5 font-semibold text-slate-200">
-                <span class="w-1.5 h-1.5 rounded-full ${isTodayLive ? 'bg-rose-400' : 'bg-[#38cab3]'}"></span>
-                <span>${escapeHtml(statusLabel)}</span>
-              </span>
-              <span class="text-slate-600">•</span>
-              <span class="font-semibold text-[#5eead4]">${todayStats.dayShows.length} show hôm nay</span>
-            </div>
+        <!-- Tầng 1 (Full chiều ngang): Trạng thái bên trái · Tổng show bên phải -->
+        <div class="relative z-10 flex items-center justify-between gap-2 text-[10.5px]">
+          <span class="inline-flex items-center gap-1.5 font-semibold text-slate-200">
+            <span class="w-1.5 h-1.5 rounded-full ${isTodayLive ? 'bg-rose-400' : 'bg-[#38cab3]'}"></span>
+            <span>${escapeHtml(statusLabel)}</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-[4px] bg-white/[0.07] border border-white/10 font-semibold text-[#5eead4] shrink-0">${todayStats.dayShows.length} show team</span>
+        </div>
 
-            <div class="space-y-1">
+        <!-- Tầng 2 (Cân đối 2 bên): Thông tin Show + Chip Vai trò bên trái · Hình minh họa bên phải -->
+        <div class="relative z-10 flex items-center justify-between gap-3 py-0.5">
+          <div class="flex-1 min-w-0 space-y-2">
+            <div class="space-y-0.5">
               <div class="text-[18px] sm:text-[19px] font-bold tracking-tight leading-snug text-white truncate">
                 ${escapeHtml(heroShow.location)}${partner ? ` <span class="font-normal text-slate-400">· ${escapeHtml(partner)}</span>` : ''}
               </div>
-              <div class="text-[11.5px] text-slate-300 truncate">
-                Vai trò: <span class="font-semibold text-white">${escapeHtml(myRoles)}</span> · Chủ: <span class="font-semibold text-white">${escapeHtml(getMember(heroShow.ownerId).name)}</span>
+              <div class="text-[11px] text-slate-400 truncate">
+                Chủ show: <span class="font-semibold text-slate-200">${escapeHtml(getMember(heroShow.ownerId).name)}</span>
               </div>
             </div>
 
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
-              <div class="flex items-center gap-2 min-w-0">
-                <div class="flex items-center -space-x-1 shrink-0">
-                  ${crewIds.slice(0, 4).map(mid => renderMiniAvatarHtml(getMember(mid), savedAvatars, 'w-6 h-6 text-[8.5px]', 'ring-1 ring-[#111827]')).join('')}
-                  ${crewIds.length > 4 ? `<span class="w-6 h-6 rounded-[5px] bg-slate-800 text-[9px] font-bold text-white ring-1 ring-[#111827] inline-flex items-center justify-center">+${crewIds.length - 4}</span>` : ''}
-                </div>
-                <span class="text-[11px] text-slate-300 truncate">${escapeHtml(crewIds.map(mid => getMember(mid).name).join(', ') || 'Chưa phân công')}</span>
-              </div>
-              <span class="text-[10.5px] font-semibold text-[#5eead4] group-hover:translate-x-0.5 transition shrink-0">Chi tiết →</span>
+            <!-- Vai trò tách thành chip gọn rõ ràng -->
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${myRolesArr.map(role => `
+                <span class="px-2 py-0.5 rounded-[4px] bg-[#38cab3]/15 border border-[#38cab3]/35 text-[#5eead4] text-[10px] font-semibold leading-tight">${escapeHtml(role)}</span>
+              `).join('')}
             </div>
           </div>
 
-          <!-- Hình minh họa Flat Editorial gọn bên phải -->
           ${renderHeroIllustrationHtml()}
+        </div>
+
+        <!-- Tầng 3 (Full chiều ngang): Ekip bên trái · Chi tiết sát góc phải -->
+        <div class="relative z-10 flex items-center justify-between gap-2 pt-2.5 border-t border-white/10">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="flex items-center -space-x-1 shrink-0">
+              ${crewIds.slice(0, 4).map(mid => renderMiniAvatarHtml(getMember(mid), savedAvatars, 'w-6 h-6 text-[8.5px]', 'ring-1 ring-[#111827]')).join('')}
+              ${crewIds.length > 4 ? `<span class="w-6 h-6 rounded-[5px] bg-slate-800 text-[9px] font-bold text-white ring-1 ring-[#111827] inline-flex items-center justify-center">+${crewIds.length - 4}</span>` : ''}
+            </div>
+            <span class="text-[11px] text-slate-300 truncate">${escapeHtml(crewIds.map(mid => getMember(mid).name).join(', ') || 'Chưa phân công')}</span>
+          </div>
+          <span class="text-[10.5px] font-semibold text-[#5eead4] group-hover:translate-x-0.5 transition shrink-0">Chi tiết →</span>
         </div>
       </div>
     `;
   })() : `
     <div
       style="background: linear-gradient(135deg, #111827 0%, #162235 60%, #0f2b2a 100%); box-shadow: 0 12px 24px -14px rgba(15,23,42,0.5);"
-      class="as-hero-card relative overflow-hidden rounded-[8px] border border-slate-800 text-white p-4 group"
+      class="as-hero-card relative overflow-hidden rounded-[8px] border border-slate-800 text-white p-4 group space-y-2.5"
     >
-      <div class="relative z-10 flex items-center justify-between gap-3">
-        <div class="flex-1 min-w-0 space-y-2.5">
-          <div class="flex items-center gap-2 text-[10.5px]">
-            <span class="inline-flex items-center gap-1.5 font-semibold text-slate-200">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#38cab3]"></span>
-              <span>Trống lịch · ${escapeHtml(formatDayMonth(todayIso))}</span>
-            </span>
-          </div>
-          <div>
-            <div class="text-[17px] font-bold tracking-tight text-white">Hôm nay bạn chưa có show</div>
-            <div class="text-[11.5px] text-slate-300 mt-0.5">Tranh thủ trả hậu kỳ, nghỉ ngơi hoặc lên lịch mới.</div>
-          </div>
-          <div class="pt-1 flex items-center gap-2">
-            <button type="button" onclick="appActions.openAddModal('${todayIso}')" class="h-7 px-3 rounded-[5px] bg-[#38cab3] hover:bg-[#2eb8a2] text-[#0b0f17] text-[11px] font-bold cursor-pointer transition">+ Nổ Show</button>
-            <button type="button" onclick="appActions.setTab('shows')" class="h-7 px-3 rounded-[5px] bg-white/10 hover:bg-white/15 text-white text-[11px] font-semibold cursor-pointer transition">DS Show →</button>
-          </div>
+      <div class="relative z-10 flex items-center justify-between gap-2 text-[10.5px]">
+        <span class="inline-flex items-center gap-1.5 font-semibold text-slate-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#38cab3]"></span>
+          <span>Trống lịch · ${escapeHtml(formatDayMonth(todayIso))}</span>
+        </span>
+        <span class="px-2 py-0.5 rounded-[4px] bg-white/[0.07] border border-white/10 font-semibold text-[#5eead4] shrink-0">${todayStats.dayShows.length} show team</span>
+      </div>
+
+      <div class="relative z-10 flex items-center justify-between gap-3 py-0.5">
+        <div class="flex-1 min-w-0 space-y-1">
+          <div class="text-[17px] font-bold tracking-tight text-white">Hôm nay bạn chưa có show</div>
+          <div class="text-[11.5px] text-slate-300">Tranh thủ trả hậu kỳ, nghỉ ngơi hoặc lên lịch mới.</div>
         </div>
         ${renderHeroIllustrationHtml()}
+      </div>
+
+      <div class="relative z-10 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+        <button type="button" onclick="appActions.openAddModal('${todayIso}')" class="h-7 px-3 rounded-[5px] bg-[#38cab3] hover:bg-[#2eb8a2] text-[#0b0f17] text-[11px] font-bold cursor-pointer transition">+ Nổ Show</button>
+        <button type="button" onclick="appActions.setTab('shows')" class="text-[11px] font-semibold text-[#5eead4] hover:underline cursor-pointer bg-transparent border-0 p-0">Xem DS Show →</button>
       </div>
     </div>
   `;
