@@ -350,53 +350,144 @@ export function renderHeaderHtml(totalAlerts = 0) {
   `;
 }
 
+if (typeof window !== 'undefined' && !window.bottomNavActions) {
+  window.bottomNavActions = {
+    toggleMore() {
+      const sheet = document.getElementById('as-bottom-more-sheet');
+      const backdrop = document.getElementById('as-bottom-more-backdrop');
+      if (!sheet || !backdrop) return;
+      const isHidden = sheet.classList.contains('hidden');
+      sheet.classList.toggle('hidden', !isHidden);
+      backdrop.classList.toggle('hidden', !isHidden);
+    },
+    closeMore() {
+      const sheet = document.getElementById('as-bottom-more-sheet');
+      const backdrop = document.getElementById('as-bottom-more-backdrop');
+      if (sheet) sheet.classList.add('hidden');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+  };
+}
+
 /**
- * Thanh điều hướng đáy 5 tab chia đều (không đặt nút Nổ Show gây lệch tâm),
- * gom gọn vào khung giữa max-w-2xl trên Desktop.
+ * Thanh điều hướng đáy 7 mục đối xứng 3–1–3:
+ * Trang chủ | Lịch | Bảng CT | NỔ SHOW | CTP | Công nợ | Thêm (mở sub-menu)
  */
 export function renderBottomNavHtml() {
   const isMatrixOrCrew = state.activeTab === 'matrix' || state.activeTab === 'free_finder';
 
-  const navItems = [
+  const leftItems = [
     { id: 'home', active: state.activeTab === 'home', icon: 'fa-house', label: 'Trang chủ' },
-    { id: 'shows', active: state.activeTab === 'shows', icon: 'fa-table-list', label: 'DS Show' },
-    { id: 'matrix', active: isMatrixOrCrew, icon: 'fa-calendar-days', label: 'Công tác' },
-    { id: 'ctp', active: state.activeTab === 'ctp', icon: 'fa-file-invoice-dollar', label: 'Tính CTP' },
+    { id: 'shows', active: state.activeTab === 'shows', icon: 'fa-table-list', label: 'Lịch' },
+    { id: 'matrix', active: isMatrixOrCrew, icon: 'fa-calendar-days', label: 'Bảng CT' }
+  ];
+
+  const rightItems = [
+    { id: 'ctp', active: state.activeTab === 'ctp', icon: 'fa-file-invoice-dollar', label: 'CTP' },
     { id: 'owner_stats', active: state.activeTab === 'owner_stats', icon: 'fa-wallet', label: 'Công nợ' }
   ];
 
-  return `
+  // Danh sách sub-menu trong nút "Thêm" — sau này chỉ cần thêm object mới vào mảng này
+  const moreItems = [
+    {
+      icon: 'fa-calendar-xmark',
+      iconCls: 'bg-rose-50 text-rose-600 border-rose-200/80',
+      label: 'Báo lịch bận',
+      desc: 'Đánh dấu ngày bận cá nhân',
+      onClick: "bottomNavActions.closeMore(); if(window.holdBellActions?.createQuickHold){holdBellActions.createQuickHold();}else if(window.appActions?.setTab){appActions.setTab('matrix');}"
+    },
+    {
+      icon: 'fa-pen-to-square',
+      iconCls: 'bg-amber-50 text-amber-600 border-amber-200/80',
+      label: 'Note nhanh chi phí',
+      desc: 'Ghi phát sinh show đang chạy',
+      onClick: 'bottomNavActions.closeMore(); appActions.openQuickExpenseModal();'
+    }
+  ];
+
+  const renderTabBtn = (item) => `
     <button
       type="button"
-      onclick="appActions.openAddModal()"
-      aria-label="Nổ Show"
-      title="Nổ Show"
-      style="bottom: calc(68px + env(safe-area-inset-bottom)); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;"
-      class="fixed right-3.5 sm:right-6 z-40 h-11 px-3.5 rounded-[10px] bg-[#0f766e] hover:bg-[#115e59] active:scale-95 text-white text-[11.5px] font-bold inline-flex items-center gap-1.5 shadow-[0_10px_24px_-6px_rgba(15,118,110,0.65)] border border-white/15 cursor-pointer transition"
+      onclick="bottomNavActions.closeMore(); appActions.setTab('${item.id}')"
+      class="relative flex flex-col items-center justify-center py-1 px-0.5 rounded-[5px] whitespace-nowrap transition-colors cursor-pointer min-w-0 ${
+        item.active
+          ? 'text-[#0f766e] bg-[#f0fdfa]/80 font-bold'
+          : 'text-slate-500 hover:text-[#181a20] hover:bg-slate-50 font-medium'
+      }"
     >
-      <i class="fa-solid fa-bolt text-[12px] text-[#f7b731]"></i>
-      <span>Nổ Show</span>
+      ${item.active ? `<span class="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-[2px] rounded-full bg-[#38cab3]"></span>` : ''}
+      <i class="fa-solid ${item.icon} text-[13px] sm:text-[14px] transition-colors ${item.active ? 'text-[#0f766e]' : 'text-slate-400'}"></i>
+      <span class="text-[8.5px] sm:text-[10px] tracking-tight leading-none mt-1 truncate max-w-full">${item.label}</span>
     </button>
-    <nav
-      style="padding-bottom: clamp(6px, env(safe-area-inset-bottom), 14px); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;"
-      class="bg-white border-t border-[#e5e9f0] px-2 sm:px-4 pt-1.5 shrink-0 z-30"
+  `;
+
+  return `
+    <div
+      id="as-bottom-more-backdrop"
+      onclick="bottomNavActions.closeMore()"
+      class="hidden fixed inset-0 z-30 bg-slate-950/25 backdrop-blur-[1px]"
+    ></div>
+
+    <div
+      id="as-bottom-more-sheet"
+      style="bottom: calc(64px + env(safe-area-inset-bottom)); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;"
+      class="hidden fixed right-2.5 sm:right-auto sm:left-1/2 sm:translate-x-[115px] z-40 w-[238px] bg-white rounded-[8px] border border-[#dce2ea] shadow-[0_18px_40px_-12px_rgba(15,23,42,0.28)] overflow-hidden"
     >
-      <div class="max-w-2xl mx-auto w-full grid grid-cols-5 gap-1">
-        ${navItems.map(item => `
+      <div class="px-3 py-2 bg-[#f4f6f9] border-b border-[#e5e9f0] flex items-center justify-between">
+        <span class="text-[10.5px] font-bold uppercase tracking-wide text-slate-600">Tiện ích thêm</span>
+        <button type="button" onclick="bottomNavActions.closeMore()" class="w-5 h-5 rounded-[4px] hover:bg-slate-200/70 text-slate-500 text-[10px] font-bold inline-flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div class="p-1.5 space-y-1">
+        ${moreItems.map(mi => `
           <button
             type="button"
-            onclick="appActions.setTab('${item.id}')"
-            class="relative flex flex-col items-center justify-center py-1.5 px-1 rounded-[5px] whitespace-nowrap transition-colors cursor-pointer ${
-              item.active
-                ? 'text-[#0f766e] bg-[#f0fdfa]/80 font-bold'
-                : 'text-slate-500 hover:text-[#181a20] hover:bg-slate-50 font-medium'
-            }"
+            onclick="${mi.onClick}"
+            class="w-full p-2 rounded-[6px] hover:bg-[#f8f9fa] active:scale-[0.99] flex items-center gap-2.5 text-left cursor-pointer transition"
           >
-            ${item.active ? `<span class="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[2px] rounded-full bg-[#38cab3]"></span>` : ''}
-            <i class="fa-solid ${item.icon} text-[14px] sm:text-[15px] transition-colors ${item.active ? 'text-[#0f766e]' : 'text-slate-400'}"></i>
-            <span class="text-[9px] sm:text-[10.5px] tracking-tight leading-none mt-1.5">${item.label}</span>
+            <span class="w-8 h-8 rounded-[6px] border ${mi.iconCls} inline-flex items-center justify-center shrink-0">
+              <i class="fa-solid ${mi.icon} text-[13px]"></i>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-[11.5px] font-bold text-[#181a20] leading-tight truncate">${mi.label}</span>
+              <span class="block text-[9.5px] text-slate-500 leading-tight mt-0.5 truncate">${mi.desc}</span>
+            </span>
           </button>
         `).join('')}
+      </div>
+    </div>
+
+    <nav
+      style="padding-bottom: clamp(6px, env(safe-area-inset-bottom), 14px); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;"
+      class="bg-white border-t border-[#e5e9f0] px-1 sm:px-3 pt-1.5 shrink-0 z-30 relative"
+    >
+      <div class="max-w-2xl mx-auto w-full grid grid-cols-7 gap-0.5 sm:gap-1 items-center">
+        ${leftItems.map(renderTabBtn).join('')}
+
+        <button
+          type="button"
+          onclick="bottomNavActions.closeMore(); appActions.openAddModal();"
+          aria-label="Nổ Show"
+          title="Nổ Show"
+          class="flex flex-col items-center justify-center py-1 px-0.5 cursor-pointer active:scale-95 transition min-w-0"
+        >
+          <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-[8px] bg-[#0f766e] hover:bg-[#115e59] text-white shadow-[0_6px_14px_-4px_rgba(15,118,110,0.6)] inline-flex items-center justify-center border border-white/15">
+            <i class="fa-solid fa-bolt text-[13px] text-[#f7b731]"></i>
+          </span>
+          <span class="text-[8px] sm:text-[9px] font-extrabold text-[#0f766e] leading-none mt-1 tracking-tight whitespace-nowrap">NỔ SHOW</span>
+        </button>
+
+        ${rightItems.map(renderTabBtn).join('')}
+
+        <button
+          type="button"
+          onclick="bottomNavActions.toggleMore()"
+          aria-label="Thêm tiện ích"
+          title="Thêm"
+          class="relative flex flex-col items-center justify-center py-1 px-0.5 rounded-[5px] whitespace-nowrap transition-colors cursor-pointer min-w-0 text-slate-500 hover:text-[#181a20] hover:bg-slate-50 font-medium"
+        >
+          <i class="fa-solid fa-bars text-[13px] sm:text-[14px] text-slate-400"></i>
+          <span class="text-[8.5px] sm:text-[10px] tracking-tight leading-none mt-1 truncate max-w-full">Thêm</span>
+        </button>
       </div>
     </nav>
   `;
