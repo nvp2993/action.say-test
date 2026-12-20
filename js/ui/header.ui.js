@@ -416,15 +416,14 @@ export function renderBottomNavHtml() {
     <button
       type="button"
       onclick="bottomNavActions.closeMore(); appActions.setTab('${item.id}')"
-      class="relative flex flex-col items-center justify-center py-1 px-0.5 rounded-[5px] whitespace-nowrap transition-colors cursor-pointer min-w-0 ${
+      class="flex flex-col items-center justify-center py-1.5 gap-1 rounded-[8px] whitespace-nowrap transition-colors cursor-pointer min-w-0 ${
         item.active
-          ? 'text-[#0f766e] bg-[#f0fdfa]/80 font-bold'
-          : 'text-slate-500 hover:text-[#181a20] hover:bg-slate-50 font-medium'
+          ? 'text-[#181a20] font-bold'
+          : 'text-slate-400 hover:text-slate-700 font-medium'
       }"
     >
-      ${item.active ? `<span class="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-[2px] rounded-full bg-[#38cab3]"></span>` : ''}
-      <i class="fa-solid ${item.icon} text-[13px] sm:text-[14px] transition-colors ${item.active ? 'text-[#0f766e]' : 'text-slate-400'}"></i>
-      <span class="text-[8.5px] sm:text-[10px] tracking-tight leading-none mt-1 truncate max-w-full">${item.label}</span>
+      <i class="fa-solid ${item.icon} text-[13.5px] transition-colors"></i>
+      <span class="text-[8.5px] sm:text-[9.5px] tracking-tight leading-none truncate max-w-full">${item.label}</span>
     </button>
   `;
 
@@ -437,7 +436,7 @@ export function renderBottomNavHtml() {
 
     <div
       id="as-bottom-more-sheet"
-      style="bottom: calc(64px + env(safe-area-inset-bottom)); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;"
+      style="bottom: calc(74px + env(safe-area-inset-bottom)); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;"
       class="hidden fixed right-2.5 sm:right-auto sm:left-1/2 sm:translate-x-[115px] z-40 w-[238px] bg-white rounded-[8px] border border-[#dce2ea] shadow-[0_18px_40px_-12px_rgba(15,23,42,0.28)] overflow-hidden"
     >
       <div class="px-3 py-2 bg-[#f4f6f9] border-b border-[#e5e9f0] flex items-center justify-between">
@@ -463,11 +462,11 @@ export function renderBottomNavHtml() {
       </div>
     </div>
 
-    <nav
-      style="padding-bottom: clamp(6px, env(safe-area-inset-bottom), 14px); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;"
-      class="bg-white border-t border-[#e5e9f0] px-1 sm:px-3 pt-1.5 shrink-0 z-30 relative"
+    <div
+      style="padding-bottom: max(10px, env(safe-area-inset-bottom)); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;"
+      class="px-2.5 sm:px-4 pt-1.5 shrink-0 z-30 relative bg-transparent pointer-events-none"
     >
-      <div class="max-w-2xl mx-auto w-full grid grid-cols-7 gap-0.5 sm:gap-1 items-center">
+      <nav class="pointer-events-auto max-w-2xl mx-auto w-full bg-white border border-[#dce2ea] rounded-[12px] px-1.5 sm:px-2 py-1 shadow-[0_10px_28px_-10px_rgba(15,23,42,0.22)] grid grid-cols-7 gap-0.5 sm:gap-1 items-center">
         ${leftItems.map(renderTabBtn).join('')}
 
         <button
@@ -475,12 +474,12 @@ export function renderBottomNavHtml() {
           onclick="bottomNavActions.closeMore(); appActions.openAddModal();"
           aria-label="Nổ Show"
           title="Nổ Show"
-          class="flex flex-col items-center justify-center py-0.5 px-0.5 cursor-pointer active:scale-95 transition min-w-0"
+          class="flex flex-col items-center justify-center py-1 gap-0.5 cursor-pointer active:scale-95 transition min-w-0"
         >
-          <span class="w-9 h-8 sm:w-10 sm:h-8 rounded-[6px] bg-[#dc2626] hover:bg-[#b91c1c] text-white inline-flex items-center justify-center border border-[#b91c1c]/80">
-            <i class="fa-solid fa-bolt text-[12px] text-white"></i>
+          <span class="w-9 h-7 sm:w-10 sm:h-7 rounded-[6px] bg-[#dc2626] hover:bg-[#b91c1c] text-white inline-flex items-center justify-center">
+            <i class="fa-solid fa-bolt text-[11px] text-white"></i>
           </span>
-          <span class="text-[8px] sm:text-[9px] font-bold text-[#dc2626] leading-none mt-1 tracking-tight whitespace-nowrap">NỔ SHOW</span>
+          <span class="text-[8px] sm:text-[8.5px] font-bold text-[#dc2626] leading-none tracking-tight whitespace-nowrap">NỔ SHOW</span>
         </button>
 
         ${rightItems.map(renderTabBtn).join('')}
@@ -490,12 +489,12 @@ export function renderBottomNavHtml() {
           onclick="bottomNavActions.toggleMore()"
           aria-label="Thêm tiện ích"
           title="Thêm"
-          class="relative flex flex-col items-center justify-center py-1 px-0.5 rounded-[5px] whitespace-nowrap transition-colors cursor-pointer min-w-0 text-slate-500 hover:text-[#181a20] hover:bg-slate-50 font-medium"
+          class="flex flex-col items-center justify-center py-1.5 gap-1 rounded-[8px] whitespace-nowrap transition-colors cursor-pointer min-w-0 text-slate-400 hover:text-slate-700 font-medium"
         >
-          <i class="fa-solid fa-bars text-[13px] sm:text-[14px] text-slate-400"></i>
-          <span class="text-[8.5px] sm:text-[10px] tracking-tight leading-none mt-1 truncate max-w-full">Thêm</span>
+          <i class="fa-solid fa-bars text-[13.5px]"></i>
+          <span class="text-[8.5px] sm:text-[9.5px] tracking-tight leading-none truncate max-w-full">Thêm</span>
         </button>
-      </div>
-    </nav>
+      </nav>
+    </div>
   `;
 }
