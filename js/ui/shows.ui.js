@@ -416,7 +416,7 @@ export function renderDetailModalHtml() {
             </div>
           </div>
 
-          <div class="space-y-1 pt-1 border-t border-[#eaedf1]">
+          <div class="space-y-1.5 pt-2 border-t border-[#eaedf1]">
             <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tiến độ Hậu kỳ</div>
             <div class="grid grid-cols-3 gap-1.5">
               ${POST_STATUS_OPTIONS.map(stOpt => `
@@ -425,19 +425,22 @@ export function renderDetailModalHtml() {
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-            <button type="button" onclick="appActions.exportShowToAppleCalendar('${sh.id}')" class="py-1.5 px-2.5 bg-white hover:bg-[#f8f9fa] border border-[#dce2ea] text-[#22252f] rounded-[5px] font-semibold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition">
-              ${SVG.calPlus}<span>Lịch iPhone (.ics)</span>
-            </button>
-            <button type="button" onclick="appActions.openCrewManifestModal('${sh.id}')" class="py-1.5 px-2.5 bg-[#f8f9fa] hover:bg-slate-100 border border-[#dce2ea] text-[#22252f] rounded-[5px] font-semibold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition">
-              ${SVG.users}<span>DS CCCD / SĐT</span>
-            </button>
-            <button type="button" onclick="handoverActions.openModal('${sh.id}')" class="py-1.5 px-2.5 bg-[#181a20] hover:bg-slate-800 text-white rounded-[5px] font-semibold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition">
-              ${SVG.share}<span>Bàn giao show</span>
-            </button>
+          <div class="space-y-1.5 pt-2 border-t border-[#eaedf1]">
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tiện ích show</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" onclick="appActions.exportShowToAppleCalendar('${sh.id}')" class="h-8 px-2 bg-[#f8f9fa] hover:bg-white border border-[#dce2ea] text-[#22252f] rounded-[5px] font-semibold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition">
+                ${SVG.calPlus}<span>Lưu lịch</span>
+              </button>
+              <button type="button" onclick="appActions.openCrewManifestModal('${sh.id}')" class="h-8 px-2 bg-[#f8f9fa] hover:bg-white border border-[#dce2ea] text-[#22252f] rounded-[5px] font-semibold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition">
+                ${SVG.users}<span>DS CCCD</span>
+              </button>
+              <button type="button" onclick="handoverActions.openModal('${sh.id}', true)" class="h-8 px-2 bg-[#f8f9fa] hover:bg-white border border-[#dce2ea] text-[#181a20] rounded-[5px] font-semibold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition">
+                ${SVG.share}<span>Bàn giao</span>
+              </button>
+            </div>
           </div>
 
-          <div class="flex items-center justify-between text-[10.5px] text-slate-500 pt-0.5">
+          <div class="flex items-center justify-between text-[10.5px] text-slate-500 pt-1">
             <span>Chủ show: <b class="text-slate-700">${escapeHtml(owner.name)}</b></span>
             <span>Người tạo: <b class="text-slate-700">${escapeHtml(creator.name)}</b></span>
           </div>
