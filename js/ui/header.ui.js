@@ -387,25 +387,25 @@ export function renderBottomNavHtml() {
     { id: 'owner_stats', active: state.activeTab === 'owner_stats', icon: 'fa-wallet', label: 'Công nợ' }
   ];
 
-  // Danh sách sub-menu trong nút "Thêm" — sau này chỉ cần thêm object mới vào mảng này
+  // Danh sách sub-menu trong nút "Thêm" — icon phẳng trung tính, không nền phát sáng AI
   const moreItems = [
     {
       icon: 'fa-calendar-xmark',
-      iconCls: 'bg-rose-50 text-rose-600 border-rose-200/80',
+      iconCls: 'bg-slate-100 text-slate-700 border-slate-200',
       label: 'Báo lịch bận',
       desc: 'Đánh dấu ngày bận cá nhân',
       onClick: 'bottomNavActions.closeMore(); busyActions.openModal();'
     },
     {
       icon: 'fa-share-nodes',
-      iconCls: 'bg-teal-50 text-[#0f766e] border-[#99f6e4]',
+      iconCls: 'bg-slate-100 text-slate-700 border-slate-200',
       label: 'Bàn giao show',
-      desc: 'Copy brief & SĐT gửi Zalo',
+      desc: 'Giờ có mặt, Maps, Lead & Zalo',
       onClick: 'bottomNavActions.closeMore(); handoverActions.openModal();'
     },
     {
       icon: 'fa-pen-to-square',
-      iconCls: 'bg-amber-50 text-amber-600 border-amber-200/80',
+      iconCls: 'bg-slate-100 text-slate-700 border-slate-200',
       label: 'Note nhanh chi phí',
       desc: 'Ghi phát sinh show đang chạy',
       onClick: 'bottomNavActions.closeMore(); appActions.openQuickExpenseModal();'
@@ -475,12 +475,12 @@ export function renderBottomNavHtml() {
           onclick="bottomNavActions.closeMore(); appActions.openAddModal();"
           aria-label="Nổ Show"
           title="Nổ Show"
-          class="flex flex-col items-center justify-center py-1 px-0.5 cursor-pointer active:scale-95 transition min-w-0"
+          class="flex flex-col items-center justify-center py-0.5 px-0.5 cursor-pointer active:scale-95 transition min-w-0"
         >
-          <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-[8px] bg-[#0f766e] hover:bg-[#115e59] text-white shadow-[0_6px_14px_-4px_rgba(15,118,110,0.6)] inline-flex items-center justify-center border border-white/15">
-            <i class="fa-solid fa-bolt text-[13px] text-[#f7b731]"></i>
+          <span class="w-9 h-8 sm:w-10 sm:h-8 rounded-[6px] bg-[#dc2626] hover:bg-[#b91c1c] text-white inline-flex items-center justify-center border border-[#b91c1c]/80">
+            <i class="fa-solid fa-bolt text-[12px] text-white"></i>
           </span>
-          <span class="text-[8px] sm:text-[9px] font-extrabold text-[#0f766e] leading-none mt-1 tracking-tight whitespace-nowrap">NỔ SHOW</span>
+          <span class="text-[8px] sm:text-[9px] font-bold text-[#dc2626] leading-none mt-1 tracking-tight whitespace-nowrap">NỔ SHOW</span>
         </button>
 
         ${rightItems.map(renderTabBtn).join('')}
