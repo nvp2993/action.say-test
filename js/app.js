@@ -4104,7 +4104,7 @@ function renderHandoverModalHtml() {
   const meetingPlace = hm.meetingPlace ?? savedBrief.meetingPlace ?? selectedShow?.location ?? '';
   const contactName = hm.contactName ?? savedBrief.contactName ?? '';
   const contactPhone = hm.contactPhone ?? savedBrief.contactPhone ?? '';
-  const leadId = hm.leadId ?? savedBrief.leadId ?? (!ownerInCrew && crewList[0]?.id ? crewList[0].id : '');
+  const leadId = hm.leadId ?? savedBrief.leadId ?? (ownerInCrew ? selectedShow.ownerId : '');
   const note = hm.note ?? savedBrief.note ?? '';
   const previewText = selectedShow ? buildHandoverText(selectedShow, { callTime, meetingPlace, contactName, contactPhone, leadId, note }) : '';
 
@@ -4126,11 +4126,37 @@ function renderHandoverModalHtml() {
           ${activeShows.length === 0 ? `
             <div class="py-8 text-center text-[11px] text-slate-400">Chưa có show nào để bàn giao.</div>
           ` : `
+            ${hm.lockedShow ? `
+              <div class="px-2.5 py-2 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-bold text-[#181a20] truncate">${escapeHtml(selectedShow?.location || '')}</span>
+                <span class="text-slate-500 font-semibold shrink-0">${escapeHtml(formatDayMonth(selectedShow?.startDate))}</span>
+              </div>
+            ` : `
+              <div class="space-y-1">
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Chọn show</label>
+                <select onchange="handoverActions.selectShow(this.value)" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] font-semibold focus:outline-none focus:border-[#181a20]">
+                  ${activeShows.map(s => `<option value="${escapeHtml(s.id)}" ${selectedShow?.id === s.id ? 'selected' : ''}>${escapeHtml(formatDayMonth(s.startDate))} • ${escapeHtml(s.location)}</option>`).join('')}
+                </select>
+              </div>
+            `}
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="space-y-1">
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Giờ có mặt</label>
+                <input id="ho-call-time" type="text" value="${escapeHtml(callTime)}" oninput="handoverActions.updateField('callTime', this.value)" placeholder="VD: 06:30" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]" />
+              </div>
+              <div class="space-y-1">
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Người phụ trách Lead${!ownerInCrew ? ' *' : ''}</label>
+                <select onchange="handoverActions.updateField('leadId', this.value)" class="w-full h-8 px-2 rounded-[5px] bg-[#f8f9fa] border ${!ownerInCrew ? 'border-amber-400' : 'border-[#dce2ea]'} text-[11px] font-semibold focus:outline-none focus:border-[#181a20]">
+                  <option value="" ${!leadId ? 'selected' : ''}>-- Chọn người lead --</option>
+                  ${crewList.map(m => `<option value="${escapeHtml(m.id)}" ${leadId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
             <div class="space-y-1">
-              <label class="block text-[10px] font-bold uppercase text-slate-500">Chọn show</label>
-              <select onchange="handoverActions.selectShow(this.value)" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] font-semibold focus:outline-none focus:border-[#181a20]">
-                ${activeShows.map(s => `<option value="${escapeHtml(s.id)}" ${selectedShow?.id === s.id ? 'selected' : ''}>${escapeHtml(formatDayMonth(s.startDate))} • ${escapeHtml(s.location)}</option>`).join('')}
-              </select>
+              <label class="block text-[10px] font-bold uppercase text-slate-500">Địa điểm / Link Google Maps</label>
+              <input id="ho-meeting-place" type="text" value="${escapeHtml(meetingPlace)}" oninput="handoverActions.updateField('meetingPlace', this.value)" placeholder="Nhập địa điểm có mặt" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]" />
             </div>
 
             <div class="grid grid-cols-2 gap-2">
@@ -4186,20 +4212,43 @@ function renderHandoverModalHtml() {
 }
 
 window.handoverActions = {
-  openModal(showId = '') {
+  openModal(showId = '', lockedShow = false) {
     const activeShows = (state.shows || [])
       .filter(s => s && !s.isCancelled && !s.isPersonalBusy)
       .sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
     const target = activeShows.find(s => s.id === showId) || activeShows[0] || null;
     const saved = target?.handoverBrief || {};
     const ownerInCrew = Boolean(target && Array.isArray(target.memberIds) && target.memberIds.includes(target.ownerId));
+    const defaultLeadId = saved.leadId || (ownerInCrew ? target.ownerId : '');
     state.handoverModal = {
       showId: target?.id || '',
+      lockedShow: Boolean(lockedShow && showId),
       callTime: saved.callTime || '',
-      meetingPlace: saved.meetingPlace || target?.location || '',
+      meetingPlace: saved.meetingPlace || '',
       contactName: saved.contactName || '',
       contactPhone: saved.contactPhone || '',
-      leadId: saved.leadId || (!ownerInCrew && target?.memberIds?.[0] ? target.memberIds[0] : ''),
+      leadId: ownerInCrew ? defaultLeadId : (saved.leadId && (target?.memberIds || []).includes(saved.leadId) ? saved.leadId : ''),
+      note: saved.note || ''
+    };
+    renderApp();
+  },
+  closeModal() {
+    state.handoverModal = null;
+    renderApp();
+  },
+  selectShow(showId) {
+    const sh = (state.shows || []).find(s => s && s.id === showId);
+    const saved = sh?.handoverBrief || {};
+    const ownerInCrew = Boolean(sh && Array.isArray(sh.memberIds) && sh.memberIds.includes(sh.ownerId));
+    const defaultLeadId = saved.leadId || (ownerInCrew ? sh.ownerId : '');
+    state.handoverModal = {
+      showId,
+      lockedShow: false,
+      callTime: saved.callTime || '',
+      meetingPlace: saved.meetingPlace || '',
+      contactName: saved.contactName || '',
+      contactPhone: saved.contactPhone || '',
+      leadId: ownerInCrew ? defaultLeadId : (saved.leadId && (sh?.memberIds || []).includes(saved.leadId) ? saved.leadId : ''),
       note: saved.note || ''
     };
     renderApp();
@@ -4214,11 +4263,12 @@ window.handoverActions = {
     const ownerInCrew = Boolean(sh && Array.isArray(sh.memberIds) && sh.memberIds.includes(sh.ownerId));
     state.handoverModal = {
       showId,
+      lockedShow: false,
       callTime: saved.callTime || '',
       meetingPlace: saved.meetingPlace || sh?.location || '',
       contactName: saved.contactName || '',
       contactPhone: saved.contactPhone || '',
-      leadId: saved.leadId || (!ownerInCrew && sh?.memberIds?.[0] ? sh.memberIds[0] : ''),
+      leadId: saved.leadId || (ownerInCrew ? sh.ownerId : ''),
       note: saved.note || ''
     };
     renderApp();
