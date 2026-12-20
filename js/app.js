@@ -915,6 +915,8 @@ function renderApp() {
     ${renderClientDebtBillModalHtml()}
     ${renderQuickExpenseModalHtml()}
     ${renderDayShowsPickerModalHtml()}
+    ${renderBusyModalHtml()}
+    ${renderHandoverModalHtml()}
     ${renderToastHtml()}
   `;
   applyCustomLogoToDom();
@@ -3905,6 +3907,349 @@ window.holdBellActions = {
       note: ''
     };
     renderApp();
+  }
+};
+
+/**
+ * =========================================================================
+ * TÍNH NĂNG 1: BÁO LỊCH BẬN CÁ NHÂN (isPersonalBusy: true)
+ * Không hiện trong DS Show, CTP, Công nợ hay BXH — chỉ cảnh báo lịch cho team
+ * =========================================================================
+ */
+function renderBusyModalHtml() {
+  const bm = state.busyModal;
+  if (!bm) return '';
+  const uid = state.currentUserId;
+  const myBusyList = (state.shows || [])
+    .filter(s => s && s.isPersonalBusy && !s.isCancelled && s.ownerId === uid)
+    .sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
+
+  return `
+    <div onclick="busyActions.closeModal()" class="fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4 tabular-nums" style="font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;">
+      <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-t-[10px] sm:rounded-[8px] border border-[#dce2ea] shadow-2xl flex flex-col max-h-[88dvh] overflow-hidden text-[11.5px] text-[#181a20]">
+        <div class="flex items-center justify-between px-4 py-2.5 bg-[#f4f6f9] border-b border-[#dce2ea] shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-[3.5px] h-6 rounded-[2px] bg-rose-500 shrink-0"></span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded-[4px] bg-rose-600 text-white text-[9px] font-bold uppercase shrink-0">BÁO BẬN</span>
+                <h3 class="font-bold text-[13px] truncate">Lịch bận cá nhân</h3>
+              </div>
+              <p class="text-[10px] text-slate-500 truncate">Không hiện DS Show • Không tính CTP &amp; Công nợ</p>
+            </div>
+          </div>
+          <button type="button" onclick="busyActions.closeModal()" class="w-7 h-7 rounded-[5px] bg-white hover:bg-slate-100 border border-[#dce2ea] text-slate-600 text-xs font-bold inline-flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+
+        <div class="p-3.5 sm:p-4 space-y-3 overflow-y-auto custom-scroll flex-1">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1">
+              <label class="block text-[10px] font-bold uppercase text-slate-500">Từ ngày</label>
+              <input id="busy-start-inp" type="date" value="${escapeHtml(bm.startDate || getTodayISO())}" class="w-full h-8 px-2 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] font-semibold focus:outline-none focus:border-rose-400" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-[10px] font-bold uppercase text-slate-500">Đến ngày</label>
+              <input id="busy-end-inp" type="date" value="${escapeHtml(bm.endDate || bm.startDate || getTodayISO())}" class="w-full h-8 px-2 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] font-semibold focus:outline-none focus:border-rose-400" />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="block text-[10px] font-bold uppercase text-slate-500">Lý do ngắn (tùy chọn)</label>
+            <input id="busy-reason-inp" type="text" value="${escapeHtml(bm.reason || '')}" placeholder="VD: Bận việc gia đình, khám sức khỏe..." class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-rose-400" />
+          </div>
+
+          <label class="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer select-none">
+            <input id="busy-private-chk" type="checkbox" ${bm.isPrivate ? 'checked' : ''} class="rounded accent-rose-600" />
+            <span>Chế độ riêng tư (team chỉ thấy <b>"Bận cá nhân"</b>)</span>
+          </label>
+
+          <button type="button" onclick="busyActions.submitBusy()" class="w-full h-8.5 rounded-[5px] bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11.5px] cursor-pointer transition">
+            Lưu lịch bận cá nhân
+          </button>
+
+          <div class="pt-2.5 border-t border-[#eaedf1] space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Lịch bận của bạn (${myBusyList.length})</div>
+            ${myBusyList.length === 0 ? `
+              <div class="py-3 text-center text-[10.5px] text-slate-400 bg-[#f8f9fa] rounded-[5px] border border-dashed border-[#dce2ea]">Bạn chưa đánh dấu ngày bận nào.</div>
+            ` : myBusyList.map(item => `
+              <div class="p-2 rounded-[5px] bg-rose-50/70 border border-rose-200/80 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-[11px] text-[#181a20] truncate">${escapeHtml(formatDayMonth(item.startDate))}${item.endDate && item.endDate !== item.startDate ? ` → ${escapeHtml(formatDayMonth(item.endDate))}` : ''}</div>
+                  <div class="text-[10px] text-rose-700 truncate">${escapeHtml(item.busyReason || 'Bận cá nhân')}${item.isPrivateBusy ? ' · Riêng tư' : ''}</div>
+                </div>
+                <button type="button" onclick="busyActions.removeBusy('${escapeHtml(item.id)}')" class="h-6 px-2 rounded-[4px] bg-white hover:bg-rose-100 border border-rose-200 text-rose-700 text-[10px] font-bold shrink-0 cursor-pointer">Gỡ</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+window.busyActions = {
+  openModal(dateStr = '') {
+    const d = dateStr || getTodayISO();
+    state.busyModal = { startDate: d, endDate: d, reason: '', isPrivate: false };
+    renderApp();
+  },
+  closeModal() {
+    state.busyModal = null;
+    renderApp();
+  },
+  async submitBusy() {
+    const startDate = document.getElementById('busy-start-inp')?.value || getTodayISO();
+    const endDateRaw = document.getElementById('busy-end-inp')?.value || startDate;
+    const endDate = endDateRaw < startDate ? startDate : endDateRaw;
+    const reason = (document.getElementById('busy-reason-inp')?.value || '').trim();
+    const isPrivate = Boolean(document.getElementById('busy-private-chk')?.checked);
+    const uid = state.currentUserId;
+    const me = getMember(uid);
+
+    const newBusy = {
+      id: 'busy_' + Date.now(),
+      stt: 0,
+      location: isPrivate ? `Bận cá nhân (${me.name})` : (reason ? `Bận: ${reason}` : `Bận cá nhân (${me.name})`),
+      busyReason: reason || 'Bận cá nhân',
+      isPrivateBusy: isPrivate,
+      isPersonalBusy: true,
+      isHold: true,
+      hidePartner: true,
+      startDate,
+      endDate,
+      activeDates: expandContiguousDates(startDate, endDate),
+      memberIds: [uid],
+      ownerId: uid,
+      creatorId: uid,
+      color: '#cbd5e1',
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+
+    state.shows.push(newBusy);
+    state.busyModal = { startDate: getTodayISO(), endDate: getTodayISO(), reason: '', isPrivate: false };
+    await syncShowsToCloud();
+    await logStudioActivity(`${me.name} báo bận (${formatDayMonth(startDate)})`);
+    renderApp();
+    showToast('🚫 Đã lưu lịch bận cá nhân!');
+  },
+  async removeBusy(id) {
+    if (!id) return;
+    state.shows = state.shows.filter(s => s && s.id !== id);
+    await syncShowsToCloud();
+    renderApp();
+    showToast('🗑️ Đã gỡ lịch bận cá nhân!');
+  }
+};
+
+/**
+ * =========================================================================
+ * TÍNH NĂNG 2: BÀN GIAO THÔNG TIN SHOW (COPY & SHARE ZALO 1 CHẠM)
+ * =========================================================================
+ */
+function buildHandoverText(sh, extra = {}) {
+  if (!sh) return '';
+  const partner = getVisiblePartnerText(sh);
+  const owner = getMember(sh.ownerId);
+  const dateLabel = formatBillShowDateRange(sh);
+
+  const crewLines = (sh.memberIds || []).map((mid, i) => {
+    const m = getMember(mid);
+    const p = state.memberProfiles?.[mid] || {};
+    const roles = Array.isArray(sh.roles?.[mid]) ? sh.roles[mid].filter(Boolean).join(', ') : '';
+    const phone = p.phone ? ` · ${p.phone}` : '';
+    return `${i + 1}. ${m.name}${roles ? ` (${roles})` : ''}${phone}`;
+  });
+  (sh.externalCrew || []).forEach((ext, j) => {
+    const extName = String(ext?.name || '').trim() || `NS ${j + 1}`;
+    const roles = Array.isArray(ext?.roles) ? ext.roles.filter(Boolean).join(', ') : '';
+    crewLines.push(`${(sh.memberIds || []).length + j + 1}. CTV ${extName}${roles ? ` (${roles})` : ''}`);
+  });
+
+  const lines = [
+    `📌 BÀN GIAO SHOW: ${String(sh.location || '').toUpperCase()}${partner ? ` (${partner})` : ''}`,
+    `🗓 Ngày: ${dateLabel}${extra.callTime ? ` • Call time: ${extra.callTime}` : ''}`,
+    `👤 Chủ show: ${owner.name}`,
+    extra.mapLink ? `📍 Maps: ${extra.mapLink}` : '',
+    extra.driveLink ? `📂 Drive / Kịch bản: ${extra.driveLink}` : '',
+    '────────────────────',
+    '👥 EKIP THAM GIA:',
+    ...(crewLines.length ? crewLines : ['- Chưa phân công']),
+    extra.note ? `\n📝 Ghi chú / Thiết bị:\n${extra.note}` : ''
+  ];
+  return lines.filter(Boolean).join('\n');
+}
+
+function renderHandoverModalHtml() {
+  const hm = state.handoverModal;
+  if (!hm) return '';
+  const activeShows = (state.shows || [])
+    .filter(s => s && !s.isCancelled && !s.isPersonalBusy)
+    .sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
+  const selectedShow = activeShows.find(s => s.id === hm.showId) || activeShows[0] || null;
+  const savedBrief = selectedShow?.handoverBrief || {};
+
+  const callTime = hm.callTime ?? savedBrief.callTime ?? '';
+  const mapLink = hm.mapLink ?? savedBrief.mapLink ?? '';
+  const driveLink = hm.driveLink ?? savedBrief.driveLink ?? '';
+  const note = hm.note ?? savedBrief.note ?? '';
+  const previewText = selectedShow ? buildHandoverText(selectedShow, { callTime, mapLink, driveLink, note }) : '';
+
+  return `
+    <div onclick="handoverActions.closeModal()" class="fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4 tabular-nums" style="font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;">
+      <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-t-[10px] sm:rounded-[8px] border border-[#dce2ea] shadow-2xl flex flex-col max-h-[90dvh] overflow-hidden text-[11.5px] text-[#181a20]">
+        <div class="flex items-center justify-between px-4 py-2.5 bg-[#f4f6f9] border-b border-[#dce2ea] shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-[3.5px] h-6 rounded-[2px] bg-[#0f766e] shrink-0"></span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded-[4px] bg-[#0f766e] text-white text-[9px] font-bold uppercase shrink-0">BÀN GIAO</span>
+                <h3 class="font-bold text-[13px] truncate">Bàn giao show gửi Zalo</h3>
+              </div>
+              <p class="text-[10px] text-slate-500 truncate">Tự gom địa điểm, giờ tập trung, Maps, ekip &amp; SĐT</p>
+            </div>
+          </div>
+          <button type="button" onclick="handoverActions.closeModal()" class="w-7 h-7 rounded-[5px] bg-white hover:bg-slate-100 border border-[#dce2ea] text-slate-600 text-xs font-bold inline-flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+
+        <div class="p-3.5 sm:p-4 space-y-2.5 overflow-y-auto custom-scroll flex-1">
+          ${activeShows.length === 0 ? `
+            <div class="py-8 text-center text-[11px] text-slate-400">Chưa có show nào để bàn giao.</div>
+          ` : `
+            <div class="space-y-1">
+              <label class="block text-[10px] font-bold uppercase text-slate-500">Chọn show</label>
+              <select onchange="handoverActions.selectShow(this.value)" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] font-semibold focus:outline-none focus:border-[#38cab3]">
+                ${activeShows.map(s => `<option value="${escapeHtml(s.id)}" ${selectedShow?.id === s.id ? 'selected' : ''}>${escapeHtml(formatDayMonth(s.startDate))} • ${escapeHtml(s.location)}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="space-y-1">
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Giờ Call time</label>
+                <input id="ho-call-time" type="text" value="${escapeHtml(callTime)}" oninput="handoverActions.updateField('callTime', this.value)" placeholder="VD: 06:30" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#38cab3]" />
+              </div>
+              <div class="space-y-1">
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Link Google Maps</label>
+                <input id="ho-map-link" type="text" value="${escapeHtml(mapLink)}" oninput="handoverActions.updateField('mapLink', this.value)" placeholder="https://maps.app..." class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#38cab3]" />
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label class="block text-[10px] font-bold uppercase text-slate-500">Link Drive / Kịch bản</label>
+              <input id="ho-drive-link" type="text" value="${escapeHtml(driveLink)}" oninput="handoverActions.updateField('driveLink', this.value)" placeholder="https://drive.google.com..." class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#38cab3]" />
+            </div>
+
+            <div class="space-y-1">
+              <label class="block text-[10px] font-bold uppercase text-slate-500">Ghi chú thiết bị / trang phục</label>
+              <textarea id="ho-note" rows="2" oninput="handoverActions.updateField('note', this.value)" placeholder="VD: Mang thêm mic không dây, áo đen đồng phục..." class="w-full p-2 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#38cab3]">${escapeHtml(note)}</textarea>
+            </div>
+
+            <div class="space-y-1">
+              <label class="block text-[10px] font-bold uppercase text-slate-500">Bản xem trước tin nhắn</label>
+              <pre id="ho-preview-pre" class="p-2.5 rounded-[5px] bg-[#f8fafc] border border-[#dce2ea] text-[10.5px] leading-relaxed text-[#181a20] whitespace-pre-wrap font-sans max-h-36 overflow-y-auto">${escapeHtml(previewText)}</pre>
+            </div>
+          `}
+        </div>
+
+        <div style="padding-bottom: max(10px, env(safe-area-inset-bottom));" class="px-3.5 pt-2.5 border-t border-[#eaedf1] bg-[#f8f9fa] grid grid-cols-3 gap-1.5 shrink-0">
+          <button type="button" onclick="handoverActions.copyPhonesOnly()" class="h-8 rounded-[5px] bg-white hover:bg-slate-100 border border-[#dce2ea] text-[10.5px] font-bold text-[#181a20] cursor-pointer">Copy SĐT</button>
+          <button type="button" onclick="handoverActions.shareBrief()" class="h-8 rounded-[5px] bg-[#f7b731] hover:bg-[#e5a620] text-[10.5px] font-bold text-[#181a20] cursor-pointer">Chia sẻ</button>
+          <button type="button" onclick="handoverActions.saveAndCopy()" class="h-8 rounded-[5px] bg-[#0f766e] hover:bg-[#115e59] text-[10.5px] font-bold text-white cursor-pointer">Copy gửi Zalo</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+window.handoverActions = {
+  openModal(showId = '') {
+    const activeShows = (state.shows || [])
+      .filter(s => s && !s.isCancelled && !s.isPersonalBusy)
+      .sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
+    const target = activeShows.find(s => s.id === showId) || activeShows[0] || null;
+    const saved = target?.handoverBrief || {};
+    state.handoverModal = {
+      showId: target?.id || '',
+      callTime: saved.callTime || '',
+      mapLink: saved.mapLink || '',
+      driveLink: saved.driveLink || '',
+      note: saved.note || ''
+    };
+    renderApp();
+  },
+  closeModal() {
+    state.handoverModal = null;
+    renderApp();
+  },
+  selectShow(showId) {
+    const sh = (state.shows || []).find(s => s && s.id === showId);
+    const saved = sh?.handoverBrief || {};
+    state.handoverModal = {
+      showId,
+      callTime: saved.callTime || '',
+      mapLink: saved.mapLink || '',
+      driveLink: saved.driveLink || '',
+      note: saved.note || ''
+    };
+    renderApp();
+  },
+  updateField(field, val) {
+    if (!state.handoverModal) return;
+    state.handoverModal[field] = val;
+    const sh = (state.shows || []).find(s => s && s.id === state.handoverModal.showId);
+    const pre = document.getElementById('ho-preview-pre');
+    if (sh && pre) pre.textContent = buildHandoverText(sh, state.handoverModal);
+  },
+  async saveAndCopy() {
+    const hm = state.handoverModal;
+    if (!hm?.showId) return;
+    const sh = (state.shows || []).find(s => s && s.id === hm.showId);
+    if (!sh) return;
+    sh.handoverBrief = {
+      callTime: hm.callTime || '',
+      mapLink: hm.mapLink || '',
+      driveLink: hm.driveLink || '',
+      note: hm.note || '',
+      updatedAt: Date.now()
+    };
+    const txt = buildHandoverText(sh, sh.handoverBrief);
+    try { await syncShowsToCloud(); } catch {}
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast('✅ Đã lưu & copy nội dung bàn giao gửi Zalo!');
+    } catch {
+      showToast('Đã lưu bàn giao! Anh copy trong khung xem trước nhé.');
+    }
+  },
+  async shareBrief() {
+    const hm = state.handoverModal;
+    const sh = hm?.showId ? (state.shows || []).find(s => s && s.id === hm.showId) : null;
+    if (!sh) return;
+    const txt = buildHandoverText(sh, hm);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `Bàn giao show ${sh.location}`, text: txt });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    this.saveAndCopy();
+  },
+  async copyPhonesOnly() {
+    const hm = state.handoverModal;
+    const sh = hm?.showId ? (state.shows || []).find(s => s && s.id === hm.showId) : null;
+    if (!sh) return;
+    const phones = (sh.memberIds || [])
+      .map(mid => state.memberProfiles?.[mid]?.phone || '')
+      .filter(Boolean);
+    if (!phones.length) return showToast('Ekip show này chưa cập nhật SĐT!', 'error');
+    try {
+      await navigator.clipboard.writeText(phones.join(', '));
+      showToast(`📋 Đã copy ${phones.length} SĐT ekip!`);
+    } catch {
+      showToast('Không thể copy tự động!', 'error');
+    }
   }
 };
 
