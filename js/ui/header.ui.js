@@ -394,7 +394,14 @@ export function renderBottomNavHtml() {
       iconCls: 'bg-rose-50 text-rose-600 border-rose-200/80',
       label: 'Báo lịch bận',
       desc: 'Đánh dấu ngày bận cá nhân',
-      onClick: "bottomNavActions.closeMore(); if(window.holdBellActions?.createQuickHold){holdBellActions.createQuickHold();}else if(window.appActions?.setTab){appActions.setTab('matrix');}"
+      onClick: 'bottomNavActions.closeMore(); busyActions.openModal();'
+    },
+    {
+      icon: 'fa-share-nodes',
+      iconCls: 'bg-teal-50 text-[#0f766e] border-[#99f6e4]',
+      label: 'Bàn giao show',
+      desc: 'Copy brief & SĐT gửi Zalo',
+      onClick: 'bottomNavActions.closeMore(); handoverActions.openModal();'
     },
     {
       icon: 'fa-pen-to-square',
