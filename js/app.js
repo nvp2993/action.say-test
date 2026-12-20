@@ -4052,30 +4052,38 @@ function buildHandoverText(sh, extra = {}) {
   const partner = getVisiblePartnerText(sh);
   const owner = getMember(sh.ownerId);
   const dateLabel = formatBillShowDateRange(sh);
+  const ownerInCrew = Array.isArray(sh.memberIds) && sh.memberIds.includes(sh.ownerId);
+  const leadMem = extra.leadId ? getMember(extra.leadId) : null;
+  const leadPhone = extra.leadId ? (state.memberProfiles?.[extra.leadId]?.phone || '') : '';
 
   const crewLines = (sh.memberIds || []).map((mid, i) => {
     const m = getMember(mid);
     const p = state.memberProfiles?.[mid] || {};
     const roles = Array.isArray(sh.roles?.[mid]) ? sh.roles[mid].filter(Boolean).join(', ') : '';
     const phone = p.phone ? ` · ${p.phone}` : '';
-    return `${i + 1}. ${m.name}${roles ? ` (${roles})` : ''}${phone}`;
+    const leadTag = extra.leadId && mid === extra.leadId ? ' [LEAD]' : '';
+    return `${i + 1}. ${m.name}${leadTag}${roles ? ` — ${roles}` : ''}${phone}`;
   });
   (sh.externalCrew || []).forEach((ext, j) => {
     const extName = String(ext?.name || '').trim() || `NS ${j + 1}`;
     const roles = Array.isArray(ext?.roles) ? ext.roles.filter(Boolean).join(', ') : '';
-    crewLines.push(`${(sh.memberIds || []).length + j + 1}. CTV ${extName}${roles ? ` (${roles})` : ''}`);
+    crewLines.push(`${(sh.memberIds || []).length + j + 1}. CTV ${extName}${roles ? ` — ${roles}` : ''}`);
   });
+
+  const locationDisplay = extra.meetingPlace || sh.location || '';
+  const contactText = [extra.contactName, extra.contactPhone].filter(Boolean).join(' · ');
 
   const lines = [
     `📌 BÀN GIAO SHOW: ${String(sh.location || '').toUpperCase()}${partner ? ` (${partner})` : ''}`,
-    `🗓 Ngày: ${dateLabel}${extra.callTime ? ` • Call time: ${extra.callTime}` : ''}`,
-    `👤 Chủ show: ${owner.name}`,
-    extra.mapLink ? `📍 Maps: ${extra.mapLink}` : '',
-    extra.driveLink ? `📂 Drive / Kịch bản: ${extra.driveLink}` : '',
+    `🗓 Ngày: ${dateLabel}${extra.callTime ? ` • Giờ có mặt: ${extra.callTime}` : ''}`,
+    locationDisplay ? `📍 Địa điểm: ${locationDisplay}` : '',
+    contactText ? `☎️ Liên hệ: ${contactText}` : '',
+    `👤 Chủ show: ${owner.name}${ownerInCrew ? '' : ' (không đi show)'}`,
+    (!ownerInCrew && leadMem) ? `🎯 Phụ trách Lead: ${leadMem.name}${leadPhone ? ` · ${leadPhone}` : ''}` : (leadMem && extra.leadId !== sh.ownerId ? `🎯 Phụ trách Lead: ${leadMem.name}${leadPhone ? ` · ${leadPhone}` : ''}` : ''),
     '────────────────────',
-    '👥 EKIP THAM GIA:',
+    '👥 EKIP & NHIỆM VỤ:',
     ...(crewLines.length ? crewLines : ['- Chưa phân công']),
-    extra.note ? `\n📝 Ghi chú / Thiết bị:\n${extra.note}` : ''
+    extra.note ? `\n📝 Ghi chú:\n${extra.note}` : ''
   ];
   return lines.filter(Boolean).join('\n');
 }
@@ -4089,24 +4097,26 @@ function renderHandoverModalHtml() {
   const selectedShow = activeShows.find(s => s.id === hm.showId) || activeShows[0] || null;
   const savedBrief = selectedShow?.handoverBrief || {};
 
+  const ownerInCrew = Boolean(selectedShow && Array.isArray(selectedShow.memberIds) && selectedShow.memberIds.includes(selectedShow.ownerId));
+  const crewList = (selectedShow?.memberIds || []).map(mid => getMember(mid));
+
   const callTime = hm.callTime ?? savedBrief.callTime ?? '';
-  const mapLink = hm.mapLink ?? savedBrief.mapLink ?? '';
-  const driveLink = hm.driveLink ?? savedBrief.driveLink ?? '';
+  const meetingPlace = hm.meetingPlace ?? savedBrief.meetingPlace ?? selectedShow?.location ?? '';
+  const contactName = hm.contactName ?? savedBrief.contactName ?? '';
+  const contactPhone = hm.contactPhone ?? savedBrief.contactPhone ?? '';
+  const leadId = hm.leadId ?? savedBrief.leadId ?? (!ownerInCrew && crewList[0]?.id ? crewList[0].id : '');
   const note = hm.note ?? savedBrief.note ?? '';
-  const previewText = selectedShow ? buildHandoverText(selectedShow, { callTime, mapLink, driveLink, note }) : '';
+  const previewText = selectedShow ? buildHandoverText(selectedShow, { callTime, meetingPlace, contactName, contactPhone, leadId, note }) : '';
 
   return `
     <div onclick="handoverActions.closeModal()" class="fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4 tabular-nums" style="font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;">
-      <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-t-[10px] sm:rounded-[8px] border border-[#dce2ea] shadow-2xl flex flex-col max-h-[90dvh] overflow-hidden text-[11.5px] text-[#181a20]">
+      <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-t-[8px] sm:rounded-[6px] border border-[#dce2ea] shadow-2xl flex flex-col max-h-[90dvh] overflow-hidden text-[11.5px] text-[#181a20]">
         <div class="flex items-center justify-between px-4 py-2.5 bg-[#f4f6f9] border-b border-[#dce2ea] shrink-0">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-[3.5px] h-6 rounded-[2px] bg-[#0f766e] shrink-0"></span>
+            <span class="w-[3.5px] h-6 rounded-[2px] bg-[#181a20] shrink-0"></span>
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded-[4px] bg-[#0f766e] text-white text-[9px] font-bold uppercase shrink-0">BÀN GIAO</span>
-                <h3 class="font-bold text-[13px] truncate">Bàn giao show gửi Zalo</h3>
-              </div>
-              <p class="text-[10px] text-slate-500 truncate">Tự gom địa điểm, giờ tập trung, Maps, ekip &amp; SĐT</p>
+              <h3 class="font-bold text-[13px] truncate">Bàn giao show</h3>
+              <p class="text-[10px] text-slate-500 truncate">Giờ có mặt, địa điểm/Maps, liên hệ, Lead &amp; ekip</p>
             </div>
           </div>
           <button type="button" onclick="handoverActions.closeModal()" class="w-7 h-7 rounded-[5px] bg-white hover:bg-slate-100 border border-[#dce2ea] text-slate-600 text-xs font-bold inline-flex items-center justify-center cursor-pointer">✕</button>
@@ -4118,30 +4128,44 @@ function renderHandoverModalHtml() {
           ` : `
             <div class="space-y-1">
               <label class="block text-[10px] font-bold uppercase text-slate-500">Chọn show</label>
-              <select onchange="handoverActions.selectShow(this.value)" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] font-semibold focus:outline-none focus:border-[#38cab3]">
+              <select onchange="handoverActions.selectShow(this.value)" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] font-semibold focus:outline-none focus:border-[#181a20]">
                 ${activeShows.map(s => `<option value="${escapeHtml(s.id)}" ${selectedShow?.id === s.id ? 'selected' : ''}>${escapeHtml(formatDayMonth(s.startDate))} • ${escapeHtml(s.location)}</option>`).join('')}
               </select>
             </div>
 
             <div class="grid grid-cols-2 gap-2">
               <div class="space-y-1">
-                <label class="block text-[10px] font-bold uppercase text-slate-500">Giờ Call time</label>
-                <input id="ho-call-time" type="text" value="${escapeHtml(callTime)}" oninput="handoverActions.updateField('callTime', this.value)" placeholder="VD: 06:30" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#38cab3]" />
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Giờ có mặt</label>
+                <input id="ho-call-time" type="text" value="${escapeHtml(callTime)}" oninput="handoverActions.updateField('callTime', this.value)" placeholder="VD: 06:30" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]" />
               </div>
               <div class="space-y-1">
-                <label class="block text-[10px] font-bold uppercase text-slate-500">Link Google Maps</label>
-                <input id="ho-map-link" type="text" value="${escapeHtml(mapLink)}" oninput="handoverActions.updateField('mapLink', this.value)" placeholder="https://maps.app..." class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#38cab3]" />
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Người phụ trách Lead${!ownerInCrew ? ' *' : ''}</label>
+                <select onchange="handoverActions.updateField('leadId', this.value)" class="w-full h-8 px-2 rounded-[5px] bg-[#f8f9fa] border ${!ownerInCrew ? 'border-amber-400' : 'border-[#dce2ea]'} text-[11px] font-semibold focus:outline-none focus:border-[#181a20]">
+                  <option value="" ${!leadId ? 'selected' : ''}>-- Theo chủ show --</option>
+                  ${crewList.map(m => `<option value="${escapeHtml(m.id)}" ${leadId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+                </select>
               </div>
             </div>
 
             <div class="space-y-1">
-              <label class="block text-[10px] font-bold uppercase text-slate-500">Link Drive / Kịch bản</label>
-              <input id="ho-drive-link" type="text" value="${escapeHtml(driveLink)}" oninput="handoverActions.updateField('driveLink', this.value)" placeholder="https://drive.google.com..." class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#38cab3]" />
+              <label class="block text-[10px] font-bold uppercase text-slate-500">Địa điểm / Link Google Maps</label>
+              <input id="ho-meeting-place" type="text" value="${escapeHtml(meetingPlace)}" oninput="handoverActions.updateField('meetingPlace', this.value)" placeholder="Nhập địa chỉ hoặc dán link Google Maps..." class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="space-y-1">
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Người liên hệ</label>
+                <input id="ho-contact-name" type="text" value="${escapeHtml(contactName)}" oninput="handoverActions.updateField('contactName', this.value)" placeholder="VD: Anh Minh (BTC)" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]" />
+              </div>
+              <div class="space-y-1">
+                <label class="block text-[10px] font-bold uppercase text-slate-500">SĐT liên hệ</label>
+                <input id="ho-contact-phone" type="tel" value="${escapeHtml(contactPhone)}" oninput="handoverActions.updateField('contactPhone', this.value)" placeholder="09xx xxx xxx" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]" />
+              </div>
             </div>
 
             <div class="space-y-1">
-              <label class="block text-[10px] font-bold uppercase text-slate-500">Ghi chú thiết bị / trang phục</label>
-              <textarea id="ho-note" rows="2" oninput="handoverActions.updateField('note', this.value)" placeholder="VD: Mang thêm mic không dây, áo đen đồng phục..." class="w-full p-2 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#38cab3]">${escapeHtml(note)}</textarea>
+              <label class="block text-[10px] font-bold uppercase text-slate-500">Ghi chú (thiết bị / trang phục)</label>
+              <textarea id="ho-note" rows="2" oninput="handoverActions.updateField('note', this.value)" placeholder="VD: Mang thêm mic không dây, áo đen..." class="w-full p-2 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]">${escapeHtml(note)}</textarea>
             </div>
 
             <div class="space-y-1">
@@ -4154,7 +4178,7 @@ function renderHandoverModalHtml() {
         <div style="padding-bottom: max(10px, env(safe-area-inset-bottom));" class="px-3.5 pt-2.5 border-t border-[#eaedf1] bg-[#f8f9fa] grid grid-cols-3 gap-1.5 shrink-0">
           <button type="button" onclick="handoverActions.copyPhonesOnly()" class="h-8 rounded-[5px] bg-white hover:bg-slate-100 border border-[#dce2ea] text-[10.5px] font-bold text-[#181a20] cursor-pointer">Copy SĐT</button>
           <button type="button" onclick="handoverActions.shareBrief()" class="h-8 rounded-[5px] bg-[#f7b731] hover:bg-[#e5a620] text-[10.5px] font-bold text-[#181a20] cursor-pointer">Chia sẻ</button>
-          <button type="button" onclick="handoverActions.saveAndCopy()" class="h-8 rounded-[5px] bg-[#0f766e] hover:bg-[#115e59] text-[10.5px] font-bold text-white cursor-pointer">Copy gửi Zalo</button>
+          <button type="button" onclick="handoverActions.saveAndCopy()" class="h-8 rounded-[5px] bg-[#181a20] hover:bg-slate-800 text-[10.5px] font-bold text-white cursor-pointer">Lưu &amp; Copy</button>
         </div>
       </div>
     </div>
@@ -4168,11 +4192,14 @@ window.handoverActions = {
       .sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
     const target = activeShows.find(s => s.id === showId) || activeShows[0] || null;
     const saved = target?.handoverBrief || {};
+    const ownerInCrew = Boolean(target && Array.isArray(target.memberIds) && target.memberIds.includes(target.ownerId));
     state.handoverModal = {
       showId: target?.id || '',
       callTime: saved.callTime || '',
-      mapLink: saved.mapLink || '',
-      driveLink: saved.driveLink || '',
+      meetingPlace: saved.meetingPlace || target?.location || '',
+      contactName: saved.contactName || '',
+      contactPhone: saved.contactPhone || '',
+      leadId: saved.leadId || (!ownerInCrew && target?.memberIds?.[0] ? target.memberIds[0] : ''),
       note: saved.note || ''
     };
     renderApp();
@@ -4184,11 +4211,14 @@ window.handoverActions = {
   selectShow(showId) {
     const sh = (state.shows || []).find(s => s && s.id === showId);
     const saved = sh?.handoverBrief || {};
+    const ownerInCrew = Boolean(sh && Array.isArray(sh.memberIds) && sh.memberIds.includes(sh.ownerId));
     state.handoverModal = {
       showId,
       callTime: saved.callTime || '',
-      mapLink: saved.mapLink || '',
-      driveLink: saved.driveLink || '',
+      meetingPlace: saved.meetingPlace || sh?.location || '',
+      contactName: saved.contactName || '',
+      contactPhone: saved.contactPhone || '',
+      leadId: saved.leadId || (!ownerInCrew && sh?.memberIds?.[0] ? sh.memberIds[0] : ''),
       note: saved.note || ''
     };
     renderApp();
@@ -4207,8 +4237,10 @@ window.handoverActions = {
     if (!sh) return;
     sh.handoverBrief = {
       callTime: hm.callTime || '',
-      mapLink: hm.mapLink || '',
-      driveLink: hm.driveLink || '',
+      meetingPlace: hm.meetingPlace || '',
+      contactName: hm.contactName || '',
+      contactPhone: hm.contactPhone || '',
+      leadId: hm.leadId || '',
       note: hm.note || '',
       updatedAt: Date.now()
     };
@@ -4240,13 +4272,14 @@ window.handoverActions = {
     const hm = state.handoverModal;
     const sh = hm?.showId ? (state.shows || []).find(s => s && s.id === hm.showId) : null;
     if (!sh) return;
-    const phones = (sh.memberIds || [])
-      .map(mid => state.memberProfiles?.[mid]?.phone || '')
-      .filter(Boolean);
-    if (!phones.length) return showToast('Ekip show này chưa cập nhật SĐT!', 'error');
+    const phones = [
+      hm.contactPhone || '',
+      ...(sh.memberIds || []).map(mid => state.memberProfiles?.[mid]?.phone || '')
+    ].filter(Boolean);
+    if (!phones.length) return showToast('Chưa có SĐT nào để copy!', 'error');
     try {
       await navigator.clipboard.writeText(phones.join(', '));
-      showToast(`📋 Đã copy ${phones.length} SĐT ekip!`);
+      showToast(`📋 Đã copy ${phones.length} SĐT!`);
     } catch {
       showToast('Không thể copy tự động!', 'error');
     }
