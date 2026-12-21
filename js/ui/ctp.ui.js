@@ -301,8 +301,8 @@ export function renderCtpTabHtml() {
 
                     const cardBg = sh.isHold ? 'var(--warning-soft)' : 'var(--bg-surface)';
                     const headBg = sh.isHold
-                      ? 'color-mix(in srgb, var(--warning) 18%, var(--bg-surface))'
-                      : 'color-mix(in srgb, var(--text-primary) 6%, var(--bg-surface))';
+                      ? 'color-mix(in srgb, var(--warning) 20%, var(--bg-surface))'
+                      : 'color-mix(in srgb, var(--text-primary) 8%, var(--bg-surface))';
 
                     return `
                       <article id="ctp-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[16px] overflow-hidden flex flex-col justify-between min-w-0 transition-colors">
