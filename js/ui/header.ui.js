@@ -252,7 +252,7 @@ export function renderHeaderHtml(totalAlerts = 0) {
 
   const uid = state.currentUserId;
   const activeHolds = (state.shows || []).filter(s =>
-    s && s.isHold && !s.isCancelled &&
+    s && s.isHold && !s.isPersonalBusy && !s.isCancelled &&
     (s.ownerId === uid || (s.memberIds || []).includes(uid))
   );
   const alertCount = totalAlerts > 0 ? totalAlerts : activeHolds.length;
@@ -370,7 +370,7 @@ if (typeof window !== 'undefined' && !window.bottomNavActions) {
 }
 
 /**
- * Thanh điều hướng đáy 7 mục đối xứng 3–1–3:
+ * Thanh điều hướng đáy 7 mục đối xứng 3–1–3 (Kiểu #04 Floating Dock):
  * Trang chủ | Lịch | Bảng CT | NỔ SHOW | CTP | Công nợ | Thêm (mở sub-menu)
  */
 export function renderBottomNavHtml() {
