@@ -516,8 +516,8 @@ export function renderCtpBillModalHtml() {
   };
 
   return `
-    <div onclick="ctpActions.closeBillModal()" style="font-family: var(--app-font);" class="as-backdrop-anim fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 sm:p-4 tabular-nums">
-      <div onclick="event.stopPropagation()" id="ctp-bill-capture-area" style="background-color: var(--bg-elevated); border-color: var(--border-default); color: var(--text-primary);" class="as-sheet-slide-up w-full max-w-2xl rounded-[10px] border text-[11.5px] shadow-2xl flex flex-col max-h-[88dvh] overflow-hidden">
+    <div onclick="ctpActions.closeBillModal()" style="font-family: var(--app-font);" class="as-backdrop-anim fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4 tabular-nums">
+      <div onclick="event.stopPropagation()" id="ctp-bill-capture-area" style="background-color: var(--bg-elevated); border-color: var(--border-default); color: var(--text-primary);" class="as-sheet-slide-up ios-sheet w-full max-w-2xl rounded-t-[20px] sm:rounded-[10px] border text-[11.5px] shadow-2xl flex flex-col max-h-[88dvh] overflow-hidden">
         <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="as-bill-modal-head flex items-center justify-between gap-2.5 px-4 py-2.5 border-b shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-[3.5px] h-7 rounded-[2px] shrink-0" style="background-color: var(--accent);"></span>
