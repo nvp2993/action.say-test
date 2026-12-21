@@ -171,32 +171,73 @@ export function renderHomeTabHtml() {
 
   const curProf = state.memberProfiles?.[uid] || {};
   const myAvatarSrc = curProf.avatarUrl || curProf.avatar || savedAvatars[uid] || '';
+  const logoSrc =
+    state.customLogoDataUrl ||
+    state.customLogoUrl ||
+    state.studioLogoUrl ||
+    (() => {
+      try {
+        return localStorage.getItem('as_custom_logo_2026') || '';
+      } catch {
+        return '';
+      }
+    })() ||
+    './assets/logo.png';
+  const fallbackLogoSvg =
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141416'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%23fb923c'%3EA%C3%97S%3C/text%3E%3C/svg%3E";
+
+  // Vector tối giản (máy quay + flycam + clapperboard) giúp Hero đỡ khô khan
+  const heroVectorSvg = `
+    <svg viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-[126px] sm:w-[148px] h-auto shrink-0 pointer-events-none select-none">
+      <circle cx="104" cy="62" r="46" fill="rgba(251,146,60,0.14)"/>
+      <circle cx="136" cy="34" r="18" fill="rgba(239,68,68,0.14)"/>
+      <!-- Flycam -->
+      <g transform="translate(88 12) rotate(-7)">
+        <line x1="6" y1="10" x2="46" y2="10" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+        <ellipse cx="6" cy="7" rx="8" ry="2" fill="#fb923c"/>
+        <ellipse cx="46" cy="7" rx="8" ry="2" fill="#fb923c"/>
+        <rect x="16" y="7" width="20" height="8" rx="4" fill="#ffffff"/>
+        <circle cx="26" cy="17" r="3.2" fill="#ea580c"/>
+      </g>
+      <!-- Máy quay Cinema -->
+      <g transform="translate(36 44) rotate(-3)">
+        <path d="M10 10 V4 H34 V10" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="4" y="10" width="44" height="26" rx="5" fill="#27272a" stroke="#52525b" stroke-width="1.2"/>
+        <rect x="10" y="15" width="18" height="12" rx="2" fill="#f97316" fill-opacity="0.28" stroke="#fb923c" stroke-width="1.1"/>
+        <circle cx="38" cy="18" r="2.6" fill="#ef4444"/>
+        <circle cx="38" cy="26" r="2" fill="#fb923c"/>
+        <path d="M48 15 L60 10 V36 L48 31 Z" fill="#18181b" stroke="#52525b" stroke-width="1.2"/>
+        <rect x="59" y="12" width="4" height="22" rx="1.5" fill="#fb923c"/>
+      </g>
+      <!-- Clapperboard -->
+      <g transform="translate(106 72) rotate(5)">
+        <rect x="0" y="8" width="38" height="22" rx="3" fill="#18181b" stroke="#52525b" stroke-width="1.2"/>
+        <path d="M15 15 L24 19 L15 23 Z" fill="#fb923c"/>
+        <rect x="0" y="2" width="38" height="6" rx="1.5" fill="#fb923c"/>
+        <path d="M7 2 L12 8 M17 2 L22 8 M27 2 L32 8" stroke="#18181b" stroke-width="2.4"/>
+      </g>
+      <circle cx="28" cy="36" r="2.5" fill="#fb923c" opacity="0.8"/>
+      <circle cx="152" cy="54" r="2" fill="#f87171" opacity="0.7"/>
+    </svg>
+  `;
 
   const prevMonth = targetMonth === 1 ? 12 : targetMonth - 1;
-  const prevYear = targetMonth === 1 ? targetYear - 1 : targetYear;
-  const nextMonth = targetMonth === 12 ? 1 : targetMonth + 1;
-  const nextYear = targetMonth === 12 ? targetYear + 1 : targetYear;
-
-  return `
-    <main
-      style="padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: 84px; font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary); -webkit-overflow-scrolling: touch;"
-      class="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll tabular-nums"
-    >
-      <div class="max-w-5xl mx-auto px-3.5 sm:px-6 space-y-4">
-        <!-- Header đồng bộ logo A×S -->
+        <!-- Header đồng bộ logo A×S bên trái + Avatar user bên phải -->
         <div class="flex items-center justify-between gap-2 pb-1">
           <div class="flex items-center gap-2.5 min-w-0">
-            <button
-              type="button"
-              onclick="appActions.openCrewPassModal()"
-              class="w-9 h-9 rounded-[11px] overflow-hidden shrink-0 cursor-pointer border-0 p-0 font-extrabold text-[11.5px] flex items-center justify-center text-white"
+            <div
+              onclick="appActions.tapLogoSecret()"
+              class="w-9 h-9 rounded-[11px] overflow-hidden shrink-0 cursor-pointer flex items-center justify-center text-white font-extrabold text-[11px]"
               style="background-color: var(--hero-bg);"
             >
-              ${myAvatarSrc
-                ? `<img src="${escapeHtml(myAvatarSrc)}" alt="${escapeHtml(curMem.name)}" class="w-full h-full object-cover block" />`
-                : `A×S`
-              }
-            </button>
+              <img
+                data-brand-logo="true"
+                src="${escapeHtml(logoSrc)}"
+                onerror="this.onerror=null;this.src='${fallbackLogoSvg}'"
+                alt="Action x Say"
+                class="w-full h-full object-cover block"
+              />
+            </div>
             <div class="min-w-0 leading-tight">
               <div class="text-[14px] font-extrabold tracking-tight truncate">ACTION × SAY</div>
               <div class="text-[10.5px] font-semibold" style="color: var(--accent);">${state.cloudSynced ? 'Cloud • Live' : 'Local'}</div>
@@ -229,22 +270,46 @@ export function renderHomeTabHtml() {
               <i class="fa-regular fa-bell"></i>
               ${activeHolds.length > 0 ? `<span style="background: var(--accent-grad);" class="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full text-white text-[9px] font-bold flex items-center justify-center">${activeHolds.length}</span>` : ''}
             </button>
+            <button
+              type="button"
+              onclick="appActions.openCrewPassModal()"
+              title="Hồ sơ & Thẻ VIP"
+              class="w-8 h-8 rounded-full overflow-hidden shrink-0 cursor-pointer border-0 p-0 font-bold text-[10px] inline-flex items-center justify-center text-white"
+              style="background-color: ${escapeHtml(curMem.bg || '#141416')};"
+            >
+              ${myAvatarSrc
+                ? `<img src="${escapeHtml(myAvatarSrc)}" alt="${escapeHtml(curMem.name)}" class="w-full h-full object-cover block" />`
+                : escapeHtml(getMemberInitials(curMem))
+              }
+            </button>
           </div>
+        </div>
+
+        <!-- Hero chào hỏi kèm hình Vector -->
+        <div
+          class="rounded-[22px] p-4 sm:p-5 flex items-center justify-between gap-3 overflow-hidden text-white"
+          style="background-color: var(--hero-bg); box-shadow: var(--shadow-card);"
+        >
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background-color: rgba(251,146,60,0.18); color: #fb923c;">
+              <span>${escapeHtml(formatDayMonth(selectedIso))}</span>
+              <span>•</span>
+              <span>${selectedStats.dayShows.length} show hôm nay</span>
+            </div>
+            <div class="text-[22px] sm:text-[26px] font-bold tracking-tight leading-[1.15]">
+              Chào <span class="font-serif-italic font-semibold" style="color: #fb923c;">${escapeHtml(curMem.name)}</span>
+            </div>
+            <p class="text-[11.5px] sm:text-[12px] text-zinc-300 leading-relaxed max-w-md">
+              Hiện có ${selectedStats.free.length} nhân sự đang rảnh và ${activeHolds.length} lịch giữ chỗ cần theo dõi.
+            </p>
+          </div>
+          ${heroVectorSvg}
         </div>
 
         <!-- Lưới chính 12 cột -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <!-- Cột trái: Tiêu đề Editorial + Lịch tháng đầu đen -->
+          <!-- Cột trái: Lịch tháng đầu đen -->
           <div class="lg:col-span-5 space-y-4">
-            <div class="px-0.5">
-              <div class="text-[26px] sm:text-[28px] font-bold tracking-tight leading-[1.15]">
-                Quản lý <span class="font-serif-italic font-semibold" style="color: var(--accent);">Ekip</span> Thông minh
-              </div>
-              <p class="text-[12px] mt-1.5" style="color: var(--text-secondary);">
-                Chào ${escapeHtml(curMem.name)} · ${escapeHtml(formatDayMonth(selectedIso))} có ${selectedStats.dayShows.length} show đang chạy.
-              </p>
-            </div>
-
             <div class="as-humind-card rounded-[20px] overflow-hidden">
               <div class="px-4 py-2.5 flex items-center justify-between text-white" style="background-color: var(--hero-bg);">
                 <button type="button" onclick="appActions.setYear(${prevYear}); appActions.setMonth(${prevMonth});" class="w-7 h-7 rounded-full border-0 bg-transparent hover:bg-white/10 text-white cursor-pointer flex items-center justify-center text-sm">‹</button>
