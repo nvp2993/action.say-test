@@ -38,6 +38,14 @@ export const state = {
   lockedMonths: safeParse('as_locked_months_2026', {}),
   ctpRatesConfig: { ...DEFAULT_CTP_RATES, ...safeParse('as_ctp_rates_config_2026', {}) },
   customColorRules: safeParse('as_custom_color_rules_2026', [...DEFAULT_COLOR_RULES]),
+  themeConfig: {
+    primaryColor: '#0f766e',
+    dangerColor: '#dc2626',
+    secondaryColor: '#f7b731',
+    fontFamily: 'Be Vietnam Pro',
+    baseFontSize: '13',
+    ...safeParse('as_theme_config_2026', {})
+  },
   studioBroadcast: safeParse('as_studio_broadcast_2026', { enabled: false, text: '' }),
   deletedShowsTrash: safeParse('as_deleted_shows_trash_2026', []),
   activityLogs: safeParse('as_activity_logs_2026', []),
@@ -45,7 +53,7 @@ export const state = {
 
   // UI & Điều hướng
   isBackendPortal: window.location.hash === '#admin',
-  activeTab: 'shows', // shows | matrix | free_finder | ctp | owner_stats
+  activeTab: 'shows', // home | shows | matrix | free_finder | ctp | owner_stats
   zenFullscreen: false,
   compactMatrix: true,
   hideMoneyMode: localStorage.getItem('as_hide_money_2026') === 'true',
@@ -96,7 +104,7 @@ export const state = {
   promotingHoldId: null,
 
   // Admin UI State
-  adminTab: 'overview', // overview | pins | system
+  adminTab: 'overview',
   adminSearch: '',
   adminInspectShowId: null,
   adminSettingsModalOpen: false,
