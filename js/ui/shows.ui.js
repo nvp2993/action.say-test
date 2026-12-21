@@ -289,9 +289,9 @@ export function renderShowsTabHtml() {
   );
 
   return `
-    <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="flex-1 flex flex-col min-h-0 min-w-0">
+    <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="as-tab-slide-left flex-1 flex flex-col min-h-0 min-w-0">
       ${state.zenFullscreen ? '' : `
-        <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="as-shows-filter-bar px-2.5 py-1.5 border-b shrink-0 space-y-1.5">
+        <div style="background-color: var(--bg-surface);" class="as-shows-filter-bar px-2.5 sm:px-3.5 py-2 shrink-0 space-y-2">
           <div class="as-shows-search-row flex items-center gap-1.5">
             <div class="relative flex-1 min-w-0">
               <span style="color: var(--text-muted);" class="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">${SVG.search}</span>
@@ -302,25 +302,25 @@ export function renderShowsTabHtml() {
                 value="${escapeHtml(state.searchQuery || '')}"
                 oninput="window.asSyncSearchSmooth(this.value, this)"
                 placeholder="Tìm Hồ Tràm, Đà Nẵng, Phú Quốc, Golf..."
-                style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);"
-                class="w-full h-7 pl-7 pr-2.5 border rounded-[5px] text-[11px] focus:outline-none"
+                style="background-color: var(--bg-subtle); color: var(--text-primary);"
+                class="w-full h-8 pl-8 pr-3 rounded-[10px] text-[11.5px] focus:outline-none border-0"
               />
             </div>
-            <button type="button" onclick="appActions.openZaloTomorrowModal()" style="background-color: var(--accent);" class="h-7 px-2.5 rounded-[5px] text-[11px] font-semibold text-white inline-flex items-center gap-1 shrink-0 whitespace-nowrap transition cursor-pointer">
+            <button type="button" onclick="appActions.openZaloTomorrowModal()" style="background: var(--accent-grad);" class="h-8 px-3 rounded-[10px] text-[11px] font-bold text-white inline-flex items-center gap-1 shrink-0 whitespace-nowrap transition cursor-pointer border-0">
               ${SVG.list}
               <span>Điểm danh Mai</span>
             </button>
-            <button type="button" onclick="appActions.toggleAllMonths()" style="${state.filterAllMonthsInList ? 'background-color: var(--text-primary); color: var(--bg-surface); border-color: var(--text-primary);' : 'background-color: var(--bg-subtle); color: var(--text-primary); border-color: var(--border-default);'}" class="h-7 px-2.5 rounded-[5px] text-[11px] font-semibold border shrink-0 whitespace-nowrap transition cursor-pointer">
+            <button type="button" onclick="appActions.toggleAllMonths()" style="${state.filterAllMonthsInList ? 'background-color: var(--hero-bg); color: #ffffff;' : 'background-color: var(--bg-subtle); color: var(--text-primary);'}" class="h-8 px-3 rounded-[10px] text-[11px] font-semibold shrink-0 whitespace-nowrap transition cursor-pointer border-0">
               <span id="as-shows-month-count">${state.filterAllMonthsInList ? `Tất cả (${state.shows.length})` : `T${state.selectedMonth} (${filtered.length})`}</span>
             </button>
           </div>
 
-          <div style="display: flex !important; -webkit-overflow-scrolling: touch; touch-action: pan-x;" class="as-member-filter-strip flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5 min-w-0">
+          <div style="display: flex !important; -webkit-overflow-scrolling: touch; touch-action: pan-x;" class="as-member-filter-strip flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0">
             <button
               type="button"
               onclick="appActions.setFilterMember('all')"
-              style="${state.filterMemberId === 'all' ? 'background-color: var(--text-primary); color: var(--bg-surface);' : 'background-color: var(--bg-subtle); color: var(--text-primary);'}"
-              class="h-[22px] px-2.5 rounded-[5px] text-[10px] font-bold uppercase tracking-wide whitespace-nowrap shrink-0 cursor-pointer transition"
+              style="${state.filterMemberId === 'all' ? 'background-color: var(--hero-bg); color: #ffffff;' : 'background-color: var(--bg-subtle); color: var(--text-primary);'}"
+              class="h-[24px] px-3 rounded-full text-[10px] font-bold uppercase tracking-wide whitespace-nowrap shrink-0 cursor-pointer transition border-0"
             >Tất cả (${state.members.length})</button>
             ${sortedFilterMembers.map(m => renderFilterMemberPillHtml(m)).join('')}
           </div>
