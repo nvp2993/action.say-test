@@ -155,7 +155,7 @@ export function renderDebtTabHtml() {
 
   if (!state.ownerAllMonths && Number(state.ownerMonth) > 1) {
     (state.shows || []).forEach(sh => {
-      if (!sh || sh.isCancelled || !sh.startDate) return;
+      if (!sh || sh.isCancelled || sh.isPersonalBusy || !sh.startDate) return;
       if (sh.ownerId !== uid && !(sh.memberIds || []).includes(uid)) return;
       const [y, m] = sh.startDate.split('-').map(Number);
       if (y !== state.selectedYear || !(m < Number(state.ownerMonth))) return;
@@ -220,7 +220,7 @@ export function renderDebtTabHtml() {
   }
 
   const allInvolved = (state.shows || []).filter(sh => {
-    if (!sh || sh.isCancelled || !sh.startDate) return false;
+    if (!sh || sh.isCancelled || sh.isPersonalBusy || !sh.startDate) return false;
     if (sh.ownerId !== uid && !(sh.memberIds || []).includes(uid)) return false;
     const [y, m] = sh.startDate.split('-').map(Number);
     if (y !== state.selectedYear) return false;
