@@ -160,25 +160,37 @@ export function renderMatrixTabHtml() {
                     }"
                   >${day}</td>
 
+// ... existing code ...
                   ${cols.map(mem => {
                     const cellShows = matrix[day]?.[mem.id] || [];
                     const first = cellShows[0];
-                    const bg = first ? (first.isHold ? '#fef3c7' : (first.color || '#dbeafe')) : '#ffffff';
-                    const cls = first?.isHold ? 'as-is-hold-cell' : '';
+                    const isBusyCell = Boolean(first?.isPersonalBusy);
+                    const bg = first ? (isBusyCell ? '#fee2e2' : (first.isHold ? '#fef3c7' : (first.color || '#dbeafe'))) : '#ffffff';
+                    const cls = first?.isHold && !isBusyCell ? 'as-is-hold-cell' : '';
+                    const cellStyle = isBusyCell
+                      ? `background: repeating-linear-gradient(-45deg, #fee2e2 0px, #fee2e2 5px, #fecaca 5px, #fecaca 10px); min-width: ${colMinWidth}px; width: ${colMinWidth}px;`
+                      : `background-color: ${bg}; min-width: ${colMinWidth}px; width: ${colMinWidth}px;`;
                     const clickAttr = first
                       ? (cellShows.length === 1
-                        ? `onclick="appActions.openShowDetail('${escapeHtml(first.id)}')"`
+                        ? (isBusyCell
+                          ? `onclick="busyActions.openModal('${dateStr}')"`
+                          : `onclick="appActions.openShowDetail('${escapeHtml(first.id)}')"`)
                         : `onclick="appActions.openDayShowsPicker('${dateStr}', '${escapeHtml(mem.id)}')"`)
                       : `onclick="appActions.openAddModal('${dateStr}', '${escapeHtml(mem.id)}')"`;
+                    const busyLabel = isBusyCell
+                      ? (first.isPrivateBusy ? 'BẬN' : (first.busyReason ? `BẬN: ${first.busyReason}` : 'BẬN'))
+                      : '';
 
                     return `
                       <td
                         ${clickAttr}
-                        style="background-color: ${bg}; min-width: ${colMinWidth}px; width: ${colMinWidth}px;"
-                        class="border-r border-b border-[#e5e9f0] cursor-pointer px-1 py-1 align-middle text-center h-[30px] sm:h-[32px] transition-opacity hover:opacity-90 ${cls}"
+                        style="${cellStyle}"
+                        class="border-r border-b ${isBusyCell ? 'border-[#fca5a5]' : 'border-[#e5e9f0]'} cursor-pointer px-1 py-1 align-middle text-center h-[30px] sm:h-[32px] transition-opacity hover:opacity-90 ${cls}"
                       >
                         ${first ? (
-                          cellShows.length === 1
+                          isBusyCell
+                            ? `<div class="w-full flex items-center justify-center text-center font-bold text-[#991b1b] text-[9px] sm:text-[9.5px] leading-tight truncate">${escapeHtml(busyLabel)}</div>`
+                            : cellShows.length === 1
                             ? `<div class="w-full flex items-center justify-center text-center font-semibold text-[#181a20] text-[9px] sm:text-[10px] leading-tight break-words line-clamp-2">${escapeHtml(first.location)}</div>`
                             : `
                               <div class="w-full flex flex-col items-center justify-center gap-0.5 text-center">
@@ -194,9 +206,7 @@ export function renderMatrixTabHtml() {
                       </td>
                     `;
                   }).join('')}
-                </tr>
-              `;
-            }).join('')}
+// ... existing code ...
           </tbody>
         </table>
       </div>
