@@ -300,11 +300,13 @@ export function renderCtpTabHtml() {
                     const hasEditingRow = myExtras.some((ex, exIdx) => state.ctpEditingExtraKey === `${sh.id}_${ex.id || exIdx}`);
 
                     const cardBg = sh.isHold ? 'var(--warning-soft)' : 'var(--bg-surface)';
-                    const headBg = sh.isHold ? 'var(--warning-soft)' : 'var(--bg-subtle)';
+                    const headBg = sh.isHold
+                      ? 'color-mix(in srgb, var(--warning) 18%, var(--bg-surface))'
+                      : 'color-mix(in srgb, var(--text-primary) 7.5%, var(--bg-surface))';
 
                     return `
                       <article id="ctp-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[16px] overflow-hidden flex flex-col justify-between min-w-0 transition-colors">
-                        <div style="background-color: ${headBg};" class="px-3 py-2 space-y-1">
+                        <div style="background-color: ${headBg}; border-bottom: 1px solid var(--border-subtle);" class="px-3 py-2 space-y-1">
                           <div class="flex items-center justify-between gap-1.5 min-w-0">
                             <div class="flex items-center gap-1.5 min-w-0 flex-1">
                               <span class="text-[10.5px] font-bold whitespace-nowrap shrink-0" style="color: var(--accent);">${dateLabel} <span class="font-semibold" style="color: var(--text-muted);">(${days}n)</span></span>
