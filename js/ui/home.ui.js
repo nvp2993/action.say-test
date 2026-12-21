@@ -230,7 +230,7 @@ export function renderHomeTabHtml() {
 
   const officialShows = (getActiveNonCancelledShows() || []).filter(sh => sh && !sh.isHold);
   const activeHolds = (state.shows || []).filter(
-    s => s && s.isHold && !s.isCancelled && (s.ownerId === uid || (s.memberIds || []).includes(uid))
+    s => s && s.isHold && !s.isPersonalBusy && !s.isCancelled && (s.ownerId === uid || (s.memberIds || []).includes(uid))
   );
 
   // Dải 6 ngày quanh hôm nay (Hôm qua -> +4 ngày tới)
@@ -536,22 +536,22 @@ export function renderHomeTabHtml() {
               </div>
             ` : ''}
 
-            <!-- 4 nút thao tác nhanh sắc gọn (giữ Nổ Show ở đây vì Bottom Nav & Header không đặt trùng) -->
+            <!-- 4 nút thao tác nhanh sắc gọn đồng bộ tông xám trung tính toàn app -->
             <div class="grid grid-cols-4 gap-2">
-              <button type="button" onclick="appActions.openAddModal('${selectedIso}')" class="bg-white border border-[#dce2ea] hover:border-[#38cab3] rounded-[6px] py-2.5 flex flex-col items-center gap-1.5 cursor-pointer active:scale-95 transition">
-                <span class="w-7 h-7 rounded-[5px] bg-teal-50 text-[#0f766e] text-[12px] inline-flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
+              <button type="button" onclick="appActions.openAddModal('${selectedIso}')" class="bg-white border border-[#dce2ea] hover:border-[#181a20] rounded-[6px] py-2.5 flex flex-col items-center gap-1.5 cursor-pointer active:scale-95 transition">
+                <span class="w-7 h-7 rounded-[5px] bg-[#f1f4f9] border border-[#dce2ea] text-[#181a20] text-[11.5px] inline-flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
                 <span class="text-[10.5px] font-semibold text-[#181a20]">Nổ Show</span>
               </button>
-              <button type="button" onclick="holdBellActions.createQuickHold()" class="bg-white border border-[#dce2ea] hover:border-[#38cab3] rounded-[6px] py-2.5 flex flex-col items-center gap-1.5 cursor-pointer active:scale-95 transition">
-                <span class="w-7 h-7 rounded-[5px] bg-amber-50 text-amber-600 text-[12px] inline-flex items-center justify-center"><i class="fa-solid fa-clock"></i></span>
+              <button type="button" onclick="holdBellActions.createQuickHold()" class="bg-white border border-[#dce2ea] hover:border-[#181a20] rounded-[6px] py-2.5 flex flex-col items-center gap-1.5 cursor-pointer active:scale-95 transition">
+                <span class="w-7 h-7 rounded-[5px] bg-[#f1f4f9] border border-[#dce2ea] text-[#181a20] text-[11.5px] inline-flex items-center justify-center"><i class="fa-solid fa-clock"></i></span>
                 <span class="text-[10.5px] font-semibold text-[#181a20]">Giữ lịch</span>
               </button>
-              <button type="button" onclick="appActions.openZaloTomorrowModal()" class="bg-white border border-[#dce2ea] hover:border-[#38cab3] rounded-[6px] py-2.5 flex flex-col items-center gap-1.5 cursor-pointer active:scale-95 transition">
-                <span class="w-7 h-7 rounded-[5px] bg-sky-50 text-sky-600 text-[12px] inline-flex items-center justify-center"><i class="fa-solid fa-clipboard-check"></i></span>
+              <button type="button" onclick="appActions.openZaloTomorrowModal()" class="bg-white border border-[#dce2ea] hover:border-[#181a20] rounded-[6px] py-2.5 flex flex-col items-center gap-1.5 cursor-pointer active:scale-95 transition">
+                <span class="w-7 h-7 rounded-[5px] bg-[#f1f4f9] border border-[#dce2ea] text-[#181a20] text-[11.5px] inline-flex items-center justify-center"><i class="fa-solid fa-clipboard-check"></i></span>
                 <span class="text-[10.5px] font-semibold text-[#181a20]">Điểm danh</span>
               </button>
-              <button type="button" onclick="appActions.setTab('free_finder')" class="bg-white border border-[#dce2ea] hover:border-[#38cab3] rounded-[6px] py-2.5 flex flex-col items-center gap-1.5 cursor-pointer active:scale-95 transition">
-                <span class="w-7 h-7 rounded-[5px] bg-emerald-50 text-emerald-600 text-[12px] inline-flex items-center justify-center"><i class="fa-solid fa-magnifying-glass"></i></span>
+              <button type="button" onclick="appActions.setTab('free_finder')" class="bg-white border border-[#dce2ea] hover:border-[#181a20] rounded-[6px] py-2.5 flex flex-col items-center gap-1.5 cursor-pointer active:scale-95 transition">
+                <span class="w-7 h-7 rounded-[5px] bg-[#f1f4f9] border border-[#dce2ea] text-[#181a20] text-[11.5px] inline-flex items-center justify-center"><i class="fa-solid fa-magnifying-glass"></i></span>
                 <span class="text-[10.5px] font-semibold text-[#181a20]">Tìm người</span>
               </button>
             </div>
