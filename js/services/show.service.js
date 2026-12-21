@@ -196,7 +196,7 @@ export function getBusyMembersMap(startDate, endDate, excludeShowId = null, cust
 export function getFilteredShows() {
   return (state.shows || [])
     .filter(sh => {
-      if (!sh || !sh.startDate) return false;
+      if (!sh || !sh.startDate || sh.isPersonalBusy) return false;
       const dates = getShowActiveDates(sh);
       if (state.filterAllMonthsInList) {
         const inYear = dates.some(d => Number(String(d).split('-')[0]) === Number(state.selectedYear));
