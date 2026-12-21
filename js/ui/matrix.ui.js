@@ -62,7 +62,7 @@ export function renderMatrixTabHtml() {
   return `
     <div
       style="font-family: var(--app-font); background-color: var(--bg-surface); color: var(--text-primary);"
-      class="flex-1 flex flex-col min-h-0 tabular-nums"
+      class="as-tab-slide-right flex-1 flex flex-col min-h-0 tabular-nums"
     >
       <style>
         @media (orientation: landscape) and (max-height: 520px) {
