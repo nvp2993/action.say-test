@@ -49,6 +49,10 @@ export function attachShowListeners() {
       if (d.lockedMonths) state.lockedMonths = d.lockedMonths;
       if (d.ctpRatesConfig) state.ctpRatesConfig = { ...state.ctpRatesConfig, ...d.ctpRatesConfig };
       if (Array.isArray(d.customColorRules)) state.customColorRules = d.customColorRules;
+      if (d.themeConfig && typeof d.themeConfig === 'object') {
+        state.themeConfig = { ...state.themeConfig, ...d.themeConfig };
+        try { localStorage.setItem('as_theme_config_2026', JSON.stringify(state.themeConfig)); } catch {}
+      }
       if (d.studioBroadcast) state.studioBroadcast = d.studioBroadcast;
       if (Array.isArray(d.deletedShowsTrash)) state.deletedShowsTrash = d.deletedShowsTrash;
       if (Array.isArray(d.activityLogs)) state.activityLogs = d.activityLogs;
@@ -112,7 +116,7 @@ export function cleanupMatchingHoldsForOfficialShow(officialShow) {
   const before = (state.shows || []).length;
   state.shows = (state.shows || []).filter(sh => {
     if (!sh) return false;
-    if (!sh.isHold || sh.isCancelled) return true;
+    if (!sh.isHold || sh.isPersonalBusy || sh.isCancelled) return true;
     const sameOwner = sh.ownerId && officialShow.ownerId && sh.ownerId === officialShow.ownerId;
     const overlap = officialDates.size > 0
       ? getShowActiveDates(sh).some(d => officialDates.has(d))
@@ -176,7 +180,9 @@ export function getBusyMembersMap(startDate, endDate, excludeShowId = null, cust
   getActiveNonCancelledShows().forEach(sh => {
     if (excludeShowId && sh.id === excludeShowId) return;
     const cleanLoc = String(sh.location || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim() || sh.location;
-    const label = sh.isHold ? `Giữ: ${cleanLoc}` : cleanLoc;
+    const label = sh.isPersonalBusy
+      ? (sh.isPrivateBusy ? 'Bận cá nhân' : (sh.busyReason ? `Bận: ${sh.busyReason}` : 'Bận cá nhân'))
+      : (sh.isHold ? `Giữ: ${cleanLoc}` : cleanLoc);
 
     (sh.memberIds || []).forEach(mid => {
       const targetForMid = Array.isArray(memberDatesMap?.[mid]) && memberDatesMap[mid].length > 0
