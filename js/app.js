@@ -3784,6 +3784,34 @@ window.adminProActions = {
   },
   async addColorRule() {
     const kwEl = document.getElementById('adm-new-col-kw');
+    const hexEl = document.getElementById('adm-new-col-hex');
+    const keyword = String(kwEl?.value || '').trim();
+    const color = String(hexEl?.value || state.adminNewColorHex || '#f4c29f').trim() || '#f4c29f';
+    if (!keyword) return showToast('Vui lòng nhập từ khóa địa điểm!', 'error');
+
+    if (!Array.isArray(state.customColorRules)) state.customColorRules = [];
+    state.customColorRules.unshift({
+      id: 'rule_' + Date.now(),
+      keyword,
+      color
+    });
+    if (kwEl) kwEl.value = '';
+    await pushAdminConfigToCloud();
+    renderApp();
+    showToast(`🎨 Đã thêm màu cho "${keyword}"!`);
+  },
+  updateColorRule(idx, field, val) {
+    if (!Array.isArray(state.customColorRules) || !state.customColorRules[idx]) return;
+    state.customColorRules[idx][field] = val;
+    if (field === 'color') renderApp();
+  },
+  async removeColorRule(idx) {
+    if (!Array.isArray(state.customColorRules) || !state.customColorRules[idx]) return;
+    state.customColorRules.splice(idx, 1);
+    await pushAdminConfigToCloud();
+    renderApp();
+    showToast('🗑️ Đã xóa quy tắc màu!');
+  },
   async saveThemeConfig() {
     const primaryColor = document.getElementById('adm-th-primary')?.value || '#0f766e';
     const dangerColor = document.getElementById('adm-th-danger')?.value || '#dc2626';
