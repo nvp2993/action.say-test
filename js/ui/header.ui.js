@@ -238,16 +238,16 @@ export function renderHeaderHtml(totalAlerts = 0) {
   const alertCount = totalAlerts > 0 ? totalAlerts : activeHolds.length;
 
   return `
-    <header style="position: sticky; top: 0; padding-top: max(12px, env(safe-area-inset-top)); font-family: var(--app-font); background-color: var(--bg-header); border-color: var(--border-default);" class="text-white px-2 sm:px-2.5 pb-1.5 shrink-0 border-b z-30 space-y-1.5 tabular-nums">
+    <header style="position: sticky; top: 0; padding-top: max(12px, env(safe-area-inset-top)); font-family: var(--app-font); background-color: var(--bg-header); border-color: var(--border-default); color: var(--text-primary);" class="px-2 sm:px-2.5 pb-1.5 shrink-0 border-b z-30 space-y-1.5 tabular-nums">
       <div class="as-header-top-row flex items-center justify-between gap-1.5">
         <div class="flex items-center gap-1.5 min-w-0 shrink-0">
-          <div onclick="appActions.tapLogoSecret()" style="border-radius: 5px !important;" class="w-7 h-7 sm:w-8 sm:h-8 bg-black overflow-hidden flex items-center justify-center shrink-0 border border-zinc-700 cursor-pointer active:scale-95">
+          <div onclick="appActions.tapLogoSecret()" style="border-radius: 5px !important; border-color: var(--border-default);" class="w-7 h-7 sm:w-8 sm:h-8 bg-black overflow-hidden flex items-center justify-center shrink-0 border cursor-pointer active:scale-95">
             <img data-brand-logo="true" src="${escapeHtml(logoSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Action x Say" class="w-full h-full object-cover" />
           </div>
           <div id="as-two-line-brand-title">
-            <span class="as-title-top">LỊCH SHOW</span>
+            <span class="as-title-top" style="color: var(--text-secondary);">LỊCH SHOW</span>
             <span class="as-title-bottom-row">
-              <span class="as-title-year">${state.selectedYear}</span>
+              <span class="as-title-year" style="color: var(--text-primary);">${state.selectedYear}</span>
               <span id="as-compact-sync-pill" class="${state.cloudSynced ? 'is-cloud' : 'is-local'}">
                 <span class="as-sync-dot"></span>
                 <span>${state.cloudSynced ? 'Cloud' : 'Local'}</span>
@@ -268,8 +268,8 @@ export function renderHeaderHtml(totalAlerts = 0) {
             onclick="appActions.toggleThemeMode()"
             title="${isDark ? 'Chuyển sang Light Mode' : 'Chuyển sang Dark Mode'}"
             aria-label="${isDark ? 'Light Mode' : 'Dark Mode'}"
-            style="border-radius: 5px !important;"
-            class="h-6 w-6 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-[10.5px] inline-flex items-center justify-center shrink-0 cursor-pointer transition"
+            style="border-radius: 5px !important; background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);"
+            class="h-6 w-6 border text-[10.5px] inline-flex items-center justify-center shrink-0 cursor-pointer transition"
           >
             <i class="fa-regular ${isDark ? 'fa-sun text-amber-300' : 'fa-moon'}"></i>
           </button>
@@ -285,12 +285,12 @@ export function renderHeaderHtml(totalAlerts = 0) {
             <span>Note<span class="hidden sm:inline">&nbsp;phát sinh</span></span>
           </button>
 
-          <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" style="border-radius: 5px !important;" class="relative h-6 w-6 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 inline-flex items-center justify-center shrink-0 transition cursor-pointer ${alertCount > 0 ? 'has-alert' : ''}" title="Thông báo">
+          <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" style="border-radius: 5px !important; background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="relative h-6 w-6 border inline-flex items-center justify-center shrink-0 transition cursor-pointer ${alertCount > 0 ? 'has-alert' : ''}" title="Thông báo">
             ${H_SVG.bell}
             ${alertCount > 0 ? `<span id="as-header-bell-badge" style="color: #ffffff !important; background-color: var(--danger) !important;" class="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-1 rounded-full text-white text-[9px] font-bold flex items-center justify-center leading-none">${alertCount}</span>` : ''}
           </button>
 
-          <button type="button" onclick="appActions.openCrewPassModal()" title="Thẻ VIP & Hồ sơ" style="border-radius: 5px !important;" class="h-6 flex items-center bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 p-0.5 shrink-0 cursor-pointer">
+          <button type="button" onclick="appActions.openCrewPassModal()" title="Thẻ VIP & Hồ sơ" style="border-radius: 5px !important; background-color: var(--bg-subtle); border-color: var(--border-default);" class="h-6 flex items-center border p-0.5 shrink-0 cursor-pointer">
             ${avatarSrc
               ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(curMem.name)}" style="border-radius: 4px !important;" class="w-5 h-5 object-cover shrink-0" />`
               : `<span style="background-color:${curMem.bg};color:${curMem.text};border-radius:4px !important;" class="w-5 h-5 text-[9.5px] font-bold uppercase flex items-center justify-center shrink-0">${escapeHtml((curMem.shortLabel || curMem.name || 'AS').slice(0, 2))}</span>`
