@@ -4009,7 +4009,7 @@ window.busyActions = {
     const newBusy = {
       id: 'busy_' + Date.now(),
       stt: 0,
-      location: isPrivate ? `Bận cá nhân (${me.name})` : (reason ? `Bận: ${reason}` : `Bận cá nhân (${me.name})`),
+      location: isPrivate ? 'BẬN' : (reason ? `BẬN: ${reason}` : 'BẬN'),
       busyReason: reason || 'Bận cá nhân',
       isPrivateBusy: isPrivate,
       isPersonalBusy: true,
@@ -4021,7 +4021,7 @@ window.busyActions = {
       memberIds: [uid],
       ownerId: uid,
       creatorId: uid,
-      color: '#cbd5e1',
+      color: '#fee2e2',
       createdAt: Date.now(),
       updatedAt: Date.now()
     };
