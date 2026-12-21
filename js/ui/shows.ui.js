@@ -23,24 +23,27 @@ function getStatusTextMeta(sh) {
   if (sh.isCancelled) {
     return {
       label: 'Đã hủy',
-      textCls: 'text-[#dc2626] font-semibold',
-      rowCls: 'bg-[#fff5f5] hover:bg-[#fee2e2]/60',
-      stickyBg: '#fff5f5'
+      textColor: 'var(--danger)',
+      textCls: 'font-semibold',
+      stickyBg: 'var(--danger-soft)',
+      rowStyle: 'background-color: var(--danger-soft);'
     };
   }
   if (sh.isHold) {
     return {
       label: 'Giữ lịch',
-      textCls: 'text-[#b46905] font-bold',
-      rowCls: 'bg-[#fffbeb] hover:bg-[#fef3c7]/80',
-      stickyBg: '#fffbeb'
+      textColor: 'var(--warning)',
+      textCls: 'font-bold',
+      stickyBg: 'var(--warning-soft)',
+      rowStyle: 'background-color: var(--warning-soft);'
     };
   }
   return {
     label: 'Đã chốt',
-    textCls: 'text-[#1d8f7d] font-semibold',
-    rowCls: 'bg-white hover:bg-[#f8f9fa]',
-    stickyBg: '#ffffff'
+    textColor: 'var(--accent)',
+    textCls: 'font-semibold',
+    stickyBg: 'var(--bg-surface)',
+    rowStyle: 'background-color: var(--bg-surface);'
   };
 }
 
@@ -49,8 +52,8 @@ function renderFilterMemberPillHtml(member) {
   const bg = member.bg || '#334155';
   const color = member.text || '#ffffff';
   const styleStr = isActive
-    ? `background:${bg};color:${color};box-shadow:0 0 0 1.5px #22252f;`
-    : `background:${bg};color:${color};opacity:0.92;`;
+    ? `background:${bg};color:${color};box-shadow:0 0 0 1.5px var(--text-primary);`
+    : `background:${bg};color:${color};opacity:0.9;`;
 
   return `
     <button
@@ -75,10 +78,10 @@ function renderCrewBadgeInRowHtml(memberId) {
 function renderTableHtml(filtered) {
   if (!filtered || filtered.length === 0) {
     return `
-      <div id="as-shows-table-region" class="flex-1 flex flex-col items-center justify-center p-6 text-center bg-[#f8f9fa] space-y-2.5">
-        <div class="w-10 h-10 rounded-[5px] bg-white border border-[#eaedf1] text-slate-400 flex items-center justify-center">${SVG.empty}</div>
-        <div class="text-[11px] font-bold text-slate-500 uppercase">Chưa có dữ liệu</div>
-        <button type="button" onclick="appActions.openAddModal('${state.selectedYear}-${String(state.selectedMonth).padStart(2, '0')}-01')" class="px-3 py-1.5 rounded-[5px] bg-[#38cab3] hover:bg-[#2eb8a2] text-white text-[11px] font-semibold inline-flex items-center gap-1 transition">
+      <div id="as-shows-table-region" style="background-color: var(--bg-canvas);" class="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-2.5">
+        <div style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-muted);" class="w-10 h-10 rounded-[5px] border flex items-center justify-center">${SVG.empty}</div>
+        <div style="color: var(--text-secondary);" class="text-[11px] font-bold uppercase">Chưa có dữ liệu</div>
+        <button type="button" onclick="appActions.openAddModal('${state.selectedYear}-${String(state.selectedMonth).padStart(2, '0')}-01')" style="background-color: var(--accent);" class="px-3 py-1.5 rounded-[5px] text-white text-[11px] font-semibold inline-flex items-center gap-1 transition cursor-pointer">
           ${SVG.bolt}<span>Nổ Show Mới</span>
         </button>
       </div>
@@ -89,8 +92,8 @@ function renderTableHtml(filtered) {
     <div
       id="as-shows-table-region"
       onscroll="window.asHandleLandscapeScroll && window.asHandleLandscapeScroll(this)"
-      style="overflow-x: auto; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;"
-      class="flex-1 min-h-0 min-w-0 relative bg-white p-0"
+      style="overflow-x: auto; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; background-color: var(--bg-surface);"
+      class="flex-1 min-h-0 min-w-0 relative p-0"
     >
       <style>
         .as-shows-sticky-stt {
@@ -106,7 +109,7 @@ function renderTableHtml(filtered) {
           width: 132px;
           min-width: 132px;
           max-width: 132px;
-          box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.14);
+          box-shadow: 2px 0 6px -2px rgba(0, 0, 0, 0.14);
         }
         .as-ledger-table {
           min-width: 860px;
@@ -168,28 +171,24 @@ function renderTableHtml(filtered) {
             display: block !important;
             padding: 4px 8px !important;
           }
-          .as-shows-filter-bar > .space-y-1\\.5 > * + *,
-          .as-shows-filter-bar .space-y-1\\.5 {
-            gap: 4px !important;
-          }
           .as-datebar-show-actions {
             display: none !important;
           }
         }
       </style>
 
-      <div class="as-shows-table-shell inline-block min-w-full bg-white align-top">
+      <div class="as-shows-table-shell inline-block min-w-full align-top" style="background-color: var(--bg-surface);">
         <table class="as-ledger-table w-full text-[11px] tabular-nums">
           <thead class="sticky top-0 z-20">
-            <tr class="bg-[#f1f4f9] text-[#22252f] font-bold text-[11px]">
-              <th style="position: sticky; top: 0; left: 0; z-index: 30; background: #f1f4f9;" class="as-shows-sticky-stt py-2 px-1 border-r border-b border-[#dce2ea] text-center whitespace-nowrap">STT</th>
-              <th style="position: sticky; top: 0; left: 36px; z-index: 29; background: #f1f4f9;" class="as-shows-sticky-loc py-2 px-2.5 border-r border-b border-[#dce2ea] text-left whitespace-nowrap">Địa điểm</th>
-              <th style="position: sticky; top: 0; z-index: 20; background: #f1f4f9;" class="as-col-partner py-2 px-2.5 border-r border-b border-[#dce2ea] text-left whitespace-nowrap">Tên show - Đối tác</th>
-              <th style="position: sticky; top: 0; z-index: 20; background: #f1f4f9;" class="as-col-date py-2 px-2 border-r border-b border-[#dce2ea] text-center whitespace-nowrap">Ngày</th>
-              <th style="position: sticky; top: 0; z-index: 20; background: #f1f4f9;" class="as-col-crew py-2 px-2 border-r border-b border-[#dce2ea] text-left whitespace-nowrap">Nhân sự</th>
-              <th style="position: sticky; top: 0; z-index: 20; background: #f1f4f9;" class="as-col-owner py-2 px-2 border-r border-b border-[#dce2ea] text-center whitespace-nowrap">Chủ show</th>
-              <th style="position: sticky; top: 0; z-index: 20; background: #f1f4f9;" class="as-col-creator py-2 px-2 border-r border-b border-[#dce2ea] text-center whitespace-nowrap">Người tạo</th>
-              <th style="position: sticky; top: 0; z-index: 20; background: #f1f4f9;" class="as-col-status py-2 px-2 border-b border-[#dce2ea] text-center whitespace-nowrap">Trạng thái</th>
+            <tr style="background-color: var(--bg-subtle); color: var(--text-primary);" class="font-bold text-[11px]">
+              <th style="position: sticky; top: 0; left: 0; z-index: 30; background-color: var(--bg-subtle); border-color: var(--border-default);" class="as-shows-sticky-stt py-2 px-1 border-r border-b text-center whitespace-nowrap">STT</th>
+              <th style="position: sticky; top: 0; left: 36px; z-index: 29; background-color: var(--bg-subtle); border-color: var(--border-default);" class="as-shows-sticky-loc py-2 px-2.5 border-r border-b text-left whitespace-nowrap">Địa điểm</th>
+              <th style="position: sticky; top: 0; z-index: 20; background-color: var(--bg-subtle); border-color: var(--border-default);" class="as-col-partner py-2 px-2.5 border-r border-b text-left whitespace-nowrap">Tên show - Đối tác</th>
+              <th style="position: sticky; top: 0; z-index: 20; background-color: var(--bg-subtle); border-color: var(--border-default);" class="as-col-date py-2 px-2 border-r border-b text-center whitespace-nowrap">Ngày</th>
+              <th style="position: sticky; top: 0; z-index: 20; background-color: var(--bg-subtle); border-color: var(--border-default);" class="as-col-crew py-2 px-2 border-r border-b text-left whitespace-nowrap">Nhân sự</th>
+              <th style="position: sticky; top: 0; z-index: 20; background-color: var(--bg-subtle); border-color: var(--border-default);" class="as-col-owner py-2 px-2 border-r border-b text-center whitespace-nowrap">Chủ show</th>
+              <th style="position: sticky; top: 0; z-index: 20; background-color: var(--bg-subtle); border-color: var(--border-default);" class="as-col-creator py-2 px-2 border-r border-b text-center whitespace-nowrap">Người tạo</th>
+              <th style="position: sticky; top: 0; z-index: 20; background-color: var(--bg-subtle); border-color: var(--border-default);" class="as-col-status py-2 px-2 border-b text-center whitespace-nowrap">Trạng thái</th>
             </tr>
           </thead>
           <tbody>
@@ -201,44 +200,44 @@ function renderTableHtml(filtered) {
               const cleanLoc = String(sh.location || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim() || sh.location || '-';
               const dateStr = formatShowDatesSmart(sh);
               const postText = sh.postStatus === 'done'
-                ? `<span class="ml-1 text-[10px] font-semibold text-[#1d8f7d]">(Xong)</span>`
+                ? `<span class="ml-1 text-[10px] font-semibold" style="color: var(--accent);">(Xong)</span>`
                 : sh.postStatus === 'editing'
-                ? `<span class="ml-1 text-[10px] font-semibold text-[#0284c7]">(Đang dựng)</span>`
+                ? `<span class="ml-1 text-[10px] font-semibold" style="color: var(--warning);">(Đang dựng)</span>`
                 : '';
 
               return `
-                <tr onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')" class="cursor-pointer transition-colors ${st.rowCls}">
-                  <td style="position: sticky; left: 0; z-index: 15; background-color:${st.stickyBg};${sh.isHold ? 'box-shadow: inset 3px 0 0 #f7b731;' : ''}" class="as-shows-sticky-stt py-1.5 px-1 border-r border-b border-[#eaedf1] text-center text-[11px] text-slate-500 font-semibold">${idx + 1}</td>
-                  <td style="position: sticky; left: 36px; z-index: 14; background-color:${st.stickyBg};" class="as-shows-sticky-loc py-1.5 px-2.5 border-r border-b border-[#dce2ea] font-bold text-[#22252f]">
+                <tr onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')" style="${st.rowStyle}" class="cursor-pointer transition-opacity hover:opacity-90">
+                  <td style="position: sticky; left: 0; z-index: 15; background-color:${st.stickyBg}; border-color: var(--border-subtle); color: var(--text-muted);${sh.isHold ? 'box-shadow: inset 3px 0 0 var(--warning);' : ''}" class="as-shows-sticky-stt py-1.5 px-1 border-r border-b text-center text-[11px] font-semibold">${idx + 1}</td>
+                  <td style="position: sticky; left: 36px; z-index: 14; background-color:${st.stickyBg}; border-color: var(--border-default); color: var(--text-primary);" class="as-shows-sticky-loc py-1.5 px-2.5 border-r border-b font-bold">
                     <div class="flex items-center gap-1.5 min-w-0">
                       <span class="w-2 h-2 rounded-full shrink-0 border border-black/15" style="background-color:${sh.color || '#dbeafe'}"></span>
-                      <span class="truncate ${sh.isCancelled ? 'line-through text-[#dc2626]' : ''}">${escapeHtml(cleanLoc)}</span>
+                      <span class="truncate ${sh.isCancelled ? 'line-through' : ''}" style="${sh.isCancelled ? 'color: var(--danger);' : ''}">${escapeHtml(cleanLoc)}</span>
                       ${postText}
                     </div>
                   </td>
-                  <td class="as-col-partner py-1.5 px-2.5 border-r border-b border-[#eaedf1] text-slate-600 truncate">
-                    ${partner ? escapeHtml(partner) : '<span class="text-slate-300">-</span>'}
+                  <td style="border-color: var(--border-subtle); color: var(--text-secondary);" class="as-col-partner py-1.5 px-2.5 border-r border-b truncate">
+                    ${partner ? escapeHtml(partner) : '<span style="color: var(--text-muted);">-</span>'}
                   </td>
-                  <td class="as-col-date py-1.5 px-2 border-r border-b border-[#eaedf1] text-center font-semibold text-slate-800 whitespace-nowrap">
+                  <td style="border-color: var(--border-subtle); color: var(--text-primary);" class="as-col-date py-1.5 px-2 border-r border-b text-center font-semibold whitespace-nowrap">
                     ${escapeHtml(dateStr)}
                   </td>
-                  <td class="as-col-crew py-1.5 px-2 border-r border-b border-[#eaedf1]">
+                  <td style="border-color: var(--border-subtle);" class="as-col-crew py-1.5 px-2 border-r border-b">
                     <div class="flex flex-wrap gap-1">
                       ${(sh.memberIds || []).map(mid => renderCrewBadgeInRowHtml(mid)).join('')}
                       ${(sh.externalCrew || []).map((p, eIdx) => {
                         const extLabel = String(p?.name || '').trim() || `NS ${eIdx + 1}`;
-                        return `<span class="as-crew-row-pill inline-flex items-center h-[19px] px-2 rounded-[5px] bg-[#eef0f7] text-[#22252f] text-[10px] font-semibold whitespace-nowrap shrink-0">CTV: ${escapeHtml(extLabel)}</span>`;
+                        return `<span style="background-color: var(--bg-subtle); color: var(--text-primary); border-color: var(--border-default);" class="as-crew-row-pill inline-flex items-center h-[19px] px-2 rounded-[5px] border text-[10px] font-semibold whitespace-nowrap shrink-0">CTV: ${escapeHtml(extLabel)}</span>`;
                       }).join('')}
                     </div>
                   </td>
-                  <td class="as-col-owner py-1.5 px-2 border-r border-b border-[#eaedf1] text-center truncate">
-                    <span class="font-semibold text-slate-700">${escapeHtml(owner.name)}</span>
+                  <td style="border-color: var(--border-subtle); color: var(--text-primary);" class="as-col-owner py-1.5 px-2 border-r border-b text-center truncate">
+                    <span class="font-semibold">${escapeHtml(owner.name)}</span>
                   </td>
-                  <td class="as-col-creator py-1.5 px-2 border-r border-b border-[#eaedf1] text-center truncate">
-                    <span class="text-slate-500">${escapeHtml(creator.name)}</span>
+                  <td style="border-color: var(--border-subtle); color: var(--text-secondary);" class="as-col-creator py-1.5 px-2 border-r border-b text-center truncate">
+                    <span>${escapeHtml(creator.name)}</span>
                   </td>
-                  <td class="as-col-status py-1.5 px-2 border-b border-[#eaedf1] text-center whitespace-nowrap">
-                    <span class="${st.textCls}">${st.label}</span>
+                  <td style="border-color: var(--border-subtle);" class="as-col-status py-1.5 px-2 border-b text-center whitespace-nowrap">
+                    <span class="${st.textCls}" style="color: ${st.textColor};">${st.label}</span>
                   </td>
                 </tr>
               `;
@@ -290,12 +289,12 @@ export function renderShowsTabHtml() {
   );
 
   return `
-    <div style="font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;" class="flex-1 flex flex-col min-h-0 min-w-0 bg-[#f8f9fa]">
+    <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="flex-1 flex flex-col min-h-0 min-w-0">
       ${state.zenFullscreen ? '' : `
-        <div class="as-shows-filter-bar bg-white px-2.5 py-1.5 border-b border-[#eaedf1] shrink-0 space-y-1.5">
+        <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="as-shows-filter-bar px-2.5 py-1.5 border-b shrink-0 space-y-1.5">
           <div class="as-shows-search-row flex items-center gap-1.5">
             <div class="relative flex-1 min-w-0">
-              <span class="text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">${SVG.search}</span>
+              <span style="color: var(--text-muted);" class="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">${SVG.search}</span>
               <input
                 id="${searchId}"
                 data-as-search-input="1"
@@ -303,14 +302,15 @@ export function renderShowsTabHtml() {
                 value="${escapeHtml(state.searchQuery || '')}"
                 oninput="window.asSyncSearchSmooth(this.value, this)"
                 placeholder="Tìm Hồ Tràm, Đà Nẵng, Phú Quốc, Golf..."
-                class="w-full h-7 pl-7 pr-2.5 bg-white border border-[#dce2ea] rounded-[5px] text-[11px] text-[#22252f] placeholder:text-slate-400 focus:outline-none focus:border-[#38cab3]"
+                style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);"
+                class="w-full h-7 pl-7 pr-2.5 border rounded-[5px] text-[11px] focus:outline-none"
               />
             </div>
-            <button type="button" onclick="appActions.openZaloTomorrowModal()" class="h-7 px-2.5 rounded-[5px] text-[11px] font-semibold bg-[#38cab3] hover:bg-[#2eb8a2] text-white inline-flex items-center gap-1 shrink-0 whitespace-nowrap transition cursor-pointer">
+            <button type="button" onclick="appActions.openZaloTomorrowModal()" style="background-color: var(--accent);" class="h-7 px-2.5 rounded-[5px] text-[11px] font-semibold text-white inline-flex items-center gap-1 shrink-0 whitespace-nowrap transition cursor-pointer">
               ${SVG.list}
               <span>Điểm danh Mai</span>
             </button>
-            <button type="button" onclick="appActions.toggleAllMonths()" class="h-7 px-2.5 rounded-[5px] text-[11px] font-semibold border shrink-0 whitespace-nowrap transition cursor-pointer ${state.filterAllMonthsInList ? 'bg-[#22252f] text-white border-[#22252f]' : 'bg-white text-[#22252f] border-[#dce2ea] hover:bg-[#f8f9fa]'}">
+            <button type="button" onclick="appActions.toggleAllMonths()" style="${state.filterAllMonthsInList ? 'background-color: var(--text-primary); color: var(--bg-surface); border-color: var(--text-primary);' : 'background-color: var(--bg-subtle); color: var(--text-primary); border-color: var(--border-default);'}" class="h-7 px-2.5 rounded-[5px] text-[11px] font-semibold border shrink-0 whitespace-nowrap transition cursor-pointer">
               <span id="as-shows-month-count">${state.filterAllMonthsInList ? `Tất cả (${state.shows.length})` : `T${state.selectedMonth} (${filtered.length})`}</span>
             </button>
           </div>
@@ -319,11 +319,8 @@ export function renderShowsTabHtml() {
             <button
               type="button"
               onclick="appActions.setFilterMember('all')"
-              class="h-[22px] px-2.5 rounded-[5px] text-[10px] font-bold uppercase tracking-wide whitespace-nowrap shrink-0 cursor-pointer transition ${
-                state.filterMemberId === 'all'
-                  ? 'bg-[#22252f] text-white'
-                  : 'bg-[#eef0f7] text-[#22252f] hover:bg-slate-200'
-              }"
+              style="${state.filterMemberId === 'all' ? 'background-color: var(--text-primary); color: var(--bg-surface);' : 'background-color: var(--bg-subtle); color: var(--text-primary);'}"
+              class="h-[22px] px-2.5 rounded-[5px] text-[10px] font-bold uppercase tracking-wide whitespace-nowrap shrink-0 cursor-pointer transition"
             >Tất cả (${state.members.length})</button>
             ${sortedFilterMembers.map(m => renderFilterMemberPillHtml(m)).join('')}
           </div>
@@ -360,100 +357,100 @@ export function renderDetailModalHtml() {
   const cleanPostLabel = (lbl) => String(lbl || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
 
   return `
-    <div onclick="appActions.closeShowDetail()" style="font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;" class="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-3 sm:p-4 tabular-nums">
-      <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-[8px] sm:rounded-[6px] border border-[#dce2ea] shadow-2xl flex flex-col max-h-[88dvh] overflow-hidden text-[11.5px] text-[#22252f]">
-        <div class="flex items-start justify-between gap-2.5 px-4 py-2.5 bg-[#f4f6f9] border-b border-[#dce2ea] shrink-0">
+    <div onclick="appActions.closeShowDetail()" style="font-family: var(--app-font);" class="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 sm:p-4 tabular-nums">
+      <div onclick="event.stopPropagation()" style="background-color: var(--bg-elevated); border-color: var(--border-default); color: var(--text-primary);" class="w-full max-w-md rounded-[10px] border shadow-2xl flex flex-col max-h-[88dvh] overflow-hidden text-[11.5px]">
+        <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="flex items-start justify-between gap-2.5 px-4 py-2.5 border-b shrink-0">
           <div class="flex items-start gap-2.5 min-w-0">
-            <span class="w-[3.5px] h-9 rounded-[2px] ${sh.isCancelled ? 'bg-[#e11d48]' : sh.isHold ? 'bg-[#f7b731]' : 'bg-[#38cab3]'} shrink-0 mt-0.5"></span>
+            <span class="w-[3.5px] h-9 rounded-[2px] shrink-0 mt-0.5" style="background-color: ${sh.isCancelled ? 'var(--danger)' : sh.isHold ? 'var(--warning)' : 'var(--accent)'};"></span>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
-                <span class="px-1.5 py-[2px] rounded-[4px] bg-[#22252f] text-white text-[9.5px] font-bold shrink-0">STT ${sh.stt || '-'}</span>
-                <h3 class="text-[13.5px] font-extrabold text-[#181a20] leading-tight truncate">${escapeHtml(sh.location)}</h3>
-                <span class="px-1.5 py-[1px] rounded-[4px] bg-white border border-[#dce2ea] text-[9.5px] shrink-0 ${st.textCls}">${st.label}</span>
+                <span style="background-color: var(--text-primary); color: var(--bg-surface);" class="px-1.5 py-[2px] rounded-[4px] text-[9.5px] font-bold shrink-0">STT ${sh.stt || '-'}</span>
+                <h3 class="text-[13.5px] font-extrabold leading-tight truncate">${escapeHtml(sh.location)}</h3>
+                <span style="background-color: var(--bg-surface); border-color: var(--border-default); color: ${st.textColor};" class="px-1.5 py-[1px] rounded-[4px] border text-[9.5px] shrink-0 ${st.textCls}">${st.label}</span>
               </div>
-              <div class="flex items-center gap-1.5 mt-1 flex-wrap text-[10.5px]">
-                <span class="text-slate-500">Chủ show: <b class="text-[#181a20]">${escapeHtml(owner.name)}</b></span>
-                ${partnerText ? `<span class="text-slate-300">•</span><span class="text-slate-500 truncate">Đối tác: <b class="text-[#181a20]">${escapeHtml(partnerText)}</b></span>` : ''}
+              <div class="flex items-center gap-1.5 mt-1 flex-wrap text-[10.5px]" style="color: var(--text-secondary);">
+                <span>Chủ show: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
+                ${partnerText ? `<span>•</span><span class="truncate">Đối tác: <b style="color: var(--text-primary);">${escapeHtml(partnerText)}</b></span>` : ''}
               </div>
             </div>
           </div>
-          <button type="button" onclick="appActions.closeShowDetail()" aria-label="Đóng" style="border-radius: 5px !important;" class="w-7 h-7 bg-white hover:bg-slate-100 border border-[#dce2ea] text-[#22252f] inline-flex items-center justify-center shrink-0 cursor-pointer">${SVG.close}</button>
+          <button type="button" onclick="appActions.closeShowDetail()" aria-label="Đóng" style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);" class="w-7 h-7 rounded-[5px] border inline-flex items-center justify-center shrink-0 cursor-pointer">${SVG.close}</button>
         </div>
 
-        <div style="-webkit-overflow-scrolling: touch;" class="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll p-3.5 sm:p-4 space-y-2.5 bg-white">
+        <div style="-webkit-overflow-scrolling: touch;" class="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll p-3.5 sm:p-4 space-y-2.5">
           ${sh.isCancelled ? `
-            <div class="p-2 rounded-[5px] bg-[#fff5f5] border border-[#f34343]/25 text-[#dc2626] text-[11px]">
+            <div style="background-color: var(--danger-soft); border-color: var(--danger-border); color: var(--danger);" class="p-2 rounded-[5px] border text-[11px]">
               <div class="font-bold uppercase text-[10px]">Show này đã báo hủy</div>
               <div class="mt-0.5">Lý do: ${escapeHtml(sh.cancelReason || 'Đã hủy lịch')}</div>
             </div>
           ` : ''}
 
-          <div class="flex items-center justify-between text-[11px] bg-[#f8f9fa] border border-[#eaedf1] px-2.5 py-1.5 rounded-[5px] text-slate-600">
+          <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle); color: var(--text-secondary);" class="flex items-center justify-between text-[11px] border px-2.5 py-1.5 rounded-[5px]">
             <span>Ngày chạy</span>
-            <span class="text-[#22252f] font-bold">${escapeHtml(dateRange)}</span>
+            <span style="color: var(--text-primary);" class="font-bold">${escapeHtml(dateRange)}</span>
           </div>
 
-          <div class="bg-[#f8f9fa] p-2.5 rounded-[5px] border border-[#eaedf1] space-y-1.5">
-            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Nhân sự &amp; Nhiệm vụ</div>
+          <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="p-2.5 rounded-[5px] border space-y-1.5">
+            <div style="color: var(--text-muted);" class="text-[10px] font-bold uppercase tracking-wider">Nhân sự &amp; Nhiệm vụ</div>
             <div class="space-y-1 text-[11px]">
               ${(sh.memberIds || []).map(id => {
                 const roleStr = formatMemberRolesClean(sh.roles?.[id]);
                 const mDates = getMemberShowDates(sh, id);
                 const mDateTag = mDates.length < fullDates.length
-                  ? `<span class="px-1.5 py-0.5 rounded-[4px] bg-[#38cab3]/15 text-[#0f766e] text-[9.5px] font-bold">${escapeHtml(formatShowDatesSmart({ activeDates: mDates }))}</span>`
+                  ? `<span style="background-color: var(--accent-soft); color: var(--accent);" class="px-1.5 py-0.5 rounded-[4px] text-[9.5px] font-bold">${escapeHtml(formatShowDatesSmart({ activeDates: mDates }))}</span>`
                   : '';
-                return `<div class="flex flex-wrap items-center gap-1.5 text-slate-800"><span>-</span>${renderCrewBadgeInRowHtml(id)}${mDateTag}${roleStr ? `<span>-</span><span class="text-slate-600">${escapeHtml(roleStr)}</span>` : ''}</div>`;
+                return `<div class="flex flex-wrap items-center gap-1.5"><span>-</span>${renderCrewBadgeInRowHtml(id)}${mDateTag}${roleStr ? `<span>-</span><span style="color: var(--text-secondary);">${escapeHtml(roleStr)}</span>` : ''}</div>`;
               }).join('')}
               ${(sh.externalCrew || []).length > 0 ? `
-                <div class="border-t border-[#eaedf1] pt-1.5 mt-1.5 space-y-1">
+                <div style="border-color: var(--border-default);" class="border-t pt-1.5 mt-1.5 space-y-1">
                   ${(sh.externalCrew || []).map((p, eIdx) => {
                     const extLabel = String(p?.name || '').trim() || `NS ${eIdx + 1}`;
                     const rStr = Array.isArray(p?.roles) ? p.roles.filter(Boolean).join(', ') : String(p?.roles || '').trim();
-                    return `<div class="flex items-center gap-1.5 text-slate-800"><span>-</span><span class="px-2 py-0.5 rounded-[5px] bg-[#eef0f7] text-[#22252f] text-[10px] font-semibold">CTV: ${escapeHtml(extLabel)}</span>${rStr ? `<span>-</span><span class="text-slate-600">${escapeHtml(rStr)}</span>` : ''}</div>`;
+                    return `<div class="flex items-center gap-1.5"><span>-</span><span style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);" class="px-2 py-0.5 rounded-[5px] border text-[10px] font-semibold">CTV: ${escapeHtml(extLabel)}</span>${rStr ? `<span>-</span><span style="color: var(--text-secondary);">${escapeHtml(rStr)}</span>` : ''}</div>`;
                   }).join('')}
                 </div>
               ` : ''}
             </div>
           </div>
 
-          <div class="space-y-1.5 pt-2 border-t border-[#eaedf1]">
-            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tiến độ Hậu kỳ</div>
+          <div style="border-color: var(--border-subtle);" class="space-y-1.5 pt-2 border-t">
+            <div style="color: var(--text-muted);" class="text-[10px] font-bold uppercase tracking-wider">Tiến độ Hậu kỳ</div>
             <div class="grid grid-cols-3 gap-1.5">
               ${POST_STATUS_OPTIONS.map(stOpt => `
-                <button type="button" onclick="appActions.updatePostStatus('${sh.id}', '${stOpt.id}')" class="py-1.5 px-2 rounded-[5px] text-[10.5px] font-semibold border cursor-pointer transition inline-flex items-center justify-center gap-1 ${curPost === stOpt.id ? 'bg-[#38cab3] text-[#181a20] border-[#38cab3] font-bold' : 'bg-white text-slate-600 border-[#eaedf1] hover:bg-[#f8f9fa]'}">${postIconSvg(stOpt.id)}<span class="truncate">${escapeHtml(cleanPostLabel(stOpt.label))}</span></button>
+                <button type="button" onclick="appActions.updatePostStatus('${sh.id}', '${stOpt.id}')" style="${curPost === stOpt.id ? 'background-color: var(--accent); color: #ffffff; border-color: var(--accent);' : 'background-color: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border-default);'}" class="py-1.5 px-2 rounded-[5px] text-[10.5px] font-semibold border cursor-pointer transition inline-flex items-center justify-center gap-1">${postIconSvg(stOpt.id)}<span class="truncate">${escapeHtml(cleanPostLabel(stOpt.label))}</span></button>
               `).join('')}
             </div>
           </div>
 
-          <div class="space-y-1.5 pt-2 border-t border-[#eaedf1]">
-            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tiện ích show</div>
+          <div style="border-color: var(--border-subtle);" class="space-y-1.5 pt-2 border-t">
+            <div style="color: var(--text-muted);" class="text-[10px] font-bold uppercase tracking-wider">Tiện ích show</div>
             <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" onclick="appActions.exportShowToAppleCalendar('${sh.id}')" class="h-8 px-2 bg-[#f8f9fa] hover:bg-white border border-[#dce2ea] text-[#22252f] rounded-[5px] font-semibold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition">
+              <button type="button" onclick="appActions.exportShowToAppleCalendar('${sh.id}')" style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="h-8 px-2 border rounded-[5px] font-semibold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition">
                 ${SVG.calPlus}<span>Lưu lịch</span>
               </button>
-              <button type="button" onclick="appActions.openCrewManifestModal('${sh.id}')" class="h-8 px-2 bg-[#f8f9fa] hover:bg-white border border-[#dce2ea] text-[#22252f] rounded-[5px] font-semibold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition">
+              <button type="button" onclick="appActions.openCrewManifestModal('${sh.id}')" style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="h-8 px-2 border rounded-[5px] font-semibold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition">
                 ${SVG.users}<span>DS CCCD</span>
               </button>
-              <button type="button" onclick="handoverActions.openModal('${sh.id}', true)" class="h-8 px-2 bg-[#f8f9fa] hover:bg-white border border-[#dce2ea] text-[#181a20] rounded-[5px] font-semibold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition">
+              <button type="button" onclick="handoverActions.openModal('${sh.id}', true)" style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="h-8 px-2 border rounded-[5px] font-semibold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition">
                 ${SVG.share}<span>Bàn giao</span>
               </button>
             </div>
           </div>
 
-          <div class="flex items-center justify-between text-[10.5px] text-slate-500 pt-1">
-            <span>Chủ show: <b class="text-slate-700">${escapeHtml(owner.name)}</b></span>
-            <span>Người tạo: <b class="text-slate-700">${escapeHtml(creator.name)}</b></span>
+          <div style="color: var(--text-muted);" class="flex items-center justify-between text-[10.5px] pt-1">
+            <span>Chủ show: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
+            <span>Người tạo: <b style="color: var(--text-primary);">${escapeHtml(creator.name)}</b></span>
           </div>
         </div>
 
-        <div style="padding-bottom: max(10px, env(safe-area-inset-bottom));" class="px-3.5 sm:px-4 pt-2.5 border-t border-[#eaedf1] bg-[#f8f9fa] shrink-0">
+        <div style="padding-bottom: max(10px, env(safe-area-inset-bottom)); background-color: var(--bg-subtle); border-color: var(--border-default);" class="px-3.5 sm:px-4 pt-2.5 border-t shrink-0">
           ${editable ? `
             <div class="flex gap-1.5">
-              <button type="button" onclick="appActions.openEditModal('${sh.id}')" class="flex-1 bg-[#38cab3] hover:bg-[#2eb8a2] text-white font-bold py-1.5 rounded-[5px] text-[11px] cursor-pointer transition">Chỉnh sửa</button>
-              <button type="button" onclick="appActions.toggleCancelShow('${sh.id}')" class="px-2.5 py-1.5 rounded-[5px] text-[11px] font-semibold border cursor-pointer transition ${sh.isCancelled ? 'bg-[#38cab3] text-white border-[#38cab3]' : 'bg-[#f7b731]/15 text-[#b46905] border-[#f7b731]/40'}">${sh.isCancelled ? 'Khôi phục' : 'Báo Hủy'}</button>
-              <button type="button" onclick="appActions.deleteShow('${sh.id}')" title="Xóa show" class="px-2.5 py-1.5 bg-[#f34343] hover:bg-[#dc2626] text-white rounded-[5px] text-[11px] inline-flex items-center justify-center cursor-pointer transition">${SVG.trash}</button>
+              <button type="button" onclick="appActions.openEditModal('${sh.id}')" style="background-color: var(--accent);" class="flex-1 text-white font-bold py-1.5 rounded-[5px] text-[11px] cursor-pointer transition">Chỉnh sửa</button>
+              <button type="button" onclick="appActions.toggleCancelShow('${sh.id}')" style="${sh.isCancelled ? 'background-color: var(--accent); color: #ffffff; border-color: var(--accent);' : 'background-color: var(--warning-soft); color: var(--warning); border-color: var(--warning-border);'}" class="px-2.5 py-1.5 rounded-[5px] text-[11px] font-semibold border cursor-pointer transition">${sh.isCancelled ? 'Khôi phục' : 'Báo Hủy'}</button>
+              <button type="button" onclick="appActions.deleteShow('${sh.id}')" title="Xóa show" style="background-color: var(--danger);" class="px-2.5 py-1.5 text-white rounded-[5px] text-[11px] inline-flex items-center justify-center cursor-pointer transition">${SVG.trash}</button>
             </div>
-          ` : `<div class="bg-white border border-[#eaedf1] py-1.5 px-2 rounded-[5px] text-center text-[10.5px] text-slate-600">Chỉ Người tạo (${escapeHtml(creator.name)}) hoặc Admin mới được sửa</div>`}
+          ` : `<div style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-secondary);" class="border py-1.5 px-2 rounded-[5px] text-center text-[10.5px]">Chỉ Người tạo (${escapeHtml(creator.name)}) hoặc Admin mới được sửa</div>`}
         </div>
       </div>
     </div>
