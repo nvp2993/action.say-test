@@ -1,378 +1,302 @@
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+/* =========================================================================
+ACTION × SAY — HUMIND EDITORIAL STYLESHEET (SUNSET CORAL / RED-ORANGE)
 
-/* =====================================================================
+Light Mode: nền xám trắng dịu #f3f3f5, thẻ trắng sạch, nhấn đen #141416
+& đỏ cam tươi trẻ (#f97316 -> #dc2626)
 
-DESIGN TOKENS (LIGHT & ELEVATED DARK MODE)
-Dark Mode: xám đen trung tính thuần (0% ám xanh)
-Tầng 1 (Background): #0a0a0a -> Tầng 2 (Cards): #161616 -> Tầng 3 (Pop-ups/Dock): #222222
-===================================================================== */
+Dark Mode : nền than mịn #0c0c0f, thẻ #17171c, nhấn cam sáng #fb923c
+========================================================================= */
+
 :root {
---app-font: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+--app-font: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 --app-font-size: 13px;
 
---bg-canvas: #f2f2f4;
+/* Light Mode Palette */
+--bg-canvas: #f3f3f5;
 --bg-surface: #ffffff;
 --bg-elevated: #ffffff;
---bg-subtle: #f5f5f7;
+--bg-subtle: #f0f0f3;
 --bg-header: #ffffff;
---border-default: #e2e2e7;
 
---border-default: #e2e2e7;
---border-subtle: #ececf0;
+--border-default: rgba(20, 20, 22, 0.06);
+--border-subtle: rgba(20, 20, 22, 0.04);
 
---text-primary: #18181b;
+--text-primary: #141416;
 --text-secondary: #52525b;
---text-muted: #71717a;
+--text-muted: #8e8e96;
 
---accent: #0f766e;
---accent-soft: #e9f5f3;
---danger: #dc2626;
+--accent: #ea580c;
+--accent-hover: #dc2626;
+--accent-grad: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+--accent-soft: rgba(234, 88, 12, 0.11);
+
 --secondary: #f7b731;
+--danger: #dc2626;
+--danger-soft: rgba(220, 38, 38, 0.10);
+--danger-border: rgba(220, 38, 38, 0.22);
+
+--warning: #d97706;
+--warning-soft: rgba(217, 119, 6, 0.12);
+--warning-border: rgba(217, 119, 6, 0.24);
+
+--hero-bg: #141416;
+--hero-border: #141416;
+
+--shadow-card: 0 8px 24px -14px rgba(20, 20, 22, 0.10);
+--shadow-dock: 0 18px 40px -14px rgba(20, 20, 22, 0.22);
 }
 
 html[data-theme="dark"] {
---bg-canvas: #0a0a0a;
---bg-surface: #161616;
---bg-elevated: #222222;
---bg-subtle: #1f1f1f;
---bg-header: #121212;
+--bg-canvas: #0c0c0f;
+--bg-surface: #17171c;
+--bg-elevated: #1f1f26;
+--bg-subtle: #22222a;
+--bg-header: #121216;
 
---border-default: #2b2b2b;
---border-subtle: #232323;
+--border-default: rgba(255, 255, 255, 0.07);
+--border-subtle: rgba(255, 255, 255, 0.04);
 
---text-primary: #f4f4f5;
+--text-primary: #f4f4f6;
 --text-secondary: #a1a1aa;
 --text-muted: #71717a;
 
---accent: #2dd4bf;
---accent-soft: #132524;
+--accent: #fb923c;
+--accent-hover: #f97316;
+--accent-grad: linear-gradient(135deg, #fb923c 0%, #ef4444 100%);
+--accent-soft: rgba(251, 146, 60, 0.16);
+
 --danger: #f87171;
---secondary: #f7b731;
+--danger-soft: rgba(248, 113, 113, 0.14);
+--danger-border: rgba(248, 113, 113, 0.28);
+
+--warning: #fbbf24;
+--warning-soft: rgba(251, 191, 36, 0.14);
+--warning-border: rgba(251, 191, 36, 0.28);
+
+--hero-bg: #070709;
+--hero-border: #17171c;
+
+--shadow-card: 0 10px 28px -16px rgba(0, 0, 0, 0.72);
+--shadow-dock: 0 22px 50px -16px rgba(0, 0, 0, 0.88);
 }
 
-html, body {
-max-width: 100vw;
-width: 100%;
-overflow-x: hidden;
-background-color: var(--bg-canvas);
-color: var(--text-primary);
-overscroll-behavior-y: none;
-font-family: var(--app-font);
-font-size: var(--app-font-size);
--webkit-font-smoothing: antialiased;
-}
-
-#app {
-max-width: 100vw;
-width: 100%;
-overflow-x: hidden;
-background-color: var(--bg-canvas);
-color: var(--text-primary);
-overscroll-behavior-y: none;
-}
-
-body {
-user-select: none;
+/* =========================================================================
+RESET & TYPOGRAPHY
+========================================================================= */
+*, *::before, *::after {
+box-sizing: border-box;
 -webkit-tap-highlight-color: transparent;
 }
 
-/* ================= 2. DARK MODE TỰ ĐỘNG CHO CÁC KHỐI TAILWIND ================= */
-html[data-theme="dark"] main,
-html[data-theme="dark"] .bg-[#f4f6f9],
-html[data-theme="dark"] .bg-[#f8f9fa],
-html[data-theme="dark"] .bg-[#f6f7f9],
-html[data-theme="dark"] .bg-[#f4f5f7],
-html[data-theme="dark"] .bg-[#eef2f7],
-html[data-theme="dark"] .bg-[#eef0f7] {
-background-color: var(--bg-canvas) !important;
-color: var(--text-primary) !important;
+html, body {
+margin: 0;
+padding: 0;
+font-family: var(--app-font);
+font-size: var(--app-font-size);
+background-color: var(--bg-canvas);
+color: var(--text-primary);
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-html[data-theme="dark"] .bg-white,
-html[data-theme="dark"] .bg-[#f1f4f9],
-html[data-theme="dark"] .bg-[#f1f5f9],
-html[data-theme="dark"] .bg-[#f8fafc],
-html[data-theme="dark"] article,
-html[data-theme="dark"] aside,
-html[data-theme="dark"] table {
-background-color: var(--bg-surface) !important;
-color: var(--text-primary) !important;
-border-color: var(--border-default) !important;
+.tabular-nums {
+font-variant-numeric: tabular-nums;
 }
 
-/* Pop-ups / Modal / Floating Dock sáng nhất (#222222) */
-html[data-theme="dark"] .ios-sheet,
-html[data-theme="dark"] #as-bottom-more-sheet,
-html[data-theme="dark"] nav,
-html[data-theme="dark"] #ctp-bill-capture-area,
-html[data-theme="dark"] #client-debt-bill-capture-area {
-background-color: var(--bg-elevated) !important;
-border-color: var(--border-default) !important;
-color: var(--text-primary) !important;
+.font-serif-italic {
+font-family: 'Playfair Display', Georgia, serif;
+font-style: italic;
 }
 
-html[data-theme="dark"] .border-[#dce2ea],
-html[data-theme="dark"] .border-[#eaedf1],
-html[data-theme="dark"] .border-[#e5e9f0],
-html[data-theme="dark"] .border-[#e2e8f0],
-html[data-theme="dark"] .border-[#cbd5e1],
-html[data-theme="dark"] .border-[#d5dde7] {
-border-color: var(--border-default) !important;
+/* =========================================================================
+HUMIND EDITORIAL COMPONENTS
+========================================================================= */
+.as-humind-card {
+background-color: var(--bg-surface);
+box-shadow: var(--shadow-card);
+border: 0;
+transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
 }
 
-html[data-theme="dark"] .text-[#181a20],
-html[data-theme="dark"] .text-[#22252f],
-html[data-theme="dark"] .text-[#111827],
-html[data-theme="dark"] .text-slate-900,
-html[data-theme="dark"] .text-slate-800,
-html[data-theme="dark"] .text-slate-700 {
-color: var(--text-primary) !important;
+.as-humind-card:active {
+transform: scale(0.99);
 }
 
-html[data-theme="dark"] .text-slate-600,
-html[data-theme="dark"] .text-slate-500,
-html[data-theme="dark"] .text-slate-400 {
-color: var(--text-secondary) !important;
+.as-bar-indicator {
+display: inline-block;
+width: 3px;
+height: 11px;
+border-radius: 999px;
+flex-shrink: 0;
 }
 
-html[data-theme="dark"] input,
-html[data-theme="dark"] select,
-html[data-theme="dark"] textarea {
-background-color: #141414 !important;
-border-color: #333333 !important;
-color: #f4f4f5 !important;
+/* =========================================================================
+SCROLLBARS (Ẩn & Mảnh)
+========================================================================= */
+.no-scrollbar::-webkit-scrollbar {
+display: none;
+}
+.no-scrollbar {
+-ms-overflow-style: none;
+scrollbar-width: none;
 }
 
-html[data-theme="dark"] .as-ledger-table thead th,
-html[data-theme="dark"] .as-matrix-table thead th {
-background-color: #1c1c1c !important;
-color: #f4f4f5 !important;
-border-color: #2b2b2b !important;
+.custom-scroll::-webkit-scrollbar {
+width: 5px;
+height: 5px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+background: rgba(142, 142, 150, 0.32);
+border-radius: 999px;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+background: rgba(142, 142, 150, 0.5);
 }
 
-html[data-theme="dark"] .as-ledger-table td,
-html[data-theme="dark"] .as-matrix-table td {
-border-color: #232323 !important;
-}
-
-/* ================= 3. SCROLLBAR & TIỆN ÍCH ================= */
-.custom-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
-.custom-scroll::-webkit-scrollbar-track { background: transparent; }
-.custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-html[data-theme="dark"] .custom-scroll::-webkit-scrollbar-thumb { background: #3f3f46; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-button i.fa-solid + span,
-button i.fa-regular + span,
-button svg + span {
-display: inline-flex;
-align-items: center;
-}
-
-/* ================= 4. HEADER BRAND & SYNC PILL ================= */
+/* =========================================================================
+HEADER & SYNC PILL
+========================================================================= */
 #as-two-line-brand-title {
 display: flex;
 flex-direction: column;
-justify-content: center;
 line-height: 1.05;
-min-width: 0;
-flex-shrink: 0;
 }
 #as-two-line-brand-title .as-title-top {
-font-size: 10.5px;
+font-size: 9px;
 font-weight: 700;
-letter-spacing: 0.04em;
-color: #a1a1aa;
-white-space: nowrap;
+letter-spacing: 0.08em;
+text-transform: uppercase;
 }
 #as-two-line-brand-title .as-title-bottom-row {
-display: inline-flex;
+display: flex;
 align-items: center;
-gap: 6px;
-margin-top: 2px;
-white-space: nowrap;
+gap: 5px;
 }
 #as-two-line-brand-title .as-title-year {
 font-size: 13px;
 font-weight: 800;
-color: #ffffff;
 }
+
 #as-compact-sync-pill {
 display: inline-flex;
 align-items: center;
-gap: 3px;
-padding: 1px 5px;
+gap: 4px;
+padding: 1px 6px;
 border-radius: 999px;
-font-size: 8px;
+font-size: 9px;
 font-weight: 700;
-line-height: 1;
-border: 1px solid transparent;
-white-space: nowrap;
-}
-#as-compact-sync-pill.is-cloud {
-background: rgba(16, 185, 129, 0.16);
-color: #6ee7b7;
-border-color: rgba(16, 185, 129, 0.35);
-}
-#as-compact-sync-pill.is-local {
-background: #27272a;
-color: #a1a1aa;
-border-color: #3f3f46;
+background-color: var(--bg-subtle);
+color: var(--text-muted);
 }
 #as-compact-sync-pill .as-sync-dot {
-width: 4px;
-height: 4px;
+width: 5px;
+height: 5px;
 border-radius: 999px;
-background: currentColor;
-display: inline-block;
+background-color: currentColor;
+}
+#as-compact-sync-pill.is-cloud {
+background-color: var(--accent-soft);
+color: var(--accent);
 }
 
-/* ================= 5. HOLD, BUSY & SEGMENTED BAR ================= */
-.as-is-hold-cell {
-border: 1.5px dashed #d97706 !important;
-background: repeating-linear-gradient(-45deg, #fffbeb, #fffbeb 6px, #fef3c7 6px, #fef3c7 12px) !important;
-color: #92400e !important;
-}
-html[data-theme="dark"] .as-is-hold-cell {
-border-color: #b45309 !important;
-background: repeating-linear-gradient(-45deg, #261f10, #261f10 6px, #1f190c 6px, #1f190c 12px) !important;
-color: #fbbf24 !important;
-}
-
+/* =========================================================================
+SEGMENTED CONTROL (Dùng ở Công Nợ / CTP)
+========================================================================= */
 .as-ios-seg-bar {
 display: flex;
-align-items: stretch;
-width: 100%;
-padding: 2px;
-border-radius: 6px;
-background: #e4e4e7;
+align-items: center;
 gap: 2px;
+padding: 2px;
+border-radius: 8px;
+background-color: var(--bg-subtle);
+overflow-x: auto;
+scrollbar-width: none;
 }
-html[data-theme="dark"] .as-ios-seg-bar {
-background: #1f1f1f;
+.as-ios-seg-bar::-webkit-scrollbar {
+display: none;
 }
 .as-ios-seg-item {
-flex: 1 1 0;
-min-width: 0;
-padding: 5px 4px;
-border: none;
-border-radius: 4px;
+flex: 1 0 auto;
+height: 24px;
+padding: 0 10px;
+border-radius: 6px;
+border: 0;
 background: transparent;
-color: #52525b;
-font-size: 11px;
+color: var(--text-secondary);
+font-size: 10.5px;
 font-weight: 600;
 white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
 cursor: pointer;
-}
-html[data-theme="dark"] .as-ios-seg-item {
-color: #a1a1aa;
+transition: background-color 0.15s ease, color 0.15s ease;
 }
 .as-ios-seg-item.active {
-background: #ffffff;
-color: #18181b;
-font-weight: 700;
-}
-html[data-theme="dark"] .as-ios-seg-item.active {
-background: #2c2c2c;
-color: #f4f4f5;
-}
-
-/* ================= 6. PULL TO REFRESH ================= */
-#as-fb-ptr-indicator {
-position: fixed;
-top: calc(env(safe-area-inset-top, 44px) + 28px);
-left: 50%;
-transform: translate(-50%, -120px) scale(0.85);
-z-index: 99995;
-background: var(--bg-elevated);
+background-color: var(--bg-surface);
 color: var(--text-primary);
-border: 1px solid var(--border-default);
-border-radius: 999px;
-padding: 9px 18px;
-font-size: 12px;
 font-weight: 700;
-display: flex;
-align-items: center;
-gap: 8px;
-pointer-events: none;
-opacity: 0;
-transition: transform 0.18s ease, opacity 0.15s ease, background-color 0.2s ease;
-}
-#as-fb-ptr-indicator.ready {
-background: var(--accent);
-color: #ffffff;
+box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-/* ================= 7. FIX CUỘN iOS ================= */
-#as-shows-table-region,
-.as-matrix-scroll-wrap {
-overflow-x: auto !important;
-overflow-y: auto !important;
--webkit-overflow-scrolling: touch !important;
-touch-action: pan-x pan-y !important;
-}
-.as-shows-filter-bar .as-member-filter-strip {
-display: flex !important;
-overflow-x: auto !important;
--webkit-overflow-scrolling: touch !important;
-}
-
-/* ================= 8. MÀN HÌNH NGANG ĐIỆN THOẠI ================= */
-@media (orientation: landscape) and (max-height: 560px) and (max-width: 960px) {
-.as-shows-search-row { display: none !important; }
-.as-ctp-content-inner,
-.as-debt-content-inner {
-display: grid !important;
-grid-template-columns: 136px minmax(0, 1fr) !important;
-gap: 8px !important;
-align-items: start !important;
-}
-.as-ctp-cards-grid,
-.as-debt-cards-grid {
-display: grid !important;
-grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-gap: 8px !important;
-}
+/* =========================================================================
+MATRIX HOLD & BUSY STATES
+========================================================================= */
+.as-is-hold-cell {
+background-image: repeating-linear-gradient(
+-45deg,
+rgba(217, 119, 6, 0.10) 0px,
+rgba(217, 119, 6, 0.10) 5px,
+transparent 5px,
+transparent 10px
+);
 }
 
-.as-admin-portal,
-.as-admin-portal * {
-font-family: var(--app-font) !important;
+/* =========================================================================
+BOTTOM NAV (Tự ẩn mượt khi cuộn trên mobile)
+========================================================================= */
+.as-bottom-nav-wrap nav {
+box-shadow: var(--shadow-dock);
+transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
-
-/* ================= 9. TỰ ẨN BOTTOM NAV KHI VUỐT ================= */
-.as-bottom-nav-wrap {
-position: fixed !important;
-left: 0;
-right: 0;
-bottom: 0;
-transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease !important;
-will-change: transform;
-}
-
-nav.as-nav-hidden,
-nav.as-nav-hidden-landscape,
-.as-bottom-nav-wrap:has(nav.as-nav-hidden),
-.as-bottom-nav-wrap:has(nav.as-nav-hidden-landscape) {
+.as-nav-hidden,
+.as-nav-hidden-landscape {
 transform: translate3d(0, 120%, 0) !important;
 opacity: 0 !important;
 pointer-events: none !important;
 }
 
-/* Fix dock Admin bám sát đáy trên iPhone */
-#as-admin-mobile-dock {
-bottom: 0 !important;
-padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)) !important;
+/* =========================================================================
+MODAL & BOTTOM SHEET ANIMATIONS
+========================================================================= */
+@keyframes asBackdropFadeIn {
+from { opacity: 0; }
+to { opacity: 1; }
+}
+@keyframes asSheetSlideUp {
+from { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.985); }
+to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.as-backdrop-anim {
+animation: asBackdropFadeIn 0.2s ease-out both;
+}
+.as-sheet-slide-up {
+animation: asSheetSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Đảm bảo thanh chọn năm/tháng không bị kế thừa chữ trắng từ header */
-.as-datebar-fix {
-color: var(--text-primary) !important;
+/* =========================================================================
+LANDSCAPE PHONE COMPACT TWEAKS
+========================================================================= */
+@media (orientation: landscape) and (max-height: 520px) {
+.as-bottom-nav-wrap {
+padding-bottom: 2px !important;
 }
-html[data-theme="dark"] .as-datebar-fix {
-color: var(--text-primary) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+*, *::before, *::after {
+animation-duration: 0.01ms !important;
+transition-duration: 0.01ms !important;
+}
 }
