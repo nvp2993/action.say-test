@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
 
   <link id="favicon-link" rel="icon" type="image/png" href="./assets/logo.png">
   <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="./assets/logo.png">
@@ -26,7 +27,7 @@
         if (mode === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
           var meta = document.getElementById('theme-color-meta');
-          if (meta) meta.setAttribute('content', '#0a0a0a');
+          if (meta) meta.setAttribute('content', '#0c0c0f');
         }
         var rawCfg = localStorage.getItem('as_theme_config_2026');
         if (rawCfg) {
@@ -49,8 +50,8 @@
 
   <!-- CSS nội tuyến cho màn hình chờ hiện tức thì (0ms) -->
   <style>
-    html, body { margin: 0; padding: 0; background: #f2f2f4; }
-    html[data-theme="dark"], html[data-theme="dark"] body { background: #0a0a0a; }
+    html, body { margin: 0; padding: 0; background: #f3f3f5; }
+    html[data-theme="dark"], html[data-theme="dark"] body { background: #0c0c0f; }
     #as-boot-splash {
       position: fixed;
       inset: 0;
@@ -60,8 +61,11 @@
       align-items: center;
       justify-content: center;
       gap: 14px;
-      background: #f2f2f4;
+      background: #f3f3f5;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    html[data-theme="dark"] #as-boot-splash {
+      background: #0c0c0f;
     }
     html[data-theme="dark"] #as-boot-splash {
       background: #0a0a0a;
@@ -112,8 +116,11 @@
       width: 45%;
       height: 100%;
       border-radius: 999px;
-      background: #0f766e;
+      background: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
       animation: asBootSlide 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    html[data-theme="dark"] #as-boot-splash .as-boot-bar::after {
+      background: linear-gradient(135deg, #fb923c 0%, #ef4444 100%);
     }
     html[data-theme="dark"] #as-boot-splash .as-boot-bar::after {
       background: #2dd4bf;
