@@ -160,7 +160,6 @@ export function renderMatrixTabHtml() {
                     }"
                   >${day}</td>
 
-// ... existing code ...
                   ${cols.map(mem => {
                     const cellShows = matrix[day]?.[mem.id] || [];
                     const first = cellShows[0];
@@ -206,7 +205,6 @@ export function renderMatrixTabHtml() {
                       </td>
                     `;
                   }).join('')}
-// ... existing code ...
           </tbody>
         </table>
       </div>
