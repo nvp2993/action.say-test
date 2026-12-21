@@ -300,31 +300,31 @@ export function renderCtpTabHtml() {
                     const hasEditingRow = myExtras.some((ex, exIdx) => state.ctpEditingExtraKey === `${sh.id}_${ex.id || exIdx}`);
 
                     const cardBg = sh.isHold ? 'var(--warning-soft)' : 'var(--bg-surface)';
-                    const headBg = sh.isHold
-                      ? 'color-mix(in srgb, var(--warning) 20%, var(--bg-surface))'
-                      : 'color-mix(in srgb, var(--accent) 11%, var(--bg-surface))';
+                    const headStyle = sh.isHold
+                      ? 'background: linear-gradient(135deg, #d97706 0%, #b45309 100%); color: #ffffff;'
+                      : 'background: var(--accent-grad); color: #ffffff;';
 
                     return `
                       <article id="ctp-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[16px] overflow-hidden flex flex-col justify-between min-w-0 transition-colors">
-                        <div style="background-color: ${headBg};" class="px-3 py-2 space-y-1">
+                        <div style="${headStyle}" class="px-3 py-2 space-y-1">
                           <div class="flex items-center justify-between gap-1.5 min-w-0">
                             <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                              <span class="text-[10.5px] font-bold whitespace-nowrap shrink-0" style="color: var(--accent);">${dateLabel} <span class="font-semibold" style="color: var(--text-muted);">(${days}n)</span></span>
-                              <span style="color: var(--text-muted);" class="shrink-0">-</span>
-                              <h4 class="font-extrabold text-[11.5px] leading-snug truncate" title="${escapeHtml(displayLocation)}">
+                              <span class="text-[10.5px] font-bold whitespace-nowrap shrink-0 text-white">${dateLabel} <span class="font-semibold text-white/80">(${days}n)</span></span>
+                              <span class="text-white/70 shrink-0">-</span>
+                              <h4 class="font-extrabold text-[11.5px] leading-snug truncate text-white" title="${escapeHtml(displayLocation)}">
                                 ${escapeHtml(displayLocation)}
                               </h4>
-                              ${isCustomShow ? `<span style="background-color: var(--warning-soft); border-color: var(--warning-border); color: var(--warning);" class="px-1 py-[1px] rounded-[4px] border text-[8.5px] font-bold uppercase shrink-0">Ngoài</span><button type="button" onclick="ctpActions.removeCustomShow('${escapeHtml(sh.id)}')" title="Xóa show ngoài lịch" style="background-color: var(--danger-soft); color: var(--danger);" class="w-4 h-4 rounded-[4px] font-bold text-[9.5px] flex items-center justify-center shrink-0 transition cursor-pointer">✕</button>` : ''}
+                              ${isCustomShow ? `<span class="px-1 py-[1px] rounded-[4px] bg-black/25 text-white text-[8.5px] font-bold uppercase shrink-0">Ngoài</span><button type="button" onclick="ctpActions.removeCustomShow('${escapeHtml(sh.id)}')" title="Xóa show ngoài lịch" class="w-4 h-4 rounded-[4px] bg-black/30 hover:bg-black/45 text-white font-bold text-[9.5px] flex items-center justify-center shrink-0 transition cursor-pointer">✕</button>` : ''}
                             </div>
-                            <span id="ctp-show-total-${sh.id}" class="text-[12px] font-extrabold tracking-tight shrink-0" style="color: ${isCounted ? 'var(--text-primary)' : 'var(--text-muted)'};">${subTotal.toLocaleString('vi-VN')}đ</span>
+                            <span id="ctp-show-total-${sh.id}" class="text-[12px] font-extrabold tracking-tight shrink-0 text-white">${subTotal.toLocaleString('vi-VN')}đ</span>
                           </div>
 
-                          <div class="flex items-center justify-between gap-2 text-[10px] min-w-0" style="color: var(--text-secondary);">
+                          <div class="flex items-center justify-between gap-2 text-[10px] min-w-0 text-white/85">
                             <div class="flex items-center gap-1.5 min-w-0 truncate">
-                              <span class="shrink-0">Sếp: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
-                              ${partnerText ? `<span style="color: var(--text-muted);" class="shrink-0">•</span><span class="truncate">Đối tác: <b style="color: var(--text-primary);">${escapeHtml(partnerText)}</b></span>` : ''}
+                              <span class="shrink-0">Sếp: <b class="text-white">${escapeHtml(owner.name)}</b></span>
+                              ${partnerText ? `<span class="text-white/60 shrink-0">•</span><span class="truncate">Đối tác: <b class="text-white">${escapeHtml(partnerText)}</b></span>` : ''}
                             </div>
-                            ${sh.isHold && !sh.countHoldForBilling ? `<span class="text-[9px] font-bold shrink-0" style="color: var(--warning);">Tạm giữ</span>` : ''}
+                            ${sh.isHold && !sh.countHoldForBilling ? `<span class="text-[9px] font-bold shrink-0 px-1.5 py-0.2 rounded bg-black/20 text-white">Tạm giữ</span>` : ''}
                           </div>
                         </div>
 
@@ -352,7 +352,7 @@ export function renderCtpTabHtml() {
                                     const checked = item.tasks?.[t.key] !== undefined && item.tasks?.[t.key] !== null;
                                     const val = checked ? item.tasks[t.key] : t.def;
                                     return `
-                                      <div style="background-color: ${checked ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; border-color: ${checked ? 'var(--accent)' : 'var(--border-default)'}; color: var(--text-primary);" class="h-6 rounded-[4px] border px-1.5 flex items-center justify-between gap-1 transition min-w-0">
+                                      <div style="background-color: ${checked ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; color: var(--text-primary);" class="h-6 rounded-[6px] px-1.5 flex items-center justify-between gap-1 transition min-w-0">
                                         <button
                                           type="button"
                                           onclick="ctpActions.toggleTask('${sh.id}', '${t.key}')"
