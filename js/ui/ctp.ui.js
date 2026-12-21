@@ -137,11 +137,11 @@ export function renderCtpTabHtml() {
     : '';
 
   return `
-    <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="flex-1 flex flex-col min-h-0 min-w-0 text-xs tabular-nums">
-      <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="as-ctp-header-shell px-2.5 sm:px-3 py-1.5 sm:py-2 border-b shrink-0 space-y-1.5">
+    <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="as-tab-slide-right flex-1 flex flex-col min-h-0 min-w-0 text-xs tabular-nums">
+      <div style="background-color: var(--bg-surface);" class="as-ctp-header-shell px-2.5 sm:px-3 py-1.5 sm:py-2 shrink-0 space-y-1.5">
         <div class="as-ctp-top-bar flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0 shrink-0">
-            <span class="w-[3px] h-3.5 rounded-full shrink-0" style="background-color: var(--accent);"></span>
+            <span class="w-[3px] h-3.5 rounded-full shrink-0" style="background: var(--accent-grad);"></span>
             ${CTP_SVG.briefcase}
             <span class="as-ctp-title font-bold text-xs uppercase tracking-tight truncate">CTP (${escapeHtml(curMem.name)})</span>
           </div>
@@ -152,13 +152,13 @@ export function renderCtpTabHtml() {
             </div>
 
             <div class="as-ctp-inline-boss flex lg:hidden items-center shrink-0">
-              <select onchange="ctpActions.setOwner(this.value)" style="background-color: var(--bg-subtle); color: var(--text-primary); border-color: var(--border-default);" class="h-6 px-2 border rounded-[5px] text-[10.5px] font-semibold focus:outline-none">
+              <select onchange="ctpActions.setOwner(this.value)" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="h-6 px-2 rounded-[8px] text-[10.5px] font-semibold focus:outline-none border-0">
                 <option value="all">Tất cả Chủ show</option>
                 ${state.members.filter(m => m.id !== uid).map(m => `<option value="${m.id}" ${state.ctpOwnerId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
               </select>
             </div>
 
-            <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="as-hide-money-btn h-6 px-2 border rounded-[5px] text-[10.5px] font-semibold transition inline-flex items-center justify-center gap-1 shrink-0 cursor-pointer">
+            <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="as-hide-money-btn h-6 px-2 rounded-[8px] text-[10.5px] font-semibold transition inline-flex items-center justify-center gap-1 shrink-0 cursor-pointer border-0">
               ${getEyeIconSvg(hide)}
               <span class="as-hide-money-label hidden sm:inline">${hide ? 'Hiện tiền' : 'Ẩn tiền'}</span>
             </button>
@@ -172,31 +172,31 @@ export function renderCtpTabHtml() {
       </div>
 
       <div class="as-ctp-body-grid flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <aside style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="hidden lg:flex flex-col gap-3 p-3.5 border-r overflow-y-auto custom-scroll">
+        <aside style="background-color: var(--bg-subtle);" class="hidden lg:flex flex-col gap-3 p-3.5 overflow-y-auto custom-scroll">
           <div class="space-y-1">
             <div class="flex items-center justify-between">
               <label class="text-[10.5px] font-bold">Chủ show</label>
               <span class="text-[10px] font-semibold" style="color: var(--text-muted);">${filteredShows.length} show</span>
             </div>
-            <select onchange="ctpActions.setOwner(this.value)" style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);" class="w-full h-8 px-2.5 border rounded-[5px] text-[11px] font-semibold focus:outline-none">
+            <select onchange="ctpActions.setOwner(this.value)" style="background-color: var(--bg-surface); color: var(--text-primary);" class="w-full h-8 px-2.5 rounded-[10px] text-[11px] font-semibold focus:outline-none border-0">
               <option value="all">Tất cả Chủ show</option>
               ${state.members.filter(m => m.id !== uid).map(m => `<option value="${m.id}" ${state.ctpOwnerId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
             </select>
           </div>
 
-          <div style="border-color: var(--border-default);" class="pt-2.5 border-t space-y-1.5">
+          <div class="pt-1 space-y-1.5">
             <div class="text-[10.5px] font-bold">Thao tác nhanh</div>
-            <button type="button" onclick="ctpActions.openAddCustomShowModal()" style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);" class="w-full h-8 px-2.5 rounded-[5px] border border-dashed font-semibold text-[11px] text-left transition cursor-pointer">
+            <button type="button" onclick="ctpActions.openAddCustomShowModal()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="w-full h-8 px-2.5 rounded-[10px] font-semibold text-[11px] text-left transition cursor-pointer border-0">
               + Tự note thêm show ngoài lịch
             </button>
             ${filteredShows.length > 0 ? `
-              <button type="button" onclick="ctpActions.autoFillFromRoles()" style="background-color: var(--warning-soft); border-color: var(--warning-border); color: var(--warning);" class="w-full h-8 px-2.5 rounded-[5px] border font-semibold text-[11px] inline-flex items-center gap-1.5 transition cursor-pointer">
+              <button type="button" onclick="ctpActions.autoFillFromRoles()" style="background-color: var(--warning-soft); color: var(--warning);" class="w-full h-8 px-2.5 rounded-[10px] font-semibold text-[11px] inline-flex items-center gap-1.5 transition cursor-pointer border-0">
                 ${CTP_SVG.bolt}<span>Tự điền theo vai trò đã gắn</span>
               </button>
             ` : ''}
           </div>
 
-          <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="mt-auto p-3 rounded-[6px] border space-y-2 text-[10.5px]">
+          <div class="as-humind-card mt-auto p-3 rounded-[16px] space-y-2 text-[10.5px]">
             <div style="border-color: var(--border-subtle);" class="flex items-center justify-between pb-1.5 border-b">
               <span class="font-bold">Bill theo Chủ show</span>
               ${state.ctpOwnerId !== 'all' ? `
@@ -206,34 +206,34 @@ export function renderCtpTabHtml() {
               `}
             </div>
 
-            ${ownerBreakdownList.length === 0 ? `
-              <div class="py-2 text-center text-[10.5px]" style="color: var(--text-muted);">Chưa có bill trong tháng</div>
-            ` : `
-              <div class="space-y-1 max-h-44 overflow-y-auto custom-scroll pr-0.5">
-                ${ownerBreakdownList.map(ow => {
-                  const isPickedOwner = state.ctpOwnerId === ow.id;
-                  return `
-                    <button
-                      type="button"
-                      onclick="ctpActions.setOwner('${isPickedOwner ? 'all' : escapeHtml(ow.id)}')"
-                      style="background-color: ${isPickedOwner ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; border-color: ${isPickedOwner ? 'var(--accent)' : 'var(--border-subtle)'};"
-                      class="w-full px-2 py-1.5 rounded-[5px] border flex items-center justify-between gap-2 text-left cursor-pointer transition"
-                    >
-                      <div class="flex items-center gap-1.5 min-w-0">
-                        <span style="background:${ow.bg}" class="w-2 h-2 rounded-full shrink-0"></span>
-                        <span class="font-bold truncate">${escapeHtml(ow.name)}</span>
-                        <span class="text-[9.5px] shrink-0" style="color: var(--text-muted);">(${ow.count})</span>
-                      </div>
-                      <span class="font-extrabold shrink-0" style="color: var(--accent);">${fmtMoney(ow.total)}</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            `}
+          <button type="button" onclick="ctpActions.generateBill()" style="background: var(--accent-grad);" class="w-full h-9 px-3 rounded-[12px] text-white font-bold text-[11.5px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition cursor-pointer border-0">
+            ${CTP_SVG.receipt}<span>LỤM CTP</span>
+          </button>
+        </aside>
 
-            <div style="border-color: var(--border-subtle);" class="pt-1.5 border-t space-y-1">
-              <div class="flex items-center justify-between" style="color: var(--text-secondary);">
-                <span>Chưa nhập nhiệm vụ</span>
+        <div id="ctp-shows-scroll-list" onscroll="window.asHandleLandscapeScroll && window.asHandleLandscapeScroll(this)" style="-webkit-overflow-scrolling: touch; background-color: var(--bg-canvas);" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-2.5 sm:px-3.5 pb-4">
+          <div class="as-ctp-content-inner max-w-[1420px] mx-auto space-y-2">
+            <div class="as-landscape-sidebar-col">
+              <div onclick="appActions.toggleHideMoneyMode()" style="background-color: var(--bg-canvas);" class="as-landscape-strip sm:sticky sm:top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 sm:-mx-3.5 sm:px-3.5 pt-2 pb-1.5 cursor-pointer">
+                ${ctpStatCards.map(c => `
+                  <div style="background: ${c.isHero ? 'var(--hero-bg)' : 'var(--bg-surface)'}; border-radius: 14px !important; box-shadow: var(--shadow-card);" class="as-stat-card px-2.5 sm:px-3 py-2 flex flex-col justify-between gap-0.5 transition">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-[9.5px] font-semibold uppercase tracking-wide block truncate" style="color: ${c.isHero ? '#e4e4e7' : 'var(--text-secondary)'};">${c.label}</span>
+                      ${c.dotColor ? `<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${c.dotColor};"></span>` : ''}
+                    </div>
+                    <span id="${c.id}" class="font-extrabold text-[13.5px] sm:text-[15px] leading-tight block truncate" style="color: ${c.isHero ? '#ffffff' : c.valColor};">${c.val}</span>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="as-landscape-side-actions hidden">
+                <button type="button" onclick="ctpActions.generateBill()" style="background: var(--accent-grad);" class="w-full h-8 px-2 rounded-[10px] text-white font-bold text-[10.5px] uppercase inline-flex items-center justify-center gap-1 border-0">${CTP_SVG.receipt}<span>LỤM CTP</span></button>
+              </div>
+            </div>
+
+            <div class="as-ctp-main-col min-w-0 space-y-2">
+              ${filteredShows.length === 0 ? `
+                <div class="as-humind-card text-center py-10 rounded-[16px] mx-auto max-w-sm space-y-2.5 p-4">
                 ${missingTaskShows.length > 0 ? `
                   <button type="button" onclick="${jumpToFirstMissingJs}" style="background-color: var(--danger-soft); border-color: var(--danger-border); color: var(--danger);" class="px-1.5 py-0.5 rounded-[4px] border font-bold text-[9.5px] cursor-pointer">
                     ${missingTaskShows.length} show →
@@ -304,11 +304,11 @@ export function renderCtpTabHtml() {
                     const hasEditingRow = myExtras.some((ex, exIdx) => state.ctpEditingExtraKey === `${sh.id}_${ex.id || exIdx}`);
 
                     const cardBg = sh.isHold ? 'var(--warning-soft)' : 'var(--bg-surface)';
-                    const cardBorder = sh.isHold ? 'var(--warning-border)' : isShowDirty ? 'var(--accent)' : 'var(--border-default)';
                     const headBg = sh.isHold ? 'var(--warning-soft)' : 'var(--bg-subtle)';
-                    const headBorder = sh.isHold ? 'var(--warning-border)' : 'var(--border-default)';
 
                     return `
+                      <article id="ctp-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[16px] overflow-hidden flex flex-col justify-between min-w-0 transition-colors">
+                        <div style="background-color: ${headBg};" class="px-3 py-2 space-y-1">
                       <article id="ctp-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; border-color: ${cardBorder};" class="rounded-[6px] border overflow-hidden flex flex-col justify-between min-w-0 transition-colors">
                         <div style="background-color: ${headBg}; border-color: ${headBorder};" class="px-2.5 py-2 border-b space-y-1">
                           <div class="flex items-center justify-between gap-1.5 min-w-0">
@@ -457,13 +457,13 @@ export function renderCtpTabHtml() {
                           ` : ''}
                         </div>
 
-                        <div id="ctp-save-show-bar-${escapeHtml(sh.id)}" style="background-color: var(--accent-soft); border-color: var(--accent);" class="${isShowDirty ? 'flex' : 'hidden'} items-center justify-between gap-2 px-2.5 py-1.5 border-t">
+                        <div id="ctp-save-show-bar-${escapeHtml(sh.id)}" style="background-color: var(--accent-soft);" class="${isShowDirty ? 'flex' : 'hidden'} items-center justify-between gap-2 px-2.5 py-1.5">
                           <span class="text-[9.5px] font-semibold truncate" style="color: var(--accent);">Có thay đổi chưa lưu</span>
                           <button
                             type="button"
                             onclick="ctpActions.saveShowCtp('${escapeHtml(sh.id)}')"
-                            style="background-color: var(--accent);"
-                            class="h-6 px-2.5 rounded-[4px] text-white font-bold text-[10px] inline-flex items-center gap-1 shrink-0 cursor-pointer transition"
+                            style="background: var(--accent-grad);"
+                            class="h-6 px-2.5 rounded-[7px] text-white font-bold text-[10px] inline-flex items-center gap-1 shrink-0 cursor-pointer transition border-0"
                           >${CTP_SVG.save}<span>Lưu</span></button>
                         </div>
                       </article>
@@ -488,8 +488,8 @@ export function renderCtpTabHtml() {
         </div>
       </div>
 
-      <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="as-ctp-bottom-bar lg:hidden px-3 py-1.5 border-t shrink-0 flex items-center gap-2">
-        <button type="button" onclick="ctpActions.generateBill()" style="background-color: var(--accent);" class="as-ctp-lum-btn flex-1 h-8 rounded-[5px] text-white font-bold px-3 text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition cursor-pointer">${CTP_SVG.receipt}<span>LỤM CTP</span></button>
+      <div style="background-color: var(--bg-surface);" class="as-ctp-bottom-bar lg:hidden px-3 py-1.5 shrink-0 flex items-center gap-2">
+        <button type="button" onclick="ctpActions.generateBill()" style="background: var(--accent-grad);" class="as-ctp-lum-btn flex-1 h-8 rounded-[10px] text-white font-bold px-3 text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition cursor-pointer border-0">${CTP_SVG.receipt}<span>LỤM CTP</span></button>
       </div>
     </div>
   `;
