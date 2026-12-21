@@ -227,8 +227,8 @@ export function renderHomeTabHtml() {
   const nextYear = targetMonth === 12 ? targetYear + 1 : targetYear;
 
   return `
-    <main style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary); -webkit-overflow-scrolling: touch;" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-5 pt-3 pb-24 tabular-nums">
-      <div class="max-w-5xl mx-auto space-y-4">
+    <main style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary); -webkit-overflow-scrolling: touch;" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-6 pt-3 pb-24 tabular-nums">
+      <div class="max-w-7xl mx-auto space-y-4">
         <!-- Header đồng bộ logo A×S bên trái + Avatar user bên phải -->
         <div class="flex items-center justify-between gap-2 pb-1">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -315,7 +315,7 @@ export function renderHomeTabHtml() {
 
         <!-- Lưới chính 12 cột -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <!-- Cột trái: Lịch tháng đầu đen -->
+          <!-- Cột trái: Lịch tháng đầu đen + Nhân sự rảnh + Hậu kỳ -->
           <div class="lg:col-span-5 space-y-4">
             <div class="as-humind-card rounded-[20px] overflow-hidden">
               <div class="px-4 py-2.5 flex items-center justify-between text-white" style="background-color: var(--hero-bg);">
@@ -350,42 +350,95 @@ export function renderHomeTabHtml() {
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- Cột phải: Show nổi bật (dải Status đen) + Tài chính gọn + Lịch sắp tới -->
-          <div class="lg:col-span-7 space-y-4">
-            ${featuredShow ? (() => {
-              const partner = getVisiblePartnerText(featuredShow);
-              const crewIds = Array.isArray(featuredShow.memberIds) ? featuredShow.memberIds : [];
-              const ownerObj = getMember(featuredShow.ownerId);
+            <!-- Nhân sự rảnh theo ngày đang chọn -->
+            <div class="as-humind-card rounded-[20px] p-4 space-y-2.5">
+              <div class="flex items-center justify-between text-[12px]">
+                <span class="font-extrabold">Đang rảnh · ${escapeHtml(formatDayMonth(selectedIso))}</span>
+                <button type="button" onclick="appActions.setCheckDate('checkStart', '${escapeHtml(selectedIso)}'); appActions.setCheckDate('checkEnd', '${escapeHtml(selectedIso)}'); appActions.setTab('free_finder');" class="text-[11px] font-bold cursor-pointer bg-transparent border-0 p-0" style="color: var(--accent);">Check ekip →</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${selectedStats.free.length === 0
+                  ? `<span class="text-[11.5px]" style="color: var(--text-muted);">Ekip đã kín lịch trong ngày này.</span>`
+                  : selectedStats.free.map(m => `<span class="px-2.5 py-1 rounded-[8px] text-[11px] font-semibold" style="background-color: var(--bg-subtle); color: var(--text-secondary);">${escapeHtml(m.name)}</span>`).join('')
+                }
+              </div>
+            </div>
+
+            <!-- Hậu kỳ cần xử lý -->
+            ${(() => {
+              const pendingPost = officialShows
+                .filter(sh => sh.postStatus !== 'done' && ((sh.memberIds || []).includes(uid) || sh.ownerId === uid))
+                .slice(0, 4);
               return `
-                <div onclick="appActions.openShowDetail('${escapeHtml(featuredShow.id)}')" class="as-humind-card rounded-[20px] overflow-hidden cursor-pointer">
-                  <div class="px-4 py-2.5 flex items-center justify-between text-[11px] font-bold text-white" style="background-color: var(--hero-bg);">
-                    <span>Show nổi bật · ${escapeHtml(formatDayMonth(featuredShow.startDate))}</span>
-                    <span style="color: #4ade80;">${featuredShow.isHold ? 'Giữ lịch' : 'Đã chốt'}</span>
+                <div class="as-humind-card rounded-[20px] p-4 space-y-2.5">
+                  <div class="flex items-center justify-between text-[12px]">
+                    <span class="font-extrabold">Hậu kỳ cần xử lý</span>
+                    <span class="text-[11px] font-bold" style="color: var(--warning);">${pendingPost.length} show</span>
                   </div>
-                  <div class="p-4 space-y-3">
-                    <div class="flex items-center justify-between gap-3">
-                      <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-full flex items-center justify-center text-[12px] font-extrabold text-white shrink-0" style="background: var(--accent-grad);">${escapeHtml(getMemberInitials(ownerObj))}</div>
-                        <div class="min-w-0">
-                          <div class="text-[15px] font-extrabold truncate">${escapeHtml(featuredShow.location)}${partner ? ` <span class="font-medium" style="color: var(--text-muted);">· ${escapeHtml(partner)}</span>` : ''}</div>
-                          <div class="text-[11px]" style="color: var(--text-secondary);">Chủ show: <b>${escapeHtml(ownerObj.name)}</b></div>
-                        </div>
-                      </div>
-                      <span class="text-[12px] font-bold shrink-0" style="color: var(--accent);">Chi tiết →</span>
-                    </div>
-
-                    <div class="rounded-[14px] p-3 text-[12px] space-y-1.5" style="background-color: var(--bg-subtle);">
-                      <div class="flex items-center gap-1.5 text-[10.5px] font-bold" style="color: var(--text-secondary);">
-                        <span class="as-bar-indicator" style="background-color: var(--accent);"></span><span>Chi tiết ekip</span>
-                      </div>
-                      <div class="flex justify-between gap-2"><span style="color: var(--text-muted);">Thành viên</span><span class="font-semibold text-right truncate">${escapeHtml(formatCrewSummaryText(crewIds))}</span></div>
-                    </div>
+                  <div class="space-y-1.5">
+                    ${pendingPost.length === 0
+                      ? `<div class="text-[11.5px]" style="color: var(--text-muted);">Không có show tồn hậu kỳ.</div>`
+                      : pendingPost.map(sh => {
+                        const stLabel = sh.postStatus === 'editing' ? 'Đang dựng' : 'Chờ chép file';
+                        return `
+                          <div onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')" class="px-3 py-2 rounded-[11px] flex items-center justify-between gap-2 cursor-pointer" style="background-color: var(--bg-subtle);">
+                            <span class="text-[12px] font-semibold truncate">${escapeHtml(sh.location)}</span>
+                            <span class="text-[10.5px] font-bold shrink-0" style="color: var(--warning);">${stLabel}</span>
+                          </div>
+                        `;
+                      }).join('')
+                    }
                   </div>
                 </div>
               `;
-            })() : ''}
+            })()}
+          </div>
+
+          <!-- Cột phải: Toàn bộ show ngày đang chọn + Tài chính gọn + Lịch sắp tới -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="as-humind-card rounded-[20px] overflow-hidden">
+              <div class="px-4 py-2.5 flex items-center justify-between text-[11px] font-bold text-white" style="background-color: var(--hero-bg);">
+                <span>Toàn bộ show ngày · ${escapeHtml(formatDayMonth(selectedIso))}</span>
+                <span style="color: #4ade80;">${selectedStats.dayShows.length} show</span>
+              </div>
+              <div class="p-4 space-y-2.5">
+                ${selectedStats.dayShows.length === 0 ? `
+                  <div class="rounded-[14px] p-4 text-center text-[12px] space-y-2" style="background-color: var(--bg-subtle); color: var(--text-muted);">
+                    <div>Ngày ${escapeHtml(formatDayMonth(selectedIso))} chưa có show chính thức nào.</div>
+                    <button type="button" onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')" class="px-3 py-1.5 rounded-[8px] text-[11px] font-bold text-white cursor-pointer border-0" style="background: var(--accent-grad);">+ Nổ show ngày này</button>
+                  </div>
+                ` : selectedStats.dayShows.map(sh => {
+                  const partner = getVisiblePartnerText(sh);
+                  const crewIds = Array.isArray(sh.memberIds) ? sh.memberIds : [];
+                  const ownerObj = getMember(sh.ownerId);
+                  const isMine = crewIds.includes(uid) || sh.ownerId === uid;
+                  const myRoles = Array.isArray(sh.roles?.[uid]) ? sh.roles[uid].filter(Boolean).join(', ') : '';
+                  const postText = sh.postStatus === 'done' ? 'Đã giao' : sh.postStatus === 'editing' ? 'Đang dựng' : 'Chờ chép';
+                  return `
+                    <div onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')" class="rounded-[14px] p-3.5 cursor-pointer transition space-y-2" style="background-color: var(--bg-subtle);">
+                      <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <div class="w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-extrabold text-white shrink-0" style="background: var(--accent-grad);">${escapeHtml(getMemberInitials(ownerObj))}</div>
+                          <div class="min-w-0">
+                            <div class="text-[14px] font-extrabold truncate">${escapeHtml(sh.location)}${partner ? ` <span class="font-medium" style="color: var(--text-muted);">· ${escapeHtml(partner)}</span>` : ''}</div>
+                            <div class="text-[11px]" style="color: var(--text-secondary);">Chủ show: <b>${escapeHtml(ownerObj.name)}</b>${isMine && myRoles ? ` · Vai trò của bạn: <b style="color: var(--accent);">${escapeHtml(myRoles)}</b>` : ''}</div>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--bg-surface); color: var(--accent);">${postText}</span>
+                          <span class="text-[11.5px] font-bold" style="color: var(--accent);">Chi tiết →</span>
+                        </div>
+                      </div>
+                      <div class="flex justify-between gap-2 text-[11.5px] pt-1 border-t" style="border-color: var(--border-subtle);">
+                        <span style="color: var(--text-muted);">Ekip (${crewIds.length})</span>
+                        <span class="font-semibold text-right truncate">${escapeHtml(formatCrewSummaryText(crewIds))}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
 
             <!-- 2 ô tài chính nhanh (chạm vào mở CTP / Công nợ) -->
             <div class="grid grid-cols-2 gap-3">
