@@ -4161,25 +4161,6 @@ function renderHandoverModalHtml() {
 
             <div class="grid grid-cols-2 gap-2">
               <div class="space-y-1">
-                <label class="block text-[10px] font-bold uppercase text-slate-500">Giờ có mặt</label>
-                <input id="ho-call-time" type="text" value="${escapeHtml(callTime)}" oninput="handoverActions.updateField('callTime', this.value)" placeholder="VD: 06:30" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]" />
-              </div>
-              <div class="space-y-1">
-                <label class="block text-[10px] font-bold uppercase text-slate-500">Người phụ trách Lead${!ownerInCrew ? ' *' : ''}</label>
-                <select onchange="handoverActions.updateField('leadId', this.value)" class="w-full h-8 px-2 rounded-[5px] bg-[#f8f9fa] border ${!ownerInCrew ? 'border-amber-400' : 'border-[#dce2ea]'} text-[11px] font-semibold focus:outline-none focus:border-[#181a20]">
-                  <option value="" ${!leadId ? 'selected' : ''}>-- Theo chủ show --</option>
-                  ${crewList.map(m => `<option value="${escapeHtml(m.id)}" ${leadId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-
-            <div class="space-y-1">
-              <label class="block text-[10px] font-bold uppercase text-slate-500">Địa điểm / Link Google Maps</label>
-              <input id="ho-meeting-place" type="text" value="${escapeHtml(meetingPlace)}" oninput="handoverActions.updateField('meetingPlace', this.value)" placeholder="Nhập địa chỉ hoặc dán link Google Maps..." class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <div class="space-y-1">
                 <label class="block text-[10px] font-bold uppercase text-slate-500">Người liên hệ</label>
                 <input id="ho-contact-name" type="text" value="${escapeHtml(contactName)}" oninput="handoverActions.updateField('contactName', this.value)" placeholder="VD: Anh Minh (BTC)" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]" />
               </div>
@@ -4249,26 +4230,6 @@ window.handoverActions = {
       contactName: saved.contactName || '',
       contactPhone: saved.contactPhone || '',
       leadId: ownerInCrew ? defaultLeadId : (saved.leadId && (sh?.memberIds || []).includes(saved.leadId) ? saved.leadId : ''),
-      note: saved.note || ''
-    };
-    renderApp();
-  },
-  closeModal() {
-    state.handoverModal = null;
-    renderApp();
-  },
-  selectShow(showId) {
-    const sh = (state.shows || []).find(s => s && s.id === showId);
-    const saved = sh?.handoverBrief || {};
-    const ownerInCrew = Boolean(sh && Array.isArray(sh.memberIds) && sh.memberIds.includes(sh.ownerId));
-    state.handoverModal = {
-      showId,
-      lockedShow: false,
-      callTime: saved.callTime || '',
-      meetingPlace: saved.meetingPlace || sh?.location || '',
-      contactName: saved.contactName || '',
-      contactPhone: saved.contactPhone || '',
-      leadId: saved.leadId || (ownerInCrew ? sh.ownerId : ''),
       note: saved.note || ''
     };
     renderApp();
