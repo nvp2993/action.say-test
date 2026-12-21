@@ -80,27 +80,27 @@ export function renderUnifiedDateBarHtml(mode = 'shows', options = {}) {
   }
 
   return `
-    <div style="font-family: var(--app-font); -webkit-overflow-scrolling: touch; background-color: var(--bg-surface); border-color: var(--border-default);" class="border rounded-[5px] px-1.5 py-1 flex items-center gap-1.5 min-w-0 tabular-nums text-[11px]">
+    <div style="font-family: var(--app-font); -webkit-overflow-scrolling: touch; background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);" class="as-datebar-fix border rounded-[5px] px-1.5 py-1 flex items-center gap-1.5 min-w-0 tabular-nums text-[11px]">
       <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="inline-flex items-center gap-0.5 p-0.5 rounded-[5px] border shrink-0">
         ${(state.visibleYears || [2026, 2027]).map(y => {
           const active = Number(state.selectedYear) === Number(y);
-          return `<button type="button" onclick="appActions.setYear(${y})" style="border-radius: 4px !important;" class="h-5 px-1.5 text-[10px] font-bold leading-none transition cursor-pointer ${active ? 'bg-[#18181b] text-white' : 'bg-transparent text-zinc-500 hover:text-zinc-900'}">${y}</button>`;
+          return `<button type="button" onclick="appActions.setYear(${y})" style="border-radius: 4px !important;${active ? 'background-color: #18181b; color: #ffffff;' : 'color: var(--text-secondary);'}" class="h-5 px-1.5 text-[10px] font-bold leading-none transition cursor-pointer ${active ? '' : 'bg-transparent hover:opacity-80'}">${y}</button>`;
         }).join('')}
       </div>
 
       <span style="background-color: var(--border-default);" class="h-3.5 w-[1px] shrink-0"></span>
 
       <div style="-webkit-overflow-scrolling: touch; touch-action: pan-x;" class="as-month-scroller-sync flex items-center gap-1 min-w-0 flex-1 overflow-x-auto no-scrollbar">
-        ${showAllBtn ? `<button type="button" onclick="${allClick}" ${isAllActive ? 'data-month-active="1"' : ''} style="border-radius: 5px !important;${isAllActive ? 'background-color: var(--accent); color: #ffffff;' : ''}" class="h-6 px-2 text-[10.5px] font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${isAllActive ? 'font-bold' : 'hover:bg-black/5'}">${allLabel}</button>` : ''}
+        ${showAllBtn ? `<button type="button" onclick="${allClick}" ${isAllActive ? 'data-month-active="1"' : ''} style="border-radius: 5px !important;${isAllActive ? 'background-color: var(--accent); color: #ffffff;' : 'color: var(--text-primary);'}" class="h-6 px-2 text-[10.5px] font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${isAllActive ? 'font-bold' : 'hover:bg-black/5'}">${allLabel}</button>` : ''}
         ${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => {
           const active = !isAllActive && Number(activeMonth) === m;
-          return `<button type="button" onclick="${monthClickFn}(${m})" ${active ? 'data-month-active="1"' : ''} style="border-radius: 5px !important;${active ? 'background-color: var(--accent); color: #ffffff;' : ''}" class="h-6 px-2 text-[10.5px] font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${active ? 'font-bold' : 'hover:bg-black/5'}">T${m}</button>`;
+          return `<button type="button" onclick="${monthClickFn}(${m})" ${active ? 'data-month-active="1"' : ''} style="border-radius: 5px !important;${active ? 'background-color: var(--accent); color: #ffffff;' : 'color: var(--text-primary);'}" class="h-6 px-2 text-[10.5px] font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${active ? 'font-bold' : 'hover:bg-black/5'}">T${m}</button>`;
         }).join('')}
       </div>
 
       ${showZenBtn ? `
         <span style="background-color: var(--border-default);" class="h-4 w-[1px] shrink-0"></span>
-        <button type="button" onclick="appActions.toggleZenFullscreen()" title="${isExpanded ? 'Thu gọn về bình thường' : 'Mở rộng bảng'}" style="border-radius: 5px !important;${isExpanded ? 'background-color: var(--accent); color: #ffffff;' : 'background-color: var(--bg-subtle); border-color: var(--border-default);'}" class="shrink-0 h-6 px-2 text-[10px] font-semibold border flex items-center justify-center transition cursor-pointer">
+        <button type="button" onclick="appActions.toggleZenFullscreen()" title="${isExpanded ? 'Thu gọn về bình thường' : 'Mở rộng bảng'}" style="border-radius: 5px !important;${isExpanded ? 'background-color: var(--accent); color: #ffffff;' : 'background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);'}" class="shrink-0 h-6 px-2 text-[10px] font-semibold border flex items-center justify-center transition cursor-pointer">
           <span>${isExpanded ? 'Thu gọn' : 'Mở rộng'}</span>
         </button>
       ` : ''}
@@ -450,8 +450,8 @@ export function renderBottomNavHtml() {
     </div>
 
     <div
-      style="padding-bottom: max(10px, env(safe-area-inset-bottom)); font-family: var(--app-font);"
-      class="px-2.5 sm:px-4 pt-1.5 shrink-0 z-30 relative bg-transparent pointer-events-none"
+      style="padding-bottom: max(4px, env(safe-area-inset-bottom)); font-family: var(--app-font);"
+      class="as-bottom-nav-wrap px-2 sm:px-4 pt-1 shrink-0 z-30 bg-transparent pointer-events-none"
     >
       <nav style="background-color: var(--bg-elevated); border-color: var(--border-default);" class="pointer-events-auto max-w-2xl mx-auto w-full border rounded-[12px] px-1.5 sm:px-2 py-1 shadow-lg grid grid-cols-7 gap-0.5 sm:gap-1 items-center">
         ${leftItems.map(renderTabBtn).join('')}
