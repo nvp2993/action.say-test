@@ -126,14 +126,14 @@ export function renderMatrixTabHtml() {
           <thead>
             <tr>
               <th
-                style="position: sticky; top: 0; left: 0; z-index: 30; width: 42px; min-width: 42px; max-width: 42px; box-shadow: 2px 0 6px -2px rgba(0, 0, 0, 0.14); background-color: var(--bg-subtle); color: var(--text-primary); border-color: var(--border-default);"
-                class="border-r border-b py-2 px-1 text-center font-bold text-[9.5px] uppercase tracking-tight"
+                style="position: sticky; top: 0; left: 0; z-index: 30; width: 44px; min-width: 44px; max-width: 44px; box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.18); background-color: var(--hero-bg); color: #ffffff;"
+                class="py-2.5 px-1 text-center font-bold text-[9.5px] uppercase tracking-tight"
               >NGÀY</th>
 
               ${cols.map(mem => `
                 <th
-                  style="position: sticky; top: 0; z-index: 20; min-width: ${colMinWidth}px; width: ${colMinWidth}px; background-color: var(--bg-subtle); color: var(--text-primary); border-color: var(--border-default);"
-                  class="as-matrix-th-member border-r border-b font-bold uppercase text-center py-2 px-1 ${compact ? 'text-[9px]' : 'text-[10px]'} truncate"
+                  style="position: sticky; top: 0; z-index: 20; min-width: ${colMinWidth}px; width: ${colMinWidth}px; background-color: var(--hero-bg); color: #ffffff;"
+                  class="as-matrix-th-member font-semibold uppercase text-center py-2.5 px-1 ${compact ? 'text-[9px]' : 'text-[10px]'} truncate"
                 >${escapeHtml(mem.shortLabel || mem.name)}</th>
               `).join('')}
             </tr>
@@ -150,7 +150,7 @@ export function renderMatrixTabHtml() {
                   <td
                     ondblclick="holdBellActions.openQuickHoldSheet('${dateStr}')"
                     title="Nháy đúp để Giữ lịch nhanh"
-                    style="position: sticky; left: 0; z-index: 15; width: 42px; min-width: 42px; max-width: 42px; box-shadow: 2px 0 6px -2px rgba(0, 0, 0, 0.12); border-color: var(--border-default); background-color: ${isWeekend ? 'var(--warning-soft)' : 'var(--bg-surface)'}; color: ${isWeekend ? 'var(--danger)' : 'var(--text-primary)'};"
+                    style="position: sticky; left: 0; z-index: 15; width: 44px; min-width: 44px; max-width: 44px; box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.12); border-color: var(--border-subtle); background-color: ${isWeekend ? 'var(--accent-soft)' : 'var(--bg-surface)'}; color: ${isWeekend ? 'var(--accent)' : 'var(--text-primary)'};"
                     class="border-r border-b text-center align-middle font-bold text-[10px] py-1.5 cursor-pointer"
                   >${day}</td>
 
