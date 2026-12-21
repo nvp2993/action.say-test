@@ -300,11 +300,13 @@ export function renderCtpTabHtml() {
                     const hasEditingRow = myExtras.some((ex, exIdx) => state.ctpEditingExtraKey === `${sh.id}_${ex.id || exIdx}`);
 
                     const cardBg = sh.isHold ? 'var(--warning-soft)' : 'var(--bg-surface)';
-                    const headBg = sh.isHold ? 'var(--warning-soft)' : 'var(--bg-subtle)';
+                    const headBg = sh.isHold
+                      ? 'color-mix(in srgb, var(--warning) 18%, var(--bg-surface))'
+                      : 'color-mix(in srgb, var(--text-primary) 6%, var(--bg-surface))';
 
                     return `
                       <article id="ctp-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[16px] overflow-hidden flex flex-col justify-between min-w-0 transition-colors">
-                        <div style="background-color: ${headBg};" class="px-3 py-2.5 space-y-1.5">
+                        <div style="background: ${headBg};" class="px-3 py-2.5 space-y-1.5">
                           <div class="flex items-start justify-between gap-2 min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap min-w-0 flex-1">
                               <span class="px-1.5 py-0.5 rounded-[5px] text-[10px] font-extrabold whitespace-nowrap shrink-0" style="background-color: var(--accent-soft); color: var(--accent);">${dateLabel} · ${days}n</span>
@@ -323,7 +325,7 @@ export function renderCtpTabHtml() {
 
                           <div class="flex items-center justify-between gap-2 text-[10px] min-w-0 pt-0.5" style="color: var(--text-secondary);">
                             <div class="flex items-center gap-1.5 min-w-0 truncate">
-                              <span class="px-1.5 py-[1px] rounded bg-black/5 shrink-0">Chủ: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
+                              <span class="px-1.5 py-[1px] rounded-[5px] shrink-0" style="background-color: var(--bg-surface);">Chủ: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
                               ${partnerText ? `<span class="truncate">KH: <b style="color: var(--text-primary);">${escapeHtml(partnerText)}</b></span>` : ''}
                             </div>
                             ${sh.isHold && !sh.countHoldForBilling ? `<span class="text-[9.5px] font-bold shrink-0" style="color: var(--warning);">0đ (Tạm giữ)</span>` : ''}
