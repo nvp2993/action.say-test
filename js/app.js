@@ -386,6 +386,24 @@ function applyCustomLogoToDom() {
   if (appleIcon && appleIcon.getAttribute('href') !== logoSrc) appleIcon.href = logoSrc;
 }
 
+function applyThemeConfigToDom() {
+  const tc = state.themeConfig || {};
+  const root = document.documentElement;
+  if (tc.primaryColor) root.style.setProperty('--accent', tc.primaryColor);
+  if (tc.dangerColor) root.style.setProperty('--danger', tc.dangerColor);
+  if (tc.secondaryColor) root.style.setProperty('--secondary', tc.secondaryColor);
+  if (tc.fontFamily) {
+    const fontStack = tc.fontFamily === 'System UI'
+      ? '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+      : `'${tc.fontFamily}', -apple-system, BlinkMacSystemFont, sans-serif`;
+    root.style.setProperty('--app-font', fontStack);
+    document.body.style.fontFamily = fontStack;
+  }
+  if (tc.baseFontSize) {
+    root.style.setProperty('--app-font-size', `${Number(tc.baseFontSize) || 13}px`);
+  }
+}
+
 function scrollActiveMonthIntoView() {
   const activeBtn = document.querySelector('.as-month-scroller .as-month-btn.active');
   if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
@@ -895,13 +913,20 @@ function renderApp() {
   else if (state.activeTab === 'ctp') main = renderCtpTabHtml();
   else if (state.activeTab === 'owner_stats') main = renderDebtTabHtml();
 
+  const tabAnimClass = state._tabSlideDir === 'left'
+    ? 'as-tab-slide-left'
+    : state._tabSlideDir === 'right'
+      ? 'as-tab-slide-right'
+      : '';
+  state._tabSlideDir = '';
+
   const prevCtpScroll = document.getElementById('ctp-shows-scroll-list')?.scrollTop || 0;
   const prevDebtScroll = document.getElementById('owner-debt-scroll-list')?.scrollTop || 0;
   const prevModalScroll = document.querySelector('.ios-sheet')?.scrollTop || 0;
 
   root.innerHTML = `
     ${state.activeTab === 'home' ? '' : renderHeaderHtml(getBellAlertsCount())}
-    ${main}
+    <div class="flex-1 flex flex-col min-h-0 min-w-0 ${tabAnimClass}">${main}</div>
     ${renderBottomNavHtml()}
     ${renderDetailModalHtml()}
     ${renderFormModalHtml()}
@@ -920,6 +945,7 @@ function renderApp() {
     ${renderToastHtml()}
   `;
   applyCustomLogoToDom();
+  applyThemeConfigToDom();
   scrollActiveMonthIntoView();
 
   if (prevCtpScroll > 0) {
@@ -1352,7 +1378,18 @@ window.appActions = {
     state.pinModal = { step: 'select', selectedId: null, pinInput: '', error: '', loading: false };
     renderApp();
   },
-  setTab(tab) { state.activeTab = tab; renderApp(); },
+  setTab(tab) {
+    const order = ['home', 'shows', 'matrix', 'free_finder', 'ctp', 'owner_stats'];
+    const prevIdx = order.indexOf(state.activeTab);
+    const nextIdx = order.indexOf(tab);
+    if (prevIdx !== -1 && nextIdx !== -1 && prevIdx !== nextIdx) {
+      state._tabSlideDir = nextIdx > prevIdx ? 'right' : 'left';
+    } else {
+      state._tabSlideDir = '';
+    }
+    state.activeTab = tab;
+    renderApp();
+  },
   setHomeSelectedDate(iso) { state.homeSelectedDate = iso; renderApp(); },
   toggleHomeFreeDrawer() { state.homeFreeDrawerOpen = !state.homeFreeDrawerOpen; renderApp(); },
   setYear(y) {
@@ -3747,34 +3784,34 @@ window.adminProActions = {
   },
   async addColorRule() {
     const kwEl = document.getElementById('adm-new-col-kw');
-    const hexEl = document.getElementById('adm-new-col-hex');
-    const keyword = (kwEl?.value || '').trim();
-    const color = hexEl?.value || state.adminNewColorHex || '#f2d0c9';
-    if (!keyword) return showToast('Vui lòng nhập tên địa điểm!', 'error');
+  async saveThemeConfig() {
+    const primaryColor = document.getElementById('adm-th-primary')?.value || '#0f766e';
+    const dangerColor = document.getElementById('adm-th-danger')?.value || '#dc2626';
+    const secondaryColor = document.getElementById('adm-th-secondary')?.value || '#f7b731';
+    const fontFamily = document.getElementById('adm-th-font')?.value || 'Be Vietnam Pro';
+    const baseFontSize = document.getElementById('adm-th-size')?.value || '13';
 
-    if (!Array.isArray(state.customColorRules)) state.customColorRules = [];
-    state.customColorRules.push({
-      id: 'col_' + Date.now(),
-      keyword,
-      color
-    });
-    if (kwEl) kwEl.value = '';
+    state.themeConfig = { primaryColor, dangerColor, secondaryColor, fontFamily, baseFontSize };
+    try { localStorage.setItem('as_theme_config_2026', JSON.stringify(state.themeConfig)); } catch {}
+    applyThemeConfigToDom();
+    await pushAdminConfigToCloud();
+    await logStudioActivity(`Cập nhật giao diện: ${fontFamily} (${baseFontSize}px)`);
+    renderApp();
+    showToast('Đã lưu & đồng bộ màu sắc + font chữ!');
+  },
+  async resetThemeConfig() {
+    state.themeConfig = {
+      primaryColor: '#0f766e',
+      dangerColor: '#dc2626',
+      secondaryColor: '#f7b731',
+      fontFamily: 'Be Vietnam Pro',
+      baseFontSize: '13'
+    };
+    try { localStorage.setItem('as_theme_config_2026', JSON.stringify(state.themeConfig)); } catch {}
+    applyThemeConfigToDom();
     await pushAdminConfigToCloud();
     renderApp();
-    showToast(`🎨 Đã thêm màu cho "${keyword}"!`);
-  },
-  updateColorRule(idx, field, val) {
-    if (!state.customColorRules?.[idx]) return;
-    state.customColorRules[idx][field] = val;
-    if (field === 'color') renderApp();
-  },
-  async removeColorRule(idx) {
-    if (!state.customColorRules?.[idx]) return;
-    const removed = state.customColorRules[idx].keyword || 'màu';
-    state.customColorRules.splice(idx, 1);
-    await pushAdminConfigToCloud();
-    renderApp();
-    showToast(`🗑️ Đã xóa "${removed}"!`);
+    showToast('Đã khôi phục màu sắc & font mặc định!');
   },
   async saveAndApplyColors() {
     try {
