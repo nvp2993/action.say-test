@@ -205,6 +205,43 @@ export function renderCtpTabHtml() {
                 <span style="background-color: var(--accent-soft); color: var(--accent);" class="px-1.5 py-0.5 rounded-[4px] font-bold text-[9.5px]">${ownerBreakdownList.length} sếp</span>
               `}
             </div>
+            <div class="space-y-1 max-h-56 overflow-y-auto custom-scroll pr-0.5">
+              ${ownerBreakdownList.length === 0 ? `
+                <div class="text-[10.5px] py-3 text-center" style="color: var(--text-muted);">Không có bill CTP trong kỳ</div>
+              ` : ownerBreakdownList.map(o => {
+                const isSelected = state.ctpOwnerId === o.id;
+                return `
+                  <button type="button" onclick="ctpActions.setOwner('${escapeHtml(o.id)}')" style="background-color: ${isSelected ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; border-color: ${isSelected ? 'var(--accent)' : 'var(--border-subtle)'};" class="w-full text-left px-2.5 py-2 rounded-[6px] border transition space-y-1 cursor-pointer">
+                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span style="background:${o.bg}" class="w-2 h-2 rounded-full shrink-0"></span>
+                        <span class="font-bold truncate">${escapeHtml(o.name)}</span>
+                      </div>
+                      <span class="text-[9.5px] font-semibold shrink-0" style="color: var(--text-muted);">${o.count} show</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 text-[10px]">
+                      <span style="color: var(--text-secondary);">Tổng bill</span>
+                      <span class="font-bold shrink-0" style="color: var(--accent);">${fmtMoney(o.total)}</span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div style="border-color: var(--border-subtle);" class="pt-1.5 border-t space-y-1">
+              <div class="flex items-center justify-between" style="color: var(--text-secondary);">
+                <span>Chưa nhập nhiệm vụ</span>
+                ${missingTaskShows.length > 0 ? `
+                  <button type="button" onclick="${jumpToFirstMissingJs}" style="background-color: var(--danger-soft); border-color: var(--danger-border); color: var(--danger);" class="px-1.5 py-0.5 rounded-[4px] border font-bold text-[9.5px] cursor-pointer">
+                    ${missingTaskShows.length} show →
+                  </button>
+                ` : `<span class="font-bold" style="color: var(--accent);">Đủ 100%</span>`}
+              </div>
+              <div class="flex items-center justify-between" style="color: var(--text-secondary);">
+                <span>Lịch giữ chỗ</span>
+                <span class="font-semibold" style="color: var(--warning);">${holdShowsCount} show</span>
+              </div>
+            </div>
+          </div>
 
           <button type="button" onclick="ctpActions.generateBill()" style="background: var(--accent-grad);" class="w-full h-9 px-3 rounded-[12px] text-white font-bold text-[11.5px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition cursor-pointer border-0">
             ${CTP_SVG.receipt}<span>LỤM CTP</span>
@@ -234,50 +271,9 @@ export function renderCtpTabHtml() {
             <div class="as-ctp-main-col min-w-0 space-y-2">
               ${filteredShows.length === 0 ? `
                 <div class="as-humind-card text-center py-10 rounded-[16px] mx-auto max-w-sm space-y-2.5 p-4">
-                ${missingTaskShows.length > 0 ? `
-                  <button type="button" onclick="${jumpToFirstMissingJs}" style="background-color: var(--danger-soft); border-color: var(--danger-border); color: var(--danger);" class="px-1.5 py-0.5 rounded-[4px] border font-bold text-[9.5px] cursor-pointer">
-                    ${missingTaskShows.length} show →
-                  </button>
-                ` : `<span class="font-bold" style="color: var(--accent);">Đủ 100%</span>`}
-              </div>
-              <div class="flex items-center justify-between" style="color: var(--text-secondary);">
-                <span>Lịch giữ chỗ</span>
-                <span class="font-semibold" style="color: var(--warning);">${holdShowsCount} show</span>
-              </div>
-            </div>
-          </div>
-
-          <button type="button" onclick="ctpActions.generateBill()" style="background-color: var(--accent);" class="w-full h-9 px-3 rounded-[5px] text-white font-bold text-[11.5px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
-            ${CTP_SVG.receipt}<span>LỤM CTP</span>
-          </button>
-        </aside>
-
-        <div id="ctp-shows-scroll-list" onscroll="window.asHandleLandscapeScroll && window.asHandleLandscapeScroll(this)" style="-webkit-overflow-scrolling: touch; background-color: var(--bg-canvas);" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-2.5 sm:px-3.5 pb-4">
-          <div class="as-ctp-content-inner max-w-[1420px] mx-auto space-y-2">
-            <div class="as-landscape-sidebar-col">
-              <div onclick="appActions.toggleHideMoneyMode()" style="background-color: var(--bg-canvas); border-color: var(--border-subtle);" class="as-landscape-strip sm:sticky sm:top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 sm:-mx-3.5 sm:px-3.5 pt-2 pb-1.5 border-b cursor-pointer">
-                ${ctpStatCards.map(c => `
-                  <div style="background-color: ${c.isHero ? 'var(--hero-bg)' : 'var(--bg-surface)'}; border-color: ${c.isHero ? 'var(--hero-border)' : 'var(--border-default)'}; border-radius: 6px !important;" class="as-stat-card px-2.5 sm:px-3 py-1.5 sm:py-2 border flex flex-col justify-between gap-0.5 transition">
-                    <div class="flex items-center justify-between gap-1">
-                      <span class="text-[9.5px] font-semibold uppercase tracking-wide block truncate" style="color: ${c.isHero ? '#a1a1aa' : 'var(--text-secondary)'};">${c.label}</span>
-                      ${c.dotColor ? `<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${c.dotColor};"></span>` : ''}
-                    </div>
-                    <span id="${c.id}" class="font-extrabold text-[13.5px] sm:text-[15px] leading-tight block truncate" style="color: ${c.valColor};">${c.val}</span>
-                  </div>
-                `).join('')}
-              </div>
-
-              <div class="as-landscape-side-actions hidden">
-                <button type="button" onclick="ctpActions.generateBill()" style="background-color: var(--accent);" class="w-full h-8 px-2 rounded-[5px] text-white font-bold text-[10.5px] uppercase inline-flex items-center justify-center gap-1">${CTP_SVG.receipt}<span>LỤM CTP</span></button>
-              </div>
-            </div>
-
-            <div class="as-ctp-main-col min-w-0 space-y-2">
-              ${filteredShows.length === 0 ? `
-                <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="text-center py-10 rounded-[6px] border mx-auto max-w-sm space-y-2.5 p-4">
-                  <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle); color: var(--text-muted);" class="w-10 h-10 mx-auto rounded-[5px] border flex items-center justify-center">${CTP_SVG.empty}</div>
+                  <div style="background-color: var(--bg-subtle); color: var(--text-muted);" class="w-10 h-10 mx-auto rounded-[10px] flex items-center justify-center">${CTP_SVG.empty}</div>
                   <div class="font-bold text-xs">Chưa có show nào trong tháng T${state.ctpMonth}</div>
-                  <button type="button" onclick="ctpActions.openAddCustomShowModal()" style="background-color: var(--accent);" class="px-3.5 py-1.5 text-white rounded-[5px] text-xs font-semibold transition cursor-pointer">Tự note thêm show ngoài</button>
+                  <button type="button" onclick="ctpActions.openAddCustomShowModal()" style="background: var(--accent-grad);" class="px-3.5 py-1.5 text-white rounded-[10px] text-xs font-semibold transition cursor-pointer border-0">Tự note thêm show ngoài</button>
                 </div>
               ` : `
                 <div class="as-ctp-cards-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-2 items-stretch">
