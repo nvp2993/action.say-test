@@ -32,7 +32,7 @@ export function syncSharedExpenseListenersForActiveShows() {
   const activeIds = new Set(
     (state.shows || [])
       .filter(sh => {
-        if (!sh || sh.isCancelled || sh.isHold || !sh.startDate) return false;
+        if (!sh || sh.isCancelled || sh.isHold || sh.isPersonalBusy || !sh.startDate) return false;
         const graceEndIso = addDaysToIsoLocal(sh.endDate || sh.startDate, 1);
         return sh.startDate <= todayIso && graceEndIso >= todayIso;
       })
@@ -74,7 +74,6 @@ export function syncSharedExpenseListenersForActiveShows() {
         try { localStorage.setItem('as_owner_finance_2026', JSON.stringify(state.ownerFinanceMap)); } catch {}
       }
 
-      // Trong syncSharedExpenseListenersForActiveShows (cuối callback onSnapshot của sharedRef):
       if (!state.isTypingFinanceInput && (state.activeTab === 'ctp' || state.activeTab === 'owner_stats' || state.quickExpenseModal)) {
         triggerRender();
       }
@@ -93,7 +92,6 @@ export function attachFinanceListeners(memberId) {
   detachFinanceListeners();
   if (!memberId) return;
 
-  // Trong attachFinanceListeners:
   const ctpRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'user_ctp_data', memberId);
   finUnsubs.push(onSnapshot(ctpRef, (snap) => {
     if (snap.exists()) {
@@ -202,7 +200,7 @@ export function getCrewExtrasForOwnerShow(showId, ownerId) {
 export function getCombinedCtpShows() {
   const uid = state.currentUserId;
   const regular = (state.shows || []).filter(sh => {
-    if (!sh || sh.isCancelled || !sh.startDate) return false;
+    if (!sh || sh.isCancelled || sh.isPersonalBusy || !sh.startDate) return false;
     const [y, m] = sh.startDate.split('-').map(Number);
     if (y !== state.selectedYear || m !== state.ctpMonth) return false;
     if (state.ctpOwnerId !== 'all' && sh.ownerId !== state.ctpOwnerId) return false;
@@ -215,7 +213,7 @@ export function getCombinedCtpShows() {
   }).sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
 
   const custom = (state.ctpCustomShows || []).filter(sh => {
-    if (!sh || sh.isCancelled || sh.isHold) return false;
+    if (!sh || sh.isCancelled || sh.isHold || sh.isPersonalBusy) return false;
     const m = sh.startDate ? parseInt(sh.startDate.split('-')[1], 10) : Number(sh.ctpMonth);
     if (m !== state.ctpMonth) return false;
     if (state.ctpOwnerId !== 'all' && sh.ownerId !== state.ctpOwnerId) return false;
@@ -391,7 +389,7 @@ export async function saveQuickShowExpensesBatch({ showId, entries = [], deleted
     );
   }
 
- if (ctpChanged) {
+  if (ctpChanged) {
     await saveCtpState(true);
   }
 
