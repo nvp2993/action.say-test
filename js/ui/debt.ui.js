@@ -71,7 +71,7 @@ function formatCleanStatusLabel(label) {
 
 function getColoredStatusBtnStyle(statusId, isActive) {
   if (!isActive) {
-    return 'background-color: var(--bg-surface); color: var(--text-secondary); border-color: var(--border-default); font-weight: 500;';
+    return 'background-color: var(--bg-surface); color: var(--text-muted); border-color: var(--border-subtle); font-weight: 500;';
   }
   if (statusId === 'settled') {
     return 'background-color: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700;';
@@ -300,7 +300,7 @@ export function renderDebtTabHtml() {
   ].map(f => `<button type="button" onclick="ownerActions.setFilterStatus('${f.id}')" class="as-ios-seg-item ${filterMode === f.id ? 'active' : ''}">${f.label}</button>`).join('');
 
   return `
-    <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="flex-1 flex flex-col min-h-0 min-w-0 text-xs tabular-nums">
+    <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="as-tab-slide-right flex-1 flex flex-col min-h-0 min-w-0 text-xs tabular-nums">
       <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="as-debt-header-shell px-2.5 sm:px-3 py-1.5 sm:py-2 border-b shrink-0 space-y-1.5">
         <div class="as-debt-top-row flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
@@ -486,16 +486,16 @@ export function renderDebtTabHtml() {
                           <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg}; border-color: ${headBorder};" class="px-2.5 py-2 border-b space-y-1 cursor-pointer select-none">
                             <div class="flex items-center justify-between gap-1.5 min-w-0">
                               <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                                <span class="text-[10.5px] font-semibold whitespace-nowrap shrink-0" style="color: var(--accent);">${dateLabel} <span class="font-normal" style="color: var(--text-muted);">(${days}n)</span></span>
+                                <span class="text-[10.5px] font-medium whitespace-nowrap shrink-0" style="color: var(--accent);">${dateLabel} <span class="font-normal" style="color: var(--text-muted);">(${days}n)</span></span>
                                 <span style="color: var(--text-muted);">-</span>
                                 <h4 class="font-semibold text-[11.5px] leading-snug truncate">${escapeHtml(displayLocation)}</h4>
                               </div>
-                              <span class="text-[11.5px] font-bold tracking-tight shrink-0" style="color: ${isCounted ? 'var(--accent)' : 'var(--text-muted)'};">${isCounted ? `${m.netProfit >= 0 ? '+' : ''}${fmtMoney(m.netProfit)}` : '0đ'}</span>
+                              <span class="text-[11.5px] font-semibold tracking-tight shrink-0" style="color: ${isCounted && m.netProfit !== 0 ? 'var(--accent)' : 'var(--text-muted)'};">${isCounted ? `${m.netProfit >= 0 ? '+' : ''}${fmtMoney(m.netProfit)}` : '0đ'}</span>
                             </div>
                             <div class="flex items-center justify-between gap-2 text-[10px] min-w-0" style="color: var(--text-muted);">
                               <div class="flex items-center gap-1.5 min-w-0 truncate">
-                                <span class="font-medium shrink-0" style="color: var(--text-secondary);">Chủ show</span>
-                                ${partnerText ? `<span>•</span><span class="truncate">Đối tác: <b class="font-medium" style="color: var(--text-secondary);">${escapeHtml(partnerText)}</b></span>` : ''}
+                                <span class="font-normal shrink-0">Chủ show</span>
+                                ${partnerText ? `<span>•</span><span class="truncate">Đối tác: <b>${escapeHtml(partnerText)}</b></span>` : ''}
                               </div>
                               <span class="shrink-0 inline-flex items-center">${expanded ? DEBT_SVG.chevUp : DEBT_SVG.chevDown}</span>
                             </div>
@@ -526,9 +526,9 @@ export function renderDebtTabHtml() {
                                   <div class="space-y-1">
                                     <div class="flex items-center justify-between gap-2">
                                       <span class="text-[9.5px] font-medium uppercase tracking-wide" style="color: var(--text-muted);">Chi CTP (${crewMembers.length})</span>
-                                      ${crewMembers.length > 0 ? `<button type="button" onclick="ownerActions.toggleAllCrewRowsForShow('${sh.id}', '${crewMembers.join(',')}')" style="color: var(--text-secondary);" class="text-[9.5px] font-medium hover:underline cursor-pointer">${crewMembers.some(mid => !state.ownerExpandedCrewRows?.[`${sh.id}_${mid}`]) ? 'Mở tất cả' : 'Thu gọn'}</button>` : ''}
+                                      ${crewMembers.length > 0 ? `<button type="button" onclick="ownerActions.toggleAllCrewRowsForShow('${sh.id}', '${crewMembers.join(',')}')" style="color: var(--text-muted);" class="text-[9.5px] font-medium hover:underline cursor-pointer">${crewMembers.some(mid => !state.ownerExpandedCrewRows?.[`${sh.id}_${mid}`]) ? 'Mở tất cả' : 'Thu gọn'}</button>` : ''}
                                     </div>
-                                    ${crewMembers.length === 0 ? `<div class="text-[10px] opacity-65" style="color: var(--text-muted);">Không có NS CTP</div>` : `
+                                    ${crewMembers.length === 0 ? `<div class="text-[10px] opacity-60" style="color: var(--text-muted);">Trống</div>` : `
                                       <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="divide-y rounded-[5px] border overflow-hidden">
                                         ${crewMembers.map(mid => {
                                           const mem = getMember(mid);
@@ -574,11 +574,11 @@ export function renderDebtTabHtml() {
                                     <div class="flex items-center justify-between gap-2">
                                       <div class="flex items-center gap-1.5 flex-wrap">
                                         <span class="text-[9.5px] font-medium uppercase tracking-wide" style="color: var(--text-muted);">Phát sinh</span>
-                                        ${allExpList.length > 0 ? `<span id="debt-show-other-sum-${sh.id}" class="font-semibold text-[10px]" style="color: var(--danger);">${otherExpSum.toLocaleString('vi-VN')}đ</span>` : ''}
+                                        ${allExpList.length > 0 ? `<span id="debt-show-other-sum-${sh.id}" class="font-medium text-[10px]" style="color: var(--danger);">${otherExpSum.toLocaleString('vi-VN')}đ</span>` : ''}
                                       </div>
-                                      <button type="button" onclick="ownerActions.addOwnerExpense('${sh.id}')" style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-secondary);" class="px-1.5 py-0.5 rounded-[4px] border text-[9.5px] font-medium cursor-pointer">+ Thêm</button>
+                                      <button type="button" onclick="ownerActions.addOwnerExpense('${sh.id}')" style="background-color: var(--bg-subtle); border-color: var(--border-subtle); color: var(--text-muted);" class="px-1.5 py-0.5 rounded-[4px] border text-[9.5px] font-medium cursor-pointer">+ Thêm</button>
                                     </div>
-                                    ${allExpList.length === 0 ? `<div class="text-[10px] opacity-65" style="color: var(--text-muted);">Trống</div>` : `
+                                    ${allExpList.length === 0 ? `<div class="text-[10px] opacity-60" style="color: var(--text-muted);">Trống</div>` : `
                                       <ul class="divide-y" style="border-color: var(--border-subtle);">
                                         ${allExpList.map((ex, exIdx) => {
                                           const isCrewCtpItem = ex._source === 'crew_ctp';
@@ -642,16 +642,16 @@ export function renderDebtTabHtml() {
                           <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg}; border-color: ${headBorder};" class="px-2.5 py-2 border-b space-y-1 cursor-pointer select-none">
                             <div class="flex items-center justify-between gap-1.5 min-w-0">
                               <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                                <span class="text-[10.5px] font-semibold whitespace-nowrap shrink-0" style="color: var(--accent);">${dateLabel} <span class="font-normal" style="color: var(--text-muted);">(${days}n)</span></span>
+                                <span class="text-[10.5px] font-medium whitespace-nowrap shrink-0" style="color: var(--accent);">${dateLabel} <span class="font-normal" style="color: var(--text-muted);">(${days}n)</span></span>
                                 <span style="color: var(--text-muted);">-</span>
                                 <h4 class="font-semibold text-[11.5px] leading-snug truncate">${escapeHtml(displayLocation)}</h4>
                               </div>
-                              <span class="text-[11.5px] font-bold tracking-tight shrink-0" style="color: ${isCounted && cm.grossCtp > 0 ? 'var(--text-primary)' : 'var(--text-muted)'};">${isCounted ? fmtMoney(cm.grossCtp) : '0đ'}</span>
+                              <span class="text-[11.5px] font-semibold tracking-tight shrink-0" style="color: ${isCounted && cm.grossCtp > 0 ? 'var(--text-primary)' : 'var(--text-muted)'};">${isCounted ? fmtMoney(cm.grossCtp) : '0đ'}</span>
                             </div>
                             <div class="flex items-center justify-between gap-2 text-[10px] min-w-0" style="color: var(--text-muted);">
                               <div class="flex items-center gap-1.5 min-w-0 truncate">
-                                <span class="shrink-0">Sếp: <b class="font-medium" style="color: var(--text-secondary);">${escapeHtml(owner.name)}</b></span>
-                                ${partnerText ? `<span>•</span><span class="truncate">Đối tác: <b class="font-medium" style="color: var(--text-secondary);">${escapeHtml(partnerText)}</b></span>` : ''}
+                                <span class="shrink-0">Sếp: <b>${escapeHtml(owner.name)}</b></span>
+                                ${partnerText ? `<span>•</span><span class="truncate">Đối tác: <b>${escapeHtml(partnerText)}</b></span>` : ''}
                               </div>
                               <span class="shrink-0 inline-flex items-center">${expanded ? DEBT_SVG.chevUp : DEBT_SVG.chevDown}</span>
                             </div>
@@ -668,7 +668,7 @@ export function renderDebtTabHtml() {
                                   <div class="space-y-1">
                                     <div class="flex items-center justify-between gap-2">
                                       <span class="text-[9.5px] font-medium uppercase tracking-wide" style="color: var(--text-muted);">Nhiệm vụ CTP</span>
-                                      <span class="font-semibold text-[10px]" style="color: ${cm.taskSum > 0 ? 'var(--text-secondary)' : 'var(--text-muted)'};">${cm.taskSum.toLocaleString('vi-VN')}đ</span>
+                                      <span class="font-normal text-[10px]" style="color: var(--text-muted);">${cm.taskSum.toLocaleString('vi-VN')}đ</span>
                                     </div>
                                     <div class="grid grid-cols-3 gap-1">
                                       ${taskKeys.map(tk => {
@@ -687,11 +687,11 @@ export function renderDebtTabHtml() {
                                     <div class="flex items-center justify-between gap-2">
                                       <div class="flex items-center gap-1.5 min-w-0">
                                         <span class="text-[9.5px] font-medium uppercase tracking-wide shrink-0" style="color: var(--text-muted);">Phát sinh</span>
-                                        ${myExtras.length > 0 ? `<span id="ctp-show-extra-sum-${sh.id}" class="font-semibold text-[10px] shrink-0" style="color: var(--accent);">${myExtrasSum.toLocaleString('vi-VN')}đ</span>` : ''}
+                                        ${myExtras.length > 0 ? `<span id="ctp-show-extra-sum-${sh.id}" class="font-medium text-[10px] shrink-0" style="color: var(--accent);">${myExtrasSum.toLocaleString('vi-VN')}đ</span>` : ''}
                                       </div>
-                                      <button type="button" onclick="ctpActions.addExtraItem('${sh.id}')" style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-secondary);" class="px-1.5 py-0.5 rounded-[4px] border text-[9.5px] font-medium shrink-0 cursor-pointer">+ Thêm</button>
+                                      <button type="button" onclick="ctpActions.addExtraItem('${sh.id}')" style="background-color: var(--bg-subtle); border-color: var(--border-subtle); color: var(--text-muted);" class="px-1.5 py-0.5 rounded-[4px] border text-[9.5px] font-medium shrink-0 cursor-pointer">+ Thêm</button>
                                     </div>
-                                    ${myExtras.length === 0 ? `<div class="text-[10px] opacity-65" style="color: var(--text-muted);">Trống</div>` : `
+                                    ${myExtras.length === 0 ? `<div class="text-[10px] opacity-60" style="color: var(--text-muted);">Trống</div>` : `
                                       <ul class="divide-y" style="border-color: var(--border-subtle);">
                                         ${myExtras.map((ex, exIdx) => {
                                           const rowKey = `${sh.id}_${ex.id || exIdx}`;
