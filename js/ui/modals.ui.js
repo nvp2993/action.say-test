@@ -49,30 +49,30 @@ function readSavedAvatarsMap() {
 }
 
 function renderModalHeaderHtml({ badge = '', title = '', subtitle = '', onClose = '', tone = 'light' }) {
-  const accentBar = tone === 'amber'
-    ? 'bg-[#f7b731]'
+  const accentColor = tone === 'amber'
+    ? 'var(--warning)'
     : tone === 'rose'
-    ? 'bg-[#e11d48]'
-    : 'bg-[#38cab3]';
+    ? 'var(--danger)'
+    : 'var(--accent)';
 
   return `
-    <div class="flex items-center justify-between gap-2.5 px-4 py-2.5 bg-[#f4f6f9] border-b border-[#dce2ea] shrink-0">
+    <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="flex items-center justify-between gap-2.5 px-4 py-2.5 border-b shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
-        <span class="w-[3.5px] h-7 rounded-[2px] ${accentBar} shrink-0"></span>
+        <span style="background-color: ${accentColor};" class="w-[3.5px] h-7 rounded-[2px] shrink-0"></span>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
-            ${badge ? `<span class="px-1.5 py-0.5 rounded-[4px] bg-[#22252f] text-white text-[9px] font-bold uppercase tracking-wide shrink-0">${escapeHtml(badge)}</span>` : ''}
-            <h3 class="font-bold text-[13px] sm:text-[13.5px] text-[#181a20] leading-tight truncate">${escapeHtml(title)}</h3>
+            ${badge ? `<span style="background-color: var(--text-primary); color: var(--bg-surface);" class="px-1.5 py-0.5 rounded-[4px] text-[9px] font-bold uppercase tracking-wide shrink-0">${escapeHtml(badge)}</span>` : ''}
+            <h3 style="color: var(--text-primary);" class="font-bold text-[13px] sm:text-[13.5px] leading-tight truncate">${escapeHtml(title)}</h3>
           </div>
-          ${subtitle ? `<p class="text-[10.5px] font-medium text-slate-500 mt-0.5 truncate">${subtitle}</p>` : ''}
+          ${subtitle ? `<p style="color: var(--text-secondary);" class="text-[10.5px] font-medium mt-0.5 truncate">${subtitle}</p>` : ''}
         </div>
       </div>
       <button
         type="button"
         onclick="${onClose}"
         aria-label="Đóng"
-        style="border-radius: 5px !important;"
-        class="w-7 h-7 bg-white hover:bg-slate-100 border border-[#dce2ea] text-[#22252f] inline-flex items-center justify-center shrink-0 cursor-pointer transition"
+        style="border-radius: 5px !important; background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);"
+        class="w-7 h-7 border inline-flex items-center justify-center shrink-0 cursor-pointer transition"
       >${M_SVG.close}</button>
     </div>
   `;
@@ -89,8 +89,8 @@ function renderModalShellHtml({
   noAnim = false
 }) {
   const bodyWrapCls = bodyNoPadding
-    ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll bg-white'
-    : 'flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll p-3.5 sm:p-4 space-y-3 bg-white';
+    ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll'
+    : 'flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll p-3.5 sm:p-4 space-y-3';
 
   const backdropAlignCls = alwaysCenter
     ? 'items-center p-3 sm:p-4'
@@ -107,80 +107,31 @@ function renderModalShellHtml({
         to { opacity: 1; }
       }
       @keyframes asSheetSlideUp {
-        from {
-          opacity: 0;
-          transform: translate3d(0, 36px, 0) scale(0.975);
-        }
-        to {
-          opacity: 1;
-          transform: translate3d(0, 0, 0) scale(1);
-        }
+        from { opacity: 0; transform: translate3d(0, 36px, 0) scale(0.975); }
+        to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
       }
-      .as-backdrop-anim {
-        animation: asBackdropFadeIn 0.22s ease-out both;
-      }
-      .as-sheet-slide-up {
-        animation: asSheetSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
-      }
+      .as-backdrop-anim { animation: asBackdropFadeIn 0.22s ease-out both; }
+      .as-sheet-slide-up { animation: asSheetSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) both; }
       @media (prefers-reduced-motion: reduce) {
-        .as-backdrop-anim,
-        .as-sheet-slide-up {
-          animation: none !important;
-        }
-      }
-      @media (orientation: landscape) and (max-height: 520px) {
-        .as-backdrop-anim {
-          padding-left: max(14px, env(safe-area-inset-left)) !important;
-          padding-right: max(14px, env(safe-area-inset-right)) !important;
-          padding-top: max(6px, env(safe-area-inset-top)) !important;
-          padding-bottom: max(6px, env(safe-area-inset-bottom)) !important;
-        }
-        .as-sheet-slide-up {
-          max-height: 100% !important;
-          border-radius: 8px !important;
-        }
-        .as-sheet-slide-up > div:first-child {
-          padding-top: 6px !important;
-          padding-bottom: 6px !important;
-        }
-        .as-form-landscape-aside {
-          padding: 8px 10px !important;
-          gap: 6px !important;
-        }
-        .as-form-landscape-work {
-          padding: 8px 10px !important;
-        }
-        .as-form-crew-grid {
-          display: flex !important;
-          overflow-x: auto !important;
-          gap: 6px !important;
-          padding-bottom: 2px;
-        }
-        .as-form-crew-grid > button {
-          flex: 0 0 42px !important;
-        }
-        .as-modal-footer-bar {
-          padding-top: 6px !important;
-          padding-bottom: 6px !important;
-        }
+        .as-backdrop-anim, .as-sheet-slide-up { animation: none !important; }
       }
     </style>
     <div
       ${onBackdropClick ? `onclick="${onBackdropClick}"` : ''}
-      style="font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;${noAnim ? ' animation: none !important;' : ''}"
-      class="as-backdrop-anim fixed inset-0 z-50 bg-slate-950/60 flex justify-center ${backdropAlignCls} tabular-nums"
+      style="font-family: var(--app-font);${noAnim ? ' animation: none !important;' : ''}"
+      class="as-backdrop-anim fixed inset-0 z-50 bg-black/65 flex justify-center ${backdropAlignCls} tabular-nums"
     >
       <div
         onclick="event.stopPropagation()"
-        ${noAnim ? 'style="animation: none !important;"' : ''}
-        class="as-sheet-slide-up ios-sheet bg-white w-full ${maxWidthCls} ${sheetRadiusCls} border border-[#dce2ea] shadow-2xl flex flex-col overflow-hidden text-[11.5px] text-[#22252f]"
+        style="background-color: var(--bg-elevated); border-color: var(--border-default); color: var(--text-primary);${noAnim ? ' animation: none !important;' : ''}"
+        class="as-sheet-slide-up ios-sheet w-full ${maxWidthCls} ${sheetRadiusCls} border shadow-2xl flex flex-col overflow-hidden text-[11.5px]"
       >
         ${headerHtml}
-        <div style="-webkit-overflow-scrolling: touch;" class="${bodyWrapCls}">
+        <div style="-webkit-overflow-scrolling: touch; background-color: var(--bg-elevated);" class="${bodyWrapCls}">
           ${bodyHtml}
         </div>
         ${footerHtml ? `
-          <div style="padding-bottom: max(10px, env(safe-area-inset-bottom));" class="as-modal-footer-bar px-3.5 sm:px-4 pt-2.5 border-t border-[#eaedf1] bg-[#f8f9fa] shrink-0">
+          <div style="padding-bottom: max(10px, env(safe-area-inset-bottom)); background-color: var(--bg-subtle); border-color: var(--border-default);" class="as-modal-footer-bar px-3.5 sm:px-4 pt-2.5 border-t shrink-0">
             ${footerHtml}
           </div>
         ` : ''}
@@ -1675,20 +1626,20 @@ export function renderHoldBellModalHtml() {
   );
 
   const bodyHtml = activeHolds.length === 0 ? `
-    <div class="py-8 text-center text-[11px] text-slate-400 bg-[#f8f9fa] rounded-[5px] border border-[#eaedf1]">
+    <div style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-muted);" class="py-8 text-center text-[11px] rounded-[5px] border">
       Không có lịch giữ chỗ nào đang mở.
     </div>
   ` : activeHolds.map(h => {
     const owner = getMember(h.ownerId);
     const crewNames = (h.memberIds || []).map(mid => getMember(mid).name).join(', ');
     return `
-      <div class="p-2.5 rounded-[5px] bg-[#fffbeb] border border-[#f7b731]/50 flex items-start justify-between gap-2">
+      <div style="background-color: var(--warning-soft); border-color: var(--warning-border);" class="p-2.5 rounded-[5px] border flex items-start justify-between gap-2">
         <div class="min-w-0">
-          <div class="font-bold text-[11.5px] text-[#22252f] truncate">${escapeHtml(String(h.location || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim() || h.location)}</div>
-          <div class="text-[10.5px] text-slate-600 mt-0.5">${escapeHtml(formatShowDatesSmart(h))} • Chủ: <b>${escapeHtml(owner.name)}</b></div>
-          ${crewNames ? `<div class="text-[10px] text-[#b46905] font-semibold mt-0.5 truncate">NS: ${escapeHtml(crewNames)}</div>` : ''}
+          <div style="color: var(--text-primary);" class="font-bold text-[11.5px] truncate">${escapeHtml(String(h.location || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim() || h.location)}</div>
+          <div style="color: var(--text-secondary);" class="text-[10.5px] mt-0.5">${escapeHtml(formatShowDatesSmart(h))} • Chủ: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></div>
+          ${crewNames ? `<div style="color: var(--warning);" class="text-[10px] font-semibold mt-0.5 truncate">NS: ${escapeHtml(crewNames)}</div>` : ''}
         </div>
-        <button type="button" onclick="holdBellActions.releaseHold('${escapeHtml(h.id)}')" class="h-6 px-2 rounded-[4px] bg-white hover:bg-[#fff5f5] border border-[#dce2ea] text-[10px] font-bold text-[#dc2626] shrink-0 cursor-pointer">Gỡ</button>
+        <button type="button" onclick="holdBellActions.releaseHold('${escapeHtml(h.id)}')" style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--danger);" class="h-6 px-2 rounded-[4px] border text-[10px] font-bold shrink-0 cursor-pointer">Gỡ</button>
       </div>
     `;
   }).join('');
@@ -1706,8 +1657,8 @@ export function renderHoldBellModalHtml() {
     bodyHtml,
     footerHtml: `
       <div class="flex items-center gap-2">
-        <button type="button" onclick="holdBellActions.createQuickHold()" class="flex-1 py-2 rounded-[5px] bg-[#f7b731] text-[#22252f] font-bold text-[11px] cursor-pointer">+ Giữ lịch nhanh</button>
-        <button type="button" onclick="holdBellActions.closeBellDrawer()" class="px-3.5 py-2 rounded-[5px] bg-white border border-[#dce2ea] text-[11px] font-semibold cursor-pointer">Đóng</button>
+        <button type="button" onclick="holdBellActions.createQuickHold()" style="background-color: var(--secondary);" class="flex-1 py-2 rounded-[5px] text-[#18181b] font-bold text-[11px] cursor-pointer">+ Giữ lịch nhanh</button>
+        <button type="button" onclick="holdBellActions.closeBellDrawer()" style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);" class="px-3.5 py-2 rounded-[5px] border text-[11px] font-semibold cursor-pointer">Đóng</button>
       </div>
     `
   });
