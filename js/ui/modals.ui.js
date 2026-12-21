@@ -1670,7 +1670,7 @@ export function renderHoldBellModalHtml() {
   if (!state.holdBellModalOpen) return '';
   const uid = state.currentUserId;
   const activeHolds = (state.shows || []).filter(s =>
-    s && s.isHold && !s.isCancelled &&
+    s && s.isHold && !s.isPersonalBusy && !s.isCancelled &&
     (s.ownerId === uid || (s.memberIds || []).includes(uid))
   );
 
