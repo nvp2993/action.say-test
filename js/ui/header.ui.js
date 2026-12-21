@@ -3,7 +3,7 @@ import { escapeHtml, getMember, getTodayISO } from '../utils/helpers.js';
 import { getFilteredShows } from '../services/show.service.js';
 
 const DEFAULT_STUDIO_LOGO = './assets/logo.png';
-const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%23fbbf24'%3EA%C3%97S%3C/text%3E%3C/svg%3E";
+const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161616'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%232dd4bf'%3EA%C3%97S%3C/text%3E%3C/svg%3E";
 
 const H_SVG = {
   shield: `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>`,
@@ -11,6 +11,17 @@ const H_SVG = {
   bell: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
   list: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="18" x="5" y="3" rx="2"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>`
 };
+
+function isDarkModeActive() {
+  if (typeof document !== 'undefined' && document.documentElement?.getAttribute('data-theme') === 'dark') {
+    return true;
+  }
+  try {
+    return localStorage.getItem('as_theme_mode_2026') === 'dark';
+  } catch {
+    return false;
+  }
+}
 
 function getHeaderLogoSrc() {
   const custom =
@@ -69,27 +80,27 @@ export function renderUnifiedDateBarHtml(mode = 'shows', options = {}) {
   }
 
   return `
-    <div style="font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-overflow-scrolling: touch;" class="bg-white border border-[#eaedf1] rounded-[5px] px-1.5 py-1 flex items-center gap-1.5 min-w-0 tabular-nums text-[11px]">
-      <div class="inline-flex items-center gap-0.5 p-0.5 rounded-[5px] bg-[#f1f5f9] border border-[#dce2ea] shrink-0">
+    <div style="font-family: var(--app-font); -webkit-overflow-scrolling: touch; background-color: var(--bg-surface); border-color: var(--border-default);" class="border rounded-[5px] px-1.5 py-1 flex items-center gap-1.5 min-w-0 tabular-nums text-[11px]">
+      <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="inline-flex items-center gap-0.5 p-0.5 rounded-[5px] border shrink-0">
         ${(state.visibleYears || [2026, 2027]).map(y => {
           const active = Number(state.selectedYear) === Number(y);
-          return `<button type="button" onclick="appActions.setYear(${y})" style="border-radius: 4px !important;" class="h-5 px-1.5 text-[10px] font-bold leading-none transition cursor-pointer ${active ? 'bg-[#22252f] text-white' : 'bg-transparent text-slate-500 hover:text-[#22252f] hover:bg-white'}">${y}</button>`;
+          return `<button type="button" onclick="appActions.setYear(${y})" style="border-radius: 4px !important;" class="h-5 px-1.5 text-[10px] font-bold leading-none transition cursor-pointer ${active ? 'bg-[#18181b] text-white' : 'bg-transparent text-zinc-500 hover:text-zinc-900'}">${y}</button>`;
         }).join('')}
       </div>
 
-      <span class="h-3.5 w-[1px] bg-[#dce2ea] shrink-0"></span>
+      <span style="background-color: var(--border-default);" class="h-3.5 w-[1px] shrink-0"></span>
 
       <div style="-webkit-overflow-scrolling: touch; touch-action: pan-x;" class="as-month-scroller-sync flex items-center gap-1 min-w-0 flex-1 overflow-x-auto no-scrollbar">
-        ${showAllBtn ? `<button type="button" onclick="${allClick}" ${isAllActive ? 'data-month-active="1"' : ''} style="border-radius: 5px !important;" class="h-6 px-2 text-[10.5px] font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${isAllActive ? 'bg-[#38cab3] text-white font-bold' : 'text-[#22252f] hover:bg-[#f1f4f9]'}">${allLabel}</button>` : ''}
+        ${showAllBtn ? `<button type="button" onclick="${allClick}" ${isAllActive ? 'data-month-active="1"' : ''} style="border-radius: 5px !important;${isAllActive ? 'background-color: var(--accent); color: #ffffff;' : ''}" class="h-6 px-2 text-[10.5px] font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${isAllActive ? 'font-bold' : 'hover:bg-black/5'}">${allLabel}</button>` : ''}
         ${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => {
           const active = !isAllActive && Number(activeMonth) === m;
-          return `<button type="button" onclick="${monthClickFn}(${m})" ${active ? 'data-month-active="1"' : ''} style="border-radius: 5px !important;" class="h-6 px-2 text-[10.5px] font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${active ? 'bg-[#38cab3] text-white font-bold' : 'text-[#22252f] hover:bg-[#f1f4f9]'}">T${m}</button>`;
+          return `<button type="button" onclick="${monthClickFn}(${m})" ${active ? 'data-month-active="1"' : ''} style="border-radius: 5px !important;${active ? 'background-color: var(--accent); color: #ffffff;' : ''}" class="h-6 px-2 text-[10.5px] font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${active ? 'font-bold' : 'hover:bg-black/5'}">T${m}</button>`;
         }).join('')}
       </div>
 
       ${showZenBtn ? `
-        <span class="h-4 w-[1px] bg-[#dce2ea] shrink-0"></span>
-        <button type="button" onclick="appActions.toggleZenFullscreen()" title="${isExpanded ? 'Thu gọn về bình thường' : 'Mở rộng bảng'}" style="border-radius: 5px !important;" class="shrink-0 h-6 px-2 text-[10px] font-semibold flex items-center justify-center transition cursor-pointer ${isExpanded ? 'bg-[#38cab3] text-white font-bold' : 'bg-[#f1f4f9] hover:bg-slate-200 text-[#22252f] border border-[#dce2ea]'}">
+        <span style="background-color: var(--border-default);" class="h-4 w-[1px] shrink-0"></span>
+        <button type="button" onclick="appActions.toggleZenFullscreen()" title="${isExpanded ? 'Thu gọn về bình thường' : 'Mở rộng bảng'}" style="border-radius: 5px !important;${isExpanded ? 'background-color: var(--accent); color: #ffffff;' : 'background-color: var(--bg-subtle); border-color: var(--border-default);'}" class="shrink-0 h-6 px-2 text-[10px] font-semibold border flex items-center justify-center transition cursor-pointer">
           <span>${isExpanded ? 'Thu gọn' : 'Mở rộng'}</span>
         </button>
       ` : ''}
@@ -117,31 +128,28 @@ function renderLiveMarqueeHtml() {
   tmr.setDate(tmr.getDate() + 1);
   const tmrIso = `${tmr.getFullYear()}-${String(tmr.getMonth() + 1).padStart(2, '0')}-${String(tmr.getDate()).padStart(2, '0')}`;
 
-  const myActive = (state.shows || []).filter(s => s && !s.isCancelled && !s.isHold && (s.memberIds || []).includes(uid));
+  const myActive = (state.shows || []).filter(s => s && !s.isCancelled && !s.isHold && !s.isPersonalBusy && (s.memberIds || []).includes(uid));
   const todayShows = myActive.filter(s => s.startDate <= todayIso && s.endDate >= todayIso);
   const tmrShows = myActive.filter(s => s.startDate <= tmrIso && s.endDate >= tmrIso);
 
   let badge = 'TRỐNG LỊCH';
-  let wrapCls = 'bg-[#f0fdfa] border-[#99f6e4]';
-  let pillCls = 'bg-[#0f766e]';
-  let pillStyle = 'color: #ffffff !important;';
-  let barCls = 'bg-[#38cab3]';
+  let wrapStyle = 'background-color: var(--bg-subtle); border-color: var(--border-default);';
+  let pillCls = 'bg-[#0f766e] text-white';
+  let barCls = 'bg-[#2dd4bf]';
   let sentence = '';
 
   if (todayShows.length > 0) {
     badge = 'HÔM NAY';
-    wrapCls = 'bg-[#fff5f6] border-[#fecdd3]';
-    pillCls = 'bg-[#e11d48]';
-    pillStyle = 'color: #ffffff !important;';
-    barCls = 'bg-[#e11d48]';
-    sentence = `Bạn có <b style="color:#181a20 !important;">${todayShows.length} show</b> tại <b style="color:#181a20 !important;">${escapeHtml(todayShows[0].location)}</b> — Kiểm tra pin, thẻ nhớ &amp; thiết bị sẵn sàng.`;
+    wrapStyle = 'background-color: #261417; border-color: #522026;';
+    pillCls = 'bg-[#dc2626] text-white';
+    barCls = 'bg-[#f87171]';
+    sentence = `Bạn có <b>${todayShows.length} show</b> tại <b>${escapeHtml(todayShows[0].location)}</b> — Kiểm tra pin, thẻ nhớ &amp; thiết bị sẵn sàng.`;
   } else if (tmrShows.length > 0) {
     badge = 'NGÀY MAI';
-    wrapCls = 'bg-[#fffbeb] border-[#fde68a]';
-    pillCls = 'bg-[#f59e0b]';
-    pillStyle = 'color: #181a20 !important;';
-    barCls = 'bg-[#f59e0b]';
-    sentence = `Ngày mai bạn có <b style="color:#181a20 !important;">${tmrShows.length} show</b> tại <b style="color:#181a20 !important;">${escapeHtml(tmrShows[0].location)}</b> — Chuẩn bị thiết bị sẵn sàng.`;
+    wrapStyle = 'background-color: #261f10; border-color: #4d3c1a;';
+    pillCls = 'bg-[#f7b731] text-[#18181b]';
+    barCls = 'bg-[#fbbf24]';
+    sentence = `Ngày mai bạn có <b>${tmrShows.length} show</b> tại <b>${escapeHtml(tmrShows[0].location)}</b> — Chuẩn bị thiết bị sẵn sàng.`;
   } else {
     sentence = `Hôm nay &amp; Ngày mai không có show — Tranh thủ trả deadline hoặc nghỉ ngơi, rủ anh em cà phê lụm job thêm.`;
   }
@@ -165,58 +173,30 @@ function renderLiveMarqueeHtml() {
         will-change: transform;
         animation: asTickerScroll 16s linear infinite;
       }
-      .as-ticker-wrap:hover .as-ticker-track {
-        animation-play-state: paused;
-      }
-      .as-ticker-progress-15s {
-        animation: asTickerAutoHideBar 15s linear forwards;
-      }
+      .as-ticker-wrap:hover .as-ticker-track { animation-play-state: paused; }
+      .as-ticker-progress-15s { animation: asTickerAutoHideBar 15s linear forwards; }
       .as-live-marquee-box {
         max-height: 56px;
         opacity: 1;
-        transform: translate3d(0, 0, 0);
-        transition:
-          max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 0.28s ease-out,
-          transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          padding-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          margin-top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          border-width 0.28s ease-out;
+        transition: max-height 0.36s ease, opacity 0.28s ease;
       }
       .as-live-marquee-box.as-live-marquee-leaving {
         max-height: 0 !important;
         opacity: 0 !important;
-        transform: translate3d(0, -4px, 0) !important;
-        padding-top: 0 !important;
-        padding-bottom: 0 !important;
-        margin-top: 0 !important;
-        border-width: 0 !important;
         pointer-events: none !important;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .as-ticker-track,
-        .as-ticker-progress-15s {
-          animation: none !important;
-        }
-        .as-live-marquee-box {
-          transition: none !important;
-        }
       }
     </style>
     <div
       data-live-marquee="true"
       data-marquee-key="${escapeHtml(noticeKey)}"
-      class="as-live-marquee-box relative overflow-hidden rounded-[6px] ${wrapCls} border flex items-center gap-2 px-1.5 py-1"
+      style="${wrapStyle}"
+      class="as-live-marquee-box relative overflow-hidden rounded-[6px] border flex items-center gap-2 px-1.5 py-1"
     >
-      <span
-        style="${pillStyle}"
-        class="px-1.5 py-0.5 rounded-[4px] ${pillCls} text-[9px] font-black uppercase tracking-wider shrink-0 inline-flex items-center gap-1"
-      >
-        <span class="w-1.5 h-1.5 rounded-full bg-current opacity-90"></span>
+      <span class="px-1.5 py-0.5 rounded-[4px] ${pillCls} text-[9px] font-bold uppercase tracking-wider shrink-0 inline-flex items-center gap-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
         <span>${badge}</span>
       </span>
-      <div style="color: #334155 !important;" class="as-ticker-wrap flex-1 min-w-0 overflow-hidden text-[11px] font-medium">
+      <div class="as-ticker-wrap flex-1 min-w-0 overflow-hidden text-[11px] font-medium text-zinc-200">
         <div class="as-ticker-track">
           <span class="pr-10">${sentence}</span>
           <span class="pr-10" aria-hidden="true">${sentence}</span>
@@ -227,8 +207,7 @@ function renderLiveMarqueeHtml() {
         onclick="appActions.dismissLiveMarquee()"
         title="Ẩn dòng thông báo"
         aria-label="Ẩn dòng thông báo"
-        style="color: #64748b !important;"
-        class="w-5 h-5 rounded-[4px] bg-white/80 hover:bg-white border border-slate-200/80 text-[10px] font-bold inline-flex items-center justify-center shrink-0 cursor-pointer transition"
+        class="w-5 h-5 rounded-[4px] bg-white/10 hover:bg-white/20 text-zinc-300 text-[10px] font-bold inline-flex items-center justify-center shrink-0 cursor-pointer transition"
       >✕</button>
       <span class="as-ticker-progress-15s pointer-events-none absolute left-0 bottom-0 h-[1.5px] ${barCls} opacity-85"></span>
     </div>
@@ -249,6 +228,7 @@ export function renderHeaderHtml(totalAlerts = 0) {
   const isExpanded = !!state.zenFullscreen;
   const isShowsTab = state.activeTab === 'shows';
   const filteredShowsCount = isShowsTab ? getFilteredShows().length : 0;
+  const isDark = isDarkModeActive();
 
   const uid = state.currentUserId;
   const activeHolds = (state.shows || []).filter(s =>
@@ -258,10 +238,10 @@ export function renderHeaderHtml(totalAlerts = 0) {
   const alertCount = totalAlerts > 0 ? totalAlerts : activeHolds.length;
 
   return `
-    <header style="position: sticky; top: 0; padding-top: max(12px, env(safe-area-inset-top)); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;" class="bg-slate-900 text-white px-2 sm:px-2.5 pb-1.5 shrink-0 border-b border-slate-800 z-30 space-y-1.5 tabular-nums">
+    <header style="position: sticky; top: 0; padding-top: max(12px, env(safe-area-inset-top)); font-family: var(--app-font); background-color: var(--bg-header); border-color: var(--border-default);" class="text-white px-2 sm:px-2.5 pb-1.5 shrink-0 border-b z-30 space-y-1.5 tabular-nums">
       <div class="as-header-top-row flex items-center justify-between gap-1.5">
         <div class="flex items-center gap-1.5 min-w-0 shrink-0">
-          <div onclick="appActions.tapLogoSecret()" style="border-radius: 5px !important;" class="w-7 h-7 sm:w-8 sm:h-8 bg-black overflow-hidden flex items-center justify-center shrink-0 border border-slate-700 cursor-pointer active:scale-95">
+          <div onclick="appActions.tapLogoSecret()" style="border-radius: 5px !important;" class="w-7 h-7 sm:w-8 sm:h-8 bg-black overflow-hidden flex items-center justify-center shrink-0 border border-zinc-700 cursor-pointer active:scale-95">
             <img data-brand-logo="true" src="${escapeHtml(logoSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Action x Say" class="w-full h-full object-cover" />
           </div>
           <div id="as-two-line-brand-title">
@@ -278,28 +258,39 @@ export function renderHeaderHtml(totalAlerts = 0) {
 
         <div class="flex items-center gap-1 shrink-0">
           ${state.isAdminMode ? `
-            <button type="button" onclick="appActions.enterBackendPortal()" style="border-radius: 5px !important;" class="h-6 px-2 bg-[#38cab3] hover:bg-[#2eb8a2] text-white text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition">
+            <button type="button" onclick="appActions.enterBackendPortal()" style="border-radius: 5px !important; background-color: var(--accent);" class="h-6 px-2 text-white text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition">
               ${H_SVG.shield}<span>ADMIN</span>
             </button>
           ` : ''}
 
           <button
             type="button"
+            onclick="appActions.toggleThemeMode()"
+            title="${isDark ? 'Chuyển sang Light Mode' : 'Chuyển sang Dark Mode'}"
+            aria-label="${isDark ? 'Light Mode' : 'Dark Mode'}"
+            style="border-radius: 5px !important;"
+            class="h-6 w-6 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-[10.5px] inline-flex items-center justify-center shrink-0 cursor-pointer transition"
+          >
+            <i class="fa-regular ${isDark ? 'fa-sun text-amber-300' : 'fa-moon'}"></i>
+          </button>
+
+          <button
+            type="button"
             onclick="appActions.openQuickExpenseModal()"
             title="Note phát sinh"
-            style="border-radius: 5px !important;"
-            class="as-header-note-btn h-6 px-2 bg-[#f7b731] hover:bg-[#e5a620] active:scale-95 text-[#22252f] text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer"
+            style="border-radius: 5px !important; background-color: var(--secondary);"
+            class="as-header-note-btn h-6 px-2 hover:opacity-95 active:scale-95 text-[#18181b] text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer"
           >
             ${H_SVG.note}
             <span>Note<span class="hidden sm:inline">&nbsp;phát sinh</span></span>
           </button>
 
-          <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" style="border-radius: 5px !important;" class="relative h-6 w-6 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 inline-flex items-center justify-center shrink-0 transition cursor-pointer ${alertCount > 0 ? 'has-alert' : ''}" title="Thông báo">
+          <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" style="border-radius: 5px !important;" class="relative h-6 w-6 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 inline-flex items-center justify-center shrink-0 transition cursor-pointer ${alertCount > 0 ? 'has-alert' : ''}" title="Thông báo">
             ${H_SVG.bell}
-            ${alertCount > 0 ? `<span id="as-header-bell-badge" style="color: #ffffff !important; background-color: #e11d48 !important;" class="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-1 rounded-full text-white text-[9px] font-bold flex items-center justify-center leading-none">${alertCount}</span>` : ''}
+            ${alertCount > 0 ? `<span id="as-header-bell-badge" style="color: #ffffff !important; background-color: var(--danger) !important;" class="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-1 rounded-full text-white text-[9px] font-bold flex items-center justify-center leading-none">${alertCount}</span>` : ''}
           </button>
 
-          <button type="button" onclick="appActions.openCrewPassModal()" title="Thẻ VIP & Hồ sơ" style="border-radius: 5px !important;" class="h-6 flex items-center bg-slate-800 hover:bg-slate-700 border border-slate-700 p-0.5 shrink-0 cursor-pointer">
+          <button type="button" onclick="appActions.openCrewPassModal()" title="Thẻ VIP & Hồ sơ" style="border-radius: 5px !important;" class="h-6 flex items-center bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 p-0.5 shrink-0 cursor-pointer">
             ${avatarSrc
               ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(curMem.name)}" style="border-radius: 4px !important;" class="w-5 h-5 object-cover shrink-0" />`
               : `<span style="background-color:${curMem.bg};color:${curMem.text};border-radius:4px !important;" class="w-5 h-5 text-[9.5px] font-bold uppercase flex items-center justify-center shrink-0">${escapeHtml((curMem.shortLabel || curMem.name || 'AS').slice(0, 2))}</span>`
@@ -311,24 +302,24 @@ export function renderHeaderHtml(totalAlerts = 0) {
       ${!isExpanded ? renderLiveMarqueeHtml() : ''}
 
       ${!isExpanded && state.cloudSynced && state.readonlyMaintenanceMode === true && state.isAdminMode ? `
-        <div class="bg-[#fffbeb] border border-[#f7b731]/60 text-[#b45309] rounded-[5px] px-2.5 py-1 text-[10.5px] font-semibold flex items-center justify-between gap-2">
+        <div class="bg-[#261f10] border border-[#4d3c1a] text-amber-300 rounded-[5px] px-2.5 py-1 text-[10.5px] font-semibold flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
             ${H_SVG.shield}<span class="truncate">Đang bật chế độ Bảo trì — thành viên đang thấy màn hình tạm khóa</span>
           </div>
-          <button type="button" onclick="adminProActions.toggleMaintenanceMode()" class="px-2 py-0.5 rounded-[4px] bg-[#181a20] hover:bg-slate-800 text-white text-[10px] font-bold shrink-0 cursor-pointer transition">Tắt bảo trì</button>
+          <button type="button" onclick="adminProActions.toggleMaintenanceMode()" class="px-2 py-0.5 rounded-[4px] bg-zinc-900 hover:bg-zinc-800 text-white text-[10px] font-bold shrink-0 cursor-pointer transition">Tắt bảo trì</button>
         </div>
       ` : ''}
 
       ${!isExpanded && state.studioBroadcast?.enabled && state.studioBroadcast?.text ? `
-        <div data-studio-broadcast="true" class="bg-[#fff5f5] border border-[#f34343]/30 text-[#dc2626] rounded-[5px] px-3 py-1 text-[11px] font-bold flex items-center gap-2">
-          <span style="color: #ffffff !important; background-color: #f34343 !important;" class="text-white text-[9.5px] font-bold px-2 py-0.5 rounded-[4px] shrink-0">THÔNG BÁO</span>
-          <span class="flex-1 text-rose-700 font-semibold truncate">${escapeHtml(state.studioBroadcast.text)}</span>
+        <div data-studio-broadcast="true" class="bg-[#2a1414] border border-[#522020] text-rose-300 rounded-[5px] px-3 py-1 text-[11px] font-bold flex items-center gap-2">
+          <span style="color: #ffffff !important; background-color: var(--danger) !important;" class="text-white text-[9.5px] font-bold px-2 py-0.5 rounded-[4px] shrink-0">THÔNG BÁO</span>
+          <span class="flex-1 font-semibold truncate">${escapeHtml(state.studioBroadcast.text)}</span>
           <button
             type="button"
             onclick="if(window.appActions?.dismissBroadcast){window.appActions.dismissBroadcast();}else{document.querySelectorAll('[data-studio-broadcast]').forEach(el=>el.style.display='none');}"
             title="Đóng thông báo"
             aria-label="Đóng thông báo"
-            class="w-5 h-5 rounded-[4px] bg-rose-200/80 hover:bg-rose-300 text-rose-800 text-[10px] font-bold flex items-center justify-center shrink-0 cursor-pointer transition"
+            class="w-5 h-5 rounded-[4px] bg-white/10 hover:bg-white/20 text-rose-200 text-[10px] font-bold flex items-center justify-center shrink-0 cursor-pointer transition"
           >✕</button>
         </div>
       ` : ''}
@@ -338,8 +329,8 @@ export function renderHeaderHtml(totalAlerts = 0) {
           ${renderUnifiedDateBarHtml('shows')}
           ${!isExpanded ? `
             <div class="as-datebar-show-actions hidden items-center gap-1.5 shrink-0">
-              <button type="button" onclick="appActions.openZaloTomorrowModal()" style="border-radius: 5px !important;" class="h-6 px-2.5 text-[10px] font-semibold bg-[#38cab3] text-white inline-flex items-center gap-1 shrink-0 whitespace-nowrap">${H_SVG.list}<span>Điểm danh Mai</span></button>
-              <button type="button" onclick="appActions.toggleAllMonths()" style="border-radius: 5px !important;" class="h-6 px-2.5 text-[10px] font-semibold border shrink-0 whitespace-nowrap ${state.filterAllMonthsInList ? 'bg-[#22252f] text-white border-[#22252f]' : 'bg-white text-slate-700 border-[#eaedf1]'}">
+              <button type="button" onclick="appActions.openZaloTomorrowModal()" style="border-radius: 5px !important; background-color: var(--accent);" class="h-6 px-2.5 text-[10px] font-semibold text-white inline-flex items-center gap-1 shrink-0 whitespace-nowrap">${H_SVG.list}<span>Điểm danh Mai</span></button>
+              <button type="button" onclick="appActions.toggleAllMonths()" style="border-radius: 5px !important;" class="h-6 px-2.5 text-[10px] font-semibold border shrink-0 whitespace-nowrap ${state.filterAllMonthsInList ? 'bg-[#18181b] text-white border-[#18181b]' : 'bg-white text-zinc-700 border-[#e2e2e7]'}">
                 ${state.filterAllMonthsInList ? `Tất cả (${(state.shows || []).length})` : `T${state.selectedMonth} (${filteredShowsCount})`}
               </button>
             </div>
@@ -369,12 +360,9 @@ if (typeof window !== 'undefined' && !window.bottomNavActions) {
   };
 }
 
-/**
- * Thanh điều hướng đáy 7 mục đối xứng 3–1–3 (Kiểu #04 Floating Dock):
- * Trang chủ | Lịch | Bảng CT | NỔ SHOW | CTP | Công nợ | Thêm (mở sub-menu)
- */
 export function renderBottomNavHtml() {
   const isMatrixOrCrew = state.activeTab === 'matrix' || state.activeTab === 'free_finder';
+  const isDark = isDarkModeActive();
 
   const leftItems = [
     { id: 'home', active: state.activeTab === 'home', icon: 'fa-house', label: 'Trang chủ' },
@@ -387,28 +375,30 @@ export function renderBottomNavHtml() {
     { id: 'owner_stats', active: state.activeTab === 'owner_stats', icon: 'fa-wallet', label: 'Công nợ' }
   ];
 
-  // Danh sách sub-menu trong nút "Thêm" — icon phẳng trung tính, không nền phát sáng AI
   const moreItems = [
     {
       icon: 'fa-calendar-xmark',
-      iconCls: 'bg-slate-100 text-slate-700 border-slate-200',
       label: 'Báo lịch bận',
       desc: 'Đánh dấu ngày bận cá nhân',
       onClick: 'bottomNavActions.closeMore(); busyActions.openModal();'
     },
     {
       icon: 'fa-share-nodes',
-      iconCls: 'bg-slate-100 text-slate-700 border-slate-200',
       label: 'Bàn giao show',
       desc: 'Giờ có mặt, Maps, Lead & Zalo',
       onClick: 'bottomNavActions.closeMore(); handoverActions.openModal();'
     },
     {
       icon: 'fa-pen-to-square',
-      iconCls: 'bg-slate-100 text-slate-700 border-slate-200',
       label: 'Note nhanh chi phí',
       desc: 'Ghi phát sinh show đang chạy',
       onClick: 'bottomNavActions.closeMore(); appActions.openQuickExpenseModal();'
+    },
+    {
+      icon: isDark ? 'fa-sun' : 'fa-moon',
+      label: isDark ? 'Giao diện Sáng' : 'Giao diện Tối',
+      desc: isDark ? 'Chuyển sang Light Mode' : 'Chuyển sang Dark Mode',
+      onClick: 'bottomNavActions.closeMore(); appActions.toggleThemeMode();'
     }
   ];
 
@@ -416,11 +406,8 @@ export function renderBottomNavHtml() {
     <button
       type="button"
       onclick="bottomNavActions.closeMore(); appActions.setTab('${item.id}')"
-      class="flex flex-col items-center justify-center py-1.5 gap-1 rounded-[8px] whitespace-nowrap transition-colors cursor-pointer min-w-0 ${
-        item.active
-          ? 'text-[#181a20] font-bold'
-          : 'text-slate-400 hover:text-slate-700 font-medium'
-      }"
+      style="color: ${item.active ? 'var(--text-primary)' : 'var(--text-muted)'};"
+      class="flex flex-col items-center justify-center py-1.5 gap-1 rounded-[8px] whitespace-nowrap transition-colors cursor-pointer min-w-0 ${item.active ? 'font-bold' : 'font-medium'}"
     >
       <i class="fa-solid ${item.icon} text-[13.5px] transition-colors"></i>
       <span class="text-[8.5px] sm:text-[9.5px] tracking-tight leading-none truncate max-w-full">${item.label}</span>
@@ -431,31 +418,31 @@ export function renderBottomNavHtml() {
     <div
       id="as-bottom-more-backdrop"
       onclick="bottomNavActions.closeMore()"
-      class="hidden fixed inset-0 z-30 bg-slate-950/25 backdrop-blur-[1px]"
+      class="hidden fixed inset-0 z-30 bg-black/45"
     ></div>
 
     <div
       id="as-bottom-more-sheet"
-      style="bottom: calc(74px + env(safe-area-inset-bottom)); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;"
-      class="hidden fixed right-2.5 sm:right-auto sm:left-1/2 sm:translate-x-[115px] z-40 w-[238px] bg-white rounded-[8px] border border-[#dce2ea] shadow-[0_18px_40px_-12px_rgba(15,23,42,0.28)] overflow-hidden"
+      style="bottom: calc(74px + env(safe-area-inset-bottom)); font-family: var(--app-font); background-color: var(--bg-elevated); border-color: var(--border-default);"
+      class="hidden fixed right-2.5 sm:right-auto sm:left-1/2 sm:translate-x-[115px] z-40 w-[246px] rounded-[8px] border shadow-2xl overflow-hidden"
     >
-      <div class="px-3 py-2 bg-[#f4f6f9] border-b border-[#e5e9f0] flex items-center justify-between">
-        <span class="text-[10.5px] font-bold uppercase tracking-wide text-slate-600">Tiện ích thêm</span>
-        <button type="button" onclick="bottomNavActions.closeMore()" class="w-5 h-5 rounded-[4px] hover:bg-slate-200/70 text-slate-500 text-[10px] font-bold inline-flex items-center justify-center cursor-pointer">✕</button>
+      <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-3 py-2 border-b flex items-center justify-between">
+        <span class="text-[10.5px] font-bold uppercase tracking-wide" style="color: var(--text-secondary);">Tiện ích thêm</span>
+        <button type="button" onclick="bottomNavActions.closeMore()" class="w-5 h-5 rounded-[4px] text-[10px] font-bold inline-flex items-center justify-center cursor-pointer">✕</button>
       </div>
       <div class="p-1.5 space-y-1">
         ${moreItems.map(mi => `
           <button
             type="button"
             onclick="${mi.onClick}"
-            class="w-full p-2 rounded-[6px] hover:bg-[#f8f9fa] active:scale-[0.99] flex items-center gap-2.5 text-left cursor-pointer transition"
+            class="w-full p-2 rounded-[6px] hover:bg-black/5 active:scale-[0.99] flex items-center gap-2.5 text-left cursor-pointer transition"
           >
-            <span class="w-8 h-8 rounded-[6px] border ${mi.iconCls} inline-flex items-center justify-center shrink-0">
+            <span style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="w-8 h-8 rounded-[6px] border inline-flex items-center justify-center shrink-0">
               <i class="fa-solid ${mi.icon} text-[13px]"></i>
             </span>
             <span class="min-w-0 flex-1">
-              <span class="block text-[11.5px] font-bold text-[#181a20] leading-tight truncate">${mi.label}</span>
-              <span class="block text-[9.5px] text-slate-500 leading-tight mt-0.5 truncate">${mi.desc}</span>
+              <span class="block text-[11.5px] font-bold leading-tight truncate" style="color: var(--text-primary);">${mi.label}</span>
+              <span class="block text-[9.5px] leading-tight mt-0.5 truncate" style="color: var(--text-secondary);">${mi.desc}</span>
             </span>
           </button>
         `).join('')}
@@ -463,10 +450,10 @@ export function renderBottomNavHtml() {
     </div>
 
     <div
-      style="padding-bottom: max(10px, env(safe-area-inset-bottom)); font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;"
+      style="padding-bottom: max(10px, env(safe-area-inset-bottom)); font-family: var(--app-font);"
       class="px-2.5 sm:px-4 pt-1.5 shrink-0 z-30 relative bg-transparent pointer-events-none"
     >
-      <nav class="pointer-events-auto max-w-2xl mx-auto w-full bg-white border border-[#dce2ea] rounded-[12px] px-1.5 sm:px-2 py-1 shadow-[0_10px_28px_-10px_rgba(15,23,42,0.22)] grid grid-cols-7 gap-0.5 sm:gap-1 items-center">
+      <nav style="background-color: var(--bg-elevated); border-color: var(--border-default);" class="pointer-events-auto max-w-2xl mx-auto w-full border rounded-[12px] px-1.5 sm:px-2 py-1 shadow-lg grid grid-cols-7 gap-0.5 sm:gap-1 items-center">
         ${leftItems.map(renderTabBtn).join('')}
 
         <button
@@ -476,10 +463,10 @@ export function renderBottomNavHtml() {
           title="Nổ Show"
           class="flex flex-col items-center justify-center py-1 gap-0.5 cursor-pointer active:scale-95 transition min-w-0"
         >
-          <span class="w-9 h-7 sm:w-10 sm:h-7 rounded-[6px] bg-[#dc2626] hover:bg-[#b91c1c] text-white inline-flex items-center justify-center">
+          <span style="background-color: var(--danger);" class="w-9 h-7 sm:w-10 sm:h-7 rounded-[6px] text-white inline-flex items-center justify-center">
             <i class="fa-solid fa-bolt text-[11px] text-white"></i>
           </span>
-          <span class="text-[8px] sm:text-[8.5px] font-bold text-[#dc2626] leading-none tracking-tight whitespace-nowrap">NỔ SHOW</span>
+          <span style="color: var(--danger);" class="text-[8px] sm:text-[8.5px] font-bold leading-none tracking-tight whitespace-nowrap">NỔ SHOW</span>
         </button>
 
         ${rightItems.map(renderTabBtn).join('')}
@@ -489,7 +476,8 @@ export function renderBottomNavHtml() {
           onclick="bottomNavActions.toggleMore()"
           aria-label="Thêm tiện ích"
           title="Thêm"
-          class="flex flex-col items-center justify-center py-1.5 gap-1 rounded-[8px] whitespace-nowrap transition-colors cursor-pointer min-w-0 text-slate-400 hover:text-slate-700 font-medium"
+          style="color: var(--text-muted);"
+          class="flex flex-col items-center justify-center py-1.5 gap-1 rounded-[8px] whitespace-nowrap transition-colors cursor-pointer min-w-0 font-medium"
         >
           <i class="fa-solid fa-bars text-[13.5px]"></i>
           <span class="text-[8.5px] sm:text-[9.5px] tracking-tight leading-none truncate max-w-full">Thêm</span>
