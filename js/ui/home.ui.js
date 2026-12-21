@@ -222,6 +222,13 @@ export function renderHomeTabHtml() {
   `;
 
   const prevMonth = targetMonth === 1 ? 12 : targetMonth - 1;
+  const prevYear = targetMonth === 1 ? targetYear - 1 : targetYear;
+  const nextMonth = targetMonth === 12 ? 1 : targetMonth + 1;
+  const nextYear = targetMonth === 12 ? targetYear + 1 : targetYear;
+
+  return `
+    <main style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary); -webkit-overflow-scrolling: touch;" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-5 pt-3 pb-24 tabular-nums">
+      <div class="max-w-5xl mx-auto space-y-4">
         <!-- Header đồng bộ logo A×S bên trái + Avatar user bên phải -->
         <div class="flex items-center justify-between gap-2 pb-1">
           <div class="flex items-center gap-2.5 min-w-0">
