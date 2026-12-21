@@ -19,6 +19,7 @@ export async function pushAdminConfigToCloud() {
     lockedMonths: state.lockedMonths,
     ctpRatesConfig: state.ctpRatesConfig,
     customColorRules: state.customColorRules,
+    themeConfig: state.themeConfig,
     studioBroadcast: state.studioBroadcast,
     deletedShowsTrash: (state.deletedShowsTrash || []).slice(0, MAX_TRASH_SHOWS),
     activityLogs: (state.activityLogs || []).slice(0, MAX_ACTIVITY_LOGS),
@@ -91,6 +92,7 @@ export function exportFullJsonBackup() {
     visibleYears: state.visibleYears,
     ctpRatesConfig: state.ctpRatesConfig,
     customColorRules: state.customColorRules,
+    themeConfig: state.themeConfig,
     activityLogs: (state.activityLogs || []).slice(0, MAX_ACTIVITY_LOGS)
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
