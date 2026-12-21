@@ -205,6 +205,9 @@ export function renderMatrixTabHtml() {
                       </td>
                     `;
                   }).join('')}
+                </tr>
+              `;
+            }).join('')}
           </tbody>
         </table>
       </div>
