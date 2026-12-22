@@ -78,11 +78,6 @@ function getColoredStatusBtnStyle(statusId, isActive) {
   }
   return 'background-color: var(--bg-surface); color: var(--accent); border-color: transparent; font-weight: 800;';
 }
-  if (statusId === 'settled') {
-    return 'background-color: rgba(16, 185, 129, 0.14); color: #10b981; border-color: transparent; font-weight: 700;';
-  }
-  return 'background-color: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 700;';
-}
 
 function getEyeIconSvg(isHidden) {
   if (isHidden) {
