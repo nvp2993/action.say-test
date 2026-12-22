@@ -419,12 +419,6 @@ html[data-theme="dark"] table thead th {
   color: #d4d4d8 !important;
 }
 
-/* Hạ độ chói của các ô pastel Light Mode khi bật Dark Mode */
-html[data-theme="dark"] table td[style*="background"] {
-  filter: brightness(0.76) saturate(0.88) contrast(1.06);
-  border-radius: 6px;
-}
-
 /* Ô Giữ lịch (Hold) ở Dark Mode */
 html[data-theme="dark"] .as-is-hold-cell {
   background-image: repeating-linear-gradient(
