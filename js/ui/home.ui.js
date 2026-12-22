@@ -468,7 +468,8 @@ export function renderHomeTabHtml() {
   })();
 
   return `
-    <main style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary); -webkit-overflow-scrolling: touch;" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-6 pt-3 pb-24 tabular-nums">
+    <main
+  style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary); -webkit-overflow-scrolling: touch;"  class="as-home-main flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-6 tabular-nums">
       <div class="max-w-7xl mx-auto space-y-4">
 
         <!-- Header: chỉ giữ Logo + trạng thái Cloud/Local (không đưa tên user lên đây) -->
