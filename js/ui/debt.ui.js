@@ -301,19 +301,19 @@ export function renderDebtTabHtml() {
 
   return `
     <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="as-tab-slide-right flex-1 flex flex-col min-h-0 min-w-0 text-xs tabular-nums">
-      <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="as-debt-header-shell px-2.5 sm:px-3 py-1.5 sm:py-2 border-b shrink-0 space-y-1.5">
+      <div style="background-color: var(--bg-surface);" class="as-debt-header-shell px-2.5 sm:px-3 py-1.5 sm:py-2 shrink-0 space-y-1.5">
         <div class="as-debt-top-row flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span class="w-[3px] h-3.5 rounded-full shrink-0" style="background-color: var(--accent);"></span>
+            <span class="w-[3px] h-3.5 rounded-full shrink-0" style="background: var(--accent-grad);"></span>
             ${DEBT_SVG.wallet}
             <span class="as-debt-title font-bold text-xs uppercase tracking-tight truncate">CÔNG NỢ: ${escapeHtml(curMem.name)}</span>
           </div>
           <div class="as-ios-seg-bar as-debt-inline-seg hidden">${segItemsHtml}</div>
           <div class="as-debt-top-actions flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="ownerActions.openClientDebtBill()" style="background-color: var(--accent);" class="as-debt-top-send-btn inline-flex items-center gap-1 h-6 px-2.5 rounded-[5px] text-white text-[10.5px] font-bold transition cursor-pointer">
+            <button type="button" onclick="ownerActions.openClientDebtBill()" style="background: var(--accent-grad);" class="as-debt-top-send-btn inline-flex items-center gap-1 h-6 px-2.5 rounded-[8px] text-white text-[10.5px] font-bold transition cursor-pointer border-0">
               ${DEBT_SVG.send}<span>Gửi Phiếu Công Nợ</span>
             </button>
-            <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="as-debt-hide-btn as-hide-money-btn h-6 px-2 border rounded-[5px] text-[10.5px] font-semibold transition inline-flex items-center justify-center gap-1 shrink-0 cursor-pointer">
+            <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="as-debt-hide-btn as-hide-money-btn h-6 px-2 rounded-[8px] text-[10.5px] font-semibold transition inline-flex items-center justify-center gap-1 shrink-0 cursor-pointer border-0">
               ${getEyeIconSvg(hide)}
               <span class="as-hide-money-label hidden sm:inline">${hide ? 'Hiện tiền' : 'Ẩn tiền'}</span>
             </button>
@@ -326,8 +326,8 @@ export function renderDebtTabHtml() {
       </div>
 
       <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <aside style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="hidden lg:flex flex-col gap-3 p-3.5 border-r overflow-y-auto custom-scroll">
-          <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="p-3 rounded-[6px] border space-y-2 text-[10.5px]">
+        <aside style="background-color: var(--bg-subtle);" class="hidden lg:flex flex-col gap-3 p-3.5 overflow-y-auto custom-scroll">
+          <div class="as-humind-card p-3 rounded-[16px] space-y-2 text-[10.5px]">
             <div style="border-color: var(--border-subtle);" class="flex items-center justify-between pb-1.5 border-b">
               <span class="font-bold">Tổng quan kỳ này</span>
               <span style="background-color: var(--accent-soft); color: var(--accent);" class="px-1.5 py-0.5 rounded-[4px] font-bold text-[9.5px]">${allInvolved.length} show</span>
@@ -340,7 +340,7 @@ export function renderDebtTabHtml() {
             </div>
           </div>
 
-          <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="p-3 rounded-[6px] border space-y-2 text-[10.5px]">
+          <div class="as-humind-card p-3 rounded-[16px] space-y-2 text-[10.5px]">
             <div style="border-color: var(--border-subtle);" class="flex items-center justify-between gap-1.5 pb-1.5 border-b">
               <span class="font-bold truncate">Chủ show &amp; Khách hàng <span style="color: var(--text-muted);" class="font-semibold">(${state.ownerAllMonths ? 'Cả năm' : `T${state.ownerMonth}`})</span></span>
               ${selectedBossKey !== 'all' ? `<button type="button" onclick="ownerActions.setBossFilter('all')" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="px-1.5 py-0.5 rounded-[4px] font-bold text-[9.5px] shrink-0 cursor-pointer">Xem tất cả</button>` : `<span style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="px-1.5 py-0.5 rounded-[4px] font-bold text-[9.5px] shrink-0">${entitySummaryList.length}</span>`}
@@ -369,7 +369,7 @@ export function renderDebtTabHtml() {
             </div>
           </div>
 
-          <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="p-3 rounded-[6px] border space-y-2 text-[10.5px]">
+          <div class="as-humind-card p-3 rounded-[16px] space-y-2 text-[10.5px]">
             <div style="border-color: var(--border-subtle);" class="flex items-center justify-between pb-1.5 border-b">
               <span class="font-bold">Công nợ cộng dồn</span>
               <span class="font-semibold text-[10px]" style="color: var(--text-muted);">${state.ownerAllMonths ? `Cả năm ${state.selectedYear}` : `T1–T${Math.max(0, Number(state.ownerMonth) - 1)}`}</span>
@@ -405,7 +405,7 @@ export function renderDebtTabHtml() {
             `}
           </div>
 
-          <button type="button" onclick="ownerActions.openClientDebtBill()" style="background-color: var(--accent);" class="mt-auto w-full h-9 px-3 rounded-[5px] text-white font-bold text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer">
+          <button type="button" onclick="ownerActions.openClientDebtBill()" style="background: var(--accent-grad);" class="mt-auto w-full h-9 px-3 rounded-[12px] text-white font-bold text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer border-0">
             ${DEBT_SVG.send}<span>GỬI PHIẾU CÔNG NỢ</span>
           </button>
         </aside>
@@ -413,25 +413,25 @@ export function renderDebtTabHtml() {
         <div id="owner-debt-scroll-list" onscroll="window.asHandleLandscapeScroll && window.asHandleLandscapeScroll(this)" style="-webkit-overflow-scrolling: touch; background-color: var(--bg-canvas);" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-2.5 sm:px-3.5 pb-4">
           <div class="as-debt-content-inner max-w-[1420px] mx-auto space-y-2">
             <div class="as-debt-sidebar-col">
-              <div onclick="appActions.toggleHideMoneyMode()" style="background-color: var(--bg-canvas); border-color: var(--border-subtle);" class="as-debt-stats-strip sm:sticky sm:top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 sm:-mx-3.5 sm:px-3.5 pt-2 pb-1.5 border-b cursor-pointer">
+              <div onclick="appActions.toggleHideMoneyMode()" style="background-color: var(--bg-canvas);" class="as-debt-stats-strip sm:sticky sm:top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 sm:-mx-3.5 sm:px-3.5 pt-2 pb-1.5 cursor-pointer">
                 ${statCards.map(c => `
-                  <div style="background-color: ${c.isHero ? 'var(--hero-bg)' : 'var(--bg-surface)'}; border-color: ${c.isHero ? 'var(--hero-border)' : 'var(--border-default)'}; border-radius: 6px !important;" class="as-debt-stat-card px-2.5 sm:px-3 py-1.5 sm:py-2 border flex flex-col justify-between gap-0.5">
+                  <div style="background: ${c.isHero ? 'var(--hero-bg)' : 'var(--bg-surface)'}; border-radius: 14px !important; box-shadow: var(--shadow-card);" class="as-debt-stat-card px-2.5 sm:px-3 py-2 flex flex-col justify-between gap-0.5">
                     <div class="flex items-center justify-between gap-1">
-                      <span class="text-[9.5px] font-semibold uppercase tracking-wide block truncate" style="color: ${c.isHero ? '#a1a1aa' : 'var(--text-secondary)'};">${c.label}</span>
+                      <span class="text-[9.5px] font-semibold uppercase tracking-wide block truncate" style="color: ${c.isHero ? '#e4e4e7' : 'var(--text-secondary)'};">${c.label}</span>
                       ${c.dotColor ? `<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${c.dotColor};"></span>` : ''}
                     </div>
-                    <span class="as-debt-stat-val font-extrabold text-[13.5px] sm:text-[15px] leading-tight block truncate" style="color: ${c.valColor};">${c.val}</span>
+                    <span class="as-debt-stat-val font-extrabold text-[13.5px] sm:text-[15px] leading-tight block truncate" style="color: ${c.isHero ? '#ffffff' : c.valColor};">${c.val}</span>
                   </div>
                 `).join('')}
               </div>
               <div class="as-debt-side-actions hidden">
-                <button type="button" onclick="ownerActions.openClientDebtBill()" style="background-color: var(--accent);" class="w-full h-8 px-2 rounded-[5px] text-white font-bold text-[10px] inline-flex items-center justify-center gap-1">${DEBT_SVG.send}<span>Gửi Công Nợ</span></button>
+                <button type="button" onclick="ownerActions.openClientDebtBill()" style="background: var(--accent-grad);" class="w-full h-8 px-2 rounded-[10px] text-white font-bold text-[10px] inline-flex items-center justify-center gap-1 border-0">${DEBT_SVG.send}<span>Gửi Công Nợ</span></button>
               </div>
             </div>
 
             <div class="as-debt-main-col min-w-0 space-y-2">
               ${filtered.length === 0 ? `
-                <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="text-center py-10 rounded-[6px] border mx-auto max-w-sm space-y-2.5 p-4">
+                <div class="as-humind-card text-center py-10 rounded-[16px] mx-auto max-w-sm space-y-2.5 p-4">
                   <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle); color: var(--text-muted);" class="w-10 h-10 mx-auto rounded-[5px] border flex items-center justify-center">${DEBT_SVG.empty}</div>
                   <div class="as-debt-empty-msg font-bold text-xs">Chưa có show nào trong danh mục lọc này (${unsettledCount} show chờ xử lý)</div>
                   <div class="flex items-center justify-center gap-1.5">
@@ -452,23 +452,20 @@ export function renderDebtTabHtml() {
                     const isShowDirty = Boolean(state.ownerDirtyShows?.[sh.id] || state.ctpDirtyShows?.[sh.id]);
 
                     const cardBg = sh.isHold ? 'var(--warning-soft)' : 'var(--bg-surface)';
-                    const cardBorder = sh.isHold ? 'var(--warning-border)' : isShowDirty ? 'var(--accent)' : 'var(--border-default)';
-                    const headBg = sh.isHold ? 'var(--warning-soft)' : 'var(--bg-subtle)';
-                    const headBorder = sh.isHold ? 'var(--warning-border)' : 'var(--border-default)';
-
-                    const holdBillingBarHtml = sh.isHold ? `
-                      <div onclick="event.stopPropagation(); ctpActions.toggleHoldBilling('${sh.id}')" style="background-color: ${sh.countHoldForBilling ? 'var(--accent-soft)' : 'var(--bg-surface)'}; border-color: ${sh.countHoldForBilling ? 'var(--accent)' : 'var(--warning-border)'}; color: ${sh.countHoldForBilling ? 'var(--accent)' : 'var(--warning)'};" class="flex items-center justify-between gap-2 px-2 py-1 rounded-[5px] border cursor-pointer select-none">
-                        <span class="text-[10px] font-bold truncate">${sh.countHoldForBilling ? 'Đang tính tiền lịch giữ' : 'Tính tiền lịch giữ (0đ)'}</span>
-                        <div style="background-color: ${sh.countHoldForBilling ? 'var(--accent)' : 'var(--text-muted)'};" class="w-7 h-3.5 rounded-full p-0.5 shrink-0">
-                          <div class="w-2.5 h-2.5 rounded-full bg-white transition-transform ${sh.countHoldForBilling ? 'translate-x-3.5' : 'translate-x-0'}"></div>
-                        </div>
-                      </div>
-                    ` : '';
-
+                    const isOwnerSettled = isOwner && calculateOwnerShowMetrics(sh).rec.status === 'settled';
+                    const isCrewSettled = !isOwner && calculateCrewShowMetrics(sh).isSettled;
+                    const isRowDone = isOwner ? isOwnerSettled : isCrewSettled;
+                    const headBg = sh.isHold
+                      ? 'var(--warning-soft)'
+                      : isRowDone
+                      ? 'rgba(16, 185, 129, 0.14)'
+                      : isOwner
+                      ? 'var(--accent-soft)'
+                      : 'var(--warning-soft)';
                     const saveBarHtml = `
-                      <div id="debt-save-show-bar-${escapeHtml(sh.id)}" style="background-color: var(--accent-soft); border-color: var(--accent);" class="${isShowDirty ? 'flex' : 'hidden'} items-center justify-between gap-2 px-2.5 py-1.5 border-t">
+                      <div id="debt-save-show-bar-${escapeHtml(sh.id)}" style="background-color: var(--accent-soft);" class="${isShowDirty ? 'flex' : 'hidden'} items-center justify-between gap-2 px-2.5 py-1.5">
                         <span class="text-[9.5px] font-semibold truncate" style="color: var(--accent);">Có thay đổi chưa lưu</span>
-                        <button type="button" onclick="ownerActions.saveShowFinanceNow('${escapeHtml(sh.id)}')" style="background-color: var(--accent);" class="h-6 px-2.5 rounded-[4px] text-white font-bold text-[10px] inline-flex items-center gap-1 shrink-0 cursor-pointer">${DEBT_SVG.save}<span>Lưu</span></button>
+                        <button type="button" onclick="ownerActions.saveShowFinanceNow('${escapeHtml(sh.id)}')" style="background: var(--accent-grad);" class="h-6 px-2.5 rounded-[7px] text-white font-bold text-[10px] inline-flex items-center gap-1 shrink-0 cursor-pointer border-0">${DEBT_SVG.save}<span>Lưu</span></button>
                       </div>
                     `;
 
@@ -482,8 +479,8 @@ export function renderDebtTabHtml() {
                       const otherExpSum = allExpList.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
 
                       return `
-                        <article id="debt-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; border-color: ${cardBorder};" class="rounded-[6px] border overflow-hidden flex flex-col justify-between min-w-0">
-                          <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg}; border-color: ${headBorder};" class="px-2.5 py-2 border-b space-y-1 cursor-pointer select-none">
+                        <article id="debt-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[16px] overflow-hidden flex flex-col justify-between min-w-0">
+                          <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg};" class="px-3 py-2 space-y-1 cursor-pointer select-none">
                             <div class="flex items-center justify-between gap-1.5 min-w-0">
                               <div class="flex items-center gap-1.5 min-w-0 flex-1">
                                 <span class="text-[10.5px] font-medium whitespace-nowrap shrink-0" style="color: var(--accent);">${dateLabel} <span class="font-normal" style="color: var(--text-muted);">(${days}n)</span></span>
@@ -555,8 +552,8 @@ export function renderDebtTabHtml() {
                                                     const active = memTasks[tk] !== undefined && memTasks[tk] !== null;
                                                     const tVal = active ? memTasks[tk] : getDefaultRateForTask(tk, sh);
                                                     return `
-                                                      <div style="background-color: ${active ? 'var(--accent-soft)' : 'var(--bg-surface)'}; border-color: ${active ? 'var(--accent)' : 'var(--border-default)'};" class="h-6 rounded-[4px] border px-1.5 flex items-center justify-between gap-1 min-w-0">
-                                                        <button type="button" onclick="ownerActions.toggleOwnerCrewTask('${sh.id}', '${mid}', '${tk}')" style="color: ${active ? 'var(--accent)' : 'var(--text-secondary)'};" class="text-left text-[9.5px] truncate cursor-pointer ${active ? 'font-bold shrink-0' : 'font-medium w-full'}">${taskLabels[tk]}</button>
+                                                      <div style="background-color: ${active ? 'var(--accent-soft)' : 'var(--bg-surface)'};" class="h-6 rounded-[6px] border-0 px-1.5 flex items-center justify-between gap-1 min-w-0">
+                                                        <button type="button" onclick="ownerActions.toggleOwnerCrewTask('${sh.id}', '${mid}', '${tk}')" style="color: ${active ? 'var(--accent)' : 'var(--text-secondary)'};" class="text-left text-[9.5px] truncate cursor-pointer border-0 bg-transparent ${active ? 'font-bold shrink-0' : 'font-medium w-full'}">${taskLabels[tk]}</button>
                                                         ${active ? `<input type="text" inputmode="decimal" value="${formatCompactMoneyPlain(tVal)}" onfocus="state.isTypingFinanceInput=true;this.value='${Number(tVal || 0) || ''}';this.select();" oninput="ownerActions.handleOwnerCrewTaskInput('${sh.id}', '${mid}', '${tk}', this)" onblur="ownerActions.finishOwnerCrewTaskInput('${sh.id}', '${mid}', '${tk}', this)" style="color: var(--text-primary);" class="flex-1 min-w-0 bg-transparent text-right font-bold text-[9.5px] focus:outline-none" />` : ''}
                                                       </div>
                                                     `;
@@ -638,8 +635,8 @@ export function renderDebtTabHtml() {
                       const myExtrasSum = myExtras.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
 
                       return `
-                        <article id="debt-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; border-color: ${cardBorder};" class="rounded-[6px] border overflow-hidden flex flex-col justify-between min-w-0">
-                          <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg}; border-color: ${headBorder};" class="px-2.5 py-2 border-b space-y-1 cursor-pointer select-none">
+                        <article id="debt-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[16px] overflow-hidden flex flex-col justify-between min-w-0">
+                          <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg};" class="px-3 py-2 space-y-1 cursor-pointer select-none">
                             <div class="flex items-center justify-between gap-1.5 min-w-0">
                               <div class="flex items-center gap-1.5 min-w-0 flex-1">
                                 <span class="text-[10.5px] font-medium whitespace-nowrap shrink-0" style="color: var(--accent);">${dateLabel} <span class="font-normal" style="color: var(--text-muted);">(${days}n)</span></span>
@@ -675,8 +672,8 @@ export function renderDebtTabHtml() {
                                         const active = linkedTasks[tk] !== undefined && linkedTasks[tk] !== null;
                                         const tVal = active ? linkedTasks[tk] : getDefaultRateForTask(tk, sh);
                                         return `
-                                          <div style="background-color: ${active ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; border-color: ${active ? 'var(--accent)' : 'var(--border-default)'};" class="h-6 rounded-[4px] border px-1.5 flex items-center justify-between gap-1 min-w-0">
-                                            <button type="button" onclick="ownerActions.toggleSyncedCtpTask('${sh.id}', '${tk}')" style="color: ${active ? 'var(--accent)' : 'var(--text-muted)'};" class="text-left text-[10px] truncate cursor-pointer ${active ? 'font-bold shrink-0' : 'font-medium w-full'}">${taskLabels[tk]}</button>
+                                          <div style="background-color: ${active ? 'var(--accent-soft)' : 'var(--bg-subtle)'};" class="h-6 rounded-[6px] border-0 px-1.5 flex items-center justify-between gap-1 min-w-0">
+                                            <button type="button" onclick="ownerActions.toggleSyncedCtpTask('${sh.id}', '${tk}')" style="color: ${active ? 'var(--accent)' : 'var(--text-muted)'};" class="text-left text-[10px] truncate cursor-pointer border-0 bg-transparent ${active ? 'font-bold shrink-0' : 'font-medium w-full'}">${taskLabels[tk]}</button>
                                             ${active ? `<input type="text" inputmode="decimal" value="${formatCompactMoneyPlain(tVal)}" onfocus="state.isTypingFinanceInput=true;this.value='${Number(tVal || 0) || ''}';this.select();" oninput="ownerActions.handleSyncedCtpTaskInput('${sh.id}', '${tk}', this)" onblur="ownerActions.finishSyncedCtpTaskInput('${sh.id}', '${tk}', this)" style="color: var(--text-primary);" class="flex-1 min-w-0 bg-transparent text-right font-bold text-[10px] focus:outline-none" />` : ''}
                                           </div>
                                         `;
