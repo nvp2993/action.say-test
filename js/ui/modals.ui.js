@@ -49,30 +49,27 @@ function readSavedAvatarsMap() {
 }
 
 function renderModalHeaderHtml({ badge = '', title = '', subtitle = '', onClose = '', tone = 'light' }) {
-  const accentColor = tone === 'amber'
-    ? 'var(--warning)'
+  const badgeStyle = tone === 'amber'
+    ? 'background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff;'
     : tone === 'rose'
-    ? 'var(--danger)'
-    : 'var(--accent)';
+    ? 'background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); color: #ffffff;'
+    : 'background: var(--accent-grad, linear-gradient(135deg, #f97316 0%, #dc2626 100%)); color: #ffffff;';
 
   return `
-    <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="flex items-center justify-between gap-2.5 px-4 py-2.5 border-b shrink-0">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span style="background-color: ${accentColor};" class="w-[3.5px] h-7 rounded-[2px] shrink-0"></span>
+    <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="flex items-center justify-between gap-2.5 px-5 py-3.5 border-b shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        ${badge ? `<span style="${badgeStyle}" class="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold uppercase tracking-wide shrink-0">${escapeHtml(badge)}</span>` : ''}
         <div class="min-w-0">
-          <div class="flex items-center gap-1.5 min-w-0">
-            ${badge ? `<span style="background-color: var(--text-primary); color: var(--bg-surface);" class="px-1.5 py-0.5 rounded-[4px] text-[9px] font-bold uppercase tracking-wide shrink-0">${escapeHtml(badge)}</span>` : ''}
-            <h3 style="color: var(--text-primary);" class="font-bold text-[13px] sm:text-[13.5px] leading-tight truncate">${escapeHtml(title)}</h3>
-          </div>
-          ${subtitle ? `<p style="color: var(--text-secondary);" class="text-[10.5px] font-medium mt-0.5 truncate">${subtitle}</p>` : ''}
+          <h3 style="color: var(--text-primary);" class="font-extrabold text-[14.5px] leading-tight truncate">${escapeHtml(title)}</h3>
+          ${subtitle ? `<p style="color: var(--text-secondary);" class="text-[11px] font-medium mt-0.5 truncate">${subtitle}</p>` : ''}
         </div>
       </div>
       <button
         type="button"
         onclick="${onClose}"
         aria-label="Đóng"
-        style="border-radius: 5px !important; background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);"
-        class="w-7 h-7 border inline-flex items-center justify-center shrink-0 cursor-pointer transition"
+        style="background-color: var(--bg-surface); color: var(--text-secondary);"
+        class="w-8 h-8 rounded-full inline-flex items-center justify-center shrink-0 cursor-pointer border-0 transition hover:opacity-80"
       >${M_SVG.close}</button>
     </div>
   `;
@@ -90,15 +87,15 @@ function renderModalShellHtml({
 }) {
   const bodyWrapCls = bodyNoPadding
     ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll'
-    : 'flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll p-3.5 sm:p-4 space-y-3';
+    : 'flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll p-4 sm:p-5 space-y-3.5';
 
   const backdropAlignCls = alwaysCenter
     ? 'items-center p-3 sm:p-4'
     : 'items-end sm:items-center p-0 sm:p-4';
 
   const sheetRadiusCls = alwaysCenter
-    ? 'rounded-[10px] sm:rounded-[6px] max-h-[85dvh]'
-    : 'rounded-t-[10px] sm:rounded-[6px] max-h-[90dvh]';
+    ? 'rounded-[22px] max-h-[88dvh]'
+    : 'rounded-t-[26px] sm:rounded-[22px] max-h-[92dvh]';
 
   return `
     <style>
@@ -107,11 +104,11 @@ function renderModalShellHtml({
         to { opacity: 1; }
       }
       @keyframes asSheetSlideUp {
-        from { opacity: 0; transform: translate3d(0, 36px, 0) scale(0.975); }
+        from { opacity: 0; transform: translate3d(0, 32px, 0) scale(0.98); }
         to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
       }
-      .as-backdrop-anim { animation: asBackdropFadeIn 0.22s ease-out both; }
-      .as-sheet-slide-up { animation: asSheetSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      .as-backdrop-anim { animation: asBackdropFadeIn 0.2s ease-out both; }
+      .as-sheet-slide-up { animation: asSheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
       @media (prefers-reduced-motion: reduce) {
         .as-backdrop-anim, .as-sheet-slide-up { animation: none !important; }
       }
@@ -119,19 +116,19 @@ function renderModalShellHtml({
     <div
       ${onBackdropClick ? `onclick="${onBackdropClick}"` : ''}
       style="font-family: var(--app-font);${noAnim ? ' animation: none !important;' : ''}"
-      class="as-backdrop-anim fixed inset-0 z-50 bg-black/65 flex justify-center ${backdropAlignCls} tabular-nums"
+      class="as-backdrop-anim fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex justify-center ${backdropAlignCls} tabular-nums"
     >
       <div
         onclick="event.stopPropagation()"
-        style="background-color: var(--bg-elevated); border-color: var(--border-default); color: var(--text-primary);${noAnim ? ' animation: none !important;' : ''}"
-        class="as-sheet-slide-up ios-sheet w-full ${maxWidthCls} ${sheetRadiusCls} border shadow-2xl flex flex-col overflow-hidden text-[11.5px]"
+        style="background-color: var(--bg-elevated); color: var(--text-primary); box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.45);${noAnim ? ' animation: none !important;' : ''}"
+        class="as-sheet-slide-up ios-sheet w-full ${maxWidthCls} ${sheetRadiusCls} flex flex-col overflow-hidden text-[12px]"
       >
         ${headerHtml}
         <div style="-webkit-overflow-scrolling: touch; background-color: var(--bg-elevated);" class="${bodyWrapCls}">
           ${bodyHtml}
         </div>
         ${footerHtml ? `
-          <div style="padding-bottom: max(10px, env(safe-area-inset-bottom)); background-color: var(--bg-subtle); border-color: var(--border-default);" class="as-modal-footer-bar px-3.5 sm:px-4 pt-2.5 border-t shrink-0">
+          <div style="padding-bottom: max(12px, env(safe-area-inset-bottom)); background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="as-modal-footer-bar px-4 sm:px-5 pt-3 border-t shrink-0">
             ${footerHtml}
           </div>
         ` : ''}
@@ -1457,45 +1454,46 @@ export function renderCtpCustomShowModalHtml() {
   if (!m) return '';
 
   const bodyHtml = `
-    <div class="space-y-1">
-      <label class="block text-[10px] font-bold uppercase text-slate-500">Địa điểm / Tên Show *</label>
-      <input id="ctp-ext-loc" type="text" value="${escapeHtml(m.location || '')}" placeholder="VD: Quay lẻ Sài Gòn..." class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] font-semibold focus:outline-none focus:border-[#38cab3]" />
+    <div class="space-y-1.5">
+      <label style="color: var(--text-secondary);" class="block text-[11px] font-bold">Địa điểm / Tên Show *</label>
+      <input id="ctp-ext-loc" type="text" value="${escapeHtml(m.location || '')}" placeholder="VD: Quay lẻ Sài Gòn..." style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3.5 rounded-[12px] text-[12.5px] font-semibold border-0 focus:outline-none" />
     </div>
-    <div class="space-y-1">
-      <label class="block text-[10px] font-bold uppercase text-slate-500">Ghi chú / Đối tác</label>
-      <input id="ctp-ext-partner" type="text" value="${escapeHtml(m.partner || '')}" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#38cab3]" />
+    <div class="space-y-1.5">
+      <label style="color: var(--text-secondary);" class="block text-[11px] font-bold">Ghi chú / Đối tác</label>
+      <input id="ctp-ext-partner" type="text" value="${escapeHtml(m.partner || '')}" placeholder="Tên đối tác..." style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3.5 rounded-[12px] text-[12.5px] border-0 focus:outline-none" />
     </div>
-    <div class="grid grid-cols-2 gap-2">
-      <div class="space-y-1">
-        <label class="block text-[10px] font-bold uppercase text-slate-500">Từ ngày</label>
-        <input id="ctp-ext-start" type="date" value="${escapeHtml(m.startDate || '')}" class="w-full h-8 px-2 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] font-semibold" />
+    <div class="grid grid-cols-2 gap-2.5">
+      <div class="space-y-1.5">
+        <label style="color: var(--text-secondary);" class="block text-[11px] font-bold">Từ ngày</label>
+        <input id="ctp-ext-start" type="date" value="${escapeHtml(m.startDate || '')}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] text-[12px] font-bold border-0 focus:outline-none" />
       </div>
-      <div class="space-y-1">
-        <label class="block text-[10px] font-bold uppercase text-slate-500">Đến ngày</label>
-        <input id="ctp-ext-end" type="date" value="${escapeHtml(m.endDate || m.startDate || '')}" class="w-full h-8 px-2 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] font-semibold" />
+      <div class="space-y-1.5">
+        <label style="color: var(--text-secondary);" class="block text-[11px] font-bold">Đến ngày</label>
+        <input id="ctp-ext-end" type="date" value="${escapeHtml(m.endDate || m.startDate || '')}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] text-[12px] font-bold border-0 focus:outline-none" />
       </div>
     </div>
-    <div class="space-y-1">
-      <label class="block text-[10px] font-bold uppercase text-slate-500">Chủ show</label>
-      <select id="ctp-ext-owner" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] font-semibold">
+    <div class="space-y-1.5">
+      <label style="color: var(--text-secondary);" class="block text-[11px] font-bold">Chủ show</label>
+      <select id="ctp-ext-owner" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] text-[12px] font-bold border-0 focus:outline-none">
         ${(state.members || []).map(mem => `<option value="${escapeHtml(mem.id)}" ${m.ownerId === mem.id ? 'selected' : ''}>${escapeHtml(mem.name)}</option>`).join('')}
       </select>
     </div>
   `;
 
   return renderModalShellHtml({
+    onBackdropClick: 'ctpActions.closeAddCustomShowModal()',
     maxWidthCls: 'max-w-md',
     alwaysCenter: true,
     headerHtml: renderModalHeaderHtml({
       badge: 'SHOW NGOÀI',
-      title: 'Thêm show ngoài lịch vào CTP',
+      title: 'Thêm show ngoài lịch',
       onClose: 'ctpActions.closeAddCustomShowModal()'
     }),
     bodyHtml,
     footerHtml: `
       <div class="flex items-center gap-2">
-        <button type="button" onclick="ctpActions.closeAddCustomShowModal()" class="px-3 py-2 rounded-[5px] bg-white border border-[#dce2ea] text-[11px] font-semibold cursor-pointer">Hủy</button>
-        <button type="button" onclick="ctpActions.submitAddCustomShow()" class="flex-1 py-2 rounded-[5px] bg-[#38cab3] text-white font-bold text-[11px] cursor-pointer">Thêm vào bảng CTP</button>
+        <button type="button" onclick="ctpActions.closeAddCustomShowModal()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-10 px-4 rounded-[12px] text-[12px] font-bold cursor-pointer border-0">Hủy</button>
+        <button type="button" onclick="ctpActions.submitAddCustomShow()" style="background: var(--accent-grad, linear-gradient(135deg, #f97316 0%, #dc2626 100%));" class="flex-1 h-10 rounded-[12px] text-white font-extrabold text-[12px] cursor-pointer border-0">Thêm vào bảng CTP</button>
       </div>
     `
   });
@@ -1626,20 +1624,20 @@ export function renderHoldBellModalHtml() {
   );
 
   const bodyHtml = activeHolds.length === 0 ? `
-    <div style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-muted);" class="py-8 text-center text-[11px] rounded-[5px] border">
+    <div style="background-color: var(--bg-subtle); color: var(--text-muted);" class="py-10 text-center text-[12px] rounded-[16px]">
       Không có lịch giữ chỗ nào đang mở.
     </div>
   ` : activeHolds.map(h => {
     const owner = getMember(h.ownerId);
     const crewNames = (h.memberIds || []).map(mid => getMember(mid).name).join(', ');
     return `
-      <div style="background-color: var(--warning-soft); border-color: var(--warning-border);" class="p-2.5 rounded-[5px] border flex items-start justify-between gap-2">
+      <div style="background-color: var(--bg-subtle);" class="p-3.5 rounded-[14px] flex items-start justify-between gap-2.5">
         <div class="min-w-0">
-          <div style="color: var(--text-primary);" class="font-bold text-[11.5px] truncate">${escapeHtml(String(h.location || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim() || h.location)}</div>
-          <div style="color: var(--text-secondary);" class="text-[10.5px] mt-0.5">${escapeHtml(formatShowDatesSmart(h))} • Chủ: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></div>
-          ${crewNames ? `<div style="color: var(--warning);" class="text-[10px] font-semibold mt-0.5 truncate">NS: ${escapeHtml(crewNames)}</div>` : ''}
+          <div style="color: var(--text-primary);" class="font-extrabold text-[12.5px] truncate">${escapeHtml(String(h.location || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim() || h.location)}</div>
+          <div style="color: var(--text-secondary);" class="text-[11px] mt-0.5">${escapeHtml(formatShowDatesSmart(h))} • Chủ: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></div>
+          ${crewNames ? `<div style="color: var(--accent);" class="text-[10.5px] font-bold mt-0.5 truncate">NS: ${escapeHtml(crewNames)}</div>` : ''}
         </div>
-        <button type="button" onclick="holdBellActions.releaseHold('${escapeHtml(h.id)}')" style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--danger);" class="h-6 px-2 rounded-[4px] border text-[10px] font-bold shrink-0 cursor-pointer">Gỡ</button>
+        <button type="button" onclick="holdBellActions.releaseHold('${escapeHtml(h.id)}')" style="background-color: var(--bg-surface); color: var(--danger);" class="h-7 px-3 rounded-[9px] text-[10.5px] font-bold shrink-0 cursor-pointer border-0">Gỡ</button>
       </div>
     `;
   }).join('');
@@ -1657,8 +1655,8 @@ export function renderHoldBellModalHtml() {
     bodyHtml,
     footerHtml: `
       <div class="flex items-center gap-2">
-        <button type="button" onclick="holdBellActions.createQuickHold()" style="background-color: var(--secondary);" class="flex-1 py-2 rounded-[5px] text-[#18181b] font-bold text-[11px] cursor-pointer">+ Giữ lịch nhanh</button>
-        <button type="button" onclick="holdBellActions.closeBellDrawer()" style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);" class="px-3.5 py-2 rounded-[5px] border text-[11px] font-semibold cursor-pointer">Đóng</button>
+        <button type="button" onclick="holdBellActions.createQuickHold()" style="background: var(--accent-grad, linear-gradient(135deg, #f97316 0%, #dc2626 100%));" class="flex-1 h-10 rounded-[12px] text-white font-extrabold text-[12px] cursor-pointer border-0">+ Giữ lịch nhanh</button>
+        <button type="button" onclick="holdBellActions.closeBellDrawer()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-10 px-4 rounded-[12px] text-[12px] font-bold cursor-pointer border-0">Đóng</button>
       </div>
     `
   });
@@ -1927,14 +1925,13 @@ export function renderQuickExpenseModalHtml() {
     headerHtml: renderModalHeaderHtml({
       badge: 'PHÁT SINH',
       title: 'Note chi phí phát sinh',
-      onClose: 'appActions.closeQuickExpenseModal()',
-      tone: 'amber'
+      onClose: 'appActions.closeQuickExpenseModal()'
     }),
     bodyHtml,
     footerHtml: `
       <div class="flex items-center gap-2">
-        <button type="button" onclick="appActions.closeQuickExpenseModal()" class="px-3 py-2 rounded-[5px] bg-white border border-[#dce2ea] text-[11px] font-semibold cursor-pointer">Đóng</button>
-        <button type="button" ${q.isSubmitting ? 'disabled' : ''} onclick="appActions.submitQuickExpense()" class="flex-1 py-2 rounded-[5px] bg-[#f7b731] text-[#22252f] font-bold text-[11px] cursor-pointer disabled:opacity-60">
+        <button type="button" onclick="appActions.closeQuickExpenseModal()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-10 px-4 rounded-[12px] text-[12px] font-bold cursor-pointer border-0">Đóng</button>
+        <button type="button" ${q.isSubmitting ? 'disabled' : ''} onclick="appActions.submitQuickExpense()" style="background: var(--accent-grad, linear-gradient(135deg, #f97316 0%, #dc2626 100%));" class="flex-1 h-10 rounded-[12px] text-white font-extrabold text-[12px] cursor-pointer border-0 disabled:opacity-60">
           ${q.isSubmitting ? 'Đang lưu...' : 'Lưu Phát Sinh'}
         </button>
       </div>
