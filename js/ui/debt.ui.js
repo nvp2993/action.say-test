@@ -78,11 +78,6 @@ function getColoredStatusBtnStyle(statusId, isActive) {
   }
   return 'background-color: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 700;';
 }
-  if (statusId === 'settled') {
-    return 'background-color: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700;';
-  }
-  return 'background-color: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); font-weight: 700;';
-}
 
 function getEyeIconSvg(isHidden) {
   if (isHidden) {
@@ -733,43 +728,6 @@ export function renderDebtTabHtml() {
                                             `;
                                           }
                                           return `
-                                            <li class="flex items-center justify-between gap-1.5 py-0.5">
-                                              <div class="flex items-center gap-1 min-w-0 flex-1 text-[10.5px]">
-                                                <span class="font-semibold truncate">${escapeHtml(ex.name || 'Khoản phát sinh')}</span>
-                                                <span style="color: var(--text-muted);">—</span>
-                                                <span class="font-bold shrink-0" style="color: var(--accent);">${Number(ex.amount || 0).toLocaleString('vi-VN')}đ</span>
-                                              </div>
-                                              <div class="flex items-center gap-0.5 shrink-0">
-                                                <button type="button" onclick="ctpActions.startEditExtra('${escapeHtml(rowKey)}', '${sh.id}', '${escapeHtml(ex.id || '')}')" style="color: var(--text-secondary);" class="px-1.5 py-0.5 rounded-[4px] text-[9.5px] font-semibold cursor-pointer">Sửa</button>
-                                                <button type="button" onclick="ctpActions.removeExtraItem('${sh.id}', ${exIdx}, '${escapeHtml(ex.id || '')}')" style="color: var(--text-muted);" class="w-4 h-4 rounded-[4px] font-bold text-[9.5px] flex items-center justify-center cursor-pointer">✕</button>
-                                              </div>
-                                            </li>
-                                          `;
-                                        }).join('')}
-                                      </ul>
-                                    `}
-                                  </div>
-                                </div>
-                              ` : ''}
-                            </div>
-                            ${expanded ? `
-                              <div style="border-color: var(--border-subtle);" class="pt-1.5 border-t flex items-center justify-between text-[10.5px]">
-                                <div><span class="text-[9.5px] block" style="color: var(--text-muted);">CTP + PS</span><span class="font-medium" style="color: var(--text-secondary);">${cm.taskSum.toLocaleString('vi-VN')}đ + ${cm.extraBillSum.toLocaleString('vi-VN')}đ</span></div>
-                                <div class="text-right"><span class="text-[9.5px] block" style="color: var(--text-muted);">Tổng bill</span><span class="text-[11.5px] font-bold" style="color: ${cm.grossCtp > 0 ? 'var(--accent)' : 'var(--text-muted)'};">${cm.grossCtp.toLocaleString('vi-VN')}đ</span></div>
-                              </div>
-                            ` : `<div class="flex items-center justify-between text-[10px]"><span style="color: var(--text-muted);">Đã thu gọn</span><button type="button" onclick="ownerActions.toggleExpandShow('${sh.id}')" style="color: var(--accent);" class="font-semibold hover:underline cursor-pointer">Mở rộng</button></div>`}
-                          </div>
-                          ${saveBarHtml}
-                        </article>
-                      `;
-                    }
-                  }).join('')}
-                </div>
-              `}
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   `;
 }
