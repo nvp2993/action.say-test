@@ -302,14 +302,14 @@ export function renderCtpTabHtml() {
                     const cardBg = sh.isHold ? 'var(--warning-soft)' : 'var(--bg-surface)';
                     const isSettled = ensureOwnerFinRecord(sh)?.crewMemberMeta?.[uid]?.ctpStatus === 'settled';
                     const headStyle = sh.isHold
-                      ? 'background-color: rgba(217, 119, 6, 0.14); color: var(--text-primary);'
+                      ? 'background-color: var(--warning-soft); color: var(--text-primary);'
                       : isSettled
-                      ? 'background-color: rgba(16, 185, 129, 0.14); color: var(--text-primary);'
-                      : 'background-color: rgba(234, 88, 12, 0.12); color: var(--text-primary);';
+                      ? 'background-color: rgba(16, 185, 129, 0.13); color: var(--text-primary);'
+                      : 'background-color: var(--accent-soft); color: var(--text-primary);';
                     const badgeStyle = sh.isHold
                       ? 'background-color: var(--bg-surface); color: var(--warning);'
                       : isSettled
-                      ? 'background-color: var(--bg-surface); color: #10b981;'
+                      ? 'background-color: var(--bg-surface); color: #059669;'
                       : 'background-color: var(--bg-surface); color: var(--accent);';
                     const badgeLabel = sh.isHold && !sh.countHoldForBilling
                       ? 'Tạm giữ'
@@ -323,14 +323,14 @@ export function renderCtpTabHtml() {
                           <div class="flex items-start justify-between gap-2 min-w-0">
                             <div class="min-w-0 flex-1">
                               <div class="text-[10.5px] font-bold truncate" style="color: var(--text-secondary);">
-                                <span style="color: ${isSettled ? '#10b981' : sh.isHold ? 'var(--warning)' : 'var(--accent)'};">${dateLabel} (${days}n)</span>
+                                <span style="color: ${isSettled ? '#059669' : sh.isHold ? 'var(--warning)' : 'var(--accent)'};">${dateLabel} (${days}n)</span>
                                 <span> · Sếp ${escapeHtml(owner.name)}</span>
                                 ${partnerText ? `<span> · ${escapeHtml(partnerText)}</span>` : ''}
                               </div>
                               <h4 class="font-extrabold text-[14px] leading-snug truncate mt-0.5" style="color: var(--text-primary);" title="${escapeHtml(displayLocation)}">
                                 ${escapeHtml(displayLocation)}
                               </h4>
-                              ${isCustomShow ? `<span class="inline-block mt-1 px-1.5 py-[1px] rounded-[4px] bg-black/10 text-[8.5px] font-bold uppercase">Ngoài</span><button type="button" onclick="ctpActions.removeCustomShow('${escapeHtml(sh.id)}')" title="Xóa show ngoài lịch" class="ml-1 w-4 h-4 rounded-[4px] bg-black/15 hover:bg-black/25 font-bold text-[9.5px] inline-flex items-center justify-center transition cursor-pointer">✕</button>` : ''}
+                              ${isCustomShow ? `<span class="inline-block mt-1 px-1.5 py-[1px] rounded-[4px] text-[8.5px] font-bold uppercase" style="background-color: var(--bg-subtle); color: var(--text-secondary);">Ngoài</span><button type="button" onclick="ctpActions.removeCustomShow('${escapeHtml(sh.id)}')" title="Xóa show ngoài lịch" style="background-color: var(--bg-surface); color: var(--danger);" class="ml-1 w-4 h-4 rounded-[4px] font-bold text-[9.5px] inline-flex items-center justify-center transition cursor-pointer border-0">✕</button>` : ''}
                             </div>
                             <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold shrink-0" style="${badgeStyle}">${badgeLabel}</span>
                           </div>
@@ -339,7 +339,7 @@ export function renderCtpTabHtml() {
                         <div class="p-3 flex-1 flex flex-col justify-between gap-2.5">
                           <div class="space-y-1.5">
                             <div class="flex items-center justify-between text-[10.5px]">
-                              <span class="font-bold" style="color: var(--text-primary);" id="ctp-show-total-${sh.id}">${subTotal.toLocaleString('vi-VN')}đ</span>
+                              <span class="font-bold" style="color: var(--accent);" id="ctp-show-total-${sh.id}">${subTotal.toLocaleString('vi-VN')}đ</span>
                               <span class="font-semibold" style="color: var(--text-muted);">${getShowTaskSum(item).toLocaleString('vi-VN')}đ</span>
                             </div>
                             ${sh.isHold ? `
