@@ -71,8 +71,13 @@ function formatCleanStatusLabel(label) {
 
 function getColoredStatusBtnStyle(statusId, isActive) {
   if (!isActive) {
-    return 'background-color: var(--bg-surface); color: var(--text-muted); border-color: var(--border-subtle); font-weight: 500;';
+    return 'background-color: var(--bg-subtle); color: var(--text-muted); border-color: transparent; font-weight: 500;';
   }
+  if (statusId === 'settled') {
+    return 'background-color: rgba(16, 185, 129, 0.14); color: #10b981; border-color: transparent; font-weight: 700;';
+  }
+  return 'background-color: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 700;';
+}
   if (statusId === 'settled') {
     return 'background-color: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700;';
   }
@@ -479,42 +484,42 @@ export function renderDebtTabHtml() {
                       const otherExpSum = allExpList.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
 
                       return `
-                        <article id="debt-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[16px] overflow-hidden flex flex-col justify-between min-w-0">
-                          <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg};" class="px-3 py-2 space-y-1 cursor-pointer select-none">
+                        <article id="debt-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[18px] overflow-hidden flex flex-col justify-between min-w-0">
+                          <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg};" class="px-3.5 py-2.5 space-y-1 cursor-pointer select-none">
                             <div class="flex items-center justify-between gap-1.5 min-w-0">
                               <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                                <span class="text-[10.5px] font-medium whitespace-nowrap shrink-0" style="color: var(--accent);">${dateLabel} <span class="font-normal" style="color: var(--text-muted);">(${days}n)</span></span>
-                                <span style="color: var(--text-muted);">-</span>
-                                <h4 class="font-semibold text-[11.5px] leading-snug truncate">${escapeHtml(displayLocation)}</h4>
+                                <span class="text-[10.5px] font-bold whitespace-nowrap shrink-0" style="color: var(--accent);">${dateLabel} <span class="font-semibold opacity-75">(${days}n)</span></span>
+                                <span class="opacity-40">-</span>
+                                <h4 class="font-extrabold text-[12px] leading-snug truncate">${escapeHtml(displayLocation)}</h4>
                               </div>
-                              <span class="text-[11.5px] font-semibold tracking-tight shrink-0" style="color: ${isCounted && m.netProfit !== 0 ? 'var(--accent)' : 'var(--text-muted)'};">${isCounted ? `${m.netProfit >= 0 ? '+' : ''}${fmtMoney(m.netProfit)}` : '0đ'}</span>
+                              <span class="text-[12px] font-extrabold tracking-tight shrink-0" style="color: ${isCounted && m.netProfit !== 0 ? 'var(--accent)' : 'var(--text-muted)'};">${isCounted ? `${m.netProfit >= 0 ? '+' : ''}${fmtMoney(m.netProfit)}` : '0đ'}</span>
                             </div>
-                            <div class="flex items-center justify-between gap-2 text-[10px] min-w-0" style="color: var(--text-muted);">
+                            <div class="flex items-center justify-between gap-2 text-[10px] min-w-0" style="color: var(--text-secondary);">
                               <div class="flex items-center gap-1.5 min-w-0 truncate">
-                                <span class="font-normal shrink-0">Chủ show</span>
-                                ${partnerText ? `<span>•</span><span class="truncate">Đối tác: <b>${escapeHtml(partnerText)}</b></span>` : ''}
+                                <span class="px-1.5 py-[1px] rounded-full text-[9px] font-bold shrink-0" style="background-color: var(--bg-surface); color: var(--accent);">Chủ show</span>
+                                ${partnerText ? `<span class="truncate">Đối tác: <b style="color: var(--text-primary);">${escapeHtml(partnerText)}</b></span>` : ''}
                               </div>
                               <span class="shrink-0 inline-flex items-center">${expanded ? DEBT_SVG.chevUp : DEBT_SVG.chevDown}</span>
                             </div>
                           </div>
 
-                          <div class="p-2 flex-1 flex flex-col justify-between gap-2">
+                          <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
                             <div class="space-y-2">
                               ${holdBillingBarHtml}
                               ${expanded ? `
                                 <div class="space-y-2">
-                                  <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="grid grid-cols-3 gap-1 p-0.5 rounded-[5px] border">
-                                    ${OWNER_STATUS_OPTIONS.map(s => `<button type="button" onclick="ownerActions.setStatus('${sh.id}', '${s.id}')" style="${getColoredStatusBtnStyle(s.id, m.rec.status === s.id)}" class="py-1 px-1 rounded-[4px] text-[9.5px] border truncate cursor-pointer">${escapeHtml(formatCleanStatusLabel(s.label))}</button>`).join('')}
+                                  <div style="background-color: var(--bg-subtle);" class="grid grid-cols-3 gap-1 p-1 rounded-[10px]">
+                                    ${OWNER_STATUS_OPTIONS.map(s => `<button type="button" onclick="ownerActions.setStatus('${sh.id}', '${s.id}')" style="${getColoredStatusBtnStyle(s.id, m.rec.status === s.id)}" class="py-1 px-1.5 rounded-[7px] text-[9.5px] border truncate cursor-pointer">${escapeHtml(formatCleanStatusLabel(s.label))}</button>`).join('')}
                                   </div>
                                   <div class="space-y-1">
-                                    <div class="grid grid-cols-2 gap-1">
-                                      <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="h-7 px-2 border rounded-[4px] flex items-center justify-between gap-1 min-w-0">
+                                    <div class="grid grid-cols-2 gap-1.5">
+                                      <div style="background-color: var(--bg-subtle);" class="h-7 px-2.5 rounded-[9px] flex items-center justify-between gap-1 min-w-0">
                                         <span class="text-[9.5px] font-medium shrink-0" style="color: var(--text-muted);">Báo giá</span>
-                                        <input type="tel" inputmode="numeric" value="${m.clientPrice ? m.clientPrice.toLocaleString('vi-VN') : ''}" onfocus="state.isTypingFinanceInput = true;" oninput="ownerActions.handleMoneyInput('${sh.id}', 'clientPrice', this)" onblur="ownerActions.finishMoneyInput('${sh.id}', 'clientPrice', this)" placeholder="0" style="color: var(--text-primary);" class="flex-1 min-w-0 bg-transparent font-semibold text-right text-[10.5px] focus:outline-none" />
+                                        <input type="tel" inputmode="numeric" value="${m.clientPrice ? m.clientPrice.toLocaleString('vi-VN') : ''}" onfocus="state.isTypingFinanceInput = true;" oninput="ownerActions.handleMoneyInput('${sh.id}', 'clientPrice', this)" onblur="ownerActions.finishMoneyInput('${sh.id}', 'clientPrice', this)" placeholder="0" style="color: var(--text-primary);" class="flex-1 min-w-0 bg-transparent font-bold text-right text-[10.5px] focus:outline-none border-0" />
                                       </div>
-                                      <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="h-7 px-2 border rounded-[4px] flex items-center justify-between gap-1 min-w-0">
+                                      <div style="background-color: var(--bg-subtle);" class="h-7 px-2.5 rounded-[9px] flex items-center justify-between gap-1 min-w-0">
                                         <span class="text-[9.5px] font-medium shrink-0" style="color: var(--text-muted);">Đã cọc</span>
-                                        <input type="tel" inputmode="numeric" value="${m.depositPaid ? m.depositPaid.toLocaleString('vi-VN') : ''}" onfocus="state.isTypingFinanceInput = true;" oninput="ownerActions.handleMoneyInput('${sh.id}', 'depositPaid', this)" onblur="ownerActions.finishMoneyInput('${sh.id}', 'depositPaid', this)" placeholder="0" style="color: var(--accent);" class="flex-1 min-w-0 bg-transparent font-semibold text-right text-[10.5px] focus:outline-none" />
+                                        <input type="tel" inputmode="numeric" value="${m.depositPaid ? m.depositPaid.toLocaleString('vi-VN') : ''}" onfocus="state.isTypingFinanceInput = true;" oninput="ownerActions.handleMoneyInput('${sh.id}', 'depositPaid', this)" onblur="ownerActions.finishMoneyInput('${sh.id}', 'depositPaid', this)" placeholder="0" style="color: var(--accent);" class="flex-1 min-w-0 bg-transparent font-bold text-right text-[10.5px] focus:outline-none border-0" />
                                       </div>
                                     </div>
                                     ${m.rec.status !== 'settled' && missingClient > 0 ? `<div class="flex justify-end px-0.5"><span class="text-[9.5px] font-semibold" style="color: var(--danger);">Còn thiếu: ${missingClient.toLocaleString('vi-VN')}đ</span></div>` : ''}
@@ -535,12 +540,34 @@ export function renderDebtTabHtml() {
                                           const roleHint = (sh.roles?.[mid] || []).join(', ');
                                           const isCrewOpen = Boolean(state.ownerExpandedCrewRows?.[`${sh.id}_${mid}`]);
                                           return `
-                                            <div class="px-2 py-1.5 space-y-1.5" style="border-color: var(--border-subtle);">
-                                              <div onclick="ownerActions.toggleCrewRowExpand('${sh.id}', '${mid}')" class="flex items-center justify-between gap-1.5 cursor-pointer select-none">
-                                                <div class="min-w-0 flex-1 flex items-center gap-1.5">
-                                                  <span class="font-semibold text-[10.5px] shrink-0">${escapeHtml(mem.name)}</span>
-                                                  <span class="text-[9.5px] truncate" style="color: ${activeTaskSummary ? 'var(--accent)' : 'var(--text-muted)'};">${activeTaskSummary ? escapeHtml(activeTaskSummary) : (roleHint ? `(${escapeHtml(roleHint)})` : 'Chưa chọn')}</span>
-                                                </div>
+                        <article id="debt-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[18px] overflow-hidden flex flex-col justify-between min-w-0">
+                          <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg};" class="px-3.5 py-2.5 space-y-1 cursor-pointer select-none">
+                            <div class="flex items-center justify-between gap-1.5 min-w-0">
+                              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                                <span class="text-[10.5px] font-bold whitespace-nowrap shrink-0" style="color: ${isRowDone ? '#10b981' : 'var(--warning)'};">${dateLabel} <span class="font-semibold opacity-75">(${days}n)</span></span>
+                                <span class="opacity-40">-</span>
+                                <h4 class="font-extrabold text-[12px] leading-snug truncate">${escapeHtml(displayLocation)}</h4>
+                              </div>
+                              <span class="text-[12px] font-extrabold tracking-tight shrink-0" style="color: ${isCounted && cm.grossCtp > 0 ? 'var(--text-primary)' : 'var(--text-muted)'};">${isCounted ? fmtMoney(cm.grossCtp) : '0đ'}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 text-[10px] min-w-0" style="color: var(--text-secondary);">
+                              <div class="flex items-center gap-1.5 min-w-0 truncate">
+                                <span class="px-1.5 py-[1px] rounded-full text-[9px] font-bold shrink-0" style="background-color: var(--bg-surface); color: ${isRowDone ? '#10b981' : 'var(--warning)'};">Đi CTP</span>
+                                <span class="shrink-0">Sếp: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
+                                ${partnerText ? `<span>•</span><span class="truncate">Đối tác: <b style="color: var(--text-primary);">${escapeHtml(partnerText)}</b></span>` : ''}
+                              </div>
+                              <span class="shrink-0 inline-flex items-center">${expanded ? DEBT_SVG.chevUp : DEBT_SVG.chevDown}</span>
+                            </div>
+                          </div>
+
+                          <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
+                            <div class="space-y-2">
+                              ${holdBillingBarHtml}
+                              ${expanded ? `
+                                <div class="space-y-2">
+                                  <div style="background-color: var(--bg-subtle);" class="as-debt-status-btns grid grid-cols-2 gap-1 p-1 rounded-[10px]">
+                                    ${CREW_CTP_STATUS_OPTIONS.map(s => `<button type="button" onclick="ownerActions.setCrewCtpStatus('${sh.id}', '${s.id}')" style="${getColoredStatusBtnStyle(s.id, cm.meta.ctpStatus === s.id)}" class="py-1 px-1.5 rounded-[7px] text-[10px] border truncate cursor-pointer">${escapeHtml(formatCleanStatusLabel(s.label))}</button>`).join('')}
+                                  </div>
                                                 <div class="flex items-center gap-1 shrink-0">
                                                   <span class="font-semibold text-[10.5px]" style="color: ${memCost > 0 ? 'var(--text-primary)' : 'var(--text-muted)'};">${formatCompactMoneyPlain(memCost)}</span>
                                                   <span style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-muted);" class="w-4 h-4 rounded-[4px] border flex items-center justify-center">${isCrewOpen ? DEBT_SVG.chevUp : DEBT_SVG.edit}</span>
