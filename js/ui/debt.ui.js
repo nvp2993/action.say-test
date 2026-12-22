@@ -506,25 +506,15 @@ export function renderDebtTabHtml() {
                               <span class="shrink-0 inline-flex items-center">${expanded ? DEBT_SVG.chevUp : DEBT_SVG.chevDown}</span>
                             </div>
                           </div>
-                        <article id="debt-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[18px] overflow-hidden flex flex-col justify-between min-w-0">
-                          <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg};" class="px-3.5 py-3 space-y-1 cursor-pointer select-none">
-                            <div class="flex items-center justify-between gap-1.5 min-w-0">
-                              <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                                <span class="text-[10.5px] font-bold whitespace-nowrap shrink-0" style="color: ${headAccent};">${dateLabel} <span class="font-semibold opacity-75">(${days}n)</span></span>
-                                <span class="opacity-40">·</span>
-                                <h4 class="font-extrabold text-[13px] leading-snug truncate" style="color: var(--text-primary);">${escapeHtml(displayLocation)}</h4>
-                              </div>
-                              <span class="text-[12.5px] font-extrabold tracking-tight shrink-0" style="color: ${isCounted && cm.grossCtp > 0 ? 'var(--text-primary)' : 'var(--text-muted)'};">${isCounted ? fmtMoney(cm.grossCtp) : '0đ'}</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-2 text-[10px] min-w-0" style="color: var(--text-secondary);">
-                              <div class="flex items-center gap-1.5 min-w-0 truncate">
-                                <span class="px-2 py-[1px] rounded-full text-[9px] font-extrabold shrink-0" style="background-color: var(--bg-surface); color: ${headAccent};">Đi CTP</span>
-                                <span class="shrink-0">Sếp: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
-                                ${partnerText ? `<span>•</span><span class="truncate">Đối tác: <b style="color: var(--text-primary);">${escapeHtml(partnerText)}</b></span>` : ''}
-                              </div>
-                              <span class="shrink-0 inline-flex items-center">${expanded ? DEBT_SVG.chevUp : DEBT_SVG.chevDown}</span>
-                            </div>
-                          </div>
+
+                          <div class="p-3 flex-1 flex flex-col justify-between gap-2.5">
+                            <div class="space-y-2.5">
+                              ${ownerHoldBarHtml}
+                              ${expanded ? `
+                                <div class="space-y-2.5">
+                                  <div style="background-color: var(--bg-subtle);" class="as-debt-status-btns grid grid-cols-3 gap-1 p-1 rounded-[10px]">
+                                    ${OWNER_STATUS_OPTIONS.map(s => `<button type="button" onclick="ownerActions.setStatus('${sh.id}', '${s.id}')" style="${getColoredStatusBtnStyle(s.id, m.rec.status === s.id)}" class="py-1.5 px-1 rounded-[7px] text-[9.5px] border-0 truncate cursor-pointer">${escapeHtml(formatCleanStatusLabel(s.label))}</button>`).join('')}
+                                  </div>
                                   <div class="space-y-1">
                                     <div class="grid grid-cols-2 gap-1.5">
                                       <div style="background-color: var(--bg-subtle);" class="h-7 px-2.5 rounded-[9px] flex items-center justify-between gap-1 min-w-0">
