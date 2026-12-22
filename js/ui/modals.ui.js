@@ -2439,12 +2439,12 @@ export function renderMaintenanceScreenHtml() {
             >Quản trị viên →</button>
           </div>
         </div>
-      </div>
-
-      <!-- Bottom bar -->
-      <div class="relative z-10 w-full max-w-5xl mx-auto flex items-center justify-between text-[10.5px] text-slate-400 font-medium">
-        <span>Action Media × Say Studios</span>
-        <span>Tự động mở lại</span>
+            <div style="padding-bottom: max(4px, env(safe-area-inset-bottom));" class="as-debt-bill-actions pt-2 border-t border-[#eaedf1] grid grid-cols-2 gap-2 shrink-0">
+              <button type="button" onclick="ownerActions.captureClientDebtBill()" class="h-8 rounded-[5px] bg-[#f7b731] hover:bg-[#e5a620] text-[#181a20] font-bold text-[11px] inline-flex items-center justify-center gap-1 cursor-pointer transition">${M_SVG.camera}<span>Xuất Ảnh Bill</span></button>
+              <button type="button" onclick="ownerActions.copyClientDebtText()" class="h-8 rounded-[5px] bg-[#38cab3] hover:bg-[#2eb8a2] text-white font-bold text-[11px] cursor-pointer transition">Copy Gửi Khách</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   `;
