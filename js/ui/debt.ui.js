@@ -477,6 +477,12 @@ export function renderDebtTabHtml() {
                       const crewPaidExtras = getCrewExtrasForOwnerShow(sh.id, sh.ownerId);
                       const allExpList = [...ownerExpList.map(ex => ({ ...ex, _source: 'owner' })), ...crewPaidExtras.map(ex => ({ ...ex, _source: 'crew_ctp' }))];
                       const otherExpSum = allExpList.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
+                      const ownerHoldBarHtml = sh.isHold ? `
+                        <div onclick="ctpActions.toggleHoldBilling('${sh.id}')" style="background-color: ${sh.countHoldForBilling ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; color: ${sh.countHoldForBilling ? 'var(--accent)' : 'var(--warning)'};" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[9px] cursor-pointer select-none">
+                          <span class="text-[10px] font-bold truncate">${sh.countHoldForBilling ? 'Đang tính tiền lịch giữ' : 'Tính tiền lịch giữ (0đ)'}</span>
+                          <span class="text-[9.5px] font-extrabold">${sh.countHoldForBilling ? 'ON' : 'OFF'}</span>
+                        </div>
+                      ` : '';
 
                       return `
                         <article id="debt-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[18px] overflow-hidden flex flex-col justify-between min-w-0">
@@ -500,7 +506,7 @@ export function renderDebtTabHtml() {
 
                           <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
                             <div class="space-y-2">
-                              ${holdBillingBarHtml}
+                              ${ownerHoldBarHtml}
                               ${expanded ? `
                                 <div class="space-y-2">
                                   <div style="background-color: var(--bg-subtle);" class="grid grid-cols-3 gap-1 p-1 rounded-[10px]">
@@ -535,34 +541,12 @@ export function renderDebtTabHtml() {
                                           const roleHint = (sh.roles?.[mid] || []).join(', ');
                                           const isCrewOpen = Boolean(state.ownerExpandedCrewRows?.[`${sh.id}_${mid}`]);
                                           return `
-                        <article id="debt-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[18px] overflow-hidden flex flex-col justify-between min-w-0">
-                          <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg};" class="px-3.5 py-2.5 space-y-1 cursor-pointer select-none">
-                            <div class="flex items-center justify-between gap-1.5 min-w-0">
-                              <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                                <span class="text-[10.5px] font-bold whitespace-nowrap shrink-0" style="color: ${isRowDone ? '#10b981' : 'var(--warning)'};">${dateLabel} <span class="font-semibold opacity-75">(${days}n)</span></span>
-                                <span class="opacity-40">-</span>
-                                <h4 class="font-extrabold text-[12px] leading-snug truncate">${escapeHtml(displayLocation)}</h4>
-                              </div>
-                              <span class="text-[12px] font-extrabold tracking-tight shrink-0" style="color: ${isCounted && cm.grossCtp > 0 ? 'var(--text-primary)' : 'var(--text-muted)'};">${isCounted ? fmtMoney(cm.grossCtp) : '0đ'}</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-2 text-[10px] min-w-0" style="color: var(--text-secondary);">
-                              <div class="flex items-center gap-1.5 min-w-0 truncate">
-                                <span class="px-1.5 py-[1px] rounded-full text-[9px] font-bold shrink-0" style="background-color: var(--bg-surface); color: ${isRowDone ? '#10b981' : 'var(--warning)'};">Đi CTP</span>
-                                <span class="shrink-0">Sếp: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
-                                ${partnerText ? `<span>•</span><span class="truncate">Đối tác: <b style="color: var(--text-primary);">${escapeHtml(partnerText)}</b></span>` : ''}
-                              </div>
-                              <span class="shrink-0 inline-flex items-center">${expanded ? DEBT_SVG.chevUp : DEBT_SVG.chevDown}</span>
-                            </div>
-                          </div>
-
-                          <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
-                            <div class="space-y-2">
-                              ${holdBillingBarHtml}
-                              ${expanded ? `
-                                <div class="space-y-2">
-                                  <div style="background-color: var(--bg-subtle);" class="as-debt-status-btns grid grid-cols-2 gap-1 p-1 rounded-[10px]">
-                                    ${CREW_CTP_STATUS_OPTIONS.map(s => `<button type="button" onclick="ownerActions.setCrewCtpStatus('${sh.id}', '${s.id}')" style="${getColoredStatusBtnStyle(s.id, cm.meta.ctpStatus === s.id)}" class="py-1 px-1.5 rounded-[7px] text-[10px] border truncate cursor-pointer">${escapeHtml(formatCleanStatusLabel(s.label))}</button>`).join('')}
-                                  </div>
+                                            <div class="p-2 space-y-1.5">
+                                              <div onclick="ownerActions.toggleCrewRowExpand('${sh.id}', '${mid}')" class="flex items-center justify-between gap-2 cursor-pointer">
+                                                <div class="min-w-0">
+                                                  <div class="font-bold text-[11px] truncate">${escapeHtml(mem.name)}${roleHint ? ` <span class="font-normal opacity-70">(${escapeHtml(roleHint)})</span>` : ''}</div>
+                                                  ${activeTaskSummary ? `<div class="text-[9.5px] truncate" style="color: var(--accent);">${escapeHtml(activeTaskSummary)}</div>` : ''}
+                                                </div>
                                                 <div class="flex items-center gap-1 shrink-0">
                                                   <span class="font-semibold text-[10.5px]" style="color: ${memCost > 0 ? 'var(--text-primary)' : 'var(--text-muted)'};">${formatCompactMoneyPlain(memCost)}</span>
                                                   <span style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-muted);" class="w-4 h-4 rounded-[4px] border flex items-center justify-center">${isCrewOpen ? DEBT_SVG.chevUp : DEBT_SVG.edit}</span>
@@ -625,8 +609,8 @@ export function renderDebtTabHtml() {
                                                 <span class="font-bold shrink-0" style="color: var(--accent);">${Number(ex.amount || 0).toLocaleString('vi-VN')}đ</span>
                                               </div>
                                               <div class="flex items-center gap-0.5 shrink-0">
-                                                <button type="button" onclick="ctpActions.startEditExtra('${escapeHtml(rowKey)}')" style="color: var(--text-secondary);" class="px-1.5 py-0.5 rounded-[4px] text-[9.5px] font-semibold cursor-pointer">Sửa</button>
-                                                <button type="button" onclick="ctpActions.removeExtraItem('${sh.id}', ${exIdx}, '${escapeHtml(ex.id || '')}')" style="color: var(--text-muted);" class="w-4 h-4 rounded-[4px] font-bold text-[9.5px] flex items-center justify-center cursor-pointer">✕</button>
+                                                <button type="button" onclick="ownerActions.startEditOwnerExpense('${escapeHtml(rowKey)}', '${escapeHtml(sh.id)}', '${escapeHtml(ex.id || '')}')" style="color: var(--text-secondary);" class="px-1.5 py-0.5 rounded-[4px] text-[9.5px] font-semibold cursor-pointer">Sửa</button>
+                                                <button type="button" onclick="ownerActions.removeOwnerExpense('${sh.id}', ${exIdx}, '${escapeHtml(ex.id || '')}')" style="color: var(--text-muted);" class="w-4 h-4 rounded-[4px] font-bold text-[9.5px] flex items-center justify-center cursor-pointer">✕</button>
                                               </div>
                                             </li>
                                           `;
