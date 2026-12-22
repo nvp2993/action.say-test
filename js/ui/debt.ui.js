@@ -71,8 +71,13 @@ function formatCleanStatusLabel(label) {
 
 function getColoredStatusBtnStyle(statusId, isActive) {
   if (!isActive) {
-    return 'background-color: var(--bg-subtle); color: var(--text-muted); border-color: transparent; font-weight: 500;';
+    return 'background-color: transparent; color: var(--text-muted); border-color: transparent; font-weight: 600;';
   }
+  if (statusId === 'settled') {
+    return 'background-color: var(--bg-surface); color: #059669; border-color: transparent; font-weight: 800;';
+  }
+  return 'background-color: var(--bg-surface); color: var(--accent); border-color: transparent; font-weight: 800;';
+}
   if (statusId === 'settled') {
     return 'background-color: rgba(16, 185, 129, 0.14); color: #10b981; border-color: transparent; font-weight: 700;';
   }
@@ -456,12 +461,15 @@ export function renderDebtTabHtml() {
                     const isCrewSettled = !isOwner && calculateCrewShowMetrics(sh).isSettled;
                     const isRowDone = isOwner ? isOwnerSettled : isCrewSettled;
                     const headBg = sh.isHold
-                      ? 'rgba(217, 119, 6, 0.14)'
+                      ? 'var(--warning-soft)'
                       : isRowDone
-                      ? 'rgba(16, 185, 129, 0.14)'
-                      : isOwner
-                      ? 'rgba(234, 88, 12, 0.12)'
-                      : 'rgba(217, 119, 6, 0.12)';
+                      ? 'rgba(16, 185, 129, 0.13)'
+                      : 'var(--accent-soft)';
+                    const headAccent = sh.isHold
+                      ? 'var(--warning)'
+                      : isRowDone
+                      ? '#059669'
+                      : 'var(--accent)';
                     const saveBarHtml = `
                       <div id="debt-save-show-bar-${escapeHtml(sh.id)}" style="background-color: var(--accent-soft);" class="${isShowDirty ? 'flex' : 'hidden'} items-center justify-between gap-2 px-3 py-1.5">
                         <span class="text-[9.5px] font-semibold truncate" style="color: var(--accent);">Có thay đổi chưa lưu</span>
@@ -489,29 +497,39 @@ export function renderDebtTabHtml() {
                           <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg};" class="px-3.5 py-3 space-y-1 cursor-pointer select-none">
                             <div class="flex items-center justify-between gap-1.5 min-w-0">
                               <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                                <span class="text-[10.5px] font-bold whitespace-nowrap shrink-0" style="color: ${isOwnerSettled ? '#10b981' : 'var(--accent)'};">${dateLabel} <span class="font-semibold opacity-75">(${days}n)</span></span>
+                                <span class="text-[10.5px] font-bold whitespace-nowrap shrink-0" style="color: ${headAccent};">${dateLabel} <span class="font-semibold opacity-75">(${days}n)</span></span>
                                 <span class="opacity-40">·</span>
-                                <h4 class="font-extrabold text-[13px] leading-snug truncate">${escapeHtml(displayLocation)}</h4>
+                                <h4 class="font-extrabold text-[13px] leading-snug truncate" style="color: var(--text-primary);">${escapeHtml(displayLocation)}</h4>
                               </div>
-                              <span class="text-[12.5px] font-extrabold tracking-tight shrink-0" style="color: ${isCounted && m.netProfit !== 0 ? (m.netProfit > 0 ? '#10b981' : 'var(--danger)') : 'var(--text-muted)'};">${isCounted ? `${m.netProfit >= 0 ? '+' : ''}${fmtMoney(m.netProfit)}` : '0đ'}</span>
+                              <span class="text-[12.5px] font-extrabold tracking-tight shrink-0" style="color: ${isCounted && m.netProfit !== 0 ? (m.netProfit > 0 ? '#059669' : 'var(--danger)') : 'var(--text-muted)'};">${isCounted ? `${m.netProfit >= 0 ? '+' : ''}${fmtMoney(m.netProfit)}` : '0đ'}</span>
                             </div>
                             <div class="flex items-center justify-between gap-2 text-[10px] min-w-0" style="color: var(--text-secondary);">
                               <div class="flex items-center gap-1.5 min-w-0 truncate">
-                                <span class="px-2 py-[1px] rounded-full text-[9px] font-extrabold shrink-0" style="background-color: var(--bg-surface); color: var(--accent);">Chủ show</span>
+                                <span class="px-2 py-[1px] rounded-full text-[9px] font-extrabold shrink-0" style="background-color: var(--bg-surface); color: ${headAccent};">Chủ show</span>
                                 ${partnerText ? `<span class="truncate">Đối tác: <b style="color: var(--text-primary);">${escapeHtml(partnerText)}</b></span>` : ''}
                               </div>
                               <span class="shrink-0 inline-flex items-center">${expanded ? DEBT_SVG.chevUp : DEBT_SVG.chevDown}</span>
                             </div>
                           </div>
-
-                          <div class="p-3 flex-1 flex flex-col justify-between gap-2.5">
-                            <div class="space-y-2.5">
-                              ${ownerHoldBarHtml}
-                              ${expanded ? `
-                                <div class="space-y-2.5">
-                                  <div style="background-color: var(--bg-subtle);" class="grid grid-cols-3 gap-1 p-1 rounded-[10px]">
-                                    ${OWNER_STATUS_OPTIONS.map(s => `<button type="button" onclick="ownerActions.setStatus('${sh.id}', '${s.id}')" style="${getColoredStatusBtnStyle(s.id, m.rec.status === s.id)}" class="py-1.5 px-1.5 rounded-[7px] text-[9.5px] border-0 truncate cursor-pointer">${escapeHtml(formatCleanStatusLabel(s.label))}</button>`).join('')}
-                                  </div>
+                        <article id="debt-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[18px] overflow-hidden flex flex-col justify-between min-w-0">
+                          <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg};" class="px-3.5 py-3 space-y-1 cursor-pointer select-none">
+                            <div class="flex items-center justify-between gap-1.5 min-w-0">
+                              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                                <span class="text-[10.5px] font-bold whitespace-nowrap shrink-0" style="color: ${headAccent};">${dateLabel} <span class="font-semibold opacity-75">(${days}n)</span></span>
+                                <span class="opacity-40">·</span>
+                                <h4 class="font-extrabold text-[13px] leading-snug truncate" style="color: var(--text-primary);">${escapeHtml(displayLocation)}</h4>
+                              </div>
+                              <span class="text-[12.5px] font-extrabold tracking-tight shrink-0" style="color: ${isCounted && cm.grossCtp > 0 ? 'var(--text-primary)' : 'var(--text-muted)'};">${isCounted ? fmtMoney(cm.grossCtp) : '0đ'}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 text-[10px] min-w-0" style="color: var(--text-secondary);">
+                              <div class="flex items-center gap-1.5 min-w-0 truncate">
+                                <span class="px-2 py-[1px] rounded-full text-[9px] font-extrabold shrink-0" style="background-color: var(--bg-surface); color: ${headAccent};">Đi CTP</span>
+                                <span class="shrink-0">Sếp: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
+                                ${partnerText ? `<span>•</span><span class="truncate">Đối tác: <b style="color: var(--text-primary);">${escapeHtml(partnerText)}</b></span>` : ''}
+                              </div>
+                              <span class="shrink-0 inline-flex items-center">${expanded ? DEBT_SVG.chevUp : DEBT_SVG.chevDown}</span>
+                            </div>
+                          </div>
                                   <div class="space-y-1">
                                     <div class="grid grid-cols-2 gap-1.5">
                                       <div style="background-color: var(--bg-subtle);" class="h-7 px-2.5 rounded-[9px] flex items-center justify-between gap-1 min-w-0">
