@@ -348,109 +348,175 @@ export function renderDetailModalHtml() {
   const dateRange = formatShowDatesSmart(sh);
   const fullDates = getShowActiveDates(sh);
   const partnerText = getVisiblePartnerText(sh);
+  const totalCrewCount = (sh.memberIds || []).length + (sh.externalCrew || []).length;
 
-  const postIconSvg = (id) => {
-    if (id === 'editing') return `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" x2="8.12" y1="4" y2="15.88"/><line x1="14.47" x2="20" y1="14.48" y2="20"/><line x1="8.12" x2="12" y1="8.12" y2="12"/></svg>`;
-    if (id === 'done') return `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`;
-  };
   const cleanPostLabel = (lbl) => String(lbl || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
+  const statusPillBg = sh.isCancelled
+    ? 'var(--danger-soft)'
+    : sh.isHold
+      ? 'var(--warning-soft)'
+      : 'rgba(16, 185, 129, 0.13)';
+  const statusPillColor = sh.isCancelled
+    ? 'var(--danger)'
+    : sh.isHold
+      ? 'var(--warning)'
+      : '#10b981';
 
   return `
-    <div onclick="appActions.closeShowDetail()" style="font-family: var(--app-font);" class="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 sm:p-4 tabular-nums">
-      <div onclick="event.stopPropagation()" style="background-color: var(--bg-elevated); border-color: var(--border-default); color: var(--text-primary);" class="w-full max-w-md rounded-[10px] border shadow-2xl flex flex-col max-h-[88dvh] overflow-hidden text-[11.5px]">
-        <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="flex items-start justify-between gap-2.5 px-4 py-2.5 border-b shrink-0">
-          <div class="flex items-start gap-2.5 min-w-0">
-            <span class="w-[3.5px] h-9 rounded-[2px] shrink-0 mt-0.5" style="background-color: ${sh.isCancelled ? 'var(--danger)' : sh.isHold ? 'var(--warning)' : 'var(--accent)'};"></span>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
-                <span style="background-color: var(--text-primary); color: var(--bg-surface);" class="px-1.5 py-[2px] rounded-[4px] text-[9.5px] font-bold shrink-0">STT ${sh.stt || '-'}</span>
-                <h3 class="text-[13.5px] font-extrabold leading-tight truncate">${escapeHtml(sh.location)}</h3>
-                <span style="background-color: var(--bg-surface); border-color: var(--border-default); color: ${st.textColor};" class="px-1.5 py-[1px] rounded-[4px] border text-[9.5px] shrink-0 ${st.textCls}">${st.label}</span>
-              </div>
-              <div class="flex items-center gap-1.5 mt-1 flex-wrap text-[10.5px]" style="color: var(--text-secondary);">
-                <span>Chủ show: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
-                ${partnerText ? `<span>•</span><span class="truncate">Đối tác: <b style="color: var(--text-primary);">${escapeHtml(partnerText)}</b></span>` : ''}
-              </div>
+    <div onclick="appActions.closeShowDetail()" style="font-family: var(--app-font);" class="as-backdrop-anim fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 tabular-nums">
+      <div onclick="event.stopPropagation()" style="background-color: var(--bg-elevated); color: var(--text-primary); box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.55);" class="as-sheet-slide-up ios-sheet w-full max-w-[440px] rounded-t-[26px] sm:rounded-[24px] flex flex-col max-h-[88dvh] overflow-hidden text-[12px]">
+
+        <!-- 1. HEADER -->
+        <div style="border-color: var(--border-subtle);" class="px-5 pt-5 pb-3.5 border-b flex items-start justify-between gap-3 shrink-0">
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span style="background-color: var(--bg-subtle); color: var(--text-primary);" class="px-2 py-0.5 rounded-[7px] text-[10.5px] font-extrabold tracking-tight shrink-0">
+                STT ${sh.stt || '-'}
+              </span>
+              <span style="background-color: ${statusPillBg}; color: ${statusPillColor};" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${statusPillColor};"></span>
+                ${escapeHtml(st.label)}
+              </span>
+            </div>
+
+            <h3 class="text-[19px] sm:text-[20px] font-extrabold tracking-tight leading-snug truncate" style="color: var(--text-primary);">
+              ${escapeHtml(sh.location)}
+            </h3>
+
+            <div class="flex items-center gap-1.5 flex-wrap text-[11.5px] font-medium" style="color: var(--text-secondary);">
+              <span>Chủ show: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
+              ${partnerText ? `<span class="opacity-45">•</span><span class="truncate">Đối tác: <b style="color: var(--text-primary);">${escapeHtml(partnerText)}</b></span>` : ''}
             </div>
           </div>
-          <button type="button" onclick="appActions.closeShowDetail()" aria-label="Đóng" style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);" class="w-7 h-7 rounded-[5px] border inline-flex items-center justify-center shrink-0 cursor-pointer">${SVG.close}</button>
+
+          <button
+            type="button"
+            onclick="appActions.closeShowDetail()"
+            aria-label="Đóng"
+            style="background-color: var(--bg-subtle); color: var(--text-secondary);"
+            class="w-8 h-8 rounded-full border-0 inline-flex items-center justify-center shrink-0 cursor-pointer transition hover:opacity-80"
+          >${SVG.close}</button>
         </div>
 
-        <div style="-webkit-overflow-scrolling: touch;" class="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll p-3.5 sm:p-4 space-y-2.5">
+        <!-- BODY -->
+        <div style="-webkit-overflow-scrolling: touch;" class="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll px-5 py-4 space-y-4">
           ${sh.isCancelled ? `
-            <div style="background-color: var(--danger-soft); border-color: var(--danger-border); color: var(--danger);" class="p-2 rounded-[5px] border text-[11px]">
-              <div class="font-bold uppercase text-[10px]">Show này đã báo hủy</div>
-              <div class="mt-0.5">Lý do: ${escapeHtml(sh.cancelReason || 'Đã hủy lịch')}</div>
+            <div style="background-color: var(--danger-soft); color: var(--danger);" class="px-3.5 py-2.5 rounded-[14px] text-[11.5px]">
+              <div class="font-extrabold uppercase text-[10px]">Show này đã báo hủy</div>
+              <div class="mt-0.5 font-medium">Lý do: ${escapeHtml(sh.cancelReason || 'Đã hủy lịch')}</div>
             </div>
           ` : ''}
 
-          <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle); color: var(--text-secondary);" class="flex items-center justify-between text-[11px] border px-2.5 py-1.5 rounded-[5px]">
-            <span>Ngày chạy</span>
-            <span style="color: var(--text-primary);" class="font-bold">${escapeHtml(dateRange)}</span>
+          <!-- 2. NGÀY CHẠY -->
+          <div style="background-color: var(--bg-subtle);" class="rounded-[14px] px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span class="text-[12px] font-semibold inline-flex items-center gap-1.5" style="color: var(--text-secondary);">
+              <span style="color: var(--accent);">${SVG.calPlus}</span>
+              <span>Ngày chạy</span>
+            </span>
+            <span class="text-[13px] font-extrabold tracking-tight" style="color: var(--text-primary);">
+              ${escapeHtml(dateRange)}
+              ${fullDates.length > 0 ? `<span class="font-bold text-[11px] ml-0.5" style="color: var(--accent);">(${fullDates.length} ngày)</span>` : ''}
+            </span>
           </div>
 
-          <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="p-2.5 rounded-[5px] border space-y-1.5">
-            <div style="color: var(--text-muted);" class="text-[10px] font-bold uppercase tracking-wider">Nhân sự &amp; Nhiệm vụ</div>
-            <div class="space-y-1 text-[11px]">
-              ${(sh.memberIds || []).map(id => {
-                const roleStr = formatMemberRolesClean(sh.roles?.[id]);
-                const mDates = getMemberShowDates(sh, id);
-                const mDateTag = mDates.length < fullDates.length
-                  ? `<span style="background-color: var(--accent-soft); color: var(--accent);" class="px-1.5 py-0.5 rounded-[4px] text-[9.5px] font-bold">${escapeHtml(formatShowDatesSmart({ activeDates: mDates }))}</span>`
-                  : '';
-                return `<div class="flex flex-wrap items-center gap-1.5"><span>-</span>${renderCrewBadgeInRowHtml(id)}${mDateTag}${roleStr ? `<span>-</span><span style="color: var(--text-secondary);">${escapeHtml(roleStr)}</span>` : ''}</div>`;
+          <!-- 3. NHÂN SỰ & NHIỆM VỤ (CHIP GỌN) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-0.5">
+              <span style="color: var(--text-muted);" class="text-[10.5px] font-extrabold uppercase tracking-wider">Nhân sự &amp; Nhiệm vụ</span>
+              <span style="color: var(--text-secondary);" class="text-[11px] font-bold">${totalCrewCount} nhân sự</span>
+            </div>
+
+            ${totalCrewCount === 0 ? `
+              <div style="background-color: var(--bg-subtle); color: var(--text-muted);" class="rounded-[12px] px-3 py-2.5 text-[11.5px]">Chưa phân công nhân sự.</div>
+            ` : `
+              <div class="flex flex-wrap gap-1.5">
+                ${(sh.memberIds || []).map(id => {
+                  const m = getMember(id);
+                  const roleStr = formatMemberRolesClean(sh.roles?.[id]);
+                  const mDates = getMemberShowDates(sh, id);
+                  const mDateTag = mDates.length < fullDates.length
+                    ? `<span style="background-color: var(--accent-soft); color: var(--accent);" class="px-1.5 py-[1px] rounded-[6px] text-[9.5px] font-bold shrink-0">${escapeHtml(formatShowDatesSmart({ activeDates: mDates }))}</span>`
+                    : '';
+                  return `
+                    <span style="background-color: var(--bg-subtle);" class="rounded-[10px] px-2.5 py-1.5 inline-flex items-center gap-1.5 max-w-full">
+                      <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${escapeHtml(m.bg || 'var(--accent)')};"></span>
+                      <span style="color: var(--text-primary);" class="text-[11.5px] font-bold truncate">${escapeHtml(m.name)}</span>
+                      ${roleStr ? `<span style="color: var(--text-secondary);" class="text-[11px] font-medium truncate">${escapeHtml(roleStr)}</span>` : ''}
+                      ${mDateTag}
+                    </span>
+                  `;
+                }).join('')}
+
+                ${(sh.externalCrew || []).map((p, eIdx) => {
+                  const extLabel = String(p?.name || '').trim() || `NS ${eIdx + 1}`;
+                  const rStr = Array.isArray(p?.roles) ? p.roles.filter(Boolean).join(', ') : String(p?.roles || '').trim();
+                  return `
+                    <span style="background-color: var(--bg-subtle);" class="rounded-[10px] px-2.5 py-1.5 inline-flex items-center gap-1.5 max-w-full">
+                      <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--warning);"></span>
+                      <span style="color: var(--text-primary);" class="text-[11.5px] font-bold truncate">${escapeHtml(extLabel)}</span>
+                      ${rStr ? `<span style="color: var(--text-secondary);" class="text-[11px] font-medium truncate">${escapeHtml(rStr)}</span>` : ''}
+                      <span style="background-color: var(--warning-soft); color: var(--warning);" class="px-1.5 py-[1px] rounded-[6px] text-[9.5px] font-bold shrink-0">Ngoài</span>
+                    </span>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- 4. TIẾN ĐỘ HẬU KỲ -->
+          <div class="space-y-2">
+            <div style="color: var(--text-muted);" class="text-[10.5px] font-extrabold uppercase tracking-wider px-0.5">Tiến độ hậu kỳ</div>
+            <div style="background-color: var(--bg-subtle);" class="grid grid-cols-3 gap-1.5 p-1 rounded-[14px]">
+              ${POST_STATUS_OPTIONS.map(stOpt => {
+                const active = curPost === stOpt.id;
+                const isDone = stOpt.id === 'done';
+                const activeStyle = isDone
+                  ? 'background-color: rgba(16, 185, 129, 0.14); color: #10b981; font-weight: 800;'
+                  : 'background-color: var(--accent-soft); color: var(--accent); font-weight: 800;';
+                return `
+                  <button
+                    type="button"
+                    onclick="appActions.updatePostStatus('${sh.id}', '${stOpt.id}')"
+                    style="${active ? activeStyle : 'background: transparent; color: var(--text-secondary); font-weight: 600;'}"
+                    class="py-2 px-1.5 rounded-[10px] border-0 cursor-pointer text-[11px] truncate text-center transition"
+                  >${escapeHtml(cleanPostLabel(stOpt.label))}</button>
+                `;
               }).join('')}
-              ${(sh.externalCrew || []).length > 0 ? `
-                <div style="border-color: var(--border-default);" class="border-t pt-1.5 mt-1.5 space-y-1">
-                  ${(sh.externalCrew || []).map((p, eIdx) => {
-                    const extLabel = String(p?.name || '').trim() || `NS ${eIdx + 1}`;
-                    const rStr = Array.isArray(p?.roles) ? p.roles.filter(Boolean).join(', ') : String(p?.roles || '').trim();
-                    return `<div class="flex items-center gap-1.5"><span>-</span><span style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);" class="px-2 py-0.5 rounded-[5px] border text-[10px] font-semibold">CTV: ${escapeHtml(extLabel)}</span>${rStr ? `<span>-</span><span style="color: var(--text-secondary);">${escapeHtml(rStr)}</span>` : ''}</div>`;
-                  }).join('')}
-                </div>
-              ` : ''}
             </div>
           </div>
 
-          <div style="border-color: var(--border-subtle);" class="space-y-1.5 pt-2 border-t">
-            <div style="color: var(--text-muted);" class="text-[10px] font-bold uppercase tracking-wider">Tiến độ Hậu kỳ</div>
-            <div class="grid grid-cols-3 gap-1.5">
-              ${POST_STATUS_OPTIONS.map(stOpt => `
-                <button type="button" onclick="appActions.updatePostStatus('${sh.id}', '${stOpt.id}')" style="${curPost === stOpt.id ? 'background-color: var(--accent); color: #ffffff; border-color: var(--accent);' : 'background-color: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border-default);'}" class="py-1.5 px-2 rounded-[5px] text-[10.5px] font-semibold border cursor-pointer transition inline-flex items-center justify-center gap-1">${postIconSvg(stOpt.id)}<span class="truncate">${escapeHtml(cleanPostLabel(stOpt.label))}</span></button>
-              `).join('')}
-            </div>
-          </div>
-
-          <div style="border-color: var(--border-subtle);" class="space-y-1.5 pt-2 border-t">
-            <div style="color: var(--text-muted);" class="text-[10px] font-bold uppercase tracking-wider">Tiện ích show</div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" onclick="appActions.exportShowToAppleCalendar('${sh.id}')" style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="h-8 px-2 border rounded-[5px] font-semibold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition">
-                ${SVG.calPlus}<span>Lưu lịch</span>
+          <!-- 5. TIỆN ÍCH SHOW -->
+          <div class="space-y-2">
+            <div style="color: var(--text-muted);" class="text-[10.5px] font-extrabold uppercase tracking-wider px-0.5">Tiện ích show</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="appActions.exportShowToAppleCalendar('${sh.id}')" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="py-2.5 px-2 rounded-[13px] border-0 font-bold text-[11.5px] flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition hover:opacity-85">
+                <span style="color: var(--accent);">${SVG.calPlus}</span><span>Lưu lịch</span>
               </button>
-              <button type="button" onclick="appActions.openCrewManifestModal('${sh.id}')" style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="h-8 px-2 border rounded-[5px] font-semibold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition">
-                ${SVG.users}<span>DS CCCD</span>
+              <button type="button" onclick="appActions.openCrewManifestModal('${sh.id}')" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="py-2.5 px-2 rounded-[13px] border-0 font-bold text-[11.5px] flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition hover:opacity-85">
+                <span style="color: var(--accent);">${SVG.users}</span><span>DS CCCD</span>
               </button>
-              <button type="button" onclick="handoverActions.openModal('${sh.id}', true)" style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="h-8 px-2 border rounded-[5px] font-semibold text-[10.5px] flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition">
-                ${SVG.share}<span>Bàn giao</span>
+              <button type="button" onclick="handoverActions.openModal('${sh.id}', true)" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="py-2.5 px-2 rounded-[13px] border-0 font-bold text-[11.5px] flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition hover:opacity-85">
+                <span style="color: var(--accent);">${SVG.share}</span><span>Bàn giao</span>
               </button>
             </div>
           </div>
 
-          <div style="color: var(--text-muted);" class="flex items-center justify-between text-[10.5px] pt-1">
-            <span>Chủ show: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
-            <span>Người tạo: <b style="color: var(--text-primary);">${escapeHtml(creator.name)}</b></span>
+          <!-- 6. META -->
+          <div style="color: var(--text-muted);" class="flex items-center justify-between text-[11.5px] px-0.5 pt-0.5">
+            <span>Chủ show: <b style="color: var(--text-secondary);">${escapeHtml(owner.name)}</b></span>
+            <span>Người tạo: <b style="color: var(--text-secondary);">${escapeHtml(creator.name)}</b></span>
           </div>
         </div>
 
-        <div style="padding-bottom: max(10px, env(safe-area-inset-bottom)); background-color: var(--bg-subtle); border-color: var(--border-default);" class="px-3.5 sm:px-4 pt-2.5 border-t shrink-0">
+        <!-- 7. FOOTER ACTIONS -->
+        <div style="padding-bottom: max(14px, env(safe-area-inset-bottom)); background-color: var(--bg-elevated); border-color: var(--border-subtle);" class="px-5 pt-3.5 border-t shrink-0">
           ${editable ? `
-            <div class="flex gap-1.5">
-              <button type="button" onclick="appActions.openEditModal('${sh.id}')" style="background-color: var(--accent);" class="flex-1 text-white font-bold py-1.5 rounded-[5px] text-[11px] cursor-pointer transition">Chỉnh sửa</button>
-              <button type="button" onclick="appActions.toggleCancelShow('${sh.id}')" style="${sh.isCancelled ? 'background-color: var(--accent); color: #ffffff; border-color: var(--accent);' : 'background-color: var(--warning-soft); color: var(--warning); border-color: var(--warning-border);'}" class="px-2.5 py-1.5 rounded-[5px] text-[11px] font-semibold border cursor-pointer transition">${sh.isCancelled ? 'Khôi phục' : 'Báo Hủy'}</button>
-              <button type="button" onclick="appActions.deleteShow('${sh.id}')" title="Xóa show" style="background-color: var(--danger);" class="px-2.5 py-1.5 text-white rounded-[5px] text-[11px] inline-flex items-center justify-center cursor-pointer transition">${SVG.trash}</button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="appActions.openEditModal('${sh.id}')" style="background: var(--accent-grad);" class="flex-1 h-11 text-white font-extrabold rounded-[14px] border-0 text-[12.5px] cursor-pointer transition active:scale-[0.98]">Chỉnh sửa</button>
+              <button type="button" onclick="appActions.toggleCancelShow('${sh.id}')" style="${sh.isCancelled ? 'background: var(--accent-grad); color: #ffffff;' : 'background-color: var(--warning-soft); color: var(--warning);'}" class="h-11 px-4 rounded-[14px] border-0 text-[12px] font-bold cursor-pointer transition shrink-0">${sh.isCancelled ? 'Khôi phục' : 'Báo Hủy'}</button>
+              <button type="button" onclick="appActions.deleteShow('${sh.id}')" title="Xóa show" aria-label="Xóa show" style="background-color: var(--danger-soft); color: var(--danger);" class="w-11 h-11 rounded-[14px] border-0 inline-flex items-center justify-center cursor-pointer transition shrink-0">${SVG.trash}</button>
             </div>
-          ` : `<div style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-secondary);" class="border py-1.5 px-2 rounded-[5px] text-center text-[10.5px]">Chỉ Người tạo (${escapeHtml(creator.name)}) hoặc Admin mới được sửa</div>`}
+          ` : `<div style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="py-2.5 px-3 rounded-[12px] text-center text-[11px] font-medium">Chỉ Người tạo (${escapeHtml(creator.name)}) hoặc Admin mới được sửa</div>`}
         </div>
       </div>
     </div>
