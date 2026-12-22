@@ -127,6 +127,36 @@ function formatCrewSummaryText(crewIds) {
   return `${firstTwo} +${crewIds.length - 2}`;
 }
 
+function renderCrewAvatarStack(crewIds, savedAvatars) {
+  if (!Array.isArray(crewIds) || crewIds.length === 0) return '';
+  const visible = crewIds.slice(0, 5);
+  const extra = crewIds.length - visible.length;
+
+  const chips = visible.map(mid => {
+    const m = getMember(mid) || { id: mid, name: 'AS', bg: '#27272a' };
+    const prof = state.memberProfiles?.[mid] || {};
+    const src = prof.avatarUrl || prof.avatar || savedAvatars[mid] || '';
+    return `
+      <span
+        title="${escapeHtml(m.name)}"
+        class="w-7 h-7 rounded-full overflow-hidden inline-flex items-center justify-center text-[10px] font-extrabold text-white shrink-0 ring-2"
+        style="background-color: ${escapeHtml(m.bg || '#27272a')}; --tw-ring-color: var(--hero-bg);"
+      >
+        ${src
+          ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover block" />`
+          : escapeHtml(getMemberInitials(m))
+        }
+      </span>
+    `;
+  }).join('');
+
+  const extraChip = extra > 0
+    ? `<span class="w-7 h-7 rounded-full inline-flex items-center justify-center text-[10px] font-bold text-zinc-200 shrink-0 ring-2" style="background-color: rgba(255,255,255,0.14); --tw-ring-color: var(--hero-bg);">+${extra}</span>`
+    : '';
+
+  return `<div class="flex items-center -space-x-1.5 shrink-0">${chips}${extraChip}</div>`;
+}
+
 function buildMonthCalendarCells(year, month, selectedIso, todayIso, officialShows) {
   const first = new Date(year, month - 1, 1);
   const totalDays = new Date(year, month, 0).getDate();
@@ -232,6 +262,41 @@ export function renderHomeTabHtml() {
   const fallbackLogoSvg =
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141416'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%23fb923c'%3EA%C3%97S%3C/text%3E%3C/svg%3E";
 
+  // Vector phẳng tối giản (máy quay + flycam + clapperboard) giúp Hero có hồn hơn
+  const heroVectorSvg = `
+    <svg viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="hidden sm:block w-[142px] md:w-[158px] h-auto shrink-0 pointer-events-none select-none">
+      <circle cx="104" cy="62" r="46" fill="rgba(251,146,60,0.13)"/>
+      <circle cx="138" cy="32" r="18" fill="rgba(239,68,68,0.13)"/>
+      <!-- Flycam -->
+      <g transform="translate(88 12) rotate(-7)">
+        <line x1="6" y1="10" x2="46" y2="10" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+        <ellipse cx="6" cy="7" rx="8" ry="2" fill="#fb923c"/>
+        <ellipse cx="46" cy="7" rx="8" ry="2" fill="#fb923c"/>
+        <rect x="16" y="7" width="20" height="8" rx="4" fill="#ffffff"/>
+        <circle cx="26" cy="17" r="3.2" fill="#ea580c"/>
+      </g>
+      <!-- Máy quay Cinema -->
+      <g transform="translate(34 44) rotate(-3)">
+        <path d="M10 10 V4 H34 V10" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="4" y="10" width="44" height="26" rx="5" fill="#27272a" stroke="#52525b" stroke-width="1.2"/>
+        <rect x="10" y="15" width="18" height="12" rx="2" fill="#f97316" fill-opacity="0.28" stroke="#fb923c" stroke-width="1.1"/>
+        <circle cx="38" cy="18" r="2.6" fill="#ef4444"/>
+        <circle cx="38" cy="26" r="2" fill="#fb923c"/>
+        <path d="M48 15 L60 10 V36 L48 31 Z" fill="#18181b" stroke="#52525b" stroke-width="1.2"/>
+        <rect x="59" y="12" width="4" height="22" rx="1.5" fill="#fb923c"/>
+      </g>
+      <!-- Clapperboard -->
+      <g transform="translate(106 72) rotate(5)">
+        <rect x="0" y="8" width="38" height="22" rx="3" fill="#18181b" stroke="#52525b" stroke-width="1.2"/>
+        <path d="M15 15 L24 19 L15 23 Z" fill="#fb923c"/>
+        <rect x="0" y="2" width="38" height="6" rx="1.5" fill="#fb923c"/>
+        <path d="M7 2 L12 8 M17 2 L22 8 M27 2 L32 8" stroke="#18181b" stroke-width="2.4"/>
+      </g>
+      <circle cx="28" cy="36" r="2.5" fill="#fb923c" opacity="0.8"/>
+      <circle cx="152" cy="54" r="2" fill="#f87171" opacity="0.7"/>
+    </svg>
+  `;
+
   const prevMonth = targetMonth === 1 ? 12 : targetMonth - 1;
   const prevYear = targetMonth === 1 ? targetYear - 1 : targetYear;
   const nextMonth = targetMonth === 12 ? 1 : targetMonth + 1;
@@ -240,25 +305,55 @@ export function renderHomeTabHtml() {
   const okColor = isDark ? '#34d399' : '#059669';
   const okSoft = isDark ? 'rgba(52, 211, 153, 0.12)' : 'rgba(16, 185, 129, 0.11)';
 
-  // 1. HERO SHOW + LỊCH SẮP TỚI CỦA BẠN (Gom chung 1 khối)
+  // 1. HERO: CHÀO PHÚ LỚN + SHOW GẦN NHẤT SINH ĐỘNG + LỊCH SẮP TỚI CỦA BẠN
   const heroBlockHtml = (() => {
+    const greetingHeader = `
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[20px] sm:text-[24px] font-extrabold tracking-tight leading-none text-white">
+              Chào <span class="font-serif-italic font-semibold" style="color: #fb923c;">${escapeHtml(curMem.name)}</span>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background-color: rgba(255,255,255,0.08); color: #d4d4d8;">
+              ${escapeHtml(formatDayMonth(todayIso))} · ${selectedStats.free.length} NS rảnh
+            </span>
+          </div>
+        </div>
+        ${activeHolds.length > 0 ? `
+          <button
+            type="button"
+            onclick="holdBellActions.openBellDrawer()"
+            class="px-2.5 py-1 rounded-full text-[10px] font-bold border-0 cursor-pointer shrink-0"
+            style="background-color: rgba(251, 191, 36, 0.16); color: #fbbf24;"
+          >
+            ${activeHolds.length} giữ lịch
+          </button>
+        ` : ''}
+      </div>
+    `;
+
     if (!heroShow) {
       return `
-        <section class="rounded-[22px] p-5 text-white" style="background-color: var(--hero-bg); box-shadow: var(--shadow-card);">
-          <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-[10.5px] font-bold uppercase tracking-wider text-zinc-400">Lịch của ${escapeHtml(curMem.name)}</div>
-              <div class="text-[18px] font-extrabold mt-1">Hiện chưa có show sắp tới</div>
-              <p class="text-[11.5px] text-zinc-400 mt-0.5">Hôm nay có ${selectedStats.free.length} nhân sự đang rảnh.</p>
+        <section class="as-humind-card rounded-[22px] overflow-hidden">
+          <div class="p-4 sm:p-5 text-white flex items-center justify-between gap-4" style="background-color: var(--hero-bg);">
+            <div class="min-w-0 flex-1 space-y-3">
+              ${greetingHeader}
+              <div class="rounded-[16px] p-3.5 flex items-center justify-between gap-3" style="background-color: rgba(255,255,255,0.06);">
+                <div class="min-w-0">
+                  <div class="text-[13.5px] font-bold text-white">Hiện chưa có show sắp tới</div>
+                  <div class="text-[11px] text-zinc-400 mt-0.5">Tranh thủ nghỉ ngơi hoặc lên kèo mới cho ekip.</div>
+                </div>
+                <button
+                  type="button"
+                  onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
+                  class="px-3.5 py-2 rounded-[11px] text-[11px] font-bold text-white border-0 cursor-pointer shrink-0"
+                  style="background: var(--accent-grad);"
+                >
+                  + Nổ show
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
-              class="px-3.5 py-2 rounded-[12px] text-[11.5px] font-bold text-white border-0 cursor-pointer shrink-0"
-              style="background: var(--accent-grad);"
-            >
-              + Nổ show
-            </button>
+            ${heroVectorSvg}
           </div>
         </section>
       `;
@@ -268,7 +363,7 @@ export function renderHomeTabHtml() {
     const isRunningToday = activeDates.includes(todayIso);
     const diffDays = getDaysUntil(todayIso, heroShow.startDate);
     const statusPill = isRunningToday
-      ? 'Đang diễn ra hôm nay'
+      ? 'Đang chạy hôm nay'
       : diffDays === 1
         ? 'Ngày mai'
         : diffDays > 1
@@ -282,37 +377,52 @@ export function renderHomeTabHtml() {
 
     return `
       <section class="as-humind-card rounded-[22px] overflow-hidden">
-        <!-- Phần Show gần nhất của bạn -->
-        <div
-          onclick="appActions.openShowDetail('${escapeHtml(heroShow.id)}')"
-          class="p-4 sm:p-5 text-white cursor-pointer transition hover:opacity-95"
-          style="background-color: var(--hero-bg);"
-        >
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold" style="background-color: rgba(251, 146, 60, 0.2); color: #fb923c;">
-                  ${escapeHtml(statusPill)}
-                </span>
-                <span class="text-[11px] font-semibold text-zinc-300">
-                  ${escapeHtml(formatDateRangeShort(heroShow))} (${activeDates.length || 1}n)
-                </span>
-                ${myRoles ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-zinc-200">${escapeHtml(myRoles)}</span>` : ''}
-              </div>
-              <h2 class="text-[19px] sm:text-[22px] font-extrabold tracking-tight leading-snug mt-2 truncate">
-                ${escapeHtml(heroShow.location)}${partner ? ` <span class="font-medium text-zinc-400">· ${escapeHtml(partner)}</span>` : ''}
-              </h2>
-              <div class="text-[11.5px] text-zinc-300 mt-1 truncate">
-                Chủ show: <strong class="text-white">${escapeHtml(ownerObj.name)}</strong> · Ekip (${crewIds.length}): ${escapeHtml(formatCrewSummaryText(crewIds))}
+        <!-- Nửa trên tối sang: Lời chào + Thẻ Show gần nhất + Vector minh họa -->
+        <div class="p-4 sm:p-5 text-white" style="background-color: var(--hero-bg);">
+          <div class="flex items-center justify-between gap-4">
+            <div class="min-w-0 flex-1 space-y-3.5">
+              ${greetingHeader}
+
+              <!-- Thẻ Show gần nhất nổi khối bên trong Hero -->
+              <div
+                onclick="appActions.openShowDetail('${escapeHtml(heroShow.id)}')"
+                class="rounded-[16px] p-3.5 sm:p-4 cursor-pointer transition hover:opacity-95"
+                style="background-color: rgba(255, 255, 255, 0.065);"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold" style="background-color: rgba(251, 146, 60, 0.2); color: #fb923c;">
+                      <span class="w-1.5 h-1.5 rounded-full" style="background-color: #fb923c;"></span>
+                      <span>${escapeHtml(statusPill)}</span>
+                    </span>
+                    <span class="text-[11px] font-semibold text-zinc-300">
+                      ${escapeHtml(formatDateRangeShort(heroShow))} (${activeDates.length || 1}n)
+                    </span>
+                    ${myRoles ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-zinc-100">${escapeHtml(myRoles)}</span>` : ''}
+                  </div>
+                  <span class="text-[11px] font-bold" style="color: #fb923c;">Chi tiết ↗</span>
+                </div>
+
+                <h2 class="text-[19px] sm:text-[22px] font-extrabold tracking-tight leading-snug mt-2 truncate text-white">
+                  ${escapeHtml(heroShow.location)}${partner ? ` <span class="font-medium text-zinc-400">· ${escapeHtml(partner)}</span>` : ''}
+                </h2>
+
+                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    ${renderCrewAvatarStack(crewIds, savedAvatars)}
+                    <div class="text-[11.5px] text-zinc-300 truncate">
+                      Chủ show: <strong class="text-white">${escapeHtml(ownerObj.name)}</strong> · ${crewIds.length} nhân sự
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-            <span class="w-8 h-8 rounded-full bg-white/10 text-white inline-flex items-center justify-center shrink-0 text-xs font-bold">
-              ↗
-            </span>
+
+            ${heroVectorSvg}
           </div>
         </div>
 
-        <!-- Lịch sắp tới của bạn (gom gọn ngay trong Hero) -->
+        <!-- Nửa dưới sáng/mịn: Lịch sắp tới của bạn gom gọn -->
         ${upcomingNext.length > 0 ? `
           <div class="p-3.5 sm:px-5 sm:py-3.5" style="background-color: var(--bg-surface);">
             <div class="flex items-center justify-between mb-2">
@@ -361,7 +471,7 @@ export function renderHomeTabHtml() {
     <main style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary); -webkit-overflow-scrolling: touch;" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-6 pt-3 pb-24 tabular-nums">
       <div class="max-w-7xl mx-auto space-y-4">
 
-        <!-- Header -->
+        <!-- Header: chỉ giữ Logo + trạng thái Cloud/Local (không đưa tên user lên đây) -->
         <div class="flex items-center justify-between gap-2 pb-0.5">
           <div class="flex items-center gap-2.5 min-w-0">
             <div
@@ -379,9 +489,7 @@ export function renderHomeTabHtml() {
             </div>
             <div class="min-w-0 leading-tight">
               <div class="text-[14px] font-extrabold tracking-tight truncate">ACTION × SAY</div>
-              <div class="text-[10.5px] font-semibold" style="color: var(--accent);">
-                ${escapeHtml(curMem.name)} · ${state.cloudSynced ? 'Cloud • Live' : 'Local'}
-              </div>
+              <div class="text-[10.5px] font-semibold" style="color: var(--accent);">${state.cloudSynced ? 'Cloud • Live' : 'Local'}</div>
             </div>
           </div>
 
@@ -429,7 +537,7 @@ export function renderHomeTabHtml() {
           </div>
         </div>
 
-        <!-- 1. HERO SHOW + LỊCH SẮP TỚI CỦA BẠN -->
+        <!-- 1. HERO SHOW (Chào Phú lớn + Show gần nhất + Lịch sắp tới của bạn) -->
         ${heroBlockHtml}
 
         <!-- 2. HAI Ô THỐNG KÊ CÔNG NỢ & CTP -->
