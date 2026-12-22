@@ -302,10 +302,10 @@ export function renderCtpTabHtml() {
                     const cardBg = sh.isHold ? 'var(--warning-soft)' : 'var(--bg-surface)';
                     const isSettled = ensureOwnerFinRecord(sh)?.crewMemberMeta?.[uid]?.ctpStatus === 'settled';
                     const headStyle = sh.isHold
-                      ? 'background-color: var(--warning-soft); color: var(--text-primary);'
+                      ? 'background-color: rgba(217, 119, 6, 0.14); color: var(--text-primary);'
                       : isSettled
                       ? 'background-color: rgba(16, 185, 129, 0.14); color: var(--text-primary);'
-                      : 'background-color: var(--accent-soft); color: var(--text-primary);';
+                      : 'background-color: rgba(234, 88, 12, 0.12); color: var(--text-primary);';
                     const badgeStyle = sh.isHold
                       ? 'background-color: var(--bg-surface); color: var(--warning);'
                       : isSettled
@@ -318,31 +318,30 @@ export function renderCtpTabHtml() {
                       : 'Chờ trả';
 
                     return `
-                      <article id="ctp-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[16px] overflow-hidden flex flex-col justify-between min-w-0 transition-colors">
-                        <div style="${headStyle}" class="px-3 py-2.5 space-y-1">
-                          <div class="flex items-center justify-between gap-1.5 min-w-0">
-                            <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                              <span class="text-[10.5px] font-bold whitespace-nowrap shrink-0" style="color: ${isSettled ? '#10b981' : sh.isHold ? 'var(--warning)' : 'var(--accent)'};">${dateLabel} <span class="font-semibold opacity-75">(${days}n)</span></span>
-                              <span class="opacity-40 shrink-0">-</span>
-                              <h4 class="font-extrabold text-[11.5px] leading-snug truncate" style="color: var(--text-primary);" title="${escapeHtml(displayLocation)}">
+                      <article id="ctp-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[18px] overflow-hidden flex flex-col justify-between min-w-0 transition-colors">
+                        <div style="${headStyle}" class="px-3.5 py-3 space-y-1">
+                          <div class="flex items-start justify-between gap-2 min-w-0">
+                            <div class="min-w-0 flex-1">
+                              <div class="text-[10.5px] font-bold truncate" style="color: var(--text-secondary);">
+                                <span style="color: ${isSettled ? '#10b981' : sh.isHold ? 'var(--warning)' : 'var(--accent)'};">${dateLabel} (${days}n)</span>
+                                <span> · Sếp ${escapeHtml(owner.name)}</span>
+                                ${partnerText ? `<span> · ${escapeHtml(partnerText)}</span>` : ''}
+                              </div>
+                              <h4 class="font-extrabold text-[14px] leading-snug truncate mt-0.5" style="color: var(--text-primary);" title="${escapeHtml(displayLocation)}">
                                 ${escapeHtml(displayLocation)}
                               </h4>
-                              ${isCustomShow ? `<span class="px-1 py-[1px] rounded-[4px] bg-black/10 text-[8.5px] font-bold uppercase shrink-0">Ngoài</span><button type="button" onclick="ctpActions.removeCustomShow('${escapeHtml(sh.id)}')" title="Xóa show ngoài lịch" class="w-4 h-4 rounded-[4px] bg-black/15 hover:bg-black/25 font-bold text-[9.5px] flex items-center justify-center shrink-0 transition cursor-pointer">✕</button>` : ''}
+                              ${isCustomShow ? `<span class="inline-block mt-1 px-1.5 py-[1px] rounded-[4px] bg-black/10 text-[8.5px] font-bold uppercase">Ngoài</span><button type="button" onclick="ctpActions.removeCustomShow('${escapeHtml(sh.id)}')" title="Xóa show ngoài lịch" class="ml-1 w-4 h-4 rounded-[4px] bg-black/15 hover:bg-black/25 font-bold text-[9.5px] inline-flex items-center justify-center transition cursor-pointer">✕</button>` : ''}
                             </div>
-                            <span id="ctp-show-total-${sh.id}" class="text-[12px] font-extrabold tracking-tight shrink-0" style="color: var(--text-primary);">${subTotal.toLocaleString('vi-VN')}đ</span>
-                          </div>
-
-                          <div class="flex items-center justify-between gap-2 text-[10px] min-w-0" style="color: var(--text-secondary);">
-                            <div class="flex items-center gap-1.5 min-w-0 truncate">
-                              <span class="shrink-0">Sếp: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
-                              ${partnerText ? `<span class="opacity-45 shrink-0">•</span><span class="truncate">Đối tác: <b style="color: var(--text-primary);">${escapeHtml(partnerText)}</b></span>` : ''}
-                            </div>
-                            <span class="px-1.5 py-[1px] rounded-full text-[9px] font-bold shrink-0" style="${badgeStyle}">${badgeLabel}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold shrink-0" style="${badgeStyle}">${badgeLabel}</span>
                           </div>
                         </div>
 
-                        <div class="p-2 flex-1 flex flex-col justify-between gap-2">
+                        <div class="p-3 flex-1 flex flex-col justify-between gap-2.5">
                           <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                              <span class="font-bold" style="color: var(--text-primary);" id="ctp-show-total-${sh.id}">${subTotal.toLocaleString('vi-VN')}đ</span>
+                              <span class="font-semibold" style="color: var(--text-muted);">${getShowTaskSum(item).toLocaleString('vi-VN')}đ</span>
+                            </div>
                             ${sh.isHold ? `
                               <div onclick="ctpActions.toggleHoldBilling('${sh.id}')" style="background-color: ${sh.countHoldForBilling ? 'var(--accent-soft)' : 'var(--bg-surface)'}; border-color: ${sh.countHoldForBilling ? 'var(--accent)' : 'var(--warning-border)'}; color: ${sh.countHoldForBilling ? 'var(--accent)' : 'var(--warning)'};" class="flex items-center justify-between gap-2 px-2 py-1 rounded-[5px] border cursor-pointer transition select-none">
                                 <span class="text-[10px] font-bold truncate">
@@ -360,17 +359,17 @@ export function renderCtpTabHtml() {
                                   <span class="text-[9.5px] font-semibold uppercase tracking-wide" style="color: var(--text-muted);">Nhiệm vụ</span>
                                   <span class="font-bold text-[10px]" style="color: var(--text-secondary);">${getShowTaskSum(item).toLocaleString('vi-VN')}đ</span>
                                 </div>
-                                <div class="grid grid-cols-3 gap-1">
+                                <div class="grid grid-cols-3 gap-1.5">
                                   ${taskList.map(t => {
                                     const checked = item.tasks?.[t.key] !== undefined && item.tasks?.[t.key] !== null;
                                     const val = checked ? item.tasks[t.key] : t.def;
                                     return `
-                                      <div style="background-color: ${checked ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; color: var(--text-primary);" class="h-6 rounded-[7px] px-1.5 flex items-center justify-between gap-1 transition min-w-0 border-0">
+                                      <div style="background-color: ${checked ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; color: var(--text-primary);" class="h-7 rounded-[9px] px-2 flex items-center justify-between gap-1 transition min-w-0 border-0">
                                         <button
                                           type="button"
                                           onclick="ctpActions.toggleTask('${sh.id}', '${t.key}')"
                                           style="color: ${checked ? 'var(--accent)' : 'var(--text-secondary)'};"
-                                          class="text-left text-[10px] truncate cursor-pointer border-0 bg-transparent ${checked ? 'font-bold shrink-0' : 'font-medium w-full'}"
+                                          class="text-left text-[10px] truncate cursor-pointer border-0 bg-transparent ${checked ? 'font-extrabold shrink-0' : 'font-semibold w-full'}"
                                         >${t.label}</button>
                                         ${checked ? `
                                           <input
@@ -381,7 +380,7 @@ export function renderCtpTabHtml() {
                                             oninput="ctpActions.handleTaskPriceInput('${sh.id}', '${t.key}', this)"
                                             onblur="ctpActions.finishTaskPriceInput('${sh.id}', '${t.key}', this)"
                                             style="color: var(--text-primary);"
-                                            class="flex-1 min-w-0 bg-transparent text-right font-bold text-[10px] focus:outline-none"
+                                            class="flex-1 min-w-0 bg-transparent text-right font-extrabold text-[10px] focus:outline-none"
                                           />
                                         ` : ''}
                                       </div>
