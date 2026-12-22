@@ -14,27 +14,37 @@ function isDarkModeActive() {
   }
 }
 
-/**
- * Chuyển màu pastel hex (Light Mode) sang cặp màu Dark Mode sang & dịu mắt:
- * nền tối pha màu (16% opacity) + chữ sáng rõ + vạch nhấn mảnh bên trái.
- */
-function hexToRgb(hex) {
+function hexToHsl(hex) {
   const clean = String(hex || '').trim().replace('#', '');
+  let r, g, b;
   if (clean.length === 3) {
-    const r = parseInt(clean[0] + clean[0], 16);
-    const g = parseInt(clean[1] + clean[1], 16);
-    const b = parseInt(clean[2] + clean[2], 16);
-    return Number.isNaN(r) ? null : { r, g, b };
+    r = parseInt(clean[0] + clean[0], 16) / 255;
+    g = parseInt(clean[1] + clean[1], 16) / 255;
+    b = parseInt(clean[2] + clean[2], 16) / 255;
+  } else if (clean.length === 6) {
+    r = parseInt(clean.slice(0, 2), 16) / 255;
+    g = parseInt(clean.slice(2, 4), 16) / 255;
+    b = parseInt(clean.slice(4, 6), 16) / 255;
+  } else {
+    return { h: 215, s: 70, l: 60 };
   }
-  if (clean.length === 6) {
-    const r = parseInt(clean.slice(0, 2), 16);
-    const g = parseInt(clean.slice(2, 4), 16);
-    const b = parseInt(clean.slice(4, 6), 16);
-    return Number.isNaN(r) ? null : { r, g, b };
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h = 0, s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+    else if (max === g) h = ((b - r) / d + 2) * 60;
+    else h = ((r - g) / d + 4) * 60;
   }
-  return null;
+  return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
 }
 
+/**
+ * Map màu show sang Dark Mode có sắc độ rõ & sạch (không bị đục/xỉn):
+ * giữ đúng góc màu (Hue) nhưng chuẩn hóa Saturation & Lightness cho nền tối.
+ */
 function getMatrixCellColors(rawColor, isHold, isBusy, isDark) {
   if (!isDark) {
     if (isBusy) {
@@ -58,49 +68,42 @@ function getMatrixCellColors(rawColor, isHold, isBusy, isDark) {
     };
   }
 
-  // DARK MODE (Obsidian)
+  // DARK MODE — Sắc màu trong, rõ, tương phản cao
   if (isBusy) {
     return {
-      bgStyle: 'background: repeating-linear-gradient(-45deg, rgba(248, 113, 113, 0.14) 0px, rgba(248, 113, 113, 0.14) 5px, rgba(248, 113, 113, 0.06) 5px, rgba(248, 113, 113, 0.06) 10px);',
-      borderColor: 'rgba(248, 113, 113, 0.24)',
+      bgStyle: 'background: repeating-linear-gradient(-45deg, #3b171b 0px, #3b171b 5px, #2b1215 5px, #2b1215 10px);',
+      borderColor: 'rgba(248, 113, 113, 0.28)',
       textColor: '#fca5a5',
-      badgeBg: 'rgba(248, 113, 113, 0.25)',
-      badgeText: '#fecaca',
-      accentBar: 'box-shadow: inset 2px 0 0 #f87171;'
+      badgeBg: '#dc2626',
+      badgeText: '#ffffff',
+      accentBar: 'box-shadow: inset 2px 0 0 #ef4444;'
     };
   }
 
   if (isHold) {
     return {
-      bgStyle: 'background-color: rgba(251, 191, 36, 0.14);',
-      borderColor: 'rgba(251, 191, 36, 0.22)',
-      textColor: '#fde68a',
-      badgeBg: 'rgba(251, 191, 36, 0.25)',
-      badgeText: '#fef3c7',
-      accentBar: 'box-shadow: inset 2px 0 0 #fbbf24;'
+      bgStyle: 'background-color: #2f2512;',
+      borderColor: 'rgba(251, 191, 36, 0.24)',
+      textColor: '#fde047',
+      badgeBg: '#d97706',
+      badgeText: '#ffffff',
+      accentBar: 'box-shadow: inset 2px 0 0 #f59e0b;'
     };
   }
 
-  const rgb = hexToRgb(rawColor || '#dbeafe') || { r: 147, g: 197, b: 253 };
-  // Nâng nhẹ độ sáng cho chữ trên nền tối để luôn dễ đọc
-  const tr = Math.min(255, Math.round(rgb.r * 0.72 + 82));
-  const tg = Math.min(255, Math.round(rgb.g * 0.72 + 82));
-  const tb = Math.min(255, Math.round(rgb.b * 0.72 + 82));
-
+  const { h, s } = hexToHsl(rawColor || '#dbeafe');
+  // Nếu màu gốc gần như xám -> dùng tông slate xanh mát
+  const hue = s < 12 ? 215 : h;
   return {
-    bgStyle: `background-color: rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.17);`,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
-    textColor: `rgb(${tr}, ${tg}, ${tb})`,
-    badgeBg: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.28)`,
+    bgStyle: `background-color: hsl(${hue}, 38%, 18%);`,
+    borderColor: `hsla(${hue}, 45%, 65%, 0.14)`,
+    textColor: `hsl(${hue}, 85%, 82%)`,
+    badgeBg: `hsl(${hue}, 60%, 34%)`,
     badgeText: '#ffffff',
-    accentBar: `box-shadow: inset 2px 0 0 rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.75);`
+    accentBar: `box-shadow: inset 2px 0 0 hsl(${hue}, 78%, 58%);`
   };
 }
 
-/**
- * Lấy danh sách ngày chạy của từng thành viên trong show
- * (hỗ trợ cả lịch liên tục, lịch cách ngày và đổi ngày lẻ theo nhân sự).
- */
 function resolveMemberDatesForMatrix(sh, mid) {
   const showDates = Array.isArray(sh?.activeDates) && sh.activeDates.length > 0
     ? sh.activeDates
@@ -153,6 +156,10 @@ export function renderMatrixTabHtml() {
   const compactIconSvg = compact
     ? `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 15 6 6"/><path d="m9 9-6-6"/><path d="M21 15v6h-6"/><path d="M3 9V3h6"/></svg>`
     : `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m4 14 6-6"/><path d="m20 10-6 6"/><path d="M10 14V8H4"/><path d="M14 10v6h6"/></svg>`;
+
+  // Nền ĐẶC (opaque) cho cột NGÀY cuối tuần để không bị xuyên thấu khi cuộn ngang
+  const weekendDayBg = isDark ? '#261a14' : '#fff1e6';
+  const normalDayBg = isDark ? '#141418' : '#ffffff';
 
   return `
     <div
@@ -221,7 +228,7 @@ export function renderMatrixTabHtml() {
           <thead>
             <tr>
               <th
-                style="position: sticky; top: 0; left: 0; z-index: 30; width: 44px; min-width: 44px; max-width: 44px; box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.18); background-color: var(--hero-bg); color: #ffffff;"
+                style="position: sticky; top: 0; left: 0; z-index: 30; width: 44px; min-width: 44px; max-width: 44px; box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.25); background-color: var(--hero-bg); color: #ffffff;"
                 class="py-2.5 px-1 text-center font-bold text-[9.5px] uppercase tracking-tight"
               >NGÀY</th>
 
@@ -245,7 +252,7 @@ export function renderMatrixTabHtml() {
                   <td
                     ondblclick="holdBellActions.openQuickHoldSheet('${dateStr}')"
                     title="Nháy đúp để Giữ lịch nhanh"
-                    style="position: sticky; left: 0; z-index: 15; width: 44px; min-width: 44px; max-width: 44px; box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.12); border-color: var(--border-subtle); background-color: ${isWeekend ? 'var(--accent-soft)' : 'var(--bg-surface)'}; color: ${isWeekend ? 'var(--accent)' : 'var(--text-primary)'};"
+                    style="position: sticky; left: 0; z-index: 15; width: 44px; min-width: 44px; max-width: 44px; box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.2); border-color: var(--border-subtle); background-color: ${isWeekend ? weekendDayBg : normalDayBg}; color: ${isWeekend ? 'var(--accent)' : 'var(--text-primary)'};"
                     class="border-r border-b text-center align-middle font-bold text-[10px] py-1.5 cursor-pointer"
                   >${day}</td>
 
