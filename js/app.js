@@ -170,124 +170,98 @@ function renderZaloTomorrowModalHtml() {
   const activeShows = getTomorrowShowsList();
 
   return `
-    <style>
-      @keyframes asRollBackdropIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
-      }
-      @keyframes asRollSheetUp {
-        from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.985); }
-        to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-      }
-      .as-roll-backdrop { animation: asRollBackdropIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-      .as-roll-sheet { animation: asRollSheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    </style>
     <div
       onclick="appActions.closeZaloTomorrowModal()"
-      style="font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;"
-      class="as-roll-backdrop fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-3 sm:p-4 tabular-nums"
+      style="font-family: var(--app-font);"
+      class="as-backdrop-anim fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 tabular-nums"
     >
       <div
         onclick="event.stopPropagation()"
-        class="as-roll-sheet bg-white w-full max-w-md rounded-[8px] sm:rounded-[6px] border border-[#dce2ea] shadow-2xl flex flex-col max-h-[85dvh] overflow-hidden text-[11.5px] text-[#22252f]"
+        style="background-color: var(--bg-elevated); color: var(--text-primary); box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.55);"
+        class="as-sheet-slide-up w-full max-w-md rounded-t-[26px] sm:rounded-[22px] flex flex-col max-h-[86dvh] overflow-hidden text-[12px]"
       >
-        <!-- Header gọn -->
-        <div class="flex items-center justify-between gap-2.5 px-4 py-2.5 bg-[#f4f6f9] border-b border-[#dce2ea] shrink-0">
+        <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="flex items-center justify-between gap-2.5 px-5 py-3.5 border-b shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-[3.5px] h-7 rounded-[2px] bg-[#38cab3] shrink-0"></span>
+            <span style="background: var(--accent-grad);" class="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold text-white uppercase shrink-0">${escapeHtml(formatDayMonth(tomorrowIso))}</span>
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="px-1.5 py-0.5 rounded-[4px] bg-[#f0fdfa] border border-[#99f6e4] text-[#0f766e] text-[9px] font-bold uppercase shrink-0">${escapeHtml(formatDayMonth(tomorrowIso))}</span>
-                <h3 class="font-bold text-[13px] sm:text-[13.5px] text-[#181a20] leading-tight truncate">Điểm danh ngày mai</h3>
-              </div>
-              <p class="text-[10.5px] font-medium text-slate-500 mt-0.5 truncate">${activeShows.length} show chính thức đang chạy</p>
+              <h3 class="font-extrabold text-[14.5px] leading-tight truncate">Điểm danh ngày mai</h3>
+              <p style="color: var(--text-secondary);" class="text-[11px] font-medium mt-0.5 truncate">${activeShows.length} show chính thức đang chạy</p>
             </div>
           </div>
           <button
             type="button"
             onclick="appActions.closeZaloTomorrowModal()"
             aria-label="Đóng"
-            style="border-radius: 5px !important;"
-            class="w-7 h-7 bg-white hover:bg-slate-100 border border-[#dce2ea] text-[#22252f] inline-flex items-center justify-center shrink-0 cursor-pointer transition"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-          </button>
+            style="background-color: var(--bg-surface); color: var(--text-secondary);"
+            class="w-8 h-8 rounded-full border-0 inline-flex items-center justify-center shrink-0 cursor-pointer transition"
+          >✕</button>
         </div>
 
-        <!-- Body -->
-        <div style="-webkit-overflow-scrolling: touch;" class="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll p-3 sm:p-3.5 space-y-2 bg-white">
+        <div style="-webkit-overflow-scrolling: touch;" class="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll p-4 sm:p-5 space-y-2.5">
           ${activeShows.length === 0 ? `
-            <div class="py-8 px-4 text-center rounded-[6px] bg-[#f8f9fa] border border-dashed border-[#dce2ea] space-y-1">
-              <div class="font-bold text-[12px] text-[#181a20]">Chưa có show chính thức nào cho ngày mai</div>
-              <div class="text-[10.5px] text-slate-400">Các lịch giữ chỗ tạm thời không tính vào điểm danh chính thức</div>
+            <div style="background-color: var(--bg-subtle);" class="py-10 px-4 text-center rounded-[16px] space-y-1">
+              <div class="font-bold text-[12.5px]">Chưa có show chính thức nào cho ngày mai</div>
+              <div style="color: var(--text-muted);" class="text-[11px]">Các lịch giữ chỗ tạm thời không tính vào điểm danh chính thức</div>
             </div>
           ` : activeShows.map((sh, idx) => {
             const partner = getVisiblePartnerText(sh);
             const owner = getMember(sh.ownerId);
-
-            const membersHtml = (sh.memberIds || []).map(mid => {
-              const m = getMember(mid);
-              const rolesArr = Array.isArray(sh.roles?.[mid]) ? sh.roles[mid].filter(Boolean) : [];
-              return `
-                <div class="flex items-center justify-between gap-2 py-1 border-t border-[#f1f5f9] first:border-t-0">
-                  <span class="font-medium text-[#1e293b] text-[11px] truncate">${escapeHtml(m.name)}</span>
-                  ${rolesArr.length
-                    ? `<div class="flex items-center gap-1 flex-wrap justify-end">${rolesArr.map(r => `<span class="px-1.5 py-[2px] rounded-[4px] bg-[#f0fdfa] border border-[#ccfbf1] text-[#0f766e] text-[9.5px] font-semibold leading-none">${escapeHtml(r)}</span>`).join('')}</div>`
-                    : `<span class="text-[10px] text-slate-400">Chưa gắn vai trò</span>`
-                  }
-                </div>
-              `;
-            }).join('');
-
-            const extHtml = (sh.externalCrew || []).map((p, eIdx) => {
-              const label = String(p?.name || '').trim() || `NS ${eIdx + 1}`;
-              const rolesArr = Array.isArray(p?.roles) ? p.roles.filter(Boolean) : [];
-              return `
-                <div class="flex items-center justify-between gap-2 py-1 border-t border-[#f1f5f9]">
-                  <span class="font-medium text-[#0f766e] text-[11px] truncate">CTV: ${escapeHtml(label)}</span>
-                  ${rolesArr.length
-                    ? `<div class="flex items-center gap-1 flex-wrap justify-end">${rolesArr.map(r => `<span class="px-1.5 py-[2px] rounded-[4px] bg-[#f1f5f9] border border-[#e2e8f0] text-slate-600 text-[9.5px] font-semibold leading-none">${escapeHtml(r)}</span>`).join('')}</div>`
-                    : `<span class="text-[10px] text-slate-400">Freelancer</span>`
-                  }
-                </div>
-              `;
-            }).join('');
+            const chipsHtml = [
+              ...(sh.memberIds || []).map(mid => {
+                const m = getMember(mid);
+                const rolesArr = Array.isArray(sh.roles?.[mid]) ? sh.roles[mid].filter(Boolean) : [];
+                return `
+                  <span style="background-color: var(--bg-surface);" class="rounded-[8px] px-2 py-1 inline-flex items-center gap-1.5 text-[10.5px]">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${escapeHtml(m.bg || 'var(--accent)')};"></span>
+                    <span style="color: var(--text-primary);" class="font-bold">${escapeHtml(m.name)}</span>
+                    ${rolesArr.length ? `<span style="color: var(--text-secondary);">${escapeHtml(rolesArr.join(' · '))}</span>` : ''}
+                  </span>
+                `;
+              }),
+              ...(sh.externalCrew || []).map((p, eIdx) => {
+                const label = String(p?.name || '').trim() || `NS ${eIdx + 1}`;
+                const rolesArr = Array.isArray(p?.roles) ? p.roles.filter(Boolean) : [];
+                return `
+                  <span style="background-color: var(--bg-surface);" class="rounded-[8px] px-2 py-1 inline-flex items-center gap-1.5 text-[10.5px]">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--warning);"></span>
+                    <span style="color: var(--text-primary);" class="font-bold">${escapeHtml(label)}</span>
+                    ${rolesArr.length ? `<span style="color: var(--text-secondary);">${escapeHtml(rolesArr.join(' · '))}</span>` : ''}
+                  </span>
+                `;
+              })
+            ].join('');
 
             return `
-              <div class="p-2.5 rounded-[6px] bg-white border border-[#e2e8f0] space-y-1.5">
+              <div style="background-color: var(--bg-subtle);" class="p-3.5 rounded-[16px] space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-5 h-5 rounded-[4px] bg-[#f1f5f9] border border-[#e2e8f0] text-slate-600 text-[10px] font-bold inline-flex items-center justify-center shrink-0">${idx + 1}</span>
-                    <span class="font-bold text-[12px] text-[#181a20] truncate">
-                      ${escapeHtml(sh.location)}${partner ? ` <span class="font-normal text-slate-400">(${escapeHtml(partner)})</span>` : ''}
+                    <span style="background: var(--accent-grad);" class="w-5 h-5 rounded-[6px] text-white text-[10px] font-extrabold inline-flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <span class="font-extrabold text-[13px] truncate">
+                      ${escapeHtml(sh.location)}${partner ? ` <span class="font-normal" style="color: var(--text-muted);">(${escapeHtml(partner)})</span>` : ''}
                     </span>
                   </div>
-                  <span class="text-[10px] text-slate-500 shrink-0">Chủ: <b class="text-[#181a20] font-semibold">${escapeHtml(owner.name)}</b></span>
+                  <span style="color: var(--text-secondary);" class="text-[10.5px] shrink-0">Chủ: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
                 </div>
-
-                <div class="pl-7 pt-1 border-t border-[#f1f5f9]">
-                  ${membersHtml}${extHtml}
-                  ${(!membersHtml && !extHtml) ? `<div class="text-[10.5px] text-slate-400 italic">Chưa phân công nhân sự</div>` : ''}
+                <div class="flex flex-wrap gap-1.5">
+                  ${chipsHtml || `<span style="color: var(--text-muted);" class="text-[11px] italic">Chưa phân công nhân sự</span>`}
                 </div>
               </div>
             `;
           }).join('')}
         </div>
 
-        <!-- Footer -->
-        <div style="padding-bottom: max(10px, env(safe-area-inset-bottom));" class="px-3.5 sm:px-4 pt-2.5 border-t border-[#eaedf1] bg-[#f8f9fa] shrink-0 flex items-center gap-2">
+        <div style="padding-bottom: max(12px, env(safe-area-inset-bottom)); background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-4 sm:px-5 pt-3 border-t shrink-0 flex items-center gap-2">
           <button
             type="button"
             onclick="appActions.copyZaloTomorrowText()"
-            class="flex-1 h-8 rounded-[5px] bg-[#0f766e] hover:bg-[#115e59] text-white font-bold text-[11px] inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-            <span>Copy gửi Zalo</span>
-          </button>
+            style="background: var(--accent-grad);"
+            class="flex-1 h-10 rounded-[12px] border-0 text-white font-extrabold text-[12px] inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
+          >Copy gửi Zalo</button>
           <button
             type="button"
             onclick="appActions.closeZaloTomorrowModal()"
-            class="h-8 px-4 rounded-[5px] bg-white hover:bg-slate-100 border border-[#dce2ea] text-[#181a20] font-semibold text-[11px] cursor-pointer transition shrink-0"
+            style="background-color: var(--bg-surface); color: var(--text-primary);"
+            class="h-10 px-4 rounded-[12px] border-0 font-bold text-[12px] cursor-pointer transition shrink-0"
           >Đóng</button>
         </div>
       </div>
@@ -3990,59 +3964,56 @@ function renderBusyModalHtml() {
     .sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
 
   return `
-    <div onclick="busyActions.closeModal()" class="fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4 tabular-nums" style="font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;">
-      <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-t-[10px] sm:rounded-[8px] border border-[#dce2ea] shadow-2xl flex flex-col max-h-[88dvh] overflow-hidden text-[11.5px] text-[#181a20]">
-        <div class="flex items-center justify-between px-4 py-2.5 bg-[#f4f6f9] border-b border-[#dce2ea] shrink-0">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-[3.5px] h-6 rounded-[2px] bg-rose-500 shrink-0"></span>
+    <div onclick="busyActions.closeModal()" style="font-family: var(--app-font);" class="as-backdrop-anim fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 tabular-nums">
+      <div onclick="event.stopPropagation()" style="background-color: var(--bg-elevated); color: var(--text-primary); box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.55);" class="as-sheet-slide-up w-full max-w-md rounded-t-[26px] sm:rounded-[22px] flex flex-col max-h-[88dvh] overflow-hidden text-[12px]">
+        <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="flex items-center justify-between px-5 py-3.5 border-b shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span style="background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);" class="px-2.5 py-1 rounded-full text-white text-[9.5px] font-extrabold uppercase shrink-0">BÁO BẬN</span>
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded-[4px] bg-rose-600 text-white text-[9px] font-bold uppercase shrink-0">BÁO BẬN</span>
-                <h3 class="font-bold text-[13px] truncate">Lịch bận cá nhân</h3>
-              </div>
-              <p class="text-[10px] text-slate-500 truncate">Không hiện DS Show • Không tính CTP &amp; Công nợ</p>
+              <h3 class="font-extrabold text-[14.5px] truncate">Lịch bận cá nhân</h3>
+              <p style="color: var(--text-secondary);" class="text-[10.5px] truncate">Không hiện DS Show • Không tính CTP &amp; Công nợ</p>
             </div>
           </div>
-          <button type="button" onclick="busyActions.closeModal()" class="w-7 h-7 rounded-[5px] bg-white hover:bg-slate-100 border border-[#dce2ea] text-slate-600 text-xs font-bold inline-flex items-center justify-center cursor-pointer">✕</button>
+          <button type="button" onclick="busyActions.closeModal()" style="background-color: var(--bg-surface); color: var(--text-secondary);" class="w-8 h-8 rounded-full border-0 text-xs font-bold inline-flex items-center justify-center cursor-pointer shrink-0">✕</button>
         </div>
 
-        <div class="p-3.5 sm:p-4 space-y-3 overflow-y-auto custom-scroll flex-1">
-          <div class="grid grid-cols-2 gap-2">
-            <div class="space-y-1">
-              <label class="block text-[10px] font-bold uppercase text-slate-500">Từ ngày</label>
-              <input id="busy-start-inp" type="date" value="${escapeHtml(bm.startDate || getTodayISO())}" class="w-full h-8 px-2 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] font-semibold focus:outline-none focus:border-rose-400" />
+        <div class="p-4 sm:p-5 space-y-3.5 overflow-y-auto custom-scroll flex-1">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1.5">
+              <label style="color: var(--text-muted);" class="block text-[10.5px] font-extrabold uppercase tracking-wider">Từ ngày</label>
+              <input id="busy-start-inp" type="date" value="${escapeHtml(bm.startDate || getTodayISO())}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] border-0 text-[12px] font-bold focus:outline-none" />
             </div>
-            <div class="space-y-1">
-              <label class="block text-[10px] font-bold uppercase text-slate-500">Đến ngày</label>
-              <input id="busy-end-inp" type="date" value="${escapeHtml(bm.endDate || bm.startDate || getTodayISO())}" class="w-full h-8 px-2 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] font-semibold focus:outline-none focus:border-rose-400" />
+            <div class="space-y-1.5">
+              <label style="color: var(--text-muted);" class="block text-[10.5px] font-extrabold uppercase tracking-wider">Đến ngày</label>
+              <input id="busy-end-inp" type="date" value="${escapeHtml(bm.endDate || bm.startDate || getTodayISO())}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] border-0 text-[12px] font-bold focus:outline-none" />
             </div>
           </div>
 
-          <div class="space-y-1">
-            <label class="block text-[10px] font-bold uppercase text-slate-500">Lý do ngắn (tùy chọn)</label>
-            <input id="busy-reason-inp" type="text" value="${escapeHtml(bm.reason || '')}" placeholder="VD: Bận việc gia đình, khám sức khỏe..." class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-rose-400" />
+          <div class="space-y-1.5">
+            <label style="color: var(--text-muted);" class="block text-[10.5px] font-extrabold uppercase tracking-wider">Lý do ngắn (tùy chọn)</label>
+            <input id="busy-reason-inp" type="text" value="${escapeHtml(bm.reason || '')}" placeholder="VD: Bận việc gia đình, khám sức khỏe..." style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3.5 rounded-[12px] border-0 text-[12px] font-semibold focus:outline-none" />
           </div>
 
-          <label class="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer select-none">
+          <label style="color: var(--text-secondary);" class="flex items-center gap-2 text-[11.5px] cursor-pointer select-none">
             <input id="busy-private-chk" type="checkbox" ${bm.isPrivate ? 'checked' : ''} class="rounded accent-rose-600" />
-            <span>Chế độ riêng tư (team chỉ thấy <b>"Bận cá nhân"</b>)</span>
+            <span>Chế độ riêng tư (team chỉ thấy <b style="color: var(--text-primary);">"Bận cá nhân"</b>)</span>
           </label>
 
-          <button type="button" onclick="busyActions.submitBusy()" class="w-full h-8.5 rounded-[5px] bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11.5px] cursor-pointer transition">
+          <button type="button" onclick="busyActions.submitBusy()" style="background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);" class="w-full h-10 rounded-[12px] border-0 text-white font-extrabold text-[12px] cursor-pointer transition">
             Lưu lịch bận cá nhân
           </button>
 
-          <div class="pt-2.5 border-t border-[#eaedf1] space-y-1.5">
-            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Lịch bận của bạn (${myBusyList.length})</div>
+          <div style="border-color: var(--border-subtle);" class="pt-3 border-t space-y-2">
+            <div style="color: var(--text-muted);" class="text-[10.5px] font-extrabold uppercase tracking-wider">Lịch bận của bạn (${myBusyList.length})</div>
             ${myBusyList.length === 0 ? `
-              <div class="py-3 text-center text-[10.5px] text-slate-400 bg-[#f8f9fa] rounded-[5px] border border-dashed border-[#dce2ea]">Bạn chưa đánh dấu ngày bận nào.</div>
+              <div style="background-color: var(--bg-subtle); color: var(--text-muted);" class="py-4 text-center text-[11.5px] rounded-[14px]">Bạn chưa đánh dấu ngày bận nào.</div>
             ` : myBusyList.map(item => `
-              <div class="p-2 rounded-[5px] bg-rose-50/70 border border-rose-200/80 flex items-center justify-between gap-2">
+              <div style="background-color: var(--danger-soft);" class="px-3.5 py-2.5 rounded-[14px] flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="font-bold text-[11px] text-[#181a20] truncate">${escapeHtml(formatDayMonth(item.startDate))}${item.endDate && item.endDate !== item.startDate ? ` → ${escapeHtml(formatDayMonth(item.endDate))}` : ''}</div>
-                  <div class="text-[10px] text-rose-700 truncate">${escapeHtml(item.busyReason || 'Bận cá nhân')}${item.isPrivateBusy ? ' · Riêng tư' : ''}</div>
+                  <div class="font-extrabold text-[12px] truncate">${escapeHtml(formatDayMonth(item.startDate))}${item.endDate && item.endDate !== item.startDate ? ` → ${escapeHtml(formatDayMonth(item.endDate))}` : ''}</div>
+                  <div style="color: var(--danger);" class="text-[11px] font-medium truncate">${escapeHtml(item.busyReason || 'Bận cá nhân')}${item.isPrivateBusy ? ' · Riêng tư' : ''}</div>
                 </div>
-                <button type="button" onclick="busyActions.removeBusy('${escapeHtml(item.id)}')" class="h-6 px-2 rounded-[4px] bg-white hover:bg-rose-100 border border-rose-200 text-rose-700 text-[10px] font-bold shrink-0 cursor-pointer">Gỡ</button>
+                <button type="button" onclick="busyActions.removeBusy('${escapeHtml(item.id)}')" style="background-color: var(--bg-surface); color: var(--danger);" class="h-7 px-3 rounded-[9px] border-0 text-[10.5px] font-bold shrink-0 cursor-pointer">Gỡ</button>
               </div>
             `).join('')}
           </div>
@@ -4174,83 +4145,83 @@ function renderHandoverModalHtml() {
   const previewText = selectedShow ? buildHandoverText(selectedShow, { callTime, meetingPlace, contactName, contactPhone, leadId, note }) : '';
 
   return `
-    <div onclick="handoverActions.closeModal()" class="fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4 tabular-nums" style="font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;">
-      <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-t-[8px] sm:rounded-[6px] border border-[#dce2ea] shadow-2xl flex flex-col max-h-[90dvh] overflow-hidden text-[11.5px] text-[#181a20]">
-        <div class="flex items-center justify-between px-4 py-2.5 bg-[#f4f6f9] border-b border-[#dce2ea] shrink-0">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-[3.5px] h-6 rounded-[2px] bg-[#181a20] shrink-0"></span>
+    <div onclick="handoverActions.closeModal()" style="font-family: var(--app-font);" class="as-backdrop-anim fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 tabular-nums">
+      <div onclick="event.stopPropagation()" style="background-color: var(--bg-elevated); color: var(--text-primary); box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.55);" class="as-sheet-slide-up w-full max-w-md rounded-t-[26px] sm:rounded-[22px] flex flex-col max-h-[90dvh] overflow-hidden text-[12px]">
+        <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="flex items-center justify-between px-5 py-3.5 border-b shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span style="background: var(--accent-grad);" class="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold text-white uppercase shrink-0">BÀN GIAO</span>
             <div class="min-w-0">
-              <h3 class="font-bold text-[13px] truncate">Bàn giao show</h3>
-              <p class="text-[10px] text-slate-500 truncate">Giờ có mặt, địa điểm/Maps, liên hệ, Lead &amp; ekip</p>
+              <h3 class="font-extrabold text-[14.5px] truncate">Bàn giao show</h3>
+              <p style="color: var(--text-secondary);" class="text-[10.5px] truncate">Giờ có mặt, địa điểm/Maps, liên hệ, Lead &amp; ekip</p>
             </div>
           </div>
-          <button type="button" onclick="handoverActions.closeModal()" class="w-7 h-7 rounded-[5px] bg-white hover:bg-slate-100 border border-[#dce2ea] text-slate-600 text-xs font-bold inline-flex items-center justify-center cursor-pointer">✕</button>
+          <button type="button" onclick="handoverActions.closeModal()" style="background-color: var(--bg-surface); color: var(--text-secondary);" class="w-8 h-8 rounded-full border-0 text-xs font-bold inline-flex items-center justify-center cursor-pointer shrink-0">✕</button>
         </div>
 
-        <div class="p-3.5 sm:p-4 space-y-2.5 overflow-y-auto custom-scroll flex-1">
+        <div class="p-4 sm:p-5 space-y-3 overflow-y-auto custom-scroll flex-1">
           ${activeShows.length === 0 ? `
-            <div class="py-8 text-center text-[11px] text-slate-400">Chưa có show nào để bàn giao.</div>
+            <div style="background-color: var(--bg-subtle); color: var(--text-muted);" class="py-8 text-center text-[12px] rounded-[16px]">Chưa có show nào để bàn giao.</div>
           ` : `
             ${hm.lockedShow ? `
-              <div class="px-2.5 py-2 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] flex items-center justify-between gap-2 text-[11px]">
-                <span class="font-bold text-[#181a20] truncate">${escapeHtml(selectedShow?.location || '')}</span>
-                <span class="text-slate-500 font-semibold shrink-0">${escapeHtml(formatDayMonth(selectedShow?.startDate))}</span>
+              <div style="background-color: var(--bg-subtle);" class="px-3.5 py-2.5 rounded-[12px] flex items-center justify-between gap-2 text-[12px]">
+                <span class="font-extrabold truncate">${escapeHtml(selectedShow?.location || '')}</span>
+                <span style="color: var(--accent);" class="font-bold shrink-0">${escapeHtml(formatDayMonth(selectedShow?.startDate))}</span>
               </div>
             ` : `
-              <div class="space-y-1">
-                <label class="block text-[10px] font-bold uppercase text-slate-500">Chọn show</label>
-                <select onchange="handoverActions.selectShow(this.value)" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] font-semibold focus:outline-none focus:border-[#181a20]">
+              <div class="space-y-1.5">
+                <label style="color: var(--text-muted);" class="block text-[10.5px] font-extrabold uppercase tracking-wider">Chọn show</label>
+                <select onchange="handoverActions.selectShow(this.value)" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] border-0 text-[12px] font-bold focus:outline-none">
                   ${activeShows.map(s => `<option value="${escapeHtml(s.id)}" ${selectedShow?.id === s.id ? 'selected' : ''}>${escapeHtml(formatDayMonth(s.startDate))} • ${escapeHtml(s.location)}</option>`).join('')}
                 </select>
               </div>
             `}
 
-            <div class="grid grid-cols-2 gap-2">
-              <div class="space-y-1">
-                <label class="block text-[10px] font-bold uppercase text-slate-500">Giờ có mặt</label>
-                <input id="ho-call-time" type="text" value="${escapeHtml(callTime)}" oninput="handoverActions.updateField('callTime', this.value)" placeholder="VD: 06:30" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="space-y-1.5">
+                <label style="color: var(--text-muted);" class="block text-[10.5px] font-extrabold uppercase tracking-wider">Giờ có mặt</label>
+                <input id="ho-call-time" type="text" value="${escapeHtml(callTime)}" oninput="handoverActions.updateField('callTime', this.value)" placeholder="VD: 06:30" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] border-0 text-[12px] font-semibold focus:outline-none" />
               </div>
-              <div class="space-y-1">
-                <label class="block text-[10px] font-bold uppercase text-slate-500">Người phụ trách Lead${!ownerInCrew ? ' *' : ''}</label>
-                <select onchange="handoverActions.updateField('leadId', this.value)" class="w-full h-8 px-2 rounded-[5px] bg-[#f8f9fa] border ${!ownerInCrew ? 'border-amber-400' : 'border-[#dce2ea]'} text-[11px] font-semibold focus:outline-none focus:border-[#181a20]">
+              <div class="space-y-1.5">
+                <label style="color: var(--text-muted);" class="block text-[10.5px] font-extrabold uppercase tracking-wider">Lead${!ownerInCrew ? ' *' : ''}</label>
+                <select onchange="handoverActions.updateField('leadId', this.value)" style="background-color: ${!ownerInCrew ? 'var(--warning-soft)' : 'var(--bg-subtle)'}; color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] border-0 text-[12px] font-bold focus:outline-none">
                   <option value="" ${!leadId ? 'selected' : ''}>-- Chọn người lead --</option>
                   ${crewList.map(m => `<option value="${escapeHtml(m.id)}" ${leadId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
                 </select>
               </div>
             </div>
 
-            <div class="space-y-1">
-              <label class="block text-[10px] font-bold uppercase text-slate-500">Địa điểm / Link Google Maps</label>
-              <input id="ho-meeting-place" type="text" value="${escapeHtml(meetingPlace)}" oninput="handoverActions.updateField('meetingPlace', this.value)" placeholder="Nhập địa điểm có mặt" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]" />
+            <div class="space-y-1.5">
+              <label style="color: var(--text-muted);" class="block text-[10.5px] font-extrabold uppercase tracking-wider">Địa điểm / Link Google Maps</label>
+              <input id="ho-meeting-place" type="text" value="${escapeHtml(meetingPlace)}" oninput="handoverActions.updateField('meetingPlace', this.value)" placeholder="Nhập địa điểm có mặt" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3.5 rounded-[12px] border-0 text-[12px] font-semibold focus:outline-none" />
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <div class="space-y-1">
-                <label class="block text-[10px] font-bold uppercase text-slate-500">Người liên hệ</label>
-                <input id="ho-contact-name" type="text" value="${escapeHtml(contactName)}" oninput="handoverActions.updateField('contactName', this.value)" placeholder="VD: Anh Minh (BTC)" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="space-y-1.5">
+                <label style="color: var(--text-muted);" class="block text-[10.5px] font-extrabold uppercase tracking-wider">Người liên hệ</label>
+                <input id="ho-contact-name" type="text" value="${escapeHtml(contactName)}" oninput="handoverActions.updateField('contactName', this.value)" placeholder="VD: Anh Minh (BTC)" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] border-0 text-[12px] font-semibold focus:outline-none" />
               </div>
-              <div class="space-y-1">
-                <label class="block text-[10px] font-bold uppercase text-slate-500">SĐT liên hệ</label>
-                <input id="ho-contact-phone" type="tel" value="${escapeHtml(contactPhone)}" oninput="handoverActions.updateField('contactPhone', this.value)" placeholder="09xx xxx xxx" class="w-full h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]" />
+              <div class="space-y-1.5">
+                <label style="color: var(--text-muted);" class="block text-[10.5px] font-extrabold uppercase tracking-wider">SĐT liên hệ</label>
+                <input id="ho-contact-phone" type="tel" value="${escapeHtml(contactPhone)}" oninput="handoverActions.updateField('contactPhone', this.value)" placeholder="09xx xxx xxx" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] border-0 text-[12px] font-semibold focus:outline-none" />
               </div>
             </div>
 
-            <div class="space-y-1">
-              <label class="block text-[10px] font-bold uppercase text-slate-500">Ghi chú (thiết bị / trang phục)</label>
-              <textarea id="ho-note" rows="2" oninput="handoverActions.updateField('note', this.value)" placeholder="VD: Mang thêm mic không dây, áo đen..." class="w-full p-2 rounded-[5px] bg-[#f8f9fa] border border-[#dce2ea] text-[11px] focus:outline-none focus:border-[#181a20]">${escapeHtml(note)}</textarea>
+            <div class="space-y-1.5">
+              <label style="color: var(--text-muted);" class="block text-[10.5px] font-extrabold uppercase tracking-wider">Ghi chú (thiết bị / trang phục)</label>
+              <textarea id="ho-note" rows="2" oninput="handoverActions.updateField('note', this.value)" placeholder="VD: Mang thêm mic không dây, áo đen..." style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full p-3 rounded-[12px] border-0 text-[12px] focus:outline-none">${escapeHtml(note)}</textarea>
             </div>
 
-            <div class="space-y-1">
-              <label class="block text-[10px] font-bold uppercase text-slate-500">Bản xem trước tin nhắn</label>
-              <pre id="ho-preview-pre" class="p-2.5 rounded-[5px] bg-[#f8fafc] border border-[#dce2ea] text-[10.5px] leading-relaxed text-[#181a20] whitespace-pre-wrap font-sans max-h-36 overflow-y-auto">${escapeHtml(previewText)}</pre>
+            <div class="space-y-1.5">
+              <label style="color: var(--text-muted);" class="block text-[10.5px] font-extrabold uppercase tracking-wider">Bản xem trước tin nhắn</label>
+              <pre id="ho-preview-pre" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="p-3 rounded-[14px] text-[11px] leading-relaxed whitespace-pre-wrap font-sans max-h-36 overflow-y-auto">${escapeHtml(previewText)}</pre>
             </div>
           `}
         </div>
 
-        <div style="padding-bottom: max(10px, env(safe-area-inset-bottom));" class="px-3.5 pt-2.5 border-t border-[#eaedf1] bg-[#f8f9fa] grid grid-cols-3 gap-1.5 shrink-0">
-          <button type="button" onclick="handoverActions.copyPhonesOnly()" class="h-8 rounded-[5px] bg-white hover:bg-slate-100 border border-[#dce2ea] text-[10.5px] font-bold text-[#181a20] cursor-pointer">Copy SĐT</button>
-          <button type="button" onclick="handoverActions.shareBrief()" class="h-8 rounded-[5px] bg-[#f7b731] hover:bg-[#e5a620] text-[10.5px] font-bold text-[#181a20] cursor-pointer">Chia sẻ</button>
-          <button type="button" onclick="handoverActions.saveAndCopy()" class="h-8 rounded-[5px] bg-[#181a20] hover:bg-slate-800 text-[10.5px] font-bold text-white cursor-pointer">Lưu &amp; Copy</button>
+        <div style="padding-bottom: max(12px, env(safe-area-inset-bottom)); background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-4 sm:px-5 pt-3 border-t grid grid-cols-3 gap-2 shrink-0">
+          <button type="button" onclick="handoverActions.copyPhonesOnly()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-10 rounded-[12px] border-0 text-[11.5px] font-bold cursor-pointer">Copy SĐT</button>
+          <button type="button" onclick="handoverActions.shareBrief()" style="background-color: var(--warning-soft); color: var(--warning);" class="h-10 rounded-[12px] border-0 text-[11.5px] font-extrabold cursor-pointer">Chia sẻ</button>
+          <button type="button" onclick="handoverActions.saveAndCopy()" style="background: var(--accent-grad);" class="h-10 rounded-[12px] border-0 text-[11.5px] font-extrabold text-white cursor-pointer">Lưu &amp; Copy</button>
         </div>
       </div>
     </div>
