@@ -622,14 +622,12 @@ export function renderDebtTabHtml() {
                                                 <span class="font-semibold truncate">${escapeHtml(ex.name || 'Khoản phát sinh')}</span>
                                                 ${payerName ? `<span class="text-[9.5px] shrink-0" style="color: var(--text-muted);">(${escapeHtml(payerName)})</span>` : ''}
                                                 <span style="color: var(--text-muted);">—</span>
-                                                <span class="font-bold shrink-0" style="color: var(--danger);">${Number(ex.amount || 0).toLocaleString('vi-VN')}đ</span>
+                                                <span class="font-bold shrink-0" style="color: var(--accent);">${Number(ex.amount || 0).toLocaleString('vi-VN')}đ</span>
                                               </div>
-                                              ${isCrewCtpItem ? `<span style="background-color: var(--accent-soft); color: var(--accent);" class="px-1.5 py-0.5 rounded-[4px] text-[9px] font-bold shrink-0">Ứng CTP</span>` : `
-                                                <div class="flex items-center gap-0.5 shrink-0">
-                                                  <button type="button" onclick="ownerActions.startEditOwnerExpense('${escapeHtml(rowKey)}', '${sh.id}', '${escapeHtml(ex.id || '')}')" style="color: var(--text-secondary);" class="px-1.5 py-0.5 rounded-[4px] text-[9.5px] font-semibold cursor-pointer">Sửa</button>
-                                                  <button type="button" onclick="ownerActions.removeOwnerExpense('${sh.id}', ${exIdx}, '${escapeHtml(ex.id || '')}')" style="color: var(--text-muted);" class="w-4 h-4 rounded-[4px] font-bold text-[9.5px] flex items-center justify-center cursor-pointer">✕</button>
-                                                </div>
-                                              `}
+                                              <div class="flex items-center gap-0.5 shrink-0">
+                                                <button type="button" onclick="ctpActions.startEditExtra('${escapeHtml(rowKey)}')" style="color: var(--text-secondary);" class="px-1.5 py-0.5 rounded-[4px] text-[9.5px] font-semibold cursor-pointer">Sửa</button>
+                                                <button type="button" onclick="ctpActions.removeExtraItem('${sh.id}', ${exIdx}, '${escapeHtml(ex.id || '')}')" style="color: var(--text-muted);" class="w-4 h-4 rounded-[4px] font-bold text-[9.5px] flex items-center justify-center cursor-pointer">✕</button>
+                                              </div>
                                             </li>
                                           `;
                                         }).join('')}
@@ -641,93 +639,22 @@ export function renderDebtTabHtml() {
                             </div>
                             ${expanded ? `
                               <div style="border-color: var(--border-subtle);" class="pt-1.5 border-t flex items-center justify-between text-[10.5px]">
-                                <div><span class="text-[9.5px] block" style="color: var(--text-muted);">Tổng chi</span><span id="debt-show-total-exp-${sh.id}" class="font-semibold" style="color: ${m.totalExpense > 0 ? 'var(--danger)' : 'var(--text-muted)'};">${m.totalExpense.toLocaleString('vi-VN')}đ</span></div>
-                                <div class="text-right"><span class="text-[9.5px] block" style="color: var(--text-muted);">Lãi chủ show</span><span id="debt-show-net-profit-${sh.id}" class="text-[11.5px] font-bold" style="color: ${m.netProfit !== 0 ? 'var(--accent)' : 'var(--text-muted)'};">${m.netProfit >= 0 ? '+' : ''}${m.netProfit.toLocaleString('vi-VN')}đ</span></div>
+                                <div><span class="text-[9.5px] block" style="color: var(--text-muted);">Tổng bill</span><span class="font-semibold" style="color: ${cm.grossCtp > 0 ? 'var(--accent)' : 'var(--text-muted)'};">${cm.grossCtp.toLocaleString('vi-VN')}đ</span></div>
+                                <div class="text-right"><span class="text-[9.5px] block" style="color: var(--text-muted);">Trạng thái</span><span class="text-[11px] font-bold" style="color: ${cm.isSettled ? '#10b981' : 'var(--warning)'};">${cm.isSettled ? 'Hoàn tất ✓' : `Chờ ${cm.pendingCtpDebt.toLocaleString('vi-VN')}đ`}</span></div>
                               </div>
                             ` : `<div class="flex items-center justify-between text-[10px]"><span style="color: var(--text-muted);">Đã thu gọn</span><button type="button" onclick="ownerActions.toggleExpandShow('${sh.id}')" style="color: var(--accent);" class="font-semibold hover:underline cursor-pointer">Mở rộng</button></div>`}
                           </div>
                           ${saveBarHtml}
                         </article>
                       `;
-                    } else {
-                      const cm = calculateCrewShowMetrics(sh);
-                      const owner = getMember(sh.ownerId);
-                      const linkedTasks = state.ctpItems?.[sh.id]?.tasks || {};
-                      const myExtras = getMemberExtrasForShow(sh.id, uid);
-                      const myExtrasSum = myExtras.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
-
-                      return `
-                        <article id="debt-show-card-${escapeHtml(sh.id)}" style="background-color: ${cardBg}; box-shadow: var(--shadow-card);" class="rounded-[16px] overflow-hidden flex flex-col justify-between min-w-0">
-                          <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg};" class="px-3 py-2 space-y-1 cursor-pointer select-none">
-                            <div class="flex items-center justify-between gap-1.5 min-w-0">
-                              <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                                <span class="text-[10.5px] font-medium whitespace-nowrap shrink-0" style="color: var(--accent);">${dateLabel} <span class="font-normal" style="color: var(--text-muted);">(${days}n)</span></span>
-                                <span style="color: var(--text-muted);">-</span>
-                                <h4 class="font-semibold text-[11.5px] leading-snug truncate">${escapeHtml(displayLocation)}</h4>
-                              </div>
-                              <span class="text-[11.5px] font-semibold tracking-tight shrink-0" style="color: ${isCounted && cm.grossCtp > 0 ? 'var(--text-primary)' : 'var(--text-muted)'};">${isCounted ? fmtMoney(cm.grossCtp) : '0đ'}</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-2 text-[10px] min-w-0" style="color: var(--text-muted);">
-                              <div class="flex items-center gap-1.5 min-w-0 truncate">
-                                <span class="shrink-0">Sếp: <b>${escapeHtml(owner.name)}</b></span>
-                                ${partnerText ? `<span>•</span><span class="truncate">Đối tác: <b>${escapeHtml(partnerText)}</b></span>` : ''}
-                              </div>
-                              <span class="shrink-0 inline-flex items-center">${expanded ? DEBT_SVG.chevUp : DEBT_SVG.chevDown}</span>
-                            </div>
-                          </div>
-
-                          <div class="p-2 flex-1 flex flex-col justify-between gap-2">
-                            <div class="space-y-2">
-                              ${holdBillingBarHtml}
-                              ${expanded ? `
-                                <div class="space-y-2">
-                                  <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="as-debt-status-btns grid grid-cols-2 gap-1 p-0.5 rounded-[5px] border">
-                                    ${CREW_CTP_STATUS_OPTIONS.map(s => `<button type="button" onclick="ownerActions.setCrewCtpStatus('${sh.id}', '${s.id}')" style="${getColoredStatusBtnStyle(s.id, cm.meta.ctpStatus === s.id)}" class="py-1 px-1.5 rounded-[4px] text-[10px] border truncate cursor-pointer">${escapeHtml(formatCleanStatusLabel(s.label))}</button>`).join('')}
-                                  </div>
-                                  <div class="space-y-1">
-                                    <div class="flex items-center justify-between gap-2">
-                                      <span class="text-[9.5px] font-medium uppercase tracking-wide" style="color: var(--text-muted);">Nhiệm vụ CTP</span>
-                                      <span class="font-normal text-[10px]" style="color: var(--text-muted);">${cm.taskSum.toLocaleString('vi-VN')}đ</span>
-                                    </div>
-                                    <div class="grid grid-cols-3 gap-1">
-                                      ${taskKeys.map(tk => {
-                                        const active = linkedTasks[tk] !== undefined && linkedTasks[tk] !== null;
-                                        const tVal = active ? linkedTasks[tk] : getDefaultRateForTask(tk, sh);
-                                        return `
-                                          <div style="background-color: ${active ? 'var(--accent-soft)' : 'var(--bg-subtle)'};" class="h-6 rounded-[6px] border-0 px-1.5 flex items-center justify-between gap-1 min-w-0">
-                                            <button type="button" onclick="ownerActions.toggleSyncedCtpTask('${sh.id}', '${tk}')" style="color: ${active ? 'var(--accent)' : 'var(--text-muted)'};" class="text-left text-[10px] truncate cursor-pointer border-0 bg-transparent ${active ? 'font-bold shrink-0' : 'font-medium w-full'}">${taskLabels[tk]}</button>
-                                            ${active ? `<input type="text" inputmode="decimal" value="${formatCompactMoneyPlain(tVal)}" onfocus="state.isTypingFinanceInput=true;this.value='${Number(tVal || 0) || ''}';this.select();" oninput="ownerActions.handleSyncedCtpTaskInput('${sh.id}', '${tk}', this)" onblur="ownerActions.finishSyncedCtpTaskInput('${sh.id}', '${tk}', this)" style="color: var(--text-primary);" class="flex-1 min-w-0 bg-transparent text-right font-bold text-[10px] focus:outline-none" />` : ''}
-                                          </div>
-                                        `;
-                                      }).join('')}
-                                    </div>
-                                  </div>
-                                  <div style="border-color: var(--border-subtle);" class="pt-1.5 border-t space-y-1">
-                                    <div class="flex items-center justify-between gap-2">
-                                      <div class="flex items-center gap-1.5 min-w-0">
-                                        <span class="text-[9.5px] font-medium uppercase tracking-wide shrink-0" style="color: var(--text-muted);">Phát sinh</span>
-                                        ${myExtras.length > 0 ? `<span id="ctp-show-extra-sum-${sh.id}" class="font-medium text-[10px] shrink-0" style="color: var(--accent);">${myExtrasSum.toLocaleString('vi-VN')}đ</span>` : ''}
-                                      </div>
-                                      <button type="button" onclick="ctpActions.addExtraItem('${sh.id}')" style="background-color: var(--bg-subtle); border-color: var(--border-subtle); color: var(--text-muted);" class="px-1.5 py-0.5 rounded-[4px] border text-[9.5px] font-medium shrink-0 cursor-pointer">+ Thêm</button>
-                                    </div>
-                                    ${myExtras.length === 0 ? `<div class="text-[10px] opacity-60" style="color: var(--text-muted);">Trống</div>` : `
-                                      <ul class="divide-y" style="border-color: var(--border-subtle);">
-                                        ${myExtras.map((ex, exIdx) => {
-                                          const rowKey = `${sh.id}_${ex.id || exIdx}`;
-                                          const isEditingRow = state.ctpEditingExtraKey === rowKey;
-                                          if (isEditingRow) {
-                                            return `
-                                              <li class="py-1 flex items-center gap-1.5">
-                                                <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="flex-1 min-w-0 flex items-center gap-1 p-1 rounded-[5px] border">
-                                                  <input id="ctp-extra-name-${escapeHtml(rowKey)}" type="text" value="${escapeHtml(ex.name || '')}" oninput="ctpActions.saveExtraField('${sh.id}', ${exIdx}, 'name', this, '${escapeHtml(ex.id || '')}')" onkeydown="if(event.key==='Enter'){event.preventDefault();ctpActions.finishEditExtra();}" placeholder="Khoản chi..." style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);" class="flex-1 min-w-0 h-6 px-2 border rounded-[4px] text-[10.5px] font-semibold focus:outline-none" />
-                                                  <input type="text" inputmode="decimal" value="${ex.amount ? Number(ex.amount) : ''}" oninput="ctpActions.saveExtraField('${sh.id}', ${exIdx}, 'amount', this, '${escapeHtml(ex.id || '')}')" onkeydown="if(event.key==='Enter'){event.preventDefault();ctpActions.finishEditExtra();}" placeholder="Số tiền" style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--accent);" class="w-16 shrink-0 h-6 px-1.5 border rounded-[4px] text-[10.5px] font-bold text-right focus:outline-none" />
-                                                </div>
-                                                <button type="button" onclick="ctpActions.finishEditExtra()" style="color: var(--accent);" class="px-1 font-bold text-[11px] cursor-pointer">Lưu</button>
-                                                <button type="button" onclick="ctpActions.removeExtraItem('${sh.id}', ${exIdx}, '${escapeHtml(ex.id || '')}')" style="color: var(--text-muted);" class="px-1 font-bold text-[11px] cursor-pointer">✕</button>
-                                              </li>
-                                            `;
-                                          }
-                                          return `
+                    }
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   `;
 }
