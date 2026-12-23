@@ -887,11 +887,7 @@ function renderApp() {
   else if (state.activeTab === 'ctp') main = renderCtpTabHtml();
   else if (state.activeTab === 'owner_stats') main = renderDebtTabHtml();
 
-  const tabAnimClass = state._tabSlideDir === 'left'
-    ? 'as-tab-slide-left'
-    : state._tabSlideDir === 'right'
-      ? 'as-tab-slide-right'
-      : '';
+  const tabAnimClass = state._tabSlideDir ? 'as-tab-fade' : '';
   state._tabSlideDir = '';
   const prevHomeScroll = document.querySelector('.as-home-main')?.scrollTop || 0;
   const prevCtpScroll = document.getElementById('ctp-shows-scroll-list')?.scrollTop || 0;
@@ -965,9 +961,9 @@ window.appActions = {
       localStorage.setItem('as_theme_mode_2026', next);
     } catch {}
     const meta = document.getElementById('theme-color-meta');
-    if (meta) meta.setAttribute('content', next === 'dark' ? '#1f222d' : '#f4f5f7');
+    if (meta) meta.setAttribute('content', next === 'dark' ? '#0c0c0f' : '#f3f3f5');
     renderApp();
-    showToast(next === 'dark' ? '🌙 Đã bật Nowa Dark Mode' : '☀️ Đã chuyển về Giao diện Sáng');
+    showToast(next === 'dark' ? '🌙 Đã bật Chế độ Tối' : '☀️ Đã chuyển về Chế độ Sáng');
   },
   toggleMemberDateSwitch(mid, isOpen) {
     const f = state.formModal;
@@ -1685,6 +1681,13 @@ window.appActions = {
     showToast('Đã đăng xuất quyền Admin!');
   },
   openCrewPassModal() { state.crewPassModal = true; state.isEditingCrewProfile = false; state.vipCardFlipped = false; renderApp(); },
+  openLeaderboardModal() {
+    state.crewPassModal = true;
+    state.isEditingCrewProfile = false;
+    state.vipCardFlipped = true;
+    state.vipLeaderboardPeriod = 'month';
+    renderApp();
+  },
   closeCrewPassModal() { state.crewPassModal = false; renderApp(); },
   toggleEditCrewProfile(v) { state.isEditingCrewProfile = v; renderApp(); },
   toggleVipInfoHidden() { state.vipInfoHidden = !state.vipInfoHidden; localStorage.setItem('as_vip_info_hidden', state.vipInfoHidden ? '1' : '0'); renderApp(); },
