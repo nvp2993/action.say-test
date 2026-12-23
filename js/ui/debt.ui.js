@@ -311,7 +311,7 @@ export function renderDebtTabHtml() {
           <div class="as-ios-seg-bar as-debt-inline-seg hidden">${segItemsHtml}</div>
           <div class="as-debt-top-actions flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="ownerActions.openClientDebtBill()" style="background: var(--accent-grad);" class="as-debt-top-send-btn inline-flex items-center gap-1 h-6 px-2.5 rounded-[8px] text-white text-[10.5px] font-bold transition cursor-pointer border-0">
-              ${DEBT_SVG.send}<span>Gửi Phiếu Công Nợ</span>
+              ${DEBT_SVG.send}<span>Gửi công nợ</span>
             </button>
             <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="as-debt-hide-btn as-hide-money-btn h-6 px-2 rounded-[8px] text-[10.5px] font-semibold transition inline-flex items-center justify-center gap-1 shrink-0 cursor-pointer border-0">
               ${getEyeIconSvg(hide)}
@@ -406,7 +406,7 @@ export function renderDebtTabHtml() {
           </div>
 
           <button type="button" onclick="ownerActions.openClientDebtBill()" style="background: var(--accent-grad);" class="mt-auto w-full h-9 px-3 rounded-[12px] text-white font-bold text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer border-0">
-            ${DEBT_SVG.send}<span>GỬI PHIẾU CÔNG NỢ</span>
+            ${DEBT_SVG.send}<span>GỬI CÔNG NỢ</span>
           </button>
         </aside>
 
@@ -425,7 +425,7 @@ export function renderDebtTabHtml() {
                 `).join('')}
               </div>
               <div class="as-debt-side-actions hidden">
-                <button type="button" onclick="ownerActions.openClientDebtBill()" style="background: var(--accent-grad);" class="w-full h-8 px-2 rounded-[10px] text-white font-bold text-[10px] inline-flex items-center justify-center gap-1 border-0">${DEBT_SVG.send}<span>Gửi Công Nợ</span></button>
+                <button type="button" onclick="ownerActions.openClientDebtBill()" style="background: var(--accent-grad);" class="w-full h-8 px-2 rounded-[10px] text-white font-bold text-[10px] inline-flex items-center justify-center gap-1 border-0">${DEBT_SVG.send}<span>Gửi công nợ</span></button>
               </div>
             </div>
 
