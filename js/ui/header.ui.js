@@ -6,7 +6,7 @@ const DEFAULT_STUDIO_LOGO = './assets/logo.png';
 const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141416'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%23fb923c'%3EA%C3%97S%3C/text%3E%3C/svg%3E";
 
 const H_SVG = {
-  shield: `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>`,
+  const shield: `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>`,
   bell: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
   list: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="18" x="5" y="3" rx="2"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>`
 };
@@ -230,6 +230,7 @@ export function renderHeaderHtml(totalAlerts = 0) {
   const filteredShowsCount = isShowsTab ? getFilteredShows().length : 0;
 
   const uid = state.currentUserId;
+  const isDark = isDarkModeActive();
   const activeHolds = (state.shows || []).filter(s =>
     s && s.isHold && !s.isPersonalBusy && !s.isCancelled &&
     (s.ownerId === uid || (s.memberIds || []).includes(uid))
@@ -239,19 +240,19 @@ export function renderHeaderHtml(totalAlerts = 0) {
   return `
     <header style="position: sticky; top: 0; padding-top: max(8px, env(safe-area-inset-top)); font-family: var(--app-font); background-color: var(--bg-header); border-color: var(--border-default); color: var(--text-primary);" class="px-2 sm:px-3 pb-1.5 shrink-0 border-b z-30 space-y-1.5 tabular-nums">
       <div class="as-header-top-row flex items-center justify-between gap-1.5">
-        <div class="flex items-center gap-1.5 min-w-0 shrink-0">
-          <div onclick="appActions.tapLogoSecret()" style="border-radius: 7px !important; border-color: var(--border-default);" class="w-7 h-7 sm:w-8 sm:h-8 bg-black overflow-hidden flex items-center justify-center shrink-0 border cursor-pointer active:scale-95">
-            <img data-brand-logo="true" src="${escapeHtml(logoSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Action x Say" class="w-full h-full object-cover" />
+        <div class="flex items-center gap-2 min-w-0 shrink-0">
+          <div onclick="appActions.tapLogoSecret()" style="border-radius: 11px !important; background-color: var(--hero-bg);" class="w-9 h-9 overflow-hidden flex items-center justify-center shrink-0 cursor-pointer active:scale-95 text-white font-extrabold text-[11px]">
+            <img data-brand-logo="true" src="${escapeHtml(logoSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Action x Say" class="w-full h-full object-cover block" />
           </div>
-          <div id="as-two-line-brand-title">
-            <span class="as-title-top" style="color: var(--text-secondary);">LỊCH SHOW</span>
-            <span class="as-title-bottom-row">
-              <span class="as-title-year" style="color: var(--text-primary);">${state.selectedYear}</span>
-              <span id="as-compact-sync-pill" class="${state.cloudSynced ? 'is-cloud' : 'is-local'}">
-                <span class="as-sync-dot"></span>
+          <div class="min-w-0 leading-tight">
+            <div class="text-[14px] font-extrabold tracking-tight truncate" style="color: var(--text-primary);">ACTION x SAY</div>
+            <div class="text-[10.5px] font-semibold flex items-center gap-1.5">
+              <span style="color: var(--text-secondary);">${state.selectedYear}</span>
+              <span class="inline-flex items-center gap-1" style="color: ${state.cloudSynced ? 'var(--ok)' : 'var(--warning)'};">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${state.cloudSynced ? 'var(--ok)' : 'var(--warning)'};"></span>
                 <span>${state.cloudSynced ? 'Cloud' : 'Local'}</span>
               </span>
-            </span>
+            </div>
           </div>
         </div>
 
@@ -262,7 +263,17 @@ export function renderHeaderHtml(totalAlerts = 0) {
             </button>
           ` : ''}
 
-          <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="relative h-8 w-8 rounded-full border-0 inline-flex items-center justify-center shrink-0 transition cursor-pointer ${alertCount > 0 ? 'has-alert' : ''}" title="Lịch giữ chỗ">
+          <button
+            type="button"
+            onclick="appActions.toggleThemeMode()"
+            style="background-color: var(--bg-subtle); color: var(--text-primary); box-shadow: var(--shadow-card);"
+            class="w-8 h-8 rounded-full border-0 text-xs inline-flex items-center justify-center shrink-0 cursor-pointer transition"
+            title="Đổi giao diện Sáng / Tối"
+          >
+            <i class="fa-regular ${isDark ? 'fa-sun text-amber-300' : 'fa-moon'}"></i>
+          </button>
+
+          <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" style="background-color: var(--bg-subtle); color: var(--text-primary); box-shadow: var(--shadow-card);" class="relative h-8 w-8 rounded-full border-0 inline-flex items-center justify-center shrink-0 transition cursor-pointer ${alertCount > 0 ? 'has-alert' : ''}" title="Lịch giữ chỗ">
             ${H_SVG.bell}
             ${alertCount > 0 ? `<span id="as-header-bell-badge" style="color: #ffffff !important; background: var(--accent-grad);" class="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full text-white text-[9px] font-bold flex items-center justify-center leading-none">${alertCount}</span>` : ''}
           </button>
