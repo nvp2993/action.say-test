@@ -1,8 +1,5 @@
 /* =========================================================================
 ACTION × SAY — HUMIND EDITORIAL STYLESHEET (SUNSET CORAL / OBSIDIAN)
-Light Mode: nền xám trắng dịu #f3f3f5, thẻ trắng sạch, nhấn đen #141416
-& đỏ cam tươi trẻ (#f97316 -> #dc2626)
-Dark Mode : nền than mịn #0c0c0f, thẻ #17171c, nhấn cam sáng #fb923c
 ========================================================================= */
 
 :root {
@@ -89,6 +86,9 @@ box-sizing: border-box;
 html, body {
 margin: 0;
 padding: 0;
+width: 100%;
+height: 100% !important;
+min-height: 100% !important;
 font-family: var(--app-font);
 font-size: var(--app-font-size);
 background-color: var(--bg-canvas);
@@ -288,17 +288,17 @@ will-change: transform, opacity;
 }
 
 /* =========================================================================
-PULL TO REFRESH INDICATOR (#as-fb-ptr-indicator)
-Ẩn mặc định ngoài viewport, chỉ trượt xuống khi kéo trên điện thoại
+PULL-TO-REFRESH INDICATOR (#as-fb-ptr-indicator)
+Ẩn hoàn toàn khi chưa kéo và ẩn hẳn trên Desktop
 ========================================================================= */
 #as-fb-ptr-indicator {
 position: fixed;
-top: calc(env(safe-area-inset-top, 0px) + 10px);
+top: max(12px, env(safe-area-inset-top, 0px));
 left: 50%;
 transform: translate(-50%, -90px) scale(0.85);
 opacity: 0;
+z-index: 65;
 pointer-events: none;
-z-index: 80;
 display: inline-flex;
 align-items: center;
 gap: 8px;
@@ -309,8 +309,7 @@ color: #ffffff;
 font-size: 11.5px;
 font-weight: 700;
 box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.35);
-transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-white-space: nowrap;
+transition: opacity 0.16s ease, transform 0.18s ease, background-color 0.2s ease;
 }
 
 #as-fb-ptr-indicator.ready {
@@ -324,7 +323,7 @@ display: none !important;
 }
 
 /* =========================================================================
-IOS SAFE AREA & BOTTOM NAV
+IOS SAFE AREA & BOTTOM NAV — SÁT ĐÁY IPHONE, KHÔNG HỞ KHOẢNG TRỐNG
 ========================================================================= */
 
 /* 1. Lớp che vùng đồng hồ / pin / wifi khi cuộn trang */
@@ -340,25 +339,24 @@ z-index: 60;
 pointer-events: none;
 }
 
-/* 2. Đẩy nội dung Home xuống dưới tai thỏ + chừa đệm đáy không bị dock che */
+/* 2. Đệm trên & dưới trang Home vừa khít */
 .as-home-main {
-padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
-padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 92px) !important;
+padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 86px) !important;
 }
 
 /* 3. Bottom Nav transition & auto-hide */
 .as-bottom-nav-wrap nav {
-box-shadow: var(--shadow-dock);
 transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
 .as-nav-hidden,
 .as-nav-hidden-landscape {
-transform: translate3d(0, 120%, 0) !important;
+transform: translate3d(0, 125%, 0) !important;
 opacity: 0 !important;
 pointer-events: none !important;
 }
 
-/* 4. Mobile (< 640px): Dán liền Bottom Nav sát đáy, không thừa khoảng trắng dưới icon */
+/* 4. Mobile (< 640px): Dán kín sát đáy, không thừa khoảng trống dưới icon */
 @media (max-width: 639px) {
 .as-bottom-nav-wrap {
 position: fixed !important;
@@ -373,35 +371,33 @@ z-index: 45;
 .as-bottom-nav-wrap nav {
 width: 100% !important;
 max-width: 100% !important;
-height: auto !important;
 margin: 0 !important;
-border-radius: 18px 18px 0 0 !important;
-padding: 6px 4px calc(env(safe-area-inset-bottom, 0px) * 0.45 + 6px) 4px !important;
+border-radius: 20px 20px 0 0 !important;
+padding: 6px 6px max(10px, calc(env(safe-area-inset-bottom, 0px) - 10px)) 6px !important;
 background-color: rgba(255, 255, 255, 0.94) !important;
--webkit-backdrop-filter: blur(18px) saturate(160%);
-backdrop-filter: blur(18px) saturate(160%);
+-webkit-backdrop-filter: blur(20px) saturate(160%);
+backdrop-filter: blur(20px) saturate(160%);
 border-top: 1px solid rgba(20, 20, 22, 0.08) !important;
 border-bottom: 0 !important;
 box-shadow: 0 -8px 24px -12px rgba(20, 20, 22, 0.14) !important;
 }
 
-.as-bottom-nav-wrap nav > * {
-margin-bottom: 0 !important;
-padding-bottom: 0 !important;
-}
-
 html[data-theme="dark"] .as-bottom-nav-wrap nav {
-background-color: rgba(20, 20, 25, 0.92) !important;
+background-color: rgba(18, 18, 22, 0.92) !important;
 border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
 box-shadow: 0 -10px 28px -12px rgba(0, 0, 0, 0.80) !important;
 }
 }
 
-/* 5. Desktop/Tablet (>= 640px): Floating Glass Dock rộng rãi ở giữa */
+/* 5. Desktop/Tablet (>= 640px): Floating Glass Dock nổi gọn ở giữa */
 @media (min-width: 640px) {
 .as-bottom-nav-wrap {
+position: fixed !important;
+left: 0 !important;
+right: 0 !important;
 bottom: 0 !important;
 padding: 0 12px 12px 12px !important;
+z-index: 45;
 }
 
 .as-bottom-nav-wrap nav {
@@ -410,7 +406,7 @@ max-width: 560px;
 margin: 0 auto;
 border-radius: 22px !important;
 padding: 6px 10px !important;
-background-color: rgba(255, 255, 255, 0.88) !important;
+background-color: rgba(255, 255, 255, 0.90) !important;
 -webkit-backdrop-filter: blur(18px) saturate(160%);
 backdrop-filter: blur(18px) saturate(160%);
 border: 1px solid rgba(20, 20, 22, 0.08) !important;
@@ -418,14 +414,13 @@ box-shadow: 0 14px 36px -12px rgba(20, 20, 22, 0.20) !important;
 }
 
 html[data-theme="dark"] .as-bottom-nav-wrap nav {
-background-color: rgba(23, 23, 28, 0.85) !important;
+background-color: rgba(23, 23, 28, 0.88) !important;
 border: 1px solid rgba(255, 255, 255, 0.09) !important;
 box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.85) !important;
 }
 }
 
 .as-bottom-nav-wrap nav button {
-border-radius: 12px !important;
 transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
 }
 
