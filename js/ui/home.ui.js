@@ -599,17 +599,10 @@ export function renderHomeTabHtml() {
             </div>
 
             <button
-              type="button"
-              onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
-              class="px-3 py-1 rounded-full text-[10.5px] font-bold text-white border-0 cursor-pointer shrink-0 whitespace-nowrap"
-              style="background: var(--accent-grad);"
-            >+ Nổ show</button>
-          </div>
-
-          <!-- Thân 2 cột cân đối: Trái = Lịch + Trạng thái Ekip | Phải = Lưới Show ngày -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 items-start">
-            <!-- Cột trái: Lịch tháng + Trạng thái Ekip gắn liền phía dưới (hết mảng trắng) -->
-            <div class="lg:col-span-5 flex flex-col lg:border-r" style="border-color: var(--border-subtle);">
+          <!-- Thân 2 cột cân đối: Trái = Lịch + Trạng thái Ekip (360px cố định) | Phải = Lưới Show ngày -->
+          <div class="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)]">
+            <!-- Cột trái: Lịch tháng + Trạng thái Ekip kéo khít đáy (hết mảng trắng) -->
+            <div class="flex flex-col lg:border-r" style="border-color: var(--border-subtle);">
               <div class="px-3 pt-3 pb-1 grid grid-cols-7 text-center text-[10.5px] font-bold" style="color: var(--text-muted);">
                 <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
               </div>
@@ -617,8 +610,8 @@ export function renderHomeTabHtml() {
                 ${buildMonthCalendarCells(targetYear, targetMonth, selectedIso, todayIso, officialShows)}
               </div>
 
-              <!-- Trạng thái Ekip gọn (chỉ dùng màu & chấm, không lặp chữ) -->
-              <div class="px-4 py-3.5 border-t space-y-2.5" style="background-color: var(--bg-subtle); border-color: var(--border-subtle);">
+              <!-- Trạng thái Ekip kéo khít xuống đáy cột trái -->
+              <div class="flex-1 px-4 py-3.5 border-t space-y-2.5" style="background-color: var(--bg-subtle); border-color: var(--border-subtle);">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-2.5 text-[10.5px]">
                     <span class="inline-flex items-center gap-1 font-extrabold" style="color: ${okColor};">
@@ -629,8 +622,8 @@ export function renderHomeTabHtml() {
                       <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--warning);"></span>
                       ${holdCrewList.length} Giữ
                     </span>
-                    <span class="inline-flex items-center gap-1 font-extrabold" style="color: var(--accent);">
-                      <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent);"></span>
+                    <span class="inline-flex items-center gap-1 font-extrabold" style="color: #ea580c;">
+                      <span class="w-1.5 h-1.5 rounded-full" style="background-color: #ea580c;"></span>
                       ${busyCrewList.length} Đi show
                     </span>
                   </div>
@@ -669,9 +662,9 @@ export function renderHomeTabHtml() {
                     <span
                       title="${escapeHtml(m.name)} — Đang đi show"
                       class="inline-flex items-center gap-1 px-2 py-1 rounded-[8px] text-[10.5px] font-semibold"
-                      style="background-color: var(--bg-surface); color: var(--text-muted);"
+                      style="background-color: var(--bg-surface); color: var(--text-secondary);"
                     >
-                      <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--accent);"></span>
+                      <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: #ea580c;"></span>
                       <span>${escapeHtml(m.name)}</span>
                     </span>
                   `).join('')}
@@ -679,13 +672,13 @@ export function renderHomeTabHtml() {
               </div>
             </div>
 
-            <!-- Cột phải: Toàn bộ show ngày được chọn (lưới 2 cột trên Desktop, không cuộn lồng trên Mobile) -->
-            <div class="lg:col-span-7 p-4 space-y-3 border-t lg:border-t-0" style="border-color: var(--border-subtle);">
+            <!-- Cột phải: Toàn bộ show ngày được chọn (lưới 3 cột trên màn rộng, avatar & màu riêng từng chủ show) -->
+            <div class="p-4 space-y-3 border-t lg:border-t-0 min-w-0" style="border-color: var(--border-subtle);">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">
                   Show ngày ${escapeHtml(formatDayMonth(selectedIso))}
                 </span>
-                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">
+                <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold" style="background-color: rgba(234, 88, 12, 0.12); color: #ea580c;">
                   ${selectedStats.dayShows.length} show
                 </span>
               </div>
@@ -701,24 +694,33 @@ export function renderHomeTabHtml() {
                   >+ Nổ show ngày này</button>
                 </div>
               ` : `
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
                   ${selectedStats.dayShows.map(sh => {
                     const partner = getVisiblePartnerText(sh);
                     const crewIds = Array.isArray(sh.memberIds) ? sh.memberIds : [];
                     const ownerObj = getMember(sh.ownerId);
+                    const ownerProf = state.memberProfiles?.[sh.ownerId] || {};
+                    const ownerAv = ownerProf.avatarUrl || ownerProf.avatar || savedAvatars[sh.ownerId] || '';
                     const isMine = crewIds.includes(uid) || sh.ownerId === uid;
                     const myRoles = Array.isArray(sh.roles?.[uid]) ? sh.roles[uid].filter(Boolean).join(', ') : '';
-                    const postText = sh.postStatus === 'done' ? 'Đã giao' : sh.postStatus === 'editing' ? 'Đang dựng' : 'Chờ chép';
                     const isSingleSelf = crewIds.length === 1 && crewIds[0] === sh.ownerId;
+                    const statusBadge = sh.postStatus === 'done'
+                      ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold shrink-0" style="background-color: ${okSoft}; color: ${okColor};">Đã giao</span>`
+                      : sh.postStatus === 'editing'
+                        ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold shrink-0" style="background-color: var(--warning-soft); color: var(--warning);">Đang dựng</span>`
+                        : `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold shrink-0" style="background-color: var(--bg-surface); color: var(--text-secondary);">${crewIds.length} NS</span>`;
                     return `
                       <div
                         onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')"
                         class="rounded-[14px] p-3 cursor-pointer transition hover:opacity-90 flex items-center justify-between gap-2.5 min-w-0"
-                        style="background-color: var(--bg-subtle);"
+                        style="background-color: var(--bg-subtle); box-shadow: inset 3px 0 0 ${escapeHtml(sh.color || '#ea580c')};"
                       >
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                          <div class="w-8 h-8 rounded-full flex items-center justify-center text-[10.5px] font-extrabold text-white shrink-0" style="background: var(--accent-grad);">
-                            ${escapeHtml(getMemberInitials(ownerObj))}
+                          <div class="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center text-[10px] font-extrabold text-white shrink-0" style="background-color: ${escapeHtml(ownerObj.bg || '#27272a')};">
+                            ${ownerAv
+                              ? `<img src="${escapeHtml(ownerAv)}" alt="${escapeHtml(ownerObj.name)}" class="w-full h-full object-cover block" />`
+                              : escapeHtml(getMemberInitials(ownerObj))
+                            }
                           </div>
                           <div class="min-w-0 flex-1">
                             <div class="text-[12.5px] font-extrabold truncate leading-snug">
@@ -727,14 +729,12 @@ export function renderHomeTabHtml() {
                             <div class="text-[10.5px] truncate mt-0.5" style="color: var(--text-secondary);">
                               ${isSingleSelf
                                 ? `<b>${escapeHtml(ownerObj.name)}</b>`
-                                : `Chủ: <b>${escapeHtml(ownerObj.name)}</b> · ${escapeHtml(formatCrewSummaryText(crewIds))}`
-                              }${isMine && myRoles ? ` · <b style="color: var(--accent);">${escapeHtml(myRoles)}</b>` : ''}
+                                : `<b>${escapeHtml(ownerObj.name)}</b> · ${escapeHtml(formatCrewSummaryText(crewIds))}`
+                              }${isMine && myRoles ? ` · <b style="color: #ea580c;">${escapeHtml(myRoles)}</b>` : ''}
                             </div>
                           </div>
                         </div>
-                        <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold shrink-0" style="background-color: var(--bg-surface); color: ${sh.postStatus === 'done' ? okColor : 'var(--accent)'};">
-                          ${postText}
-                        </span>
+                        ${statusBadge}
                       </div>
                     `;
                   }).join('')}
