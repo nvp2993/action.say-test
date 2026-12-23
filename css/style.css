@@ -262,13 +262,9 @@ to { opacity: 1; }
 from { opacity: 0; transform: translate3d(0, 34px, 0) scale(0.985); }
 to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
-@keyframes asTabSlideFromRight {
-from { opacity: 0.4; transform: translate3d(28px, 0, 0); }
-to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-@keyframes asTabSlideFromLeft {
-from { opacity: 0.4; transform: translate3d(-28px, 0, 0); }
-to { opacity: 1; transform: translate3d(0, 0, 0); }
+@keyframes asTabFadeIn {
+from { opacity: 0.72; }
+to { opacity: 1; }
 }
 
 .as-backdrop-anim {
@@ -278,13 +274,12 @@ animation: asBackdropFadeIn 0.22s ease-out both;
 animation: asSheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 will-change: transform, opacity;
 }
-.as-tab-slide-right {
-animation: asTabSlideFromRight 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
-will-change: transform, opacity;
+.as-tab-fade {
+animation: asTabFadeIn 0.14s ease-out both;
 }
+.as-tab-slide-right,
 .as-tab-slide-left {
-animation: asTabSlideFromLeft 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
-will-change: transform, opacity;
+animation: none !important;
 }
 
 /* =========================================================================
