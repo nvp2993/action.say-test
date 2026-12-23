@@ -2,11 +2,9 @@ import { state } from '../state/store.js';
 import { OWNER_STATUS_OPTIONS, CREW_CTP_STATUS_OPTIONS } from '../config/constants.js';
 import { escapeHtml, getShowDays, getMember, formatCompactMoneyPlain } from '../utils/helpers.js';
 import { getVisiblePartnerText } from '../services/show.service.js';
-import { calculateOwnerShowMetrics, calculateCrewShowMetrics, getDefaultRateForTask, getMemberExtrasForShow, getCrewExtrasForOwnerShow } from '../services/finance.service.js';
-import { renderUnifiedDateBarHtml } from './header.ui.js';
+import { calculateOwnerShowMetrics, calculateCrewShowMetrics, getDefaultRateForTask, getCrewExtrasForOwnerShow } from '../services/finance.service.js';
 
 const DEBT_SVG = {
-  wallet: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>`,
   send: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`,
   save: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>`,
   empty: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m14 14-4 4"/><path d="m10 14 4 4"/></svg>`,
@@ -74,7 +72,7 @@ function getColoredStatusBtnStyle(statusId, isActive) {
     return 'background-color: transparent; color: var(--text-muted); border-color: transparent; font-weight: 600;';
   }
   if (statusId === 'settled') {
-    return 'background-color: var(--bg-surface); color: #059669; border-color: transparent; font-weight: 800;';
+    return 'background-color: var(--bg-surface); color: var(--ok); border-color: transparent; font-weight: 800;';
   }
   return 'background-color: var(--bg-surface); color: var(--accent); border-color: transparent; font-weight: 800;';
 }
@@ -86,9 +84,123 @@ function getEyeIconSvg(isHidden) {
   return `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
 }
 
+/**
+ * Dựng thanh lọc Kiểu 1 (All-in-One Inline) cho tab Công nợ:
+ * - Desktop (>= 1024px), Tablet (>= 768px) và Điện thoại xoay ngang: 1 hàng duy nhất.
+ * - Điện thoại dọc (< 768px): tự gói segmented xuống hàng 2 gọn gàng để không bóp nghẹt dải tháng.
+ */
+function renderDebtSingleRowBarHtml({ activeYear, visibleYears, nextYear, segItemsHtml, hide }) {
+  const isAllActive = Boolean(state.ownerAllMonths);
+  const activeMonth = Number(state.ownerMonth);
+
+  const yearControlHtml = visibleYears.length > 2
+    ? `
+      <label
+        title="Chọn năm"
+        style="background-color: var(--hero-bg);"
+        class="as-debt-k1-year relative h-[26px] px-2 rounded-[7px] text-[10.5px] font-extrabold text-white inline-flex items-center gap-1 cursor-pointer select-none shrink-0"
+      >
+        <span>${activeYear}</span>
+        <span class="text-[8px] opacity-70">▾</span>
+        <select
+          aria-label="Chọn năm"
+          onchange="appActions.setYear(Number(this.value))"
+          class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+        >
+          ${visibleYears.map(y => `<option value="${y}" ${y === activeYear ? 'selected' : ''}>${y}</option>`).join('')}
+        </select>
+      </label>
+    `
+    : `
+      <button
+        type="button"
+        onclick="appActions.setYear(${nextYear})"
+        title="Bấm để đổi ${visibleYears.join(' / ')}"
+        style="background-color: var(--hero-bg);"
+        class="as-debt-k1-year h-[26px] px-2 rounded-[7px] text-[10.5px] font-extrabold text-white border-0 cursor-pointer inline-flex items-center gap-1 shrink-0 transition active:scale-[0.97]"
+      >
+        <span>${activeYear}</span>
+        <span class="text-[8px] opacity-70">▾</span>
+      </button>
+    `;
+
+  return `
+    <div style="background-color: var(--bg-surface); border-color: var(--border-subtle);" class="as-debt-header-shell border-b px-2.5 sm:px-3 py-1.5 shrink-0">
+      <div class="as-debt-k1-bar">
+        ${yearControlHtml}
+
+        <div
+          style="-webkit-overflow-scrolling: touch; touch-action: pan-x;"
+          class="as-debt-k1-months as-month-scroller-sync flex items-center gap-0.5 overflow-x-auto no-scrollbar min-w-0"
+        >
+          <button
+            type="button"
+            onclick="ownerActions.toggleAllMonths()"
+            ${isAllActive ? 'data-month-active="1"' : ''}
+            style="${isAllActive ? 'background: var(--accent-grad); color: #ffffff;' : 'background: transparent; color: var(--text-primary);'}"
+            class="h-[24px] px-2 rounded-[6px] text-[10.5px] font-bold border-0 cursor-pointer whitespace-nowrap shrink-0 transition"
+          >Cả năm</button>
+          ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => {
+            const active = !isAllActive && activeMonth === m;
+            return `
+              <button
+                type="button"
+                onclick="ownerActions.setMonth(${m})"
+                ${active ? 'data-month-active="1"' : ''}
+                style="${active ? 'background: var(--accent-grad); color: #ffffff;' : 'background: transparent; color: var(--text-secondary);'}"
+                class="h-[24px] px-1.5 rounded-[6px] text-[10.5px] font-bold border-0 cursor-pointer whitespace-nowrap shrink-0 transition"
+              >T${m}</button>
+            `;
+          }).join('')}
+        </div>
+
+        <span style="background-color: var(--border-default);" class="as-debt-k1-divider"></span>
+
+        <div class="as-ios-seg-bar as-debt-k1-seg overflow-x-auto no-scrollbar">
+          ${segItemsHtml}
+        </div>
+
+        <button
+          type="button"
+          onclick="ownerActions.openClientDebtBill()"
+          title="Gửi công nợ"
+          aria-label="Gửi công nợ"
+          style="background: var(--accent-grad);"
+          class="as-debt-k1-send as-debt-bar-send-btn lg:hidden h-[26px] px-2 rounded-[8px] text-white text-[10px] font-extrabold border-0 cursor-pointer inline-flex items-center justify-center gap-1 shrink-0 transition active:scale-[0.97]"
+        >
+          ${DEBT_SVG.send}
+          <span class="md:hidden">Gửi</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="appActions.toggleHideMoneyMode()"
+          title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}"
+          aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}"
+          style="background-color: var(--bg-subtle); color: var(--text-primary);"
+          class="as-debt-k1-eye as-debt-hide-btn w-7 h-[26px] rounded-[8px] border-0 cursor-pointer inline-flex items-center justify-center shrink-0 transition hover:opacity-85"
+        >
+          ${getEyeIconSvg(hide)}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
 export function renderDebtTabHtml() {
   const uid = state.currentUserId;
-  const curMem = getMember(uid);
+
+  // Tự động cuộn tháng đang chọn vào tầm nhìn
+  if (typeof window !== 'undefined' && window.asScrollActiveMonthIntoView) {
+    window.asScrollActiveMonthIntoView();
+  }
+
+  const visibleYears = (Array.isArray(state.visibleYears) && state.visibleYears.length > 0
+    ? state.visibleYears.map(Number).filter(n => !Number.isNaN(n))
+    : [2026, 2027]);
+  const activeYear = Number(state.selectedYear) || visibleYears[0] || new Date().getFullYear();
+  const curYearIdx = visibleYears.indexOf(activeYear);
+  const nextYear = visibleYears[(curYearIdx >= 0 ? curYearIdx + 1 : 0) % visibleYears.length];
 
   const getOwnerClientInfo = (sh) => {
     const rawPartner = String(sh?.partner || '').trim();
@@ -105,7 +217,7 @@ export function renderDebtTabHtml() {
       if (!sh || sh.isCancelled || sh.isPersonalBusy || !sh.startDate) return;
       if (sh.ownerId !== uid && !(sh.memberIds || []).includes(uid)) return;
       const [y, m] = sh.startDate.split('-').map(Number);
-      if (y !== state.selectedYear || !(m < Number(state.ownerMonth))) return;
+      if (y !== activeYear || !(m < Number(state.ownerMonth))) return;
       if (!shouldCountShowMoney(sh)) return;
 
       const isOwner = sh.ownerId === uid;
@@ -144,7 +256,7 @@ export function renderDebtTabHtml() {
     if (!sh || sh.isCancelled || sh.isPersonalBusy || !sh.startDate) return false;
     if (sh.ownerId !== uid && !(sh.memberIds || []).includes(uid)) return false;
     const [y, m] = sh.startDate.split('-').map(Number);
-    if (y !== state.selectedYear) return false;
+    if (y !== activeYear) return false;
     if (!state.ownerAllMonths && m !== state.ownerMonth) return false;
     return true;
   }).sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
@@ -251,10 +363,10 @@ export function renderDebtTabHtml() {
     ];
   } else if (filterMode === 'settled') {
     statCards = [
-      { label: 'Đã nhận (ròng)', val: `${settledNetSum >= 0 ? '+' : ''}${fmtMoney(settledNetSum)}`, dotColor: '', isHero: true, valColor: 'var(--accent)' },
+      { label: 'Đã nhận (ròng)', val: `${settledNetSum >= 0 ? '+' : ''}${fmtMoney(settledNetSum)}`, dotColor: '', isHero: true, valColor: 'var(--ok)' },
       { label: 'Đã thu khách', val: fmtMoney(settledClientPaidSum), dotColor: 'var(--text-muted)', isHero: false, valColor: 'var(--text-primary)' },
-      { label: 'Đã nhận CTP', val: fmtMoney(settledCrewPaidSum), dotColor: 'var(--accent)', isHero: false, valColor: 'var(--accent)' },
-      { label: 'Show hoàn tất', val: `${settledCount} show`, dotColor: 'var(--accent)', isHero: false, valColor: 'var(--text-primary)' }
+      { label: 'Đã nhận CTP', val: fmtMoney(settledCrewPaidSum), dotColor: 'var(--ok)', isHero: false, valColor: 'var(--ok)' },
+      { label: 'Show hoàn tất', val: `${settledCount} show`, dotColor: 'var(--ok)', isHero: false, valColor: 'var(--text-primary)' }
     ];
   } else if (filterMode === 'unsettled') {
     statCards = [
@@ -301,29 +413,7 @@ export function renderDebtTabHtml() {
 
   return `
     <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="flex-1 flex flex-col min-h-0 min-w-0 text-xs tabular-nums">
-      <div style="background-color: var(--bg-surface);" class="as-debt-header-shell px-2.5 sm:px-3 py-1.5 shrink-0 space-y-1">
-        <div class="as-debt-top-row flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="w-[3px] h-3.5 rounded-full shrink-0" style="background: var(--accent-grad);"></span>
-            ${DEBT_SVG.wallet}
-            <span class="as-debt-title font-bold text-xs uppercase tracking-tight truncate">CÔNG NỢ: ${escapeHtml(curMem.name)}</span>
-          </div>
-          <div class="as-ios-seg-bar as-debt-inline-seg hidden">${segItemsHtml}</div>
-          <div class="as-debt-top-actions flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="ownerActions.openClientDebtBill()" style="background: var(--accent-grad);" class="as-debt-top-send-btn inline-flex items-center gap-1 h-6 px-2.5 rounded-[8px] text-white text-[10.5px] font-bold transition cursor-pointer border-0">
-              ${DEBT_SVG.send}<span>Gửi công nợ</span>
-            </button>
-            <button type="button" onclick="appActions.toggleHideMoneyMode()" title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="as-debt-hide-btn as-hide-money-btn h-6 px-2 rounded-[8px] text-[10.5px] font-semibold transition inline-flex items-center justify-center gap-1 shrink-0 cursor-pointer border-0">
-              ${getEyeIconSvg(hide)}
-              <span class="as-hide-money-label hidden sm:inline">${hide ? 'Hiện tiền' : 'Ẩn tiền'}</span>
-            </button>
-          </div>
-        </div>
-        <div class="as-debt-subbar space-y-1.5">
-          <div class="as-ios-seg-bar as-debt-portrait-seg">${segItemsHtml}</div>
-          <div class="as-debt-datebar-wrap">${renderUnifiedDateBarHtml('owner')}</div>
-        </div>
-      </div>
+      ${renderDebtSingleRowBarHtml({ activeYear, visibleYears, nextYear, segItemsHtml, hide })}
 
       <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)]">
         <aside style="background-color: var(--bg-subtle);" class="hidden lg:flex flex-col gap-3 p-3.5 overflow-y-auto custom-scroll">
@@ -336,14 +426,14 @@ export function renderDebtTabHtml() {
               <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-2 py-1.5 rounded-[5px] border flex items-center justify-between"><span style="color: var(--text-secondary);">Chủ show</span><span class="font-bold">${cOwner}</span></div>
               <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-2 py-1.5 rounded-[5px] border flex items-center justify-between"><span style="color: var(--text-secondary);">Đi CTP</span><span class="font-bold" style="color: var(--accent);">${cCrew}</span></div>
               <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-2 py-1.5 rounded-[5px] border flex items-center justify-between"><span style="color: var(--text-secondary);">Chưa xong</span><span class="font-bold" style="color: var(--warning);">${unsettledCount}</span></div>
-              <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-2 py-1.5 rounded-[5px] border flex items-center justify-between"><span style="color: var(--text-secondary);">Đã xong</span><span class="font-bold" style="color: var(--accent);">${settledCount}</span></div>
+              <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-2 py-1.5 rounded-[5px] border flex items-center justify-between"><span style="color: var(--text-secondary);">Đã xong</span><span class="font-bold" style="color: var(--ok);">${settledCount}</span></div>
             </div>
           </div>
 
           <div class="as-humind-card p-3 rounded-[16px] space-y-2 text-[10.5px]">
             <div style="border-color: var(--border-subtle);" class="flex items-center justify-between gap-1.5 pb-1.5 border-b">
               <span class="font-bold truncate">Chủ show &amp; Khách hàng <span style="color: var(--text-muted);" class="font-semibold">(${state.ownerAllMonths ? 'Cả năm' : `T${state.ownerMonth}`})</span></span>
-              ${selectedBossKey !== 'all' ? `<button type="button" onclick="ownerActions.setBossFilter('all')" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="px-1.5 py-0.5 rounded-[4px] font-bold text-[9.5px] shrink-0 cursor-pointer">Xem tất cả</button>` : `<span style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="px-1.5 py-0.5 rounded-[4px] font-bold text-[9.5px] shrink-0">${entitySummaryList.length}</span>`}
+              ${selectedBossKey !== 'all' ? `<button type="button" onclick="ownerActions.setBossFilter('all')" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="px-1.5 py-0.5 rounded-[4px] font-bold text-[9.5px] shrink-0 cursor-pointer border-0">Xem tất cả</button>` : `<span style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="px-1.5 py-0.5 rounded-[4px] font-bold text-[9.5px] shrink-0">${entitySummaryList.length}</span>`}
             </div>
             <div class="space-y-1 max-h-64 overflow-y-auto custom-scroll pr-0.5">
               ${entitySummaryList.length === 0 ? `<div class="text-[10.5px] py-3 text-center" style="color: var(--text-muted);">Không có dữ liệu trong kỳ</div>` : entitySummaryList.map(g => {
@@ -361,7 +451,7 @@ export function renderDebtTabHtml() {
                     </div>
                     <div class="flex items-center justify-between gap-2 text-[10px]">
                       <span style="color: var(--text-secondary);">${g.isOwner ? 'Báo:' : 'Bill:'} <b style="color: var(--text-primary);">${fmtCompact(g.billOrPrice)}</b></span>
-                      <span class="font-bold shrink-0" style="color: ${g.pendingAmount > 0 ? 'var(--danger)' : 'var(--accent)'};">${g.pendingAmount > 0 ? `Chờ ${fmtCompact(g.pendingAmount)}` : 'Đã xong'}</span>
+                      <span class="font-bold shrink-0" style="color: ${g.pendingAmount > 0 ? 'var(--danger)' : 'var(--ok)'};">${g.pendingAmount > 0 ? `Chờ ${fmtCompact(g.pendingAmount)}` : 'Đã xong'}</span>
                     </div>
                   </button>
                 `;
@@ -372,14 +462,14 @@ export function renderDebtTabHtml() {
           <div class="as-humind-card p-3 rounded-[16px] space-y-2 text-[10.5px]">
             <div style="border-color: var(--border-subtle);" class="flex items-center justify-between pb-1.5 border-b">
               <span class="font-bold">Công nợ cộng dồn</span>
-              <span class="font-semibold text-[10px]" style="color: var(--text-muted);">${state.ownerAllMonths ? `Cả năm ${state.selectedYear}` : `T1–T${Math.max(0, Number(state.ownerMonth) - 1)}`}</span>
+              <span class="font-semibold text-[10px]" style="color: var(--text-muted);">${state.ownerAllMonths ? `Cả năm ${activeYear}` : `T1–T${Math.max(0, Number(state.ownerMonth) - 1)}`}</span>
             </div>
             ${displayCarryAmount <= 0 ? `
-              <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle); color: var(--accent);" class="text-[10.5px] font-semibold py-2 px-2.5 rounded-[5px] border">Không có công nợ cộng dồn</div>
+              <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle); color: var(--ok);" class="text-[10.5px] font-semibold py-2 px-2.5 rounded-[5px] border">Không có công nợ cộng dồn</div>
             ` : `
               <div class="space-y-1.5">
                 <button type="button" onclick="ownerActions.openCarryDebtFilter('all')" style="background-color: var(--warning-soft); border-color: var(--warning-border);" class="w-full text-left p-2.5 rounded-[5px] border space-y-1 cursor-pointer">
-                  <div class="flex items-center justify-between gap-2"><span class="font-bold">${state.ownerAllMonths ? `Tổng treo cả năm ${state.selectedYear}` : 'Tổng treo tháng trước'}</span><span class="font-extrabold shrink-0" style="color: var(--danger);">${fmtMoney(displayCarryAmount)}</span></div>
+                  <div class="flex items-center justify-between gap-2"><span class="font-bold">${state.ownerAllMonths ? `Tổng treo cả năm ${activeYear}` : 'Tổng treo tháng trước'}</span><span class="font-extrabold shrink-0" style="color: var(--danger);">${fmtMoney(displayCarryAmount)}</span></div>
                   <div class="flex items-center justify-between gap-2 text-[10px]"><span style="color: var(--warning);">${displayCarryCount} show chưa hoàn tất</span><span class="font-bold shrink-0" style="color: var(--accent);">Lọc tất cả →</span></div>
                 </button>
                 <div class="space-y-1 max-h-56 overflow-y-auto custom-scroll pr-0.5">
@@ -405,7 +495,7 @@ export function renderDebtTabHtml() {
             `}
           </div>
 
-          <button type="button" onclick="ownerActions.openClientDebtBill()" style="background: var(--accent-grad);" class="mt-auto w-full h-9 px-3 rounded-[12px] text-white font-bold text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer border-0">
+          <button type="button" onclick="ownerActions.openClientDebtBill()" style="background: var(--accent-grad);" class="mt-auto w-full h-10 px-3 rounded-[12px] text-white font-extrabold text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer border-0 transition active:scale-[0.98]">
             ${DEBT_SVG.send}<span>GỬI CÔNG NỢ</span>
           </button>
         </aside>
@@ -415,7 +505,7 @@ export function renderDebtTabHtml() {
             <div class="as-debt-sidebar-col">
               <div onclick="appActions.toggleHideMoneyMode()" style="background-color: var(--bg-canvas);" class="as-debt-stats-strip sm:sticky sm:top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 sm:-mx-3.5 sm:px-3.5 pt-2 pb-1.5 cursor-pointer">
                 ${statCards.map(c => `
-                  <div style="background: ${c.isHero ? 'var(--hero-bg)' : 'var(--bg-surface)'}; border-radius: 14px !important; box-shadow: var(--shadow-card);" class="as-debt-stat-card px-2.5 sm:px-3 py-2 flex flex-col justify-between gap-0.5">
+                  <div style="background: ${c.isHero ? 'var(--hero-bg)' : 'var(--bg-surface)'}; box-shadow: var(--shadow-card);" class="as-debt-stat-card rounded-[14px] px-2.5 sm:px-3 py-2 flex flex-col justify-between gap-0.5">
                     <div class="flex items-center justify-between gap-1">
                       <span class="text-[9.5px] font-semibold uppercase tracking-wide block truncate" style="color: ${c.isHero ? '#e4e4e7' : 'var(--text-secondary)'};">${c.label}</span>
                       ${c.dotColor ? `<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${c.dotColor};"></span>` : ''}
@@ -424,8 +514,11 @@ export function renderDebtTabHtml() {
                   </div>
                 `).join('')}
               </div>
+
               <div class="as-debt-side-actions hidden">
-                <button type="button" onclick="ownerActions.openClientDebtBill()" style="background: var(--accent-grad);" class="w-full h-8 px-2 rounded-[10px] text-white font-bold text-[10px] inline-flex items-center justify-center gap-1 border-0">${DEBT_SVG.send}<span>Gửi công nợ</span></button>
+                <button type="button" onclick="ownerActions.openClientDebtBill()" style="background: var(--accent-grad);" class="w-full h-9 px-2.5 rounded-[11px] text-white font-extrabold text-[10.5px] tracking-wide inline-flex items-center justify-center gap-1.5 border-0 cursor-pointer active:scale-[0.98] transition">
+                  ${DEBT_SVG.send}<span>Gửi công nợ</span>
+                </button>
               </div>
             </div>
 
@@ -435,7 +528,7 @@ export function renderDebtTabHtml() {
                   <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle); color: var(--text-muted);" class="w-10 h-10 mx-auto rounded-[5px] border flex items-center justify-center">${DEBT_SVG.empty}</div>
                   <div class="as-debt-empty-msg font-bold text-xs">Chưa có show nào trong danh mục lọc này (${unsettledCount} show chờ xử lý)</div>
                   <div class="flex items-center justify-center gap-1.5">
-                    <button type="button" onclick="appActions.openAddModal()" style="background-color: var(--accent);" class="px-3.5 py-1.5 rounded-[5px] text-white font-bold text-xs inline-flex items-center gap-1 cursor-pointer">${DEBT_SVG.bolt}<span>Nổ Show</span></button>
+                    <button type="button" onclick="appActions.openAddModal()" style="background-color: var(--accent);" class="px-3.5 py-1.5 rounded-[5px] text-white font-bold text-xs inline-flex items-center gap-1 cursor-pointer border-0">${DEBT_SVG.bolt}<span>Nổ Show</span></button>
                     <button type="button" onclick="ctpActions.openAddCustomShowModal()" style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="px-3.5 py-1.5 rounded-[5px] border font-bold text-xs cursor-pointer">Note Show Ngoài</button>
                   </div>
                 </div>
@@ -458,12 +551,12 @@ export function renderDebtTabHtml() {
                     const headBg = sh.isHold
                       ? 'var(--warning-soft)'
                       : isRowDone
-                      ? 'rgba(16, 185, 129, 0.13)'
+                      ? 'var(--ok-soft)'
                       : 'var(--accent-soft)';
                     const headAccent = sh.isHold
                       ? 'var(--warning)'
                       : isRowDone
-                      ? '#059669'
+                      ? 'var(--ok)'
                       : 'var(--accent)';
                     const saveBarHtml = `
                       <div id="debt-save-show-bar-${escapeHtml(sh.id)}" style="background-color: var(--accent-soft);" class="${isShowDirty ? 'flex' : 'hidden'} items-center justify-between gap-2 px-3 py-1.5">
@@ -496,7 +589,7 @@ export function renderDebtTabHtml() {
                                 <span class="opacity-40">·</span>
                                 <h4 class="font-extrabold text-[13px] leading-snug truncate" style="color: var(--text-primary);">${escapeHtml(displayLocation)}</h4>
                               </div>
-                              <span class="text-[12.5px] font-extrabold tracking-tight shrink-0" style="color: ${isCounted && m.netProfit !== 0 ? (m.netProfit > 0 ? '#059669' : 'var(--danger)') : 'var(--text-muted)'};">${isCounted ? `${m.netProfit >= 0 ? '+' : ''}${fmtMoney(m.netProfit)}` : '0đ'}</span>
+                              <span class="text-[12.5px] font-extrabold tracking-tight shrink-0" style="color: ${isCounted && m.netProfit !== 0 ? (m.netProfit > 0 ? 'var(--ok)' : 'var(--danger)') : 'var(--text-muted)'};">${isCounted ? `${m.netProfit >= 0 ? '+' : ''}${fmtMoney(m.netProfit)}` : '0đ'}</span>
                             </div>
                             <div class="flex items-center justify-between gap-2 text-[10px] min-w-0" style="color: var(--text-secondary);">
                               <div class="flex items-center gap-1.5 min-w-0 truncate">
@@ -627,7 +720,7 @@ export function renderDebtTabHtml() {
                             ${expanded ? `
                               <div class="pt-2 flex items-center justify-between text-[10.5px]">
                                 <div><span class="text-[9.5px] block" style="color: var(--text-muted);">Tổng chi</span><span id="debt-show-total-exp-${sh.id}" class="font-semibold" style="color: var(--danger);">${m.totalExpense.toLocaleString('vi-VN')}đ</span></div>
-                                <div class="text-right"><span class="text-[9.5px] block" style="color: var(--text-muted);">Lãi chủ show</span><span id="debt-show-net-profit-${sh.id}" class="text-[11px] font-bold" style="color: ${m.netProfit >= 0 ? 'var(--accent)' : 'var(--danger)'};">${m.netProfit >= 0 ? '+' : ''}${m.netProfit.toLocaleString('vi-VN')}đ</span></div>
+                                <div class="text-right"><span class="text-[9.5px] block" style="color: var(--text-muted);">Lãi chủ show</span><span id="debt-show-net-profit-${sh.id}" class="text-[11px] font-bold" style="color: ${m.netProfit >= 0 ? 'var(--ok)' : 'var(--danger)'};">${m.netProfit >= 0 ? '+' : ''}${m.netProfit.toLocaleString('vi-VN')}đ</span></div>
                               </div>
                             ` : `<div class="flex items-center justify-between text-[10px]"><span style="color: var(--text-muted);">Đã thu gọn</span><button type="button" onclick="ownerActions.toggleExpandShow('${sh.id}')" style="color: var(--accent);" class="font-semibold hover:underline cursor-pointer bg-transparent border-0">Mở rộng</button></div>`}
                           </div>
@@ -650,7 +743,7 @@ export function renderDebtTabHtml() {
                         <div onclick="ownerActions.toggleExpandShow('${sh.id}')" style="background-color: ${headBg};" class="px-3.5 py-3 space-y-1 cursor-pointer select-none">
                           <div class="flex items-center justify-between gap-1.5 min-w-0">
                             <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                              <span class="text-[10.5px] font-bold whitespace-nowrap shrink-0" style="color: ${isRowDone ? '#10b981' : 'var(--warning)'};">${dateLabel} <span class="font-semibold opacity-75">(${days}n)</span></span>
+                              <span class="text-[10.5px] font-bold whitespace-nowrap shrink-0" style="color: ${isRowDone ? 'var(--ok)' : 'var(--warning)'};">${dateLabel} <span class="font-semibold opacity-75">(${days}n)</span></span>
                               <span class="opacity-40">·</span>
                               <h4 class="font-extrabold text-[13px] leading-snug truncate">${escapeHtml(displayLocation)}</h4>
                             </div>
@@ -658,7 +751,7 @@ export function renderDebtTabHtml() {
                           </div>
                           <div class="flex items-center justify-between gap-2 text-[10px] min-w-0" style="color: var(--text-secondary);">
                             <div class="flex items-center gap-1.5 min-w-0 truncate">
-                              <span class="px-2 py-[1px] rounded-full text-[9px] font-extrabold shrink-0" style="background-color: var(--bg-surface); color: ${isRowDone ? '#10b981' : 'var(--warning)'};">Đi CTP</span>
+                              <span class="px-2 py-[1px] rounded-full text-[9px] font-extrabold shrink-0" style="background-color: var(--bg-surface); color: ${isRowDone ? 'var(--ok)' : 'var(--warning)'};">Đi CTP</span>
                               <span class="shrink-0">Sếp: <b style="color: var(--text-primary);">${escapeHtml(owner.name)}</b></span>
                               ${partnerText ? `<span>•</span><span class="truncate">Đối tác: <b style="color: var(--text-primary);">${escapeHtml(partnerText)}</b></span>` : ''}
                             </div>
@@ -693,7 +786,7 @@ export function renderDebtTabHtml() {
                           ${expanded ? `
                             <div class="pt-2 flex items-center justify-between text-[10.5px]">
                               <div><span class="text-[9.5px] block" style="color: var(--text-muted);">Tổng bill</span><span class="font-semibold" style="color: ${cm.grossCtp > 0 ? 'var(--accent)' : 'var(--text-muted)'};">${cm.grossCtp.toLocaleString('vi-VN')}đ</span></div>
-                              <div class="text-right"><span class="text-[9.5px] block" style="color: var(--text-muted);">Trạng thái</span><span class="text-[11px] font-bold" style="color: ${cm.isSettled ? '#10b981' : 'var(--warning)'};">${cm.isSettled ? 'Hoàn tất ✓' : `Chờ ${cm.pendingCtpDebt.toLocaleString('vi-VN')}đ`}</span></div>
+                              <div class="text-right"><span class="text-[9.5px] block" style="color: var(--text-muted);">Trạng thái</span><span class="text-[11px] font-bold" style="color: ${cm.isSettled ? 'var(--ok)' : 'var(--warning)'};">${cm.isSettled ? 'Hoàn tất ✓' : `Chờ ${cm.pendingCtpDebt.toLocaleString('vi-VN')}đ`}</span></div>
                             </div>
                           ` : `<div class="flex items-center justify-between text-[10px]"><span style="color: var(--text-muted);">Đã thu gọn</span><button type="button" onclick="ownerActions.toggleExpandShow('${sh.id}')" style="color: var(--accent);" class="font-semibold hover:underline cursor-pointer bg-transparent border-0">Mở rộng</button></div>`}
                         </div>
