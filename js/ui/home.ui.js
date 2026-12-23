@@ -1209,26 +1209,23 @@ export function renderHomeTabHtml() {
         </div>
 
         <!-- HÀNG 3: HẬU KỲ CẦN XỬ LÝ — 1 HÀNG 5 CỘT FULL MÀN HÌNH -->
-        <section class="as-humind-card rounded-[22px] p-4 space-y-3" style="background-color: var(--bg-surface);">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-8 h-8 rounded-[10px] inline-flex items-center justify-center text-white shrink-0" style="background: var(--accent-grad);">
-                <i class="fa-solid fa-clapperboard text-[12px]"></i>
+        <section class="as-humind-card rounded-[22px] p-3.5 sm:p-4 space-y-2.5" style="background-color: var(--bg-surface);">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 h-7 rounded-[9px] inline-flex items-center justify-center text-white shrink-0" style="background: var(--accent-grad);">
+                <i class="fa-solid fa-clapperboard text-[11px]"></i>
               </span>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h2 class="text-[14px] font-extrabold leading-tight">Hậu kỳ cần xử lý</h2>
-                  <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold" style="background-color: ${pendingPostCount > 0 ? 'var(--warning-soft)' : 'rgba(16, 185, 129, 0.14)'}; color: ${pendingPostCount > 0 ? 'var(--warning)' : '#059669'};">
-                    ${pendingPostCount} chờ xử lý
-                  </span>
-                </div>
-                <p class="text-[10.5px] truncate" style="color: var(--text-muted);">Chạm từng show để cập nhật trạng thái dựng &amp; trả file</p>
+              <div class="min-w-0 flex items-center gap-2 flex-wrap">
+                <h2 class="text-[13.5px] sm:text-[14px] font-extrabold leading-tight truncate">Hậu kỳ cần xử lý</h2>
+                <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold shrink-0" style="background-color: ${pendingPostCount > 0 ? 'var(--warning-soft)' : 'rgba(16, 185, 129, 0.14)'}; color: ${pendingPostCount > 0 ? 'var(--warning)' : '#059669'};">
+                  ${pendingPostCount} chờ xử lý
+                </span>
               </div>
             </div>
             <button
               type="button"
               onclick="appActions.setTab('shows')"
-              class="h-8 px-3.5 rounded-full border-0 cursor-pointer text-[11px] font-extrabold shrink-0"
+              class="h-7 px-3 rounded-full border-0 cursor-pointer text-[10.5px] font-extrabold shrink-0 whitespace-nowrap"
               style="background-color: var(--bg-subtle); color: var(--accent);"
             >Xem tất cả →</button>
           </div>
@@ -1236,73 +1233,43 @@ export function renderHomeTabHtml() {
           ${pendingPost.length === 0
             ? `<div class="rounded-[12px] p-3 text-center text-[11.5px]" style="background-color: var(--bg-subtle); color: var(--text-muted);">Chưa có show nào kết thúc.</div>`
             : `
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
                 ${pendingPost.map(({ show: sh, isDone, badgeLabel }, idx) => {
                   const partner = getVisiblePartnerText(sh);
                   const isEditing = !isDone && sh.postStatus === 'editing';
                   const isUrgent = !isDone && (isEditing || idx === 0);
-                  const isMid = !isDone && !isUrgent && idx <= 2;
                   const badgeBg = isDone
-                    ? 'rgba(16, 185, 129, 0.16)'
+                    ? 'rgba(16, 185, 129, 0.14)'
                     : isUrgent
-                      ? 'var(--accent-grad)'
-                      : isMid
-                        ? 'var(--warning-soft)'
-                        : 'var(--bg-surface)';
+                      ? 'var(--accent-soft)'
+                      : 'var(--bg-surface)';
                   const badgeColor = isDone
                     ? '#059669'
                     : isUrgent
-                      ? '#ffffff'
-                      : isMid
-                        ? 'var(--warning)'
-                        : 'var(--text-secondary)';
-                  const cardBg = isDone
-                    ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.13) 0%, var(--bg-subtle) 75%)'
-                    : isUrgent
-                      ? 'linear-gradient(135deg, rgba(249, 115, 22, 0.16) 0%, var(--bg-subtle) 72%)'
-                      : isMid
-                        ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, var(--bg-subtle) 75%)'
-                        : 'var(--bg-subtle)';
-                  const cardBorder = isDone
-                    ? 'rgba(16, 185, 129, 0.28)'
-                    : isUrgent
-                      ? 'rgba(249, 115, 22, 0.30)'
-                      : isMid
-                        ? 'rgba(245, 158, 11, 0.26)'
-                        : 'var(--border-subtle)';
-                  const arrowBg = isDone
-                    ? 'rgba(16, 185, 129, 0.16)'
-                    : isUrgent
-                      ? 'var(--accent-soft)'
-                      : isMid
-                        ? 'var(--warning-soft)'
-                        : 'var(--bg-surface)';
-                  const arrowColor = isDone
-                    ? '#059669'
-                    : isUrgent
                       ? 'var(--accent)'
-                      : isMid
-                        ? 'var(--warning)'
-                        : 'var(--text-primary)';
+                      : 'var(--text-secondary)';
                   return `
                     <button
                       type="button"
                       onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')"
-                      class="as-post-card ${isUrgent ? 'is-urgent' : ''} rounded-[15px] px-3.5 py-3 flex flex-col justify-between gap-2.5 text-left cursor-pointer min-w-0"
-                      style="background: ${cardBg}; border: 1px solid ${cardBorder};"
+                      class="as-post-card rounded-[14px] px-3 py-2.5 flex sm:flex-col items-center sm:items-stretch justify-between gap-2.5 text-left cursor-pointer min-w-0 border-0"
+                      style="background-color: var(--bg-subtle);"
                     >
-                      <div class="flex items-center justify-between gap-2 text-[10.5px]">
-                        <span class="font-extrabold" style="color: ${isDone ? '#059669' : isUrgent ? 'var(--accent)' : isMid ? 'var(--warning)' : 'var(--text-muted)'};">${escapeHtml(formatDateRangeShort(sh))}</span>
-                        <span class="font-semibold shrink-0" style="color: var(--text-muted);">${isDone ? 'Xong' : 'Hậu kỳ'}</span>
+                      <div class="min-w-0 flex-1 sm:space-y-1">
+                        <div class="flex items-center gap-1.5 text-[10px]">
+                          <span class="font-extrabold" style="color: ${isDone ? '#059669' : isUrgent ? 'var(--accent)' : 'var(--text-muted)'};">${escapeHtml(formatDateRangeShort(sh))}</span>
+                          <span class="hidden sm:inline" style="color: var(--text-muted);">·</span>
+                          <span class="hidden sm:inline font-semibold" style="color: var(--text-muted);">${isDone ? 'Xong' : 'Hậu kỳ'}</span>
+                        </div>
+                        <div class="text-[12.5px] sm:text-[13px] font-extrabold truncate" style="color: var(--text-primary);">
+                          ${escapeHtml(sh.location)}${partner ? ` <span class="font-normal" style="color: var(--text-muted);">· ${escapeHtml(partner)}</span>` : ''}
+                        </div>
                       </div>
-                      <div class="text-[13px] font-extrabold truncate" style="color: var(--text-primary);">
-                        ${escapeHtml(sh.location)}${partner ? ` <span class="font-normal" style="color: var(--text-muted);">· ${escapeHtml(partner)}</span>` : ''}
-                      </div>
-                      <div class="flex items-center justify-between gap-2 pt-0.5">
-                        <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold leading-none" style="background: ${badgeBg}; color: ${badgeColor};">
+                      <div class="flex items-center gap-1.5 shrink-0 sm:justify-between sm:pt-0.5">
+                        <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold leading-tight" style="background: ${badgeBg}; color: ${badgeColor};">
                           ${escapeHtml(badgeLabel)}
                         </span>
-                        <span class="w-7 h-7 rounded-full inline-flex items-center justify-center text-[11px] shrink-0" style="background: ${arrowBg}; color: ${arrowColor};">→</span>
+                        <span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-[10.5px] shrink-0" style="background: var(--bg-surface); color: var(--text-secondary);">→</span>
                       </div>
                     </button>
                   `;
