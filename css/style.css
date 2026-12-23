@@ -420,3 +420,12 @@ animation-duration: 0.01ms !important;
 transition-duration: 0.01ms !important;
 }
 }
+
+/* Ẩn text pull-to-refresh bị lòi ở góc dưới trái */
+@media (min-width: 768px) {
+  .ptr-indicator,
+  #as-ptr-indicator,
+  [data-ptr-indicator] {
+    display: none !important;
+  }
+}
