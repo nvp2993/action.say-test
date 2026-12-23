@@ -667,6 +667,12 @@ export function renderHomeTabHtml() {
                     >
                       <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: #ea580c;"></span>
                       <span>${escapeHtml(m.name)}</span>
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
             <!-- Cột phải: Toàn bộ show ngày được chọn + điều phối rảnh/giữ lịch khi ít hoặc không có show -->
             <div class="p-4 flex flex-col justify-between gap-4 border-t lg:border-t-0 min-w-0" style="border-color: var(--border-subtle);">
               <div class="space-y-3">
@@ -735,7 +741,7 @@ export function renderHomeTabHtml() {
                         : 'Chưa phân công';
                       return `
                         <div
-                          onclick="if(this.closest('[data-moved=\\'1\\']'))return;appActions.openShowDetail('${escapeHtml(sh.id)}')"
+                          onclick="if(this.closest('[data-moved=&quot;1&quot;]'))return;appActions.openShowDetail('${escapeHtml(sh.id)}')"
                           class="rounded-[14px] p-3 cursor-pointer transition hover:opacity-90 flex items-center justify-between gap-2.5 min-w-0"
                           style="background-color: var(--bg-subtle); color: var(--text-primary);"
                         >
