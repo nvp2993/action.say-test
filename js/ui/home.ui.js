@@ -993,15 +993,17 @@ export function renderHomeTabHtml() {
                             “${escapeHtml(funLine)}”
                           </p>
                         </div>
-                        <button
-                          type="button"
-                          onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
-                          class="relative z-10 as-sos-rescue-btn h-11 w-full rounded-[13px] text-[12.5px] font-black uppercase tracking-[0.12em] text-white cursor-pointer border-0 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2.5"
-                          style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);"
-                        >
-                          <span class="as-sos-beacon-dot w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0"></span>
-                          <span>CỨU ĐÓI</span>
-                        </button>
+                        <div class="relative z-10 flex justify-end pt-1">
+                          <button
+                            type="button"
+                            onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
+                            class="as-sos-rescue-btn h-10 px-5 rounded-[12px] text-[12px] font-black uppercase tracking-[0.12em] text-white cursor-pointer border-0 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2"
+                            style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);"
+                          >
+                            <span class="as-sos-beacon-dot w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
+                            <span>CỨU ĐÓI</span>
+                          </button>
+                        </div>
                       </div>
                     `;
                   })() : `
