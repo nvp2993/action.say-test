@@ -871,6 +871,67 @@ export function renderHomeTabHtml() {
                           ${busyCrewList.length} Đi show
                         </span>
                       </div>
+                      <button
+                        type="button"
+                        onclick="appActions.setCheckDate('checkStart', '${escapeHtml(selectedIso)}'); appActions.setCheckDate('checkEnd', '${escapeHtml(selectedIso)}'); appActions.setTab('free_finder');"
+                        class="px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer border-0 shrink-0 whitespace-nowrap"
+                        style="background-color: var(--bg-surface); color: var(--accent);"
+                      >Check nhiều ngày →</button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5">
+                      ${freeCrewList.map(m => `
+                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-[8px] text-[10.5px] font-bold" style="background-color: ${okSoft}; color: ${okColor};">
+                          <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${okColor};"></span>
+                          <span>${escapeHtml(m.name)}</span>
+                        </span>
+                      `).join('')}
+                      ${holdCrewList.map(m => `
+                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-[8px] text-[10.5px] font-bold" style="background-color: var(--warning-soft); color: var(--warning);">
+                          <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--warning);"></span>
+                          <span>${escapeHtml(m.name)}</span>
+                        </span>
+                      `).join('')}
+                      ${busyCrewList.map(m => `
+                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-[8px] text-[10.5px] font-semibold" style="background-color: var(--bg-surface); color: var(--text-secondary);">
+                          <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: #ea580c;"></span>
+                          <span>${escapeHtml(m.name)}</span>
+                        </span>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cột phải: Show ngày được chọn -->
+              <div class="p-4 flex flex-col justify-between gap-4 border-t md:border-t-0 min-w-0" style="border-color: var(--border-subtle);">
+                <div class="space-y-3 flex-1 flex flex-col">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">
+                      Show ngày ${escapeHtml(formatDayMonth(selectedIso))}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold" style="background-color: rgba(234, 88, 12, 0.12); color: #ea580c;">
+                      ${selectedStats.dayShows.length} show
+                    </span>
+                  </div>
+
+                  ${selectedStats.dayShows.length === 0 ? (() => {
+                    const funLines = [
+                      'Khoảng lặng giữa những khung hình — tuyết rơi ngoài ô cửa, sạc lại pin chờ cú máy tiếp theo.',
+                      'Mặt giấy trắng phủ sương lạnh — đủ tĩnh để thở, đủ mở để đón một kịch bản bất ngờ.',
+                      'Gió mùa lướt qua trường quay vắng — rủ ekip làm ly cà phê nóng, giữ nhịp cho cú bứt tốc kế tiếp.'
+                    ];
+                    const daySeed = Number(String(selectedIso || '23').split('-')[2] || 23);
+                    const funLine = funLines[daySeed % funLines.length];
+                    const flakes = [
+                      { left: '8%', size: 4, dur: '7.5s', delay: '0s', op: '0.65' },
+                      { left: '20%', size: 6, dur: '9.2s', delay: '-2.5s', op: '0.45' },
+                      { left: '34%', size: 3.5, dur: '6.8s', delay: '-4s', op: '0.7' },
+                      { left: '49%', size: 5.5, dur: '8.8s', delay: '-1.2s', op: '0.5' },
+                      { left: '63%', size: 4, dur: '7.9s', delay: '-5.2s', op: '0.6' },
+                      { left: '77%', size: 6.5, dur: '10.1s', delay: '-3.1s', op: '0.4' },
+                      { left: '89%', size: 4.5, dur: '7.2s', delay: '-6s', op: '0.65' }
+                    ];
                     const treeStroke = isDark ? 'rgba(52, 211, 153, 0.36)' : 'rgba(5, 150, 105, 0.26)';
                     const treeFill = isDark ? 'rgba(16, 185, 129, 0.16)' : 'rgba(16, 185, 129, 0.11)';
                     const sceneBg = isDark
@@ -943,7 +1004,6 @@ export function renderHomeTabHtml() {
                         }
                       </style>
                       <div class="relative overflow-hidden rounded-[18px] px-4 sm:px-5 py-4 flex flex-col justify-between gap-3.5 flex-1 min-h-[214px]" style="background: ${sceneBg}; border: 1px solid var(--border-subtle);">
-                        <!-- Dải đèn Noel nhấp nháy trên mép trên -->
                         <div class="pointer-events-none select-none absolute inset-x-0 top-0 h-5 z-10">
                           <svg viewBox="0 0 600 28" preserveAspectRatio="none" class="w-full h-full">
                             <path d="M0 4 Q75 18 150 5 T300 6 T450 5 T600 4" fill="none" stroke="${isDark ? 'rgba(255,255,255,0.22)' : 'rgba(20,20,22,0.16)'}" stroke-width="1.4"/>
@@ -963,11 +1023,8 @@ export function renderHomeTabHtml() {
                           ></span>
                         `).join('')}
 
-                        <!-- Cảnh làng Noel: nhà cửa, cây thông, người tuyết & nền tuyết -->
                         <svg viewBox="0 0 320 130" fill="none" xmlns="http://www.w3.org/2000/svg" class="pointer-events-none select-none absolute right-2 sm:right-3 bottom-9 w-[210px] sm:w-[270px] h-auto z-0">
                           <path d="M0 116 Q85 96 175 108 T320 100 V130 H0 Z" fill="${snowSlopeFill}"/>
-
-                          <!-- Ngôi nhà nhỏ có cửa sổ ấm -->
                           <g transform="translate(36 46)">
                             <rect x="44" y="2" width="12" height="22" rx="2" fill="${isDark ? '#3f3f46' : '#94a3b8'}"/>
                             <path d="M4 38 L42 6 L80 38 Z" fill="${houseRoofFill}"/>
@@ -977,8 +1034,6 @@ export function renderHomeTabHtml() {
                             <rect class="as-house-glow" x="49" y="47" width="14" height="14" rx="2.5" fill="${windowGlow}" style="animation-delay:-1.4s;"/>
                             <rect x="37" y="54" width="10" height="20" rx="2" fill="#b45309"/>
                           </g>
-
-                          <!-- Cây thông Noel -->
                           <g transform="translate(128 22)">
                             <polygon points="44,2 47,10 56,10 49,15 51,23 44,18 37,23 39,15 32,10 41,10" fill="#fbbf24"/>
                             <path d="M44 22 L16 58 H32 L10 88 H32 L6 112 H82 L56 88 H78 L56 58 H72 Z" fill="${treeFill}" stroke="${treeStroke}" stroke-width="1.5" stroke-linejoin="round"/>
@@ -989,8 +1044,6 @@ export function renderHomeTabHtml() {
                             <circle class="as-tree-light" cx="58" cy="83" r="3" fill="#38bdf8" style="animation-delay:-1.5s;"/>
                             <circle class="as-tree-light" cx="44" cy="103" r="3.2" fill="#f472b6" style="animation-delay:-0.8s;"/>
                           </g>
-
-                          <!-- Người tuyết -->
                           <g transform="translate(226 52)">
                             <circle cx="32" cy="54" r="20" fill="#ffffff" stroke="${isDark ? 'rgba(148,163,184,0.35)' : 'rgba(15,23,42,0.12)'}"/>
                             <circle cx="32" cy="30" r="13" fill="#ffffff" stroke="${isDark ? 'rgba(148,163,184,0.35)' : 'rgba(15,23,42,0.12)'}"/>
@@ -1005,16 +1058,18 @@ export function renderHomeTabHtml() {
                           </g>
                         </svg>
 
-                        <div class="relative z-10 space-y-1.5 min-w-0 pt-2 sm:pr-44">
+                        <div class="relative z-10 space-y-2 min-w-0 pt-2 sm:pr-44">
                           <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background-color: var(--accent-soft); color: var(--accent);">
                             <span>🎄 Intermission · ${escapeHtml(formatDayMonth(selectedIso))}</span>
                           </div>
-                          <div class="text-[16px] sm:text-[18px] font-extrabold tracking-tight leading-snug" style="color: var(--text-primary);">
-                            Ngày trống <span class="font-serif-italic font-semibold" style="color: var(--accent);">thơ mộng</span>.
+                          <div class="rounded-[14px] px-3.5 py-3 space-y-1" style="background-color: ${isDark ? 'rgba(20, 20, 24, 0.72)' : 'rgba(255, 255, 255, 0.78)'}; border: 1px solid var(--border-subtle); backdrop-filter: blur(4px);">
+                            <div class="text-[16px] sm:text-[18px] font-extrabold tracking-tight leading-snug" style="color: var(--text-primary);">
+                              Ngày trống <span class="font-serif-italic font-semibold" style="color: var(--accent);">thơ mộng</span>.
+                            </div>
+                            <p class="as-quote-drift text-[12px] italic leading-relaxed" style="color: var(--text-secondary);">
+                              “${escapeHtml(funLine)}”
+                            </p>
                           </div>
-                          <p class="as-quote-drift text-[12px] italic leading-relaxed" style="color: var(--text-secondary);">
-                            “${escapeHtml(funLine)}”
-                          </p>
                         </div>
 
                         <div class="relative z-10 flex items-center justify-between gap-3 pt-2.5 border-t" style="border-color: var(--border-subtle);">
