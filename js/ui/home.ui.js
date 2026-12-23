@@ -55,10 +55,6 @@ function getDaysUntil(fromIso, toIso) {
   return Math.round((b - a) / 86400000);
 }
 
-function cleanHoldTitle(raw) {
-  return String(raw || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim() || 'Giữ lịch';
-}
-
 function computeDayTeamStats(dateIso, officialShows, members) {
   const dayShows = officialShows.filter(sh => getShowActiveDates(sh).includes(dateIso));
   const workingSet = new Set();
@@ -68,6 +64,15 @@ function computeDayTeamStats(dateIso, officialShows, members) {
   const onSet = members.filter(m => workingSet.has(m.id));
   const free = members.filter(m => !workingSet.has(m.id));
   return { dayShows, onSet, free };
+}
+
+function formatCrewSummaryText(crewIds) {
+  if (!Array.isArray(crewIds) || crewIds.length === 0) return 'Chưa phân công';
+  if (crewIds.length <= 3) {
+    return crewIds.map(mid => getMember(mid).name).join(', ');
+  }
+  const firstTwo = crewIds.slice(0, 2).map(mid => getMember(mid).name).join(', ');
+  return `${firstTwo} +${crewIds.length - 2}`;
 }
 
 function renderCrewAvatarStack(crewIds, savedAvatars) {
@@ -107,7 +112,7 @@ function buildMonthCalendarCells(year, month, selectedIso, todayIso, officialSho
   const cells = [];
 
   for (let i = 0; i < startOffset; i++) {
-    cells.push(`<div class="h-8"></div>`);
+    cells.push(`<div class="h-9"></div>`);
   }
 
   for (let d = 1; d <= totalDays; d++) {
@@ -134,12 +139,12 @@ function buildMonthCalendarCells(year, month, selectedIso, todayIso, officialSho
       <button
         type="button"
         onclick="appActions.setHomeSelectedDate('${iso}')"
-        class="relative h-8 w-8 mx-auto rounded-[10px] flex flex-col items-center justify-center text-[11.5px] font-semibold cursor-pointer transition border-0"
+        class="relative h-9 w-9 mx-auto rounded-[11px] flex flex-col items-center justify-center text-[12.5px] font-semibold cursor-pointer transition border-0"
         style="${btnStyle}"
       >
         <span class="leading-none">${d}</span>
         ${!isSel && (hasShow || hasHold)
-          ? `<span class="flex items-center gap-0.5 absolute bottom-0.5">
+          ? `<span class="flex items-center gap-0.5 absolute bottom-1">
                ${hasShow ? `<span class="w-1 h-1 rounded-full" style="background-color: var(--accent);"></span>` : ''}
                ${hasHold ? `<span class="w-1 h-1 rounded-full" style="background-color: var(--warning);"></span>` : ''}
              </span>`
@@ -168,12 +173,6 @@ export function renderHomeTabHtml() {
   const activeHolds = (state.shows || []).filter(
     s => s && s.isHold && !s.isPersonalBusy && !s.isCancelled && (s.ownerId === uid || (s.memberIds || []).includes(uid))
   );
-  const allActiveHolds = (state.shows || [])
-    .filter(s => s && s.isHold && !s.isPersonalBusy && !s.isCancelled)
-    .sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
-  const personalBusyList = (state.shows || [])
-    .filter(s => s && s.isPersonalBusy && !s.isCancelled && (s.endDate || s.startDate || '') >= todayIso)
-    .sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
 
   const selectedStats = computeDayTeamStats(selectedIso, officialShows, members);
 
@@ -246,6 +245,7 @@ export function renderHomeTabHtml() {
   const alertsExpanded = state.homeAlertsExpanded !== false;
   const urgentAlerts = [];
 
+  // 3.1 Trùng lịch nhân sự trong ngày đang chọn
   const conflictNames = [];
   members.forEach(m => {
     const cnt = officialShows.filter(sh => getShowActiveDates(sh).includes(selectedIso) && (sh.memberIds || []).includes(m.id)).length;
@@ -264,6 +264,7 @@ export function renderHomeTabHtml() {
     });
   }
 
+  // 3.2 Giữ lịch sát ngày (<= 3 ngày)
   const soonHolds = (state.shows || []).filter(s => {
     if (!s || !s.isHold || s.isPersonalBusy || s.isCancelled || !s.startDate) return false;
     const diff = getDaysUntil(todayIso, s.startDate);
@@ -284,6 +285,7 @@ export function renderHomeTabHtml() {
     });
   }
 
+  // 3.3 Quên tiền CTP cho show đã chạy xong trong tháng
   const zeroCtpShows = officialShows.filter(sh => {
     if (!sh || !(sh.memberIds || []).includes(uid)) return false;
     const endIso = sh.endDate || sh.startDate || '';
@@ -306,6 +308,7 @@ export function renderHomeTabHtml() {
     });
   }
 
+  // 3.4 Thiếu vai trò ekip ở show sắp chạy trong 3 ngày
   const missingRoleShows = officialShows.filter(sh => {
     if (!sh || !sh.startDate) return false;
     const diff = getDaysUntil(todayIso, sh.startDate);
@@ -347,7 +350,7 @@ export function renderHomeTabHtml() {
   const gapToTop3 = Math.max(0, thirdCount - myMonthCount);
   const pctToTop3 = Math.min(100, Math.round((myMonthCount / Math.max(1, thirdCount)) * 100));
 
-  // Hậu kỳ các show gần nhất vừa kết thúc
+  // Hậu kỳ các show gần nhất vừa kết thúc: chưa done -> "Chờ xử lý", đã done -> "Đã xong"
   const pendingPost = officialShows
     .filter(sh => {
       if (!sh) return false;
@@ -363,11 +366,14 @@ export function renderHomeTabHtml() {
       return String(b.endDate || b.startDate || '').localeCompare(String(a.endDate || a.startDate || ''));
     })
     .slice(0, 5)
-    .map(sh => ({
-      show: sh,
-      isDone: sh.postStatus === 'done',
-      badgeLabel: sh.postStatus === 'done' ? 'Đã xong' : 'Chờ xử lý'
-    }));
+    .map(sh => {
+      const isDone = sh.postStatus === 'done';
+      return {
+        show: sh,
+        isDone,
+        badgeLabel: isDone ? 'Đã xong' : 'Chờ xử lý'
+      };
+    });
   const pendingPostCount = pendingPost.filter(x => !x.isDone).length;
 
   const curProf = state.memberProfiles?.[uid] || {};
@@ -426,24 +432,7 @@ export function renderHomeTabHtml() {
   const okColor = isDark ? '#34d399' : '#059669';
   const okSoft = isDark ? 'rgba(52, 211, 153, 0.12)' : 'rgba(16, 185, 129, 0.11)';
 
-  // Rail phải trên Desktop: Giữ lịch & Báo bận + Bàn giao nhanh
-  const rightRailItems = [
-    ...allActiveHolds.slice(0, 3).map(h => ({
-      kind: 'hold',
-      title: cleanHoldTitle(h.location),
-      date: formatDayMonth(h.startDate),
-      owner: getMember(h.ownerId).name,
-      onClick: `holdBellActions.openBellDrawer()`
-    })),
-    ...personalBusyList.slice(0, 2).map(b => ({
-      kind: 'busy',
-      title: b.isPrivateBusy ? 'Bận cá nhân' : (b.busyReason || 'Bận'),
-      date: formatDayMonth(b.startDate),
-      owner: getMember(b.ownerId).name,
-      onClick: `busyActions.openModal('${escapeHtml(b.startDate || todayIso)}')`
-    }))
-  ].slice(0, 4);
-
+  // 1. HERO: CHÀO USER + SHOW GẦN NHẤT + DẢI VUỐT NGANG TOÀN BỘ LỊCH SẮP TỚI
   const heroBlockHtml = (() => {
     const greetingHeader = `
       <div class="flex items-center justify-between gap-3">
@@ -714,7 +703,7 @@ export function renderHomeTabHtml() {
           </div>
         </div>
 
-        <!-- HÀNG 1: HERO (8 cột) + MẬT ĐỘ SHOW 7 NGÀY TỚI (4 cột) -->
+        <!-- HÀNG 1: HERO (8 cột) + MẬT ĐỘ SHOW 7 NGÀY TỚI (4 cột — thay cho Công nợ & CTP) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           <div class="lg:col-span-8">
             ${heroBlockHtml}
@@ -844,8 +833,9 @@ export function renderHomeTabHtml() {
           </section>
         ` : ''}
 
-        <!-- HÀNG 2: KHỐI LỊCH & ĐIỀU PHỐI (3 CỘT CÂN ĐỐI TRÊN DESKTOP: LỊCH GỌN · SHOW NGÀY · RAIL TIỆN ÍCH) -->
+        <!-- HÀNG 2: KHỐI LỊCH & ĐIỀU PHỐI LIÊN KẾT THỐNG NHẤT TRONG 1 CARD -->
         <section id="as-home-dispatch-card" class="as-humind-card rounded-[22px] overflow-hidden">
+          <!-- Thanh đầu chung gọn 1 dòng -->
           <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-white" style="background-color: var(--hero-bg);">
             <div class="flex items-center gap-2 min-w-0">
               <button type="button" onclick="appActions.setMonth(${prevMonth}); appActions.setYear(${prevYear});" class="w-7 h-7 rounded-full border-0 cursor-pointer text-white/80 hover:text-white flex items-center justify-center" style="background-color: rgba(255,255,255,0.08);">‹</button>
@@ -865,22 +855,24 @@ export function renderHomeTabHtml() {
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-[276px_minmax(0,1fr)_272px] items-stretch" style="background-color: var(--bg-surface); color: var(--text-primary);">
-            <!-- Cột trái: Lịch tháng gọn + Trạng thái Ekip -->
+          <!-- Thân 2 cột cân đối: Trái = Lịch + Trạng thái Ekip liền mạch | Phải = Lưới Show ngày -->
+          <div class="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] items-stretch" style="background-color: var(--bg-surface); color: var(--text-primary);">
+            <!-- Cột trái: Duy nhất 1 box Lịch tháng + Thống kê nhân sự liền mạch -->
             <div class="p-3 lg:border-r" style="border-color: var(--border-subtle);">
               <div class="rounded-[18px] overflow-hidden h-full flex flex-col justify-between" style="background-color: var(--bg-subtle);">
-                <div style="background-color: var(--bg-surface);" class="pb-1.5">
-                  <div class="px-2.5 pt-2.5 pb-1 grid grid-cols-7 text-center text-[10px] font-bold" style="color: var(--text-muted);">
+                <div style="background-color: var(--bg-surface);" class="pb-2">
+                  <div class="px-3 pt-3 pb-1 grid grid-cols-7 text-center text-[10.5px] font-bold" style="color: var(--text-muted);">
                     <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
                   </div>
-                  <div class="px-2.5 pb-1.5 grid grid-cols-7 gap-y-0.5 text-center">
+                  <div class="px-3 pb-2 grid grid-cols-7 gap-y-0.5 text-center">
                     ${buildMonthCalendarCells(targetYear, targetMonth, selectedIso, todayIso, officialShows)}
                   </div>
                 </div>
 
-                <div class="flex-1 px-3 py-2.5 space-y-2">
-                  <div class="flex items-center justify-between gap-1.5">
-                    <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                <!-- Thống kê nhân sự nằm gọn trong cùng 1 box với lịch -->
+                <div class="flex-1 px-3.5 py-3 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2 text-[10.5px]">
                       <span class="inline-flex items-center gap-1 font-extrabold" style="color: ${okColor};">
                         <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${okColor};"></span>
                         ${freeCrewList.length} Rảnh
@@ -889,37 +881,49 @@ export function renderHomeTabHtml() {
                         <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--warning);"></span>
                         ${holdCrewList.length} Giữ
                       </span>
-                      <span class="inline-flex items-center gap-1 font-extrabold" style="color: var(--accent);">
-                        <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent);"></span>
-                        ${busyCrewList.length} Đi
+                      <span class="inline-flex items-center gap-1 font-extrabold" style="color: #ea580c;">
+                        <span class="w-1.5 h-1.5 rounded-full" style="background-color: #ea580c;"></span>
+                        ${busyCrewList.length} Đi show
                       </span>
                     </div>
                     <button
                       type="button"
                       onclick="appActions.setCheckDate('checkStart', '${escapeHtml(selectedIso)}'); appActions.setCheckDate('checkEnd', '${escapeHtml(selectedIso)}'); appActions.setTab('free_finder');"
-                      class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold cursor-pointer border-0 shrink-0 whitespace-nowrap"
+                      class="px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer border-0 shrink-0 whitespace-nowrap"
                       style="background-color: var(--bg-surface); color: var(--accent);"
-                    >Check →</button>
+                    >Check nhiều ngày →</button>
                   </div>
 
-                  <div class="flex flex-wrap gap-1">
+                  <div class="flex flex-wrap gap-1.5">
                     ${freeCrewList.map(m => `
-                      <span title="${escapeHtml(m.name)} — Rảnh" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[7px] text-[10px] font-bold" style="background-color: ${okSoft}; color: ${okColor};">
+                      <span
+                        title="${escapeHtml(m.name)} — Rảnh"
+                        class="inline-flex items-center gap-1 px-2 py-1 rounded-[8px] text-[10.5px] font-bold"
+                        style="background-color: ${okSoft}; color: ${okColor};"
+                      >
                         <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${okColor};"></span>
                         <span>${escapeHtml(m.name)}</span>
                       </span>
                     `).join('')}
 
                     ${holdCrewList.map(m => `
-                      <span title="${escapeHtml(m.name)} — Giữ lịch" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[7px] text-[10px] font-bold" style="background-color: var(--warning-soft); color: var(--warning);">
+                      <span
+                        title="${escapeHtml(m.name)} — Giữ lịch"
+                        class="inline-flex items-center gap-1 px-2 py-1 rounded-[8px] text-[10.5px] font-bold"
+                        style="background-color: var(--warning-soft); color: var(--warning);"
+                      >
                         <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--warning);"></span>
                         <span>${escapeHtml(m.name)}</span>
                       </span>
                     `).join('')}
 
                     ${busyCrewList.map(m => `
-                      <span title="${escapeHtml(m.name)} — Đang đi show" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[7px] text-[10px] font-semibold" style="background-color: var(--bg-surface); color: var(--text-secondary);">
-                        <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--accent);"></span>
+                      <span
+                        title="${escapeHtml(m.name)} — Đang đi show"
+                        class="inline-flex items-center gap-1 px-2 py-1 rounded-[8px] text-[10.5px] font-semibold"
+                        style="background-color: var(--bg-surface); color: var(--text-secondary);"
+                      >
+                        <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: #ea580c;"></span>
                         <span>${escapeHtml(m.name)}</span>
                       </span>
                     `).join('')}
@@ -928,14 +932,14 @@ export function renderHomeTabHtml() {
               </div>
             </div>
 
-            <!-- Cột giữa: Toàn bộ show ngày được chọn -->
-            <div class="p-3.5 flex flex-col justify-between gap-3 border-t lg:border-t-0 min-w-0" style="border-color: var(--border-subtle);">
-              <div class="space-y-2.5">
+            <!-- Cột phải: Toàn bộ show ngày được chọn -->
+            <div class="p-4 flex flex-col justify-between gap-4 border-t lg:border-t-0 min-w-0" style="border-color: var(--border-subtle);">
+              <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">
                     Show ngày ${escapeHtml(formatDayMonth(selectedIso))}
                   </span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold" style="background-color: rgba(234, 88, 12, 0.12); color: #ea580c;">
                     ${selectedStats.dayShows.length} show
                   </span>
                 </div>
@@ -948,32 +952,94 @@ export function renderHomeTabHtml() {
                   ];
                   const daySeed = Number(String(selectedIso || '23').split('-')[2] || 23);
                   const funLine = funLines[daySeed % funLines.length];
+                  const flakes = [
+                    { left: '8%', size: 4, dur: '7.5s', delay: '0s', op: '0.65' },
+                    { left: '20%', size: 6, dur: '9.2s', delay: '-2.5s', op: '0.45' },
+                    { left: '34%', size: 3.5, dur: '6.8s', delay: '-4s', op: '0.7' },
+                    { left: '49%', size: 5.5, dur: '8.8s', delay: '-1.2s', op: '0.5' },
+                    { left: '63%', size: 4, dur: '7.9s', delay: '-5.2s', op: '0.6' },
+                    { left: '77%', size: 6.5, dur: '10.1s', delay: '-3.1s', op: '0.4' },
+                    { left: '89%', size: 4.5, dur: '7.2s', delay: '-6s', op: '0.65' }
+                  ];
                   return `
-                    <div class="relative overflow-hidden rounded-[16px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background: linear-gradient(135deg, var(--bg-subtle) 0%, rgba(148, 163, 184, 0.14) 100%);">
-                      <div class="relative z-10 space-y-1 min-w-0">
+                    <style>
+                      @keyframes asSosPulse {
+                        0%, 100% {
+                          transform: scale(1);
+                          box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.32), 0 8px 20px -10px rgba(220, 38, 38, 0.45);
+                        }
+                        50% {
+                          transform: scale(1.015);
+                          box-shadow: 0 0 0 6px rgba(220, 38, 38, 0), 0 10px 24px -10px rgba(220, 38, 38, 0.55);
+                        }
+                      }
+                      @keyframes asSosBeacon {
+                        0%, 100% { opacity: 1; transform: scale(1); }
+                        50% { opacity: 0.4; transform: scale(1.2); }
+                      }
+                      @keyframes asSnowDrift {
+                        0% { transform: translate3d(0, -18px, 0); opacity: 0; }
+                        15% { opacity: 1; }
+                        85% { opacity: 1; }
+                        100% { transform: translate3d(-18px, 145px, 0); opacity: 0; }
+                      }
+                      @keyframes asQuoteFloat {
+                        0%, 100% { transform: translateY(0px); }
+                        50% { transform: translateY(-2px); }
+                      }
+                      .as-sos-rescue-btn {
+                        animation: asSosPulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+                      }
+                      .as-sos-beacon-dot {
+                        animation: asSosBeacon 1.4s ease-in-out infinite;
+                      }
+                      .as-snow-flake {
+                        position: absolute;
+                        top: -12px;
+                        border-radius: 9999px;
+                        pointer-events: none;
+                        animation-name: asSnowDrift;
+                        animation-timing-function: linear;
+                        animation-iteration-count: infinite;
+                      }
+                      .as-quote-drift {
+                        animation: asQuoteFloat 3.6s ease-in-out infinite;
+                      }
+                      @media (prefers-reduced-motion: reduce) {
+                        .as-sos-rescue-btn, .as-sos-beacon-dot, .as-snow-flake, .as-quote-drift { animation: none !important; }
+                      }
+                    </style>
+                    <div class="relative overflow-hidden rounded-[16px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4" style="background: linear-gradient(135deg, var(--bg-subtle) 0%, rgba(148, 163, 184, 0.14) 100%);">
+                      ${flakes.map(f => `
+                        <span
+                          class="as-snow-flake"
+                          style="left:${f.left};width:${f.size}px;height:${f.size}px;animation-duration:${f.dur};animation-delay:${f.delay};opacity:${f.op};background-color:${isDark ? '#e2e8f0' : 'rgba(100,116,139,0.45)'};box-shadow:${isDark ? '0 0 6px rgba(255,255,255,0.6)' : 'none'};"
+                        ></span>
+                      `).join('')}
+                      <div class="relative z-10 space-y-1.5 min-w-0">
                         <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background-color: var(--accent-soft); color: var(--accent);">
                           <span>❄ Intermission · ${escapeHtml(formatDayMonth(selectedIso))}</span>
                         </div>
-                        <div class="text-[16px] font-extrabold tracking-tight leading-snug" style="color: var(--text-primary);">
+                        <div class="text-[16px] sm:text-[18px] font-extrabold tracking-tight leading-snug" style="color: var(--text-primary);">
                           Ngày trống <span class="font-serif-italic font-semibold" style="color: var(--accent);">thơ mộng</span>.
                         </div>
-                        <p class="text-[11.5px] italic leading-relaxed" style="color: var(--text-secondary);">
+                        <p class="as-quote-drift text-[12px] italic leading-relaxed max-w-xl" style="color: var(--text-secondary);">
                           “${escapeHtml(funLine)}”
                         </p>
                       </div>
                       <button
                         type="button"
                         onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
-                        class="h-11 px-5 rounded-[13px] text-[12px] font-black uppercase tracking-[0.1em] text-white cursor-pointer border-0 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2"
+                        class="relative z-10 as-sos-rescue-btn h-12 px-6 rounded-[14px] text-[13px] font-black uppercase tracking-[0.12em] text-white cursor-pointer border-0 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2.5"
                         style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);"
                       >
-                        <span class="w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
+                        <span class="as-sos-beacon-dot w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0"></span>
                         <span>CỨU ĐÓI</span>
                       </button>
                     </div>
                   `;
                 })() : `
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
                     ${selectedStats.dayShows.map(sh => {
                       const partner = getVisiblePartnerText(sh);
                       const crewIds = Array.isArray(sh.memberIds) ? sh.memberIds : [];
@@ -985,8 +1051,8 @@ export function renderHomeTabHtml() {
                         : 'Chưa phân công';
                       return `
                         <div
-                          onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')"
-                          class="rounded-[14px] p-3 cursor-pointer transition hover:opacity-90 flex items-center justify-between gap-2 min-w-0"
+                          onclick="if(this.closest('[data-moved=&quot;1&quot;]'))return;appActions.openShowDetail('${escapeHtml(sh.id)}')"
+                          class="rounded-[14px] p-3 cursor-pointer transition hover:opacity-90 flex items-center justify-between gap-2.5 min-w-0"
                           style="background-color: var(--bg-subtle); color: var(--text-primary);"
                         >
                           <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -1020,58 +1086,6 @@ export function renderHomeTabHtml() {
                 `}
               </div>
             </div>
-
-            <!-- Cột phải (Desktop): Rail Giữ lịch & Báo bận + Bàn giao nhanh -->
-            <aside class="hidden lg:flex flex-col justify-between gap-3 p-3.5 border-l" style="border-color: var(--border-subtle); background-color: var(--bg-subtle);">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between gap-1.5">
-                  <span class="text-[10.5px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">Giữ lịch &amp; Báo bận</span>
-                  <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold" style="background-color: var(--warning-soft); color: var(--warning);">
-                    ${allActiveHolds.length} giữ · ${personalBusyList.length} bận
-                  </span>
-                </div>
-
-                ${rightRailItems.length === 0 ? `
-                  <div class="rounded-[12px] p-3 text-center text-[11px]" style="background-color: var(--bg-surface); color: var(--text-muted);">
-                    Không có lịch giữ chỗ hay báo bận sắp tới.
-                  </div>
-                ` : `
-                  <div class="space-y-1.5">
-                    ${rightRailItems.map(it => `
-                      <button
-                        type="button"
-                        onclick="${it.onClick}"
-                        class="w-full rounded-[12px] px-3 py-2 text-left border-0 cursor-pointer flex items-center justify-between gap-2 transition hover:opacity-90"
-                        style="background-color: var(--bg-surface); color: var(--text-primary);"
-                      >
-                        <div class="min-w-0">
-                          <div class="text-[11.5px] font-bold truncate">${escapeHtml(it.title)}</div>
-                          <div class="text-[10px]" style="color: var(--text-muted);">${escapeHtml(it.date)} · ${escapeHtml(it.owner)}</div>
-                        </div>
-                        <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold shrink-0" style="background-color: ${it.kind === 'busy' ? 'var(--danger-soft)' : 'var(--warning-soft)'}; color: ${it.kind === 'busy' ? 'var(--danger)' : 'var(--warning)'};">
-                          ${it.kind === 'busy' ? 'Bận' : 'Giữ'}
-                        </span>
-                      </button>
-                    `).join('')}
-                  </div>
-                `}
-              </div>
-
-              <div class="grid grid-cols-2 gap-1.5 pt-1">
-                <button
-                  type="button"
-                  onclick="handoverActions.openModal('${escapeHtml(heroShow?.id || '')}', false)"
-                  class="h-8 px-2.5 rounded-[10px] border-0 cursor-pointer text-[10.5px] font-extrabold text-white"
-                  style="background: var(--accent-grad);"
-                >Bàn giao</button>
-                <button
-                  type="button"
-                  onclick="busyActions.openModal('${escapeHtml(selectedIso)}')"
-                  class="h-8 px-2.5 rounded-[10px] border-0 cursor-pointer text-[10.5px] font-bold"
-                  style="background-color: var(--bg-surface); color: var(--text-primary);"
-                >Báo bận</button>
-              </div>
-            </aside>
           </div>
         </section>
 
@@ -1141,7 +1155,7 @@ export function renderHomeTabHtml() {
                     </span>
                   </div>
                 `;
-              }).join('')}
+              })}
             </div>
 
             <div class="rounded-[14px] p-3 space-y-1.5" style="background-color: ${myRank === 1 && myMonthCount > 0 ? 'var(--accent-soft)' : 'var(--bg-subtle)'};">
