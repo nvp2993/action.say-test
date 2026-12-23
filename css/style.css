@@ -218,7 +218,7 @@ color: var(--ok);
 }
 
 /* ==========================================================================
-IOS SEGMENTED CONTROL (CÔNG NỢ) — KHÔNG CẮT CHỮ "Tất cả (12)"
+IOS SEGMENTED CONTROL (CÔNG NỢ)
 ========================================================================== */
 .as-ios-seg-bar {
 display: flex;
@@ -253,6 +253,76 @@ box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
 /* ==========================================================================
+CREW PILLS (CHẤM MÀU TRUNG TÍNH — ĐỒNG BỘ SHOWS & DISPATCH)
+========================================================================== */
+.as-crew-pill-neutral {
+background-color: var(--bg-subtle);
+color: var(--text-primary);
+border: 1px solid var(--border-subtle);
+}
+
+.as-crew-pill-neutral.is-active {
+background-color: var(--accent-soft);
+color: var(--accent);
+border-color: rgba(234, 88, 12, 0.35);
+}
+
+/* ==========================================================================
+PODIUM BẢNG VÀNG (3 BẬC KÍNH/ÁNH SÁNG MẢNH + SỐ IN CHÌM, KHÔNG DẤU #)
+========================================================================== */
+.as-podium-stage {
+background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(251, 146, 60, 0.16), transparent 72%);
+}
+
+.as-podium-pedestal {
+position: relative;
+border-top-left-radius: 14px;
+border-top-right-radius: 14px;
+overflow: hidden;
+display: flex;
+align-items: flex-end;
+justify-content: center;
+padding-bottom: 6px;
+}
+
+.as-rank-ghost {
+font-weight: 900;
+letter-spacing: -0.08em;
+line-height: 0.78;
+user-select: none;
+pointer-events: none;
+}
+
+@keyframes asCrownFloat {
+0%, 100% { transform: translateY(0) rotate(-3deg); }
+50% { transform: translateY(-3px) rotate(3deg); }
+}
+
+.as-crown-float {
+animation: asCrownFloat 2.8s ease-in-out infinite;
+}
+
+/* ==========================================================================
+HẬU KỲ CẦN XỬ LÝ CARDS (KHÔNG VIỀN TRÁI, 5 CỘT DESKTOP / CHỒNG MOBILE)
+========================================================================== */
+.as-post-card {
+background-color: var(--bg-subtle);
+border: 1px solid var(--border-subtle);
+transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.as-post-card:hover {
+transform: translateY(-1px);
+background-color: var(--accent-soft);
+border-color: rgba(249, 115, 22, 0.28);
+}
+
+.as-post-card.is-urgent {
+background: linear-gradient(135deg, rgba(249, 115, 22, 0.14) 0%, var(--bg-subtle) 68%);
+border-color: rgba(249, 115, 22, 0.24);
+}
+
+/* ==========================================================================
 MATRIX (BẢNG CT) DARK MODE — GIỮ CHỮ ĐEN SẮC NÉT TRÊN Ô MÀU PASTEL
 ========================================================================== /
 html[data-theme="dark"] .as-matrix-cell-pastel,
@@ -263,13 +333,12 @@ html[data-theme="dark"] table td[style*="background-color: rgb"] {
 color: #141416 !important;
 }
 
-html[data-theme="dark"] table td[style*="background-color: #"] ,
-html[data-theme="dark"] table td[style="background:#"] * {
+html[data-theme="dark"] table td[style*="background:#"] * {
 color: #141416 !important;
 }
 
 /* ==========================================================================
-PULL TO REFRESH INDICATOR (ẨN GỌN KHI KHÔNG KÉO)
+PULL TO REFRESH INDICATOR
 ========================================================================== */
 #as-fb-ptr-indicator {
 position: fixed;
@@ -298,7 +367,7 @@ opacity: 1;
 }
 
 /* ==========================================================================
-CHUYỂN ĐỘNG TAB & MODAL (CHỈ 1 LỚP MƯỢT, KHÔNG GIẬT)
+CHUYỂN ĐỘNG TAB & MODAL
 ========================================================================== */
 @keyframes asTabSlideFromRight {
 from {
@@ -355,7 +424,7 @@ animation: asSheetSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* ==========================================================================
-BOTTOM NAV SÁT ĐÁY + TỰ ẨN NHỊP NHÀNG KHI CUỘN XUỐNG Ở TAB CTP
+BOTTOM NAV SÁT ĐÁY & CTP LUM DOCK
 ========================================================================== */
 .as-bottom-nav-wrap {
 position: fixed;
@@ -384,7 +453,6 @@ opacity: 0;
 pointer-events: none !important;
 }
 
-/* Thanh LỤM CTP cố định gọn trên Bottom Nav (Mobile) + dải nền mờ đỡ sạch */
 .as-ctp-lum-dock {
 position: fixed;
 left: 0;
@@ -403,7 +471,6 @@ bottom: 0;
 padding-bottom: max(10px, env(safe-area-inset-bottom));
 }
 
-/* Đệm đáy an toàn cho các danh sách cuộn để không bị Bottom Nav / LỤM CTP che */
 .as-home-main {
 padding-top: max(10px, env(safe-area-inset-top));
 padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
@@ -428,7 +495,7 @@ padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
 }
 
 /* ==========================================================================
-RESPONSIVE XOAY NGANG TRÊN ĐIỆN THOẠI (LANDSCAPE)
+RESPONSIVE XOAY NGANG & MOBILE REFINEMENTS
 ========================================================================== */
 @media (orientation: landscape) and (max-height: 560px) {
 .as-bottom-nav-wrap {
@@ -447,8 +514,14 @@ max-width: 340px;
 }
 }
 
+@media (max-width: 639px) {
+.as-rank-ghost.rank-1 { font-size: 56px !important; }
+.as-rank-ghost.rank-2 { font-size: 42px !important; }
+.as-rank-ghost.rank-3 { font-size: 36px !important; }
+}
+
 /* ==========================================================================
-SPLIT BADGE TÁCH RỜI (SCOPED AN TOÀN TRONG .as-detach-scope)
+SPLIT BADGE TÁCH RỜI (SCOPED)
 ========================================================================== */
 .as-detach-scope .detach-grid {
 display: grid;
@@ -490,7 +563,9 @@ GIẢM CHUYỂN ĐỘNG THEO CÀI ĐẶT HỆ THỐNG
 .as-backdrop-anim,
 .as-sheet-slide-up,
 .as-bottom-nav-wrap,
-.as-ctp-lum-dock {
+.as-ctp-lum-dock,
+.as-crown-float,
+.as-post-card {
 animation: none !important;
 transition: none !important;
 }
