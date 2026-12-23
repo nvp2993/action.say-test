@@ -49,6 +49,15 @@ const DEFAULT_STUDIO_LOGO = './assets/logo.png';
 const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%23fbbf24'%3EA%C3%97S%3C/text%3E%3C/svg%3E";
 
 /**
+ * Định dạng chuỗi ISO YYYY-MM-DD sang DD/MM/YYYY (1 dòng gọn cho ô chọn ngày)
+ */
+function formatIsoToDmyStr(isoStr) {
+  const m = String(isoStr || '').trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (!m) return '--/--/----';
+  return `${String(m[3]).padStart(2, '0')}/${String(m[2]).padStart(2, '0')}/${m[1]}`;
+}
+
+/**
  * Cộng thêm số ngày vào chuỗi ISO YYYY-MM-DD
  */
 function addDaysToIso(isoStr, daysToAdd = 1) {
@@ -360,12 +369,17 @@ function applyCustomLogoToDom() {
   if (appleIcon && appleIcon.getAttribute('href') !== logoSrc) appleIcon.href = logoSrc;
 }
 
+/**
+ * Khóa màu chuẩn Safari (Light: #ea580c / Dark: #fb923c trong css/style.css)
+ * Không cho themeConfig.primaryColor cũ (#0f766e) trên Cloud ghi đè inline lên --accent
+ */
 function applyThemeConfigToDom() {
   const tc = state.themeConfig || {};
   const root = document.documentElement;
-  if (tc.primaryColor) root.style.setProperty('--accent', tc.primaryColor);
-  if (tc.dangerColor) root.style.setProperty('--danger', tc.dangerColor);
-  if (tc.secondaryColor) root.style.setProperty('--secondary', tc.secondaryColor);
+  root.style.removeProperty('--accent');
+  root.style.removeProperty('--danger');
+  root.style.removeProperty('--secondary');
+
   if (tc.fontFamily) {
     const fontStack = tc.fontFamily === 'System UI'
       ? '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
@@ -385,11 +399,14 @@ function scrollActiveMonthIntoView() {
   }
 }
 
+/**
+ * Fix QA: Loại bỏ lịch bận cá nhân (!s.isPersonalBusy) để số trên quả chuông khớp 100% với Home và Modal Lịch giữ chỗ
+ */
 function getBellAlertsCount() {
   const uid = state.currentUserId;
   if (!uid) return 0;
   return (state.shows || []).filter(s =>
-    s && s.isHold && !s.isCancelled &&
+    s && s.isHold && !s.isPersonalBusy && !s.isCancelled &&
     (s.ownerId === uid || (s.memberIds || []).includes(uid))
   ).length;
 }
@@ -845,6 +862,7 @@ function renderApp() {
   const root = document.getElementById('app');
   if (!root) return;
 
+  applyThemeConfigToDom();
   syncBroadcastDismissedState();
   state.welcomeSplashVisible = false;
 
@@ -2162,6 +2180,7 @@ window.ctpActions = {
       total += showSum;
       const isSettled = ensureOwnerFinRecord(sh)?.crewMemberMeta?.[uid]?.ctpStatus === 'settled';
       return {
+        showId: sh.id,
         stt: i + 1,
         dateLabel: formatBillShowDateRange(sh),
         location: sh.location,
@@ -3829,9 +3848,9 @@ window.adminProActions = {
     showToast('🗑️ Đã xóa quy tắc màu!');
   },
   async saveThemeConfig() {
-    const primaryColor = document.getElementById('adm-th-primary')?.value || '#0f766e';
+    const primaryColor = document.getElementById('adm-th-primary')?.value || '#ea580c';
     const dangerColor = document.getElementById('adm-th-danger')?.value || '#dc2626';
-    const secondaryColor = document.getElementById('adm-th-secondary')?.value || '#f7b731';
+    const secondaryColor = document.getElementById('adm-th-secondary')?.value || '#ffffff';
     const fontFamily = document.getElementById('adm-th-font')?.value || 'Be Vietnam Pro';
     const baseFontSize = document.getElementById('adm-th-size')?.value || '13';
 
@@ -3845,9 +3864,9 @@ window.adminProActions = {
   },
   async resetThemeConfig() {
     state.themeConfig = {
-      primaryColor: '#0f766e',
+      primaryColor: '#ea580c',
       dangerColor: '#dc2626',
-      secondaryColor: '#f7b731',
+      secondaryColor: '#ffffff',
       fontFamily: 'Be Vietnam Pro',
       baseFontSize: '13'
     };
@@ -3995,12 +4014,17 @@ window.holdBellActions = {
  * =========================================================================
  * TÍNH NĂNG 1: BÁO LỊCH BẬN CÁ NHÂN (isPersonalBusy: true)
  * Không hiện trong DS Show, CTP, Công nợ hay BXH — chỉ cảnh báo lịch cho team
+ * (Đã nâng cấp ô chọn ngày 1 dòng DD/MM/YYYY + icon lịch chuẩn iOS)
  * =========================================================================
  */
 function renderBusyModalHtml() {
   const bm = state.busyModal;
   if (!bm) return '';
   const uid = state.currentUserId;
+  const startVal = bm.startDate || getTodayISO();
+  const endVal = bm.endDate || startVal;
+  const calIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400 shrink-0 pointer-events-none"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`;
+
   const myBusyList = (state.shows || [])
     .filter(s => s && s.isPersonalBusy && !s.isCancelled && s.ownerId === uid)
     .sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
@@ -4021,14 +4045,34 @@ function renderBusyModalHtml() {
 
         <div class="p-4 sm:p-5 space-y-3.5 overflow-y-auto custom-scroll flex-1">
           <div class="grid grid-cols-2 gap-2.5">
-            <div class="space-y-1.5">
-              <label style="color: var(--text-muted);" class="block text-[10.5px] font-extrabold uppercase tracking-wider">Từ ngày</label>
-              <input id="busy-start-inp" type="date" value="${escapeHtml(bm.startDate || getTodayISO())}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] border-0 text-[12px] font-bold focus:outline-none" />
-            </div>
-            <div class="space-y-1.5">
-              <label style="color: var(--text-muted);" class="block text-[10.5px] font-extrabold uppercase tracking-wider">Đến ngày</label>
-              <input id="busy-end-inp" type="date" value="${escapeHtml(bm.endDate || bm.startDate || getTodayISO())}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] border-0 text-[12px] font-bold focus:outline-none" />
-            </div>
+            <label title="Chọn ngày bắt đầu" style="background-color: var(--bg-subtle);" class="relative flex items-center justify-between h-11 px-3 rounded-[12px] min-w-0 cursor-pointer select-none">
+              <span class="min-w-0">
+                <span style="color: var(--text-muted);" class="block text-[9px] font-extrabold uppercase leading-none">Từ ngày</span>
+                <span id="busy-start-dmy" style="color: var(--text-primary);" class="text-[12px] font-extrabold tracking-tight tabular-nums whitespace-nowrap">${escapeHtml(formatIsoToDmyStr(startVal))}</span>
+              </span>
+              ${calIconSvg}
+              <input
+                id="busy-start-inp"
+                type="date"
+                value="${escapeHtml(startVal)}"
+                onchange="const p=this.value.split('-');const el=document.getElementById('busy-start-dmy');if(el&&p.length===3)el.textContent=p[2]+'/'+p[1]+'/'+p[0];"
+                class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+              />
+            </label>
+            <label title="Chọn ngày kết thúc" style="background-color: var(--bg-subtle);" class="relative flex items-center justify-between h-11 px-3 rounded-[12px] min-w-0 cursor-pointer select-none">
+              <span class="min-w-0">
+                <span style="color: var(--text-muted);" class="block text-[9px] font-extrabold uppercase leading-none">Đến ngày</span>
+                <span id="busy-end-dmy" style="color: var(--text-primary);" class="text-[12px] font-extrabold tracking-tight tabular-nums whitespace-nowrap">${escapeHtml(formatIsoToDmyStr(endVal))}</span>
+              </span>
+              ${calIconSvg}
+              <input
+                id="busy-end-inp"
+                type="date"
+                value="${escapeHtml(endVal)}"
+                onchange="const p=this.value.split('-');const el=document.getElementById('busy-end-dmy');if(el&&p.length===3)el.textContent=p[2]+'/'+p[1]+'/'+p[0];"
+                class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+              />
+            </label>
           </div>
 
           <div class="space-y-1.5">
@@ -4123,8 +4167,24 @@ window.busyActions = {
 /**
  * =========================================================================
  * TÍNH NĂNG 2: BÀN GIAO THÔNG TIN SHOW (COPY & SHARE ZALO 1 CHẠM)
+ * Fix QA: Ưu tiên show chính thức gần nhất từ hôm nay trở đi, đẩy lịch giữ chỗ xuống cuối
  * =========================================================================
  */
+function getSortedHandoverShows() {
+  const todayIso = getTodayISO();
+  const list = (state.shows || []).filter(s => s && !s.isCancelled && !s.isPersonalBusy && s.startDate);
+  const upcomingOfficial = list
+    .filter(s => !s.isHold && (s.endDate || s.startDate) >= todayIso)
+    .sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
+  const pastOfficial = list
+    .filter(s => !s.isHold && (s.endDate || s.startDate) < todayIso)
+    .sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
+  const holds = list
+    .filter(s => s.isHold)
+    .sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
+  return [...upcomingOfficial, ...pastOfficial, ...holds];
+}
+
 function buildHandoverText(sh, extra = {}) {
   if (!sh) return '';
   const partner = getVisiblePartnerText(sh);
@@ -4169,9 +4229,7 @@ function buildHandoverText(sh, extra = {}) {
 function renderHandoverModalHtml() {
   const hm = state.handoverModal;
   if (!hm) return '';
-  const activeShows = (state.shows || [])
-    .filter(s => s && !s.isCancelled && !s.isPersonalBusy)
-    .sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
+  const activeShows = getSortedHandoverShows();
   const selectedShow = activeShows.find(s => s.id === hm.showId) || activeShows[0] || null;
   const savedBrief = selectedShow?.handoverBrief || {};
 
@@ -4213,7 +4271,7 @@ function renderHandoverModalHtml() {
               <div class="space-y-1.5">
                 <label style="color: var(--text-muted);" class="block text-[10.5px] font-extrabold uppercase tracking-wider">Chọn show</label>
                 <select onchange="handoverActions.selectShow(this.value)" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] border-0 text-[12px] font-bold focus:outline-none">
-                  ${activeShows.map(s => `<option value="${escapeHtml(s.id)}" ${selectedShow?.id === s.id ? 'selected' : ''}>${escapeHtml(formatDayMonth(s.startDate))} • ${escapeHtml(s.location)}</option>`).join('')}
+                  ${activeShows.map(s => `<option value="${escapeHtml(s.id)}" ${selectedShow?.id === s.id ? 'selected' : ''}>${escapeHtml(formatBillShowDateRange(s))} • ${escapeHtml(s.location)}${s.isHold ? ' [Giữ lịch]' : ''}</option>`).join('')}
                 </select>
               </div>
             `}
@@ -4272,9 +4330,8 @@ function renderHandoverModalHtml() {
 
 window.handoverActions = {
   openModal(showId = '', lockedShow = false) {
-    const activeShows = (state.shows || [])
-      .filter(s => s && !s.isCancelled && !s.isPersonalBusy)
-      .sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
+    if (lockedShow) state.detailShowId = null;
+    const activeShows = getSortedHandoverShows();
     const target = activeShows.find(s => s.id === showId) || activeShows[0] || null;
     const saved = target?.handoverBrief || {};
     const ownerInCrew = Boolean(target && Array.isArray(target.memberIds) && target.memberIds.includes(target.ownerId));
@@ -4380,9 +4437,11 @@ if (!state._homeBootApplied) {
   state.activeTab = 'home';
 }
 
+applyThemeConfigToDom();
 initPullToRefresh();
 initAuthListener(
   () => {
+    applyThemeConfigToDom();
     attachShowListeners();
     attachFinanceListeners(state.currentUserId);
   },
