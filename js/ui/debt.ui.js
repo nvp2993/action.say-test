@@ -14,14 +14,23 @@ const DEBT_SVG = {
   chevDown: `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`
 };
 
+/**
+ * Chỉ tính tiền với show chính thức hoặc lịch giữ được bật tính phí
+ */
 function shouldCountShowMoney(sh) {
   return !sh?.isHold || Boolean(sh?.countHoldForBilling);
 }
 
+/**
+ * Xóa tiền tố giữ lịch ở tên địa điểm show
+ */
 function cleanHoldTitle(loc) {
   return String(loc || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim();
 }
 
+/**
+ * Tách ngày / tháng / năm an toàn từ ISO string, D/M string hoặc Date
+ */
 function parseDateParts(rawDate) {
   if (!rawDate) return null;
   if (rawDate instanceof Date && !Number.isNaN(rawDate.getTime())) {
@@ -37,6 +46,9 @@ function parseDateParts(rawDate) {
   return null;
 }
 
+/**
+ * Định dạng khoảng ngày gọn (VD: 2/12, 3-5/12, 30/11-2/12)
+ */
 function formatShowDateRange(sh, days) {
   const start = parseDateParts(sh?.startDate);
   if (!start) return '';
@@ -53,11 +65,17 @@ function formatShowDateRange(sh, days) {
   return `${start.day}/${start.month}-${end.day}/${end.month}`;
 }
 
+/**
+ * Kiểm tra thẻ show đang mở rộng hay thu gọn
+ */
 function isShowBodyExpanded(showId) {
   const collapsedMap = state.ownerCollapsedShowIds || {};
   return !(collapsedMap && typeof collapsedMap === 'object' && collapsedMap[showId]);
 }
 
+/**
+ * Làm sạch nhãn trạng thái (loại bỏ emoji và tiền tố thừa)
+ */
 function formatCleanStatusLabel(label) {
   return String(label || '')
     .replace(/^[^\p{L}\p{N}]+/gu, '')
@@ -67,6 +85,9 @@ function formatCleanStatusLabel(label) {
     .trim();
 }
 
+/**
+ * Kiểu màu cho nút trạng thái trong từng thẻ show
+ */
 function getColoredStatusBtnStyle(statusId, isActive) {
   if (!isActive) {
     return 'background-color: transparent; color: var(--text-muted); border-color: transparent; font-weight: 600;';
@@ -77,6 +98,9 @@ function getColoredStatusBtnStyle(statusId, isActive) {
   return 'background-color: var(--bg-surface); color: var(--accent); border-color: transparent; font-weight: 800;';
 }
 
+/**
+ * SVG icon mắt cho nút Ẩn / Hiện tiền
+ */
 function getEyeIconSvg(isHidden) {
   if (isHidden) {
     return `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="m1 1 22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>`;
@@ -85,9 +109,10 @@ function getEyeIconSvg(isHidden) {
 }
 
 /**
- * Dựng thanh lọc Kiểu 1 (All-in-One Inline) cho tab Công nợ:
+ * Dựng thanh lọc Kiểu 1 (All-in-One Inline) cho tab Công nợ kèm CSS nhúng trực tiếp
+ * để hoạt động ổn định 100% kể cả khi css/style.css bị cache:
  * - Desktop (>= 1024px), Tablet (>= 768px) và Điện thoại xoay ngang: 1 hàng duy nhất.
- * - Điện thoại dọc (< 768px): tự gói segmented xuống hàng 2 gọn gàng để không bóp nghẹt dải tháng.
+ * - Điện thoại dọc (< 768px): 2 hàng gọn gàng để không bóp nghẹt dải tháng.
  */
 function renderDebtSingleRowBarHtml({ activeYear, visibleYears, nextYear, segItemsHtml, hide }) {
   const isAllActive = Boolean(state.ownerAllMonths);
@@ -125,20 +150,214 @@ function renderDebtSingleRowBarHtml({ activeYear, visibleYears, nextYear, segIte
     `;
 
   return `
-    <div style="background-color: var(--bg-surface); border-color: var(--border-subtle);" class="as-debt-header-shell border-b px-2.5 sm:px-3 py-1.5 shrink-0">
+    <style>
+      .as-debt-header-shell {
+        padding-left: max(10px, env(safe-area-inset-left, 0px));
+        padding-right: max(10px, env(safe-area-inset-right, 0px));
+      }
+      @media (min-width: 640px) {
+        .as-debt-header-shell {
+          padding-left: max(12px, env(safe-area-inset-left, 0px));
+          padding-right: max(12px, env(safe-area-inset-right, 0px));
+        }
+      }
+
+      /* Mặc định (Mobile dọc < 768px): 2 hàng gọn */
+      .as-debt-k1-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        min-width: 0;
+      }
+      .as-debt-k1-year {
+        order: 1;
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+      .as-debt-k1-months {
+        order: 2;
+        flex: 1 1 0%;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x;
+      }
+      .as-debt-k1-month-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+      .as-debt-k1-divider {
+        display: none;
+        order: 3;
+        flex: 0 0 auto;
+        width: 1px;
+        height: 16px;
+      }
+      .as-debt-k1-send {
+        order: 3;
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .as-debt-k1-send-label {
+        display: inline;
+      }
+      .as-debt-k1-eye {
+        order: 4;
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .as-debt-k1-seg {
+        order: 5;
+        flex: 0 0 100%;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2.5px;
+        border-radius: 9px;
+        background-color: var(--bg-subtle);
+      }
+      .as-debt-k1-seg .as-ios-seg-item {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 24px;
+        padding: 0 5px;
+        border-radius: 7px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+        border: 0;
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+      }
+      .as-debt-k1-seg .as-ios-seg-item.active {
+        background-color: var(--bg-surface);
+        color: var(--accent);
+        font-weight: 800;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+
+      /* Tablet & iPhone xoay ngang >= 768px: Gom trọn 1 hàng duy nhất */
+      @media (min-width: 768px) {
+        .as-debt-k1-bar {
+          flex-wrap: nowrap;
+          gap: 6px;
+        }
+        .as-debt-k1-divider {
+          display: block;
+          order: 3;
+        }
+        .as-debt-k1-seg {
+          order: 4;
+          flex: 0 0 auto;
+          width: auto;
+          padding: 2px;
+        }
+        .as-debt-k1-seg .as-ios-seg-item {
+          flex: 0 0 auto;
+          height: 22px;
+          padding: 0 6.5px;
+          font-size: 10px;
+        }
+        .as-debt-k1-send {
+          order: 5;
+          width: 28px;
+          padding: 0;
+        }
+        .as-debt-k1-send-label {
+          display: none;
+        }
+        .as-debt-k1-eye {
+          order: 6;
+        }
+      }
+
+      /* Desktop >= 1024px: Ẩn nút Gửi trên thanh lọc vì Sidebar trái đã có sẵn */
+      @media (min-width: 1024px) {
+        .as-debt-k1-bar {
+          gap: 8px;
+        }
+        .as-debt-k1-seg .as-ios-seg-item {
+          height: 24px;
+          padding: 0 8px;
+          font-size: 10.5px;
+        }
+        .as-debt-k1-send {
+          display: none !important;
+        }
+      }
+
+      /* Điện thoại cảm ứng xoay ngang (bao gồm máy nhỏ < 768px): Ép siêu gọn 1 hàng */
+      body.as-phone-landscape .as-debt-header-shell {
+        padding-top: 3px !important;
+        padding-bottom: 3px !important;
+      }
+      body.as-phone-landscape .as-debt-k1-bar {
+        flex-wrap: nowrap !important;
+        gap: 5px !important;
+      }
+      body.as-phone-landscape .as-debt-k1-year {
+        height: 24px !important;
+        padding: 0 7px !important;
+        font-size: 10px !important;
+      }
+      body.as-phone-landscape .as-debt-k1-months {
+        gap: 1px !important;
+      }
+      body.as-phone-landscape .as-debt-k1-month-btn {
+        height: 22px !important;
+        padding: 0 5px !important;
+        font-size: 10px !important;
+      }
+      body.as-phone-landscape .as-debt-k1-divider {
+        display: block !important;
+        order: 3 !important;
+      }
+      body.as-phone-landscape .as-debt-k1-seg {
+        order: 4 !important;
+        flex: 0 0 auto !important;
+        width: auto !important;
+        padding: 2px !important;
+      }
+      body.as-phone-landscape .as-debt-k1-seg .as-ios-seg-item {
+        flex: 0 0 auto !important;
+        height: 22px !important;
+        padding: 0 5.5px !important;
+        font-size: 9.5px !important;
+      }
+      body.as-phone-landscape .as-debt-k1-send {
+        display: none !important;
+      }
+      body.as-phone-landscape .as-debt-k1-eye {
+        order: 6 !important;
+        width: 26px !important;
+        height: 24px !important;
+      }
+    </style>
+
+    <div style="background-color: var(--bg-surface); border-color: var(--border-subtle);" class="as-debt-header-shell border-b py-1.5 shrink-0">
       <div class="as-debt-k1-bar">
         ${yearControlHtml}
 
-        <div
-          style="-webkit-overflow-scrolling: touch; touch-action: pan-x;"
-          class="as-debt-k1-months as-month-scroller-sync flex items-center gap-0.5 overflow-x-auto no-scrollbar min-w-0"
-        >
+        <div class="as-debt-k1-months as-month-scroller-sync no-scrollbar">
           <button
             type="button"
             onclick="ownerActions.toggleAllMonths()"
             ${isAllActive ? 'data-month-active="1"' : ''}
             style="${isAllActive ? 'background: var(--accent-grad); color: #ffffff;' : 'background: transparent; color: var(--text-primary);'}"
-            class="h-[24px] px-2 rounded-[6px] text-[10.5px] font-bold border-0 cursor-pointer whitespace-nowrap shrink-0 transition"
+            class="as-debt-k1-month-btn h-[24px] px-2 rounded-[6px] text-[10.5px] font-bold border-0 cursor-pointer transition"
           >Cả năm</button>
           ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => {
             const active = !isAllActive && activeMonth === m;
@@ -148,7 +367,7 @@ function renderDebtSingleRowBarHtml({ activeYear, visibleYears, nextYear, segIte
                 onclick="ownerActions.setMonth(${m})"
                 ${active ? 'data-month-active="1"' : ''}
                 style="${active ? 'background: var(--accent-grad); color: #ffffff;' : 'background: transparent; color: var(--text-secondary);'}"
-                class="h-[24px] px-1.5 rounded-[6px] text-[10.5px] font-bold border-0 cursor-pointer whitespace-nowrap shrink-0 transition"
+                class="as-debt-k1-month-btn h-[24px] px-1.5 rounded-[6px] text-[10.5px] font-bold border-0 cursor-pointer transition"
               >T${m}</button>
             `;
           }).join('')}
@@ -166,10 +385,10 @@ function renderDebtSingleRowBarHtml({ activeYear, visibleYears, nextYear, segIte
           title="Gửi công nợ"
           aria-label="Gửi công nợ"
           style="background: var(--accent-grad);"
-          class="as-debt-k1-send as-debt-bar-send-btn lg:hidden h-[26px] px-2 rounded-[8px] text-white text-[10px] font-extrabold border-0 cursor-pointer inline-flex items-center justify-center gap-1 shrink-0 transition active:scale-[0.97]"
+          class="as-debt-k1-send as-debt-bar-send-btn h-[26px] px-2 rounded-[8px] text-white text-[10px] font-extrabold border-0 cursor-pointer transition active:scale-[0.97]"
         >
           ${DEBT_SVG.send}
-          <span class="md:hidden">Gửi</span>
+          <span class="as-debt-k1-send-label">Gửi</span>
         </button>
 
         <button
@@ -178,7 +397,7 @@ function renderDebtSingleRowBarHtml({ activeYear, visibleYears, nextYear, segIte
           title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}"
           aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}"
           style="background-color: var(--bg-subtle); color: var(--text-primary);"
-          class="as-debt-k1-eye as-debt-hide-btn w-7 h-[26px] rounded-[8px] border-0 cursor-pointer inline-flex items-center justify-center shrink-0 transition hover:opacity-85"
+          class="as-debt-k1-eye as-debt-hide-btn w-7 h-[26px] rounded-[8px] border-0 cursor-pointer transition hover:opacity-85"
         >
           ${getEyeIconSvg(hide)}
         </button>
@@ -187,6 +406,9 @@ function renderDebtSingleRowBarHtml({ activeYear, visibleYears, nextYear, segIte
   `;
 }
 
+/**
+ * Render toàn bộ giao diện tab Công nợ
+ */
 export function renderDebtTabHtml() {
   const uid = state.currentUserId;
 
@@ -211,6 +433,7 @@ export function renderDebtTabHtml() {
     return { key: `client_show:${sh.id}`, label: cleanLoc || 'Khách lẻ', isUnnamedClient: true };
   };
 
+  // Tính công nợ cộng dồn từ các tháng trước trong cùng năm
   const prevCarryByBoss = new Map();
   if (!state.ownerAllMonths && Number(state.ownerMonth) > 1) {
     (state.shows || []).forEach(sh => {
@@ -252,6 +475,7 @@ export function renderDebtTabHtml() {
     });
   }
 
+  // Lấy toàn bộ show user tham gia (chủ show hoặc ekip) trong kỳ
   const allInvolved = (state.shows || []).filter(sh => {
     if (!sh || sh.isCancelled || sh.isPersonalBusy || !sh.startDate) return false;
     if (sh.ownerId !== uid && !(sh.memberIds || []).includes(uid)) return false;
@@ -295,6 +519,7 @@ export function renderDebtTabHtml() {
   const isUnsettledTab = filterMode === 'unsettled';
   const fmtMonthsTag = (mSet) => (!mSet || !mSet.size) ? '' : Array.from(mSet).sort((a, b) => a - b).map(mo => `T${mo}`).join(', ');
 
+  // Gom nhóm theo Chủ show / Khách hàng phục vụ sidebar Desktop
   const entityMap = new Map();
   const yearCarryByBoss = new Map();
 
@@ -384,6 +609,7 @@ export function renderDebtTabHtml() {
     ];
   }
 
+  // Lọc danh sách hiển thị theo chế độ lọc và chủ show/khách hàng
   const filtered = allInvolved.filter(sh => {
     const isOwner = sh.ownerId === uid;
     const bossKey = isOwner ? `self_owner:${uid}` : `boss:${sh.ownerId || 'unknown'}`;
