@@ -821,7 +821,7 @@ export function renderHomeTabHtml() {
 
         <!-- HÀNG 2: KHỐI LỊCH & ĐIỀU PHỐI (BOX RIÊNG) + BỤC BẢNG VÀNG (BOX RIÊNG) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          <section id="as-home-dispatch-card" class="lg:col-span-8 as-humind-card rounded-[22px] overflow-hidden flex flex-col">
+          <section id="as-home-dispatch-card" class="lg:col-span-9 as-humind-card rounded-[22px] overflow-hidden flex flex-col">
             <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-white" style="background-color: var(--hero-bg);">
               <div class="flex items-center gap-2 min-w-0">
                 <button type="button" onclick="appActions.setMonth(${prevMonth}); appActions.setYear(${prevYear});" class="w-7 h-7 rounded-full border-0 cursor-pointer text-white/80 hover:text-white flex items-center justify-center" style="background-color: rgba(255,255,255,0.08);">‹</button>
@@ -841,7 +841,7 @@ export function renderHomeTabHtml() {
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-[320px_minmax(0,1fr)] items-stretch flex-1" style="background-color: var(--bg-surface); color: var(--text-primary);">
+            <div class="grid grid-cols-1 md:grid-cols-[296px_minmax(0,1fr)] items-stretch flex-1" style="background-color: var(--bg-surface); color: var(--text-primary);">
               <div class="p-3 md:border-r" style="border-color: var(--border-subtle);">
                 <div class="rounded-[18px] overflow-hidden h-full flex flex-col justify-between" style="background-color: var(--bg-subtle);">
                   <div style="background-color: var(--bg-surface);" class="pb-2">
@@ -947,7 +947,7 @@ export function renderHomeTabHtml() {
                       </div>
                     `;
                   })() : `
-                    <div class="space-y-2 max-h-[360px] overflow-y-auto no-scrollbar">
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-2 max-h-[420px] overflow-y-auto no-scrollbar pr-0.5">
                       ${selectedStats.dayShows.map(sh => {
                         const partner = getVisiblePartnerText(sh);
                         const crewIds = Array.isArray(sh.memberIds) ? sh.memberIds : [];
@@ -960,10 +960,10 @@ export function renderHomeTabHtml() {
                         return `
                           <div
                             onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')"
-                            class="rounded-[14px] p-3 cursor-pointer transition hover:opacity-90 flex items-center justify-between gap-2.5 min-w-0"
+                            class="rounded-[14px] p-2.5 sm:p-3 cursor-pointer transition hover:opacity-90 flex items-center justify-between gap-2 min-w-0"
                             style="background-color: var(--bg-subtle); color: var(--text-primary);"
                           >
-                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
                               <div class="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center text-[10px] font-extrabold text-white shrink-0" style="background-color: ${escapeHtml(ownerObj.bg || '#27272a')};">
                                 ${ownerAv
                                   ? `<img src="${escapeHtml(ownerAv)}" alt="${escapeHtml(ownerObj.name)}" class="w-full h-full object-cover block" />`
@@ -972,7 +972,7 @@ export function renderHomeTabHtml() {
                               </div>
                               <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-1.5 min-w-0">
-                                  <span class="text-[12.5px] font-extrabold truncate leading-snug" style="color: var(--text-primary);">
+                                  <span class="text-[12px] font-extrabold truncate leading-snug" style="color: var(--text-primary);">
                                     ${escapeHtml(sh.location)}${partner ? ` <span class="font-medium" style="color: var(--text-muted);">· ${escapeHtml(partner)}</span>` : ''}
                                   </span>
                                   <span class="px-1.5 py-[1px] rounded-full text-[9px] font-extrabold shrink-0" style="background-color: var(--bg-surface); color: var(--text-secondary);">
@@ -997,7 +997,7 @@ export function renderHomeTabHtml() {
             </div>
           </section>
 
-          <section class="lg:col-span-4 as-humind-card as-podium-stage rounded-[22px] p-4 sm:p-5 flex flex-col justify-between min-h-[320px]">
+          <section class="lg:col-span-3 as-humind-card as-podium-stage rounded-[22px] p-4 flex flex-col justify-between min-h-[320px]">
             <div class="flex items-center justify-between text-[13px]">
               <span class="font-extrabold">Bảng Vàng · T${targetMonth}</span>
               <button
@@ -1011,7 +1011,7 @@ export function renderHomeTabHtml() {
             ${podiumBoard.length === 0 ? `
               <div class="my-auto py-8 text-center text-[11.5px]" style="color: var(--text-muted);">Chưa có dữ liệu thi đua tháng này.</div>
             ` : `
-              <div class="grid grid-cols-3 items-end gap-2 pt-5 min-w-0">
+              <div class="grid grid-cols-3 items-end gap-1.5 pt-5 min-w-0">
                 ${podiumBoard.map(p => {
                   const m = p.item.member;
                   const prof = state.memberProfiles?.[m.id] || {};
@@ -1021,7 +1021,7 @@ export function renderHomeTabHtml() {
                     : p.rank === 2
                       ? 'height:74px;border-top-left-radius:14px;border-top-right-radius:14px;background:linear-gradient(180deg,rgba(148,163,184,0.18) 0%,rgba(148,163,184,0.02) 100%);border-top:1px solid rgba(148,163,184,0.5);'
                       : 'height:56px;border-top-left-radius:14px;border-top-right-radius:14px;background:linear-gradient(180deg,rgba(217,119,6,0.18) 0%,rgba(217,119,6,0.02) 100%);border-top:1px solid rgba(217,119,6,0.45);';
-                  const ghostSize = p.rank === 1 ? '86px' : p.rank === 2 ? '64px' : '52px';
+                  const ghostSize = p.rank === 1 ? '72px' : p.rank === 2 ? '54px' : '44px';
                   const ghostColor = p.rank === 1 ? 'var(--accent)' : p.rank === 2 ? 'var(--text-primary)' : 'var(--warning)';
                   const ghostOp = p.rank === 1 ? '0.24' : p.rank === 2 ? '0.14' : '0.22';
                   return `
@@ -1034,7 +1034,7 @@ export function renderHomeTabHtml() {
                         >
                           ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover block" />` : escapeHtml(getMemberInitials(m))}
                         </span>
-                        <div class="text-[11.5px] font-extrabold mt-1.5 truncate max-w-full">${escapeHtml(m.name)}</div>
+                        <div class="text-[11px] font-extrabold mt-1.5 truncate max-w-full">${escapeHtml(m.name)}</div>
                         <div class="text-[10px] font-semibold" style="color: var(--text-muted);">${p.item.count} show</div>
                       </div>
                       <div class="as-podium-pedestal ${p.cls} w-full flex items-end justify-center pb-1.5 overflow-hidden" style="${pedStyle}">
@@ -1093,23 +1093,62 @@ export function renderHomeTabHtml() {
             ? `<div class="rounded-[12px] p-3 text-center text-[11.5px]" style="background-color: var(--bg-subtle); color: var(--text-muted);">Chưa có show nào kết thúc.</div>`
             : `
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-                ${pendingPost.map(({ show: sh, isDone, badgeLabel }) => {
+                ${pendingPost.map(({ show: sh, isDone, badgeLabel }, idx) => {
                   const partner = getVisiblePartnerText(sh);
-                  const isUrgent = !isDone && sh.postStatus === 'editing';
-                  const badgeBg = isDone ? 'rgba(16, 185, 129, 0.14)' : isUrgent ? 'var(--accent-grad)' : 'var(--bg-surface)';
-                  const badgeColor = isDone ? '#059669' : isUrgent ? '#ffffff' : 'var(--text-secondary)';
-                  const cardBg = isUrgent
-                    ? 'linear-gradient(135deg, rgba(249, 115, 22, 0.14) 0%, var(--bg-subtle) 68%)'
-                    : 'var(--bg-subtle)';
+                  const isEditing = !isDone && sh.postStatus === 'editing';
+                  const isUrgent = !isDone && (isEditing || idx === 0);
+                  const isMid = !isDone && !isUrgent && idx <= 2;
+                  const badgeBg = isDone
+                    ? 'rgba(16, 185, 129, 0.16)'
+                    : isUrgent
+                      ? 'var(--accent-grad)'
+                      : isMid
+                        ? 'var(--warning-soft)'
+                        : 'var(--bg-surface)';
+                  const badgeColor = isDone
+                    ? '#059669'
+                    : isUrgent
+                      ? '#ffffff'
+                      : isMid
+                        ? 'var(--warning)'
+                        : 'var(--text-secondary)';
+                  const cardBg = isDone
+                    ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.13) 0%, var(--bg-subtle) 75%)'
+                    : isUrgent
+                      ? 'linear-gradient(135deg, rgba(249, 115, 22, 0.16) 0%, var(--bg-subtle) 72%)'
+                      : isMid
+                        ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, var(--bg-subtle) 75%)'
+                        : 'var(--bg-subtle)';
+                  const cardBorder = isDone
+                    ? 'rgba(16, 185, 129, 0.28)'
+                    : isUrgent
+                      ? 'rgba(249, 115, 22, 0.30)'
+                      : isMid
+                        ? 'rgba(245, 158, 11, 0.26)'
+                        : 'var(--border-subtle)';
+                  const arrowBg = isDone
+                    ? 'rgba(16, 185, 129, 0.16)'
+                    : isUrgent
+                      ? 'var(--accent-soft)'
+                      : isMid
+                        ? 'var(--warning-soft)'
+                        : 'var(--bg-surface)';
+                  const arrowColor = isDone
+                    ? '#059669'
+                    : isUrgent
+                      ? 'var(--accent)'
+                      : isMid
+                        ? 'var(--warning)'
+                        : 'var(--text-primary)';
                   return `
                     <button
                       type="button"
                       onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')"
                       class="as-post-card ${isUrgent ? 'is-urgent' : ''} rounded-[15px] px-3.5 py-3 flex flex-col justify-between gap-2.5 text-left cursor-pointer min-w-0"
-                      style="background: ${cardBg}; border: 1px solid var(--border-subtle);"
+                      style="background: ${cardBg}; border: 1px solid ${cardBorder};"
                     >
                       <div class="flex items-center justify-between gap-2 text-[10.5px]">
-                        <span class="font-extrabold" style="color: ${isUrgent ? 'var(--accent)' : 'var(--text-muted)'};">${escapeHtml(formatDateRangeShort(sh))}</span>
+                        <span class="font-extrabold" style="color: ${isDone ? '#059669' : isUrgent ? 'var(--accent)' : isMid ? 'var(--warning)' : 'var(--text-muted)'};">${escapeHtml(formatDateRangeShort(sh))}</span>
                         <span class="font-semibold shrink-0" style="color: var(--text-muted);">${isDone ? 'Xong' : 'Hậu kỳ'}</span>
                       </div>
                       <div class="text-[13px] font-extrabold truncate" style="color: var(--text-primary);">
@@ -1119,7 +1158,7 @@ export function renderHomeTabHtml() {
                         <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold leading-none" style="background: ${badgeBg}; color: ${badgeColor};">
                           ${escapeHtml(badgeLabel)}
                         </span>
-                        <span class="w-7 h-7 rounded-full inline-flex items-center justify-center text-[11px] shrink-0" style="background-color: var(--bg-surface); color: var(--text-primary);">→</span>
+                        <span class="w-7 h-7 rounded-full inline-flex items-center justify-center text-[11px] shrink-0" style="background: ${arrowBg}; color: ${arrowColor};">→</span>
                       </div>
                     </button>
                   `;
