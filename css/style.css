@@ -1,86 +1,70 @@
 /* ==========================================================================
-SPLIT BADGE TÁCH RỜI — CSS FULL (LIGHT / DARK + MOBILE / DESKTOP)
+SPLIT BADGE TÁCH RỜI — CSS FULL (SCOPED, LIGHT / DARK + MOBILE / DESKTOP)
+Dùng: gắn class as-detach-scope vào vùng chọn Chủ show / Phân công ekip.
 ========================================================================== */
 
-:root {
---bg: #eef0f4;
---surface: #ffffff;
---subtle: #f2f3f6;
---ink: #141416;
---ink-2: #52525b;
---ink-3: #8e8e96;
---line: rgba(20, 20, 22, 0.10);
---accent: #ea580c;
---accent-grad: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
---accent-soft: rgba(234, 88, 12, 0.13);
---danger: #ef4444;
---ring-white: #ffffff;
---shadow-card: 0 12px 30px -18px rgba(15, 23, 42, 0.22);
---shadow-toast: 0 18px 38px -14px rgba(15, 23, 42, 0.55);
-}
+.as-detach-scope {
+/* Kế thừa biến của app nếu có, fallback về bảng màu trung tính/cam */
+--detach-surface: var(--bg-surface, #ffffff);
+--detach-subtle: var(--bg-subtle, #f2f3f6);
+--detach-ink: var(--text-primary, #141416);
+--detach-ink-2: var(--text-secondary, #52525b);
+--detach-ink-3: var(--text-muted, #8e8e96);
+--detach-line: var(--border-default, rgba(20, 20, 22, 0.10));
+--detach-accent: var(--accent, #ea580c);
+--detach-accent-grad: var(--accent-grad, linear-gradient(135deg, #f97316 0%, #dc2626 100%));
+--detach-accent-soft: var(--accent-soft, rgba(234, 88, 12, 0.13));
+--detach-danger: var(--danger, #ef4444);
+--detach-ring: var(--bg-surface, #ffffff);
+--detach-shadow-card: 0 12px 30px -18px rgba(15, 23, 42, 0.22);
+--detach-shadow-toast: 0 18px 38px -14px rgba(15, 23, 42, 0.55);
 
-html[data-theme="dark"] {
---bg: #0c0c0f;
---surface: #17171c;
---subtle: #22222a;
---ink: #f4f4f6;
---ink-2: #a1a1aa;
---ink-3: #71717a;
---line: rgba(255, 255, 255, 0.12);
---accent: #fb923c;
---accent-grad: linear-gradient(135deg, #fb923c 0%, #ef4444 100%);
---accent-soft: rgba(251, 146, 60, 0.17);
---danger: #f87171;
---ring-white: #17171c;
---shadow-card: 0 18px 40px -20px rgba(0, 0, 0, 0.78);
---shadow-toast: 0 20px 44px -12px rgba(0, 0, 0, 0.85);
-}
-
-*,
-*::before,
-*::after {
-box-sizing: border-box;
+font-variant-numeric: tabular-nums;
 -webkit-tap-highlight-color: transparent;
 }
 
-html,
-body {
-margin: 0;
-padding: 0;
-min-height: 100%;
-font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-background-color: var(--bg);
-color: var(--ink);
-font-variant-numeric: tabular-nums;
--webkit-font-smoothing: antialiased;
--moz-osx-font-smoothing: grayscale;
+/* Hỗ trợ ép theme cục bộ nếu mở riêng trong khung demo/preview */
+html[data-theme="dark"] .as-detach-scope,
+.as-detach-scope[data-theme="dark"] {
+--detach-surface: var(--bg-surface, #17171c);
+--detach-subtle: var(--bg-subtle, #22222a);
+--detach-ink: var(--text-primary, #f4f4f6);
+--detach-ink-2: var(--text-secondary, #a1a1aa);
+--detach-ink-3: var(--text-muted, #71717a);
+--detach-line: var(--border-default, rgba(255, 255, 255, 0.12));
+--detach-accent: var(--accent, #fb923c);
+--detach-accent-grad: var(--accent-grad, linear-gradient(135deg, #fb923c 0%, #ef4444 100%));
+--detach-accent-soft: var(--accent-soft, rgba(251, 146, 60, 0.17));
+--detach-danger: var(--danger, #f87171);
+--detach-ring: var(--bg-surface, #17171c);
+--detach-shadow-card: 0 18px 40px -20px rgba(0, 0, 0, 0.78);
+--detach-shadow-toast: 0 20px 44px -12px rgba(0, 0, 0, 0.85);
 }
 
-/* Ẩn scrollbar cho dải cuộn ngang 2 hàng */
-.no-scrollbar {
+/* Ẩn scrollbar cho dải cuộn ngang 2 hàng trong scope */
+.as-detach-scope .no-scrollbar {
 scrollbar-width: none;
 -ms-overflow-style: none;
 }
-.no-scrollbar::-webkit-scrollbar {
+.as-detach-scope .no-scrollbar::-webkit-scrollbar {
 display: none;
 }
 
-/* Khung điều khiển & stage */
-.detach-panel {
-background-color: var(--surface);
-box-shadow: var(--shadow-card);
-border: 1px solid var(--line);
+/* Khung điều khiển & stage (nếu dùng cho trang preview) */
+.as-detach-scope .detach-panel,
+.as-detach-scope .detach-stage {
+background-color: var(--detach-surface);
+color: var(--detach-ink);
+box-shadow: var(--detach-shadow-card);
+border: 1px solid var(--detach-line);
 }
 
-.detach-stage {
-background-color: var(--surface);
-box-shadow: var(--shadow-card);
-border: 1px solid var(--line);
+.as-detach-scope .detach-stage {
 transition: max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1), margin 0.24s ease;
 }
 
 /* Lưới khóa chặt 2 hàng, vuốt ngang mượt trên iOS */
-.detach-grid {
+.as-detach-scope .detach-grid {
 display: grid;
 grid-template-rows: repeat(2, minmax(0, auto));
 grid-auto-flow: column;
@@ -92,10 +76,16 @@ padding: 2px 0 4px;
 -webkit-overflow-scrolling: touch;
 touch-action: pan-x;
 scroll-snap-type: x proximity;
+scrollbar-width: none;
+-ms-overflow-style: none;
+}
+
+.as-detach-scope .detach-grid::-webkit-scrollbar {
+display: none;
 }
 
 /* Nút thành viên tách rời: Avatar vuông bo góc ở trên + tên tách rời ở dưới */
-.detach-btn {
+.as-detach-scope .detach-btn {
 width: 56px;
 padding: 0;
 margin: 0;
@@ -111,22 +101,22 @@ scroll-snap-align: start;
 transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.detach-btn:hover .detach-avatar {
+.as-detach-scope .detach-btn:hover .detach-avatar {
 transform: translateY(-1px);
 }
 
-.detach-btn:active {
+.as-detach-scope .detach-btn:active {
 transform: scale(0.95);
 }
 
-.detach-btn:focus-visible {
-outline: 2px solid var(--accent);
+.as-detach-scope .detach-btn:focus-visible {
+outline: 2px solid var(--detach-accent);
 outline-offset: 2px;
 border-radius: 12px;
 }
 
 /* Khung avatar tách rời */
-.detach-avatar {
+.as-detach-scope .detach-avatar {
 position: relative;
 width: 36px;
 height: 36px;
@@ -136,22 +126,22 @@ display: inline-flex;
 align-items: center;
 justify-content: center;
 flex-shrink: 0;
-box-shadow: inset 0 0 0 1px var(--line);
+box-shadow: inset 0 0 0 1px var(--detach-line);
 transition: transform 0.14s ease, box-shadow 0.16s ease;
 }
 
-.detach-btn.is-active .detach-avatar {
-box-shadow: 0 0 0 2px var(--accent), 0 6px 14px -6px rgba(234, 88, 12, 0.45);
+.as-detach-scope .detach-btn.is-active .detach-avatar {
+box-shadow: 0 0 0 2px var(--detach-accent), 0 6px 14px -6px rgba(234, 88, 12, 0.45);
 }
 
-.detach-avatar img {
+.as-detach-scope .detach-avatar img {
 width: 100%;
 height: 100%;
 object-fit: cover;
 display: block;
 }
 
-.detach-initials {
+.as-detach-scope .detach-initials {
 width: 100%;
 height: 100%;
 display: inline-flex;
@@ -164,14 +154,14 @@ letter-spacing: 0.02em;
 }
 
 /* Badge tick khi được chọn */
-.detach-check {
+.as-detach-scope .detach-check {
 position: absolute;
 top: 2px;
 left: 2px;
 width: 14px;
 height: 14px;
 border-radius: 9999px;
-background: var(--accent-grad);
+background: var(--detach-accent-grad);
 color: #ffffff;
 font-size: 8px;
 font-weight: 900;
@@ -182,25 +172,25 @@ box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 /* Chấm đỏ cảnh báo trùng lịch */
-.detach-conflict {
+.as-detach-scope .detach-conflict {
 position: absolute;
 top: 2px;
 right: 2px;
 width: 8px;
 height: 8px;
 border-radius: 9999px;
-background-color: var(--danger);
-box-shadow: 0 0 0 1.5px var(--ring-white);
-animation: detachPulse 1.8s ease-in-out infinite;
+background-color: var(--detach-danger);
+box-shadow: 0 0 0 1.5px var(--detach-ring);
+animation: asDetachPulse 1.8s ease-in-out infinite;
 }
 
-@keyframes detachPulse {
+@keyframes asDetachPulse {
 0%, 100% { transform: scale(1); opacity: 1; }
 50% { transform: scale(1.22); opacity: 0.72; }
 }
 
 /* Chân đế tên tách rời */
-.detach-name {
+.as-detach-scope .detach-name {
 width: 100%;
 padding: 2px 4px;
 border-radius: 6px;
@@ -211,18 +201,18 @@ text-align: center;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
-background-color: var(--subtle);
-color: var(--ink-2);
+background-color: var(--detach-subtle);
+color: var(--detach-ink-2);
 transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-.detach-btn.is-active .detach-name {
-background-color: var(--accent-soft);
-color: var(--accent);
+.as-detach-scope .detach-btn.is-active .detach-name {
+background-color: var(--detach-accent-soft);
+color: var(--detach-accent);
 }
 
 /* Nút + CTV */
-.detach-ctv-box {
+.as-detach-scope .detach-ctv-box {
 width: 36px;
 height: 36px;
 border-radius: 11px;
@@ -231,18 +221,18 @@ align-items: center;
 justify-content: center;
 font-size: 16px;
 font-weight: 900;
-background-color: var(--subtle);
-color: var(--accent);
-box-shadow: inset 0 0 0 1px var(--line);
+background-color: var(--detach-subtle);
+color: var(--detach-accent);
+box-shadow: inset 0 0 0 1px var(--detach-line);
 }
 
-.detach-ctv-name {
-background-color: var(--accent-soft);
-color: var(--accent);
+.as-detach-scope .detach-ctv-name {
+background-color: var(--detach-accent-soft);
+color: var(--detach-accent);
 }
 
 /* Nút điều khiển trên thanh preview */
-.demo-chip-btn {
+.as-detach-scope .demo-chip-btn {
 height: 32px;
 padding: 0 12px;
 border-radius: 9999px;
@@ -250,22 +240,22 @@ border: 0;
 font-size: 11px;
 font-weight: 700;
 cursor: pointer;
-background-color: var(--subtle);
-color: var(--ink-2);
+background-color: var(--detach-subtle);
+color: var(--detach-ink-2);
 transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
-.demo-chip-btn:active {
+.as-detach-scope .demo-chip-btn:active {
 transform: scale(0.96);
 }
 
-.demo-chip-btn.is-active {
-background: var(--accent-grad);
+.as-detach-scope .demo-chip-btn.is-active {
+background: var(--detach-accent-grad);
 color: #ffffff;
 }
 
 /* Toast thông báo */
-.detach-toast {
+.as-detach-scope .detach-toast {
 position: fixed;
 bottom: max(20px, env(safe-area-inset-bottom));
 left: 50%;
@@ -276,18 +266,18 @@ background-color: #141416;
 color: #ffffff;
 font-size: 11.5px;
 font-weight: 700;
-box-shadow: var(--shadow-toast);
+box-shadow: var(--detach-shadow-toast);
 z-index: 60;
 }
 
 /* Giảm chuyển động nếu người dùng bật trong hệ thống */
 @media (prefers-reduced-motion: reduce) {
-.detach-stage,
-.detach-btn,
-.detach-avatar,
-.detach-name,
-.detach-conflict,
-.demo-chip-btn {
+.as-detach-scope .detach-stage,
+.as-detach-scope .detach-btn,
+.as-detach-scope .detach-avatar,
+.as-detach-scope .detach-name,
+.as-detach-scope .detach-conflict,
+.as-detach-scope .demo-chip-btn {
 transition: none !important;
 animation: none !important;
 }
@@ -295,14 +285,14 @@ animation: none !important;
 
 /* Mobile tinh chỉnh khoảng cách */
 @media (max-width: 640px) {
-.detach-grid {
+.as-detach-scope .detach-grid {
 gap: 6px;
 }
-.detach-btn {
+.as-detach-scope .detach-btn {
 width: 52px;
 }
-.detach-avatar,
-.detach-ctv-box {
+.as-detach-scope .detach-avatar,
+.as-detach-scope .detach-ctv-box {
 width: 34px;
 height: 34px;
 border-radius: 10px;
