@@ -302,14 +302,16 @@ export function renderHomeTabHtml() {
   });
   if (missingRoleShows.length > 0) {
     const m0 = missingRoleShows[0];
+    const cleanLoc = String(m0.location || '').trim();
+    const displayLoc = cleanLoc ? (cleanLoc.charAt(0).toUpperCase() + cleanLoc.slice(1)) : 'Show';
     urgentAlerts.push({
       id: `missing_role_${m0.id}`,
       tone: 'warning',
       icon: 'fa-user-tag',
       badge: 'Thiếu vai trò',
-      title: `${m0.location} (${formatDayMonth(m0.startDate)}) chưa gắn vai trò`,
+      title: `${displayLoc} (${formatDayMonth(m0.startDate)}) chưa gắn vai trò`,
       sub: `${missingRoleShows.length} show sắp chạy thiếu phân vai`,
-      actionLabel: 'Gắn vai',
+      actionLabel: 'Gắn vai trò',
       onAction: `appActions.openEditModal('${escapeHtml(m0.id)}')`
     });
   }
@@ -775,7 +777,7 @@ export function renderHomeTabHtml() {
             </div>
 
             ${alertsExpanded ? `
-              <div class="p-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+              <div class="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
                 ${visibleAlerts.map(item => {
                   const colorVar = item.tone === 'danger' ? 'var(--danger)' : item.tone === 'warning' ? 'var(--warning)' : 'var(--accent)';
                   const softVar = item.tone === 'danger' ? 'var(--danger-soft)' : item.tone === 'warning' ? 'var(--warning-soft)' : 'var(--accent-soft)';
