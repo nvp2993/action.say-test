@@ -6,10 +6,10 @@ import { renderUnifiedDateBarHtml } from './header.ui.js';
 
 const CTP_SVG = {
   briefcase: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
-  receipt: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>`,
+  receipt: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>`,
   save: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>`,
-  bolt: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
-  plus: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>`,
+  bolt: `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
+  plus: `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>`,
   camera: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`,
   copy: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
   close: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
@@ -194,15 +194,15 @@ export function renderCtpTabHtml() {
               </div>
 
               <div class="as-ctp-side-actions hidden">
-                <button type="button" onclick="ctpActions.generateBill()" style="background: var(--accent-grad);" class="w-full h-9 px-2 rounded-[11px] text-white font-extrabold text-[10.5px] uppercase tracking-wide inline-flex items-center justify-center gap-1.5 cursor-pointer border-0">
+                <button type="button" onclick="ctpActions.generateBill()" style="background: var(--accent-grad);" class="w-full h-9 px-2 rounded-[11px] text-white font-extrabold text-[10.5px] uppercase tracking-wide inline-flex items-center justify-center gap-1.5 cursor-pointer border-0 active:scale-[0.98] transition">
                   ${CTP_SVG.receipt}<span>LỤM CTP</span>
                 </button>
                 <div class="grid grid-cols-2 gap-1">
-                  <button type="button" onclick="ctpActions.autoFillFromRoles()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-7 px-1.5 rounded-[8px] font-bold text-[9.5px] inline-flex items-center justify-center gap-1 cursor-pointer border-0">
-                    ${CTP_SVG.bolt}<span>Điền vai</span>
+                  <button type="button" onclick="ctpActions.autoFillFromRoles()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-7 px-1.5 rounded-[8px] font-bold text-[9.5px] inline-flex items-center justify-center gap-1 cursor-pointer border-0 whitespace-nowrap active:scale-[0.98] transition">
+                    <span style="color: var(--accent);">${CTP_SVG.bolt}</span><span>Điền vai</span>
                   </button>
-                  <button type="button" onclick="ctpActions.openAddCustomShowModal()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-7 px-1.5 rounded-[8px] font-bold text-[9.5px] inline-flex items-center justify-center gap-1 cursor-pointer border-0">
-                    ${CTP_SVG.plus}<span>Show ngoài</span>
+                  <button type="button" onclick="ctpActions.openAddCustomShowModal()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-7 px-1.5 rounded-[8px] font-bold text-[9.5px] inline-flex items-center justify-center gap-1 cursor-pointer border-0 whitespace-nowrap active:scale-[0.98] transition">
+                    <span style="color: var(--accent);">${CTP_SVG.plus}</span><span>Ngoài</span>
                   </button>
                 </div>
               </div>
