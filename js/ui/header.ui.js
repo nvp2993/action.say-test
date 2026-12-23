@@ -3,7 +3,7 @@ import { escapeHtml, getMember, getTodayISO } from '../utils/helpers.js';
 import { getFilteredShows } from '../services/show.service.js';
 
 const DEFAULT_STUDIO_LOGO = './assets/logo.png';
-const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161616'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%232dd4bf'%3EA%C3%97S%3C/text%3E%3C/svg%3E";
+const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141416'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%23fb923c'%3EA%C3%97S%3C/text%3E%3C/svg%3E";
 
 const H_SVG = {
   shield: `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>`,
@@ -80,27 +80,27 @@ export function renderUnifiedDateBarHtml(mode = 'shows', options = {}) {
   }
 
   return `
-    <div style="font-family: var(--app-font); -webkit-overflow-scrolling: touch; background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);" class="as-datebar-fix border rounded-[5px] px-1.5 py-1 flex items-center gap-1.5 min-w-0 tabular-nums text-[11px]">
-      <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="inline-flex items-center gap-0.5 p-0.5 rounded-[5px] border shrink-0">
+    <div style="font-family: var(--app-font); -webkit-overflow-scrolling: touch; background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);" class="as-datebar-fix border rounded-[8px] px-1.5 py-1 flex items-center gap-1.5 min-w-0 tabular-nums text-[11px]">
+      <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="inline-flex items-center gap-0.5 p-0.5 rounded-[6px] border shrink-0">
         ${(state.visibleYears || [2026, 2027]).map(y => {
           const active = Number(state.selectedYear) === Number(y);
-          return `<button type="button" onclick="appActions.setYear(${y})" style="border-radius: 4px !important;${active ? 'background-color: #18181b; color: #ffffff;' : 'color: var(--text-secondary);'}" class="h-5 px-1.5 text-[10px] font-bold leading-none transition cursor-pointer ${active ? '' : 'bg-transparent hover:opacity-80'}">${y}</button>`;
+          return `<button type="button" onclick="appActions.setYear(${y})" style="border-radius: 5px !important;${active ? 'background-color: var(--hero-bg); color: #ffffff;' : 'color: var(--text-secondary);'}" class="h-5 px-1.5 text-[10px] font-bold leading-none transition cursor-pointer border-0 ${active ? '' : 'bg-transparent hover:opacity-80'}">${y}</button>`;
         }).join('')}
       </div>
 
       <span style="background-color: var(--border-default);" class="h-3.5 w-[1px] shrink-0"></span>
 
       <div style="-webkit-overflow-scrolling: touch; touch-action: pan-x;" class="as-month-scroller-sync flex items-center gap-1 min-w-0 flex-1 overflow-x-auto no-scrollbar">
-        ${showAllBtn ? `<button type="button" onclick="${allClick}" ${isAllActive ? 'data-month-active="1"' : ''} style="border-radius: 5px !important;${isAllActive ? 'background-color: var(--accent); color: #ffffff;' : 'color: var(--text-primary);'}" class="h-6 px-2 text-[10.5px] font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${isAllActive ? 'font-bold' : 'hover:bg-black/5'}">${allLabel}</button>` : ''}
-        ${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => {
+        ${showAllBtn ? `<button type="button" onclick="${allClick}" ${isAllActive ? 'data-month-active="1"' : ''} style="border-radius: 6px !important;${isAllActive ? 'background: var(--accent-grad); color: #ffffff;' : 'color: var(--text-primary);'}" class="h-6 px-2 text-[10.5px] font-semibold whitespace-nowrap shrink-0 transition cursor-pointer border-0 ${isAllActive ? 'font-bold' : 'bg-transparent hover:bg-black/5'}">${allLabel}</button>` : ''}
+        ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => {
           const active = !isAllActive && Number(activeMonth) === m;
-          return `<button type="button" onclick="${monthClickFn}(${m})" ${active ? 'data-month-active="1"' : ''} style="border-radius: 5px !important;${active ? 'background-color: var(--accent); color: #ffffff;' : 'color: var(--text-primary);'}" class="h-6 px-2 text-[10.5px] font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${active ? 'font-bold' : 'hover:bg-black/5'}">T${m}</button>`;
+          return `<button type="button" onclick="${monthClickFn}(${m})" ${active ? 'data-month-active="1"' : ''} style="border-radius: 6px !important;${active ? 'background: var(--accent-grad); color: #ffffff;' : 'color: var(--text-primary);'}" class="h-6 px-2 text-[10.5px] font-semibold whitespace-nowrap shrink-0 transition cursor-pointer border-0 ${active ? 'font-bold' : 'bg-transparent hover:bg-black/5'}">T${m}</button>`;
         }).join('')}
       </div>
 
       ${showZenBtn ? `
         <span style="background-color: var(--border-default);" class="h-4 w-[1px] shrink-0"></span>
-        <button type="button" onclick="appActions.toggleZenFullscreen()" title="${isExpanded ? 'Thu gọn về bình thường' : 'Mở rộng bảng'}" style="border-radius: 5px !important;${isExpanded ? 'background-color: var(--accent); color: #ffffff;' : 'background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);'}" class="shrink-0 h-6 px-2 text-[10px] font-semibold border flex items-center justify-center transition cursor-pointer">
+        <button type="button" onclick="appActions.toggleZenFullscreen()" title="${isExpanded ? 'Thu gọn về bình thường' : 'Mở rộng bảng'}" style="border-radius: 6px !important;${isExpanded ? 'background: var(--accent-grad); color: #ffffff;' : 'background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);'}" class="shrink-0 h-6 px-2 text-[10px] font-semibold border flex items-center justify-center transition cursor-pointer">
           <span>${isExpanded ? 'Thu gọn' : 'Mở rộng'}</span>
         </button>
       ` : ''}
@@ -133,22 +133,22 @@ function renderLiveMarqueeHtml() {
   const tmrShows = myActive.filter(s => s.startDate <= tmrIso && s.endDate >= tmrIso);
 
   let badge = 'TRỐNG LỊCH';
-  let wrapStyle = 'background-color: var(--bg-subtle); border-color: var(--border-default);';
-  let pillCls = 'bg-[#0f766e] text-white';
-  let barCls = 'bg-[#2dd4bf]';
+  let wrapStyle = 'background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);';
+  let pillStyle = 'background: var(--accent-grad); color: #ffffff;';
+  let barStyle = 'background: var(--accent-grad);';
   let sentence = '';
 
   if (todayShows.length > 0) {
     badge = 'HÔM NAY';
-    wrapStyle = 'background-color: #261417; border-color: #522026;';
-    pillCls = 'bg-[#dc2626] text-white';
-    barCls = 'bg-[#f87171]';
+    wrapStyle = 'background-color: var(--danger-soft); border-color: var(--danger-border); color: var(--text-primary);';
+    pillStyle = 'background-color: var(--danger); color: #ffffff;';
+    barStyle = 'background-color: var(--danger);';
     sentence = `Bạn có <b>${todayShows.length} show</b> tại <b>${escapeHtml(todayShows[0].location)}</b> — Kiểm tra pin, thẻ nhớ &amp; thiết bị sẵn sàng.`;
   } else if (tmrShows.length > 0) {
     badge = 'NGÀY MAI';
-    wrapStyle = 'background-color: #261f10; border-color: #4d3c1a;';
-    pillCls = 'bg-[#f7b731] text-[#18181b]';
-    barCls = 'bg-[#fbbf24]';
+    wrapStyle = 'background-color: var(--warning-soft); border-color: var(--warning-border); color: var(--text-primary);';
+    pillStyle = 'background-color: var(--warning); color: #ffffff;';
+    barStyle = 'background-color: var(--warning);';
     sentence = `Ngày mai bạn có <b>${tmrShows.length} show</b> tại <b>${escapeHtml(tmrShows[0].location)}</b> — Chuẩn bị thiết bị sẵn sàng.`;
   } else {
     sentence = `Hôm nay &amp; Ngày mai không có show — Tranh thủ trả deadline hoặc nghỉ ngơi, rủ anh em cà phê lụm job thêm.`;
@@ -190,13 +190,13 @@ function renderLiveMarqueeHtml() {
       data-live-marquee="true"
       data-marquee-key="${escapeHtml(noticeKey)}"
       style="${wrapStyle}"
-      class="as-live-marquee-box relative overflow-hidden rounded-[6px] border flex items-center gap-2 px-1.5 py-1"
+      class="as-live-marquee-box relative overflow-hidden rounded-[8px] border flex items-center gap-2 px-1.5 py-1"
     >
-      <span class="px-1.5 py-0.5 rounded-[4px] ${pillCls} text-[9px] font-bold uppercase tracking-wider shrink-0 inline-flex items-center gap-1">
+      <span style="${pillStyle}" class="px-1.5 py-0.5 rounded-[5px] text-[9px] font-bold uppercase tracking-wider shrink-0 inline-flex items-center gap-1">
         <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
         <span>${badge}</span>
       </span>
-      <div class="as-ticker-wrap flex-1 min-w-0 overflow-hidden text-[11px] font-medium text-zinc-200">
+      <div style="color: var(--text-primary);" class="as-ticker-wrap flex-1 min-w-0 overflow-hidden text-[11px] font-medium">
         <div class="as-ticker-track">
           <span class="pr-10">${sentence}</span>
           <span class="pr-10" aria-hidden="true">${sentence}</span>
@@ -207,9 +207,10 @@ function renderLiveMarqueeHtml() {
         onclick="appActions.dismissLiveMarquee()"
         title="Ẩn dòng thông báo"
         aria-label="Ẩn dòng thông báo"
-        class="w-5 h-5 rounded-[4px] bg-white/10 hover:bg-white/20 text-zinc-300 text-[10px] font-bold inline-flex items-center justify-center shrink-0 cursor-pointer transition"
+        style="background-color: var(--bg-surface); color: var(--text-secondary);"
+        class="w-5 h-5 rounded-[5px] border-0 text-[10px] font-bold inline-flex items-center justify-center shrink-0 cursor-pointer transition hover:opacity-80"
       >✕</button>
-      <span class="as-ticker-progress-15s pointer-events-none absolute left-0 bottom-0 h-[1.5px] ${barCls} opacity-85"></span>
+      <span style="${barStyle}" class="as-ticker-progress-15s pointer-events-none absolute left-0 bottom-0 h-[1.5px] opacity-85"></span>
     </div>
   `;
 }
@@ -238,10 +239,10 @@ export function renderHeaderHtml(totalAlerts = 0) {
   const alertCount = totalAlerts > 0 ? totalAlerts : activeHolds.length;
 
   return `
-    <header style="position: sticky; top: 0; padding-top: max(12px, env(safe-area-inset-top)); font-family: var(--app-font); background-color: var(--bg-header); border-color: var(--border-default); color: var(--text-primary);" class="px-2 sm:px-2.5 pb-1.5 shrink-0 border-b z-30 space-y-1.5 tabular-nums">
+    <header style="position: sticky; top: 0; padding-top: max(8px, env(safe-area-inset-top)); font-family: var(--app-font); background-color: var(--bg-header); border-color: var(--border-default); color: var(--text-primary);" class="px-2 sm:px-3 pb-1.5 shrink-0 border-b z-30 space-y-1.5 tabular-nums">
       <div class="as-header-top-row flex items-center justify-between gap-1.5">
         <div class="flex items-center gap-1.5 min-w-0 shrink-0">
-          <div onclick="appActions.tapLogoSecret()" style="border-radius: 5px !important; border-color: var(--border-default);" class="w-7 h-7 sm:w-8 sm:h-8 bg-black overflow-hidden flex items-center justify-center shrink-0 border cursor-pointer active:scale-95">
+          <div onclick="appActions.tapLogoSecret()" style="border-radius: 7px !important; border-color: var(--border-default);" class="w-7 h-7 sm:w-8 sm:h-8 bg-black overflow-hidden flex items-center justify-center shrink-0 border cursor-pointer active:scale-95">
             <img data-brand-logo="true" src="${escapeHtml(logoSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Action x Say" class="w-full h-full object-cover" />
           </div>
           <div id="as-two-line-brand-title">
@@ -258,7 +259,7 @@ export function renderHeaderHtml(totalAlerts = 0) {
 
         <div class="flex items-center gap-1 shrink-0">
           ${state.isAdminMode ? `
-            <button type="button" onclick="appActions.enterBackendPortal()" style="border-radius: 5px !important; background-color: var(--accent);" class="h-6 px-2 text-white text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition">
+            <button type="button" onclick="appActions.enterBackendPortal()" style="border-radius: 6px !important; background: var(--accent-grad);" class="h-6 px-2 text-white text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer border-0 transition">
               ${H_SVG.shield}<span>ADMIN</span>
             </button>
           ` : ''}
@@ -268,7 +269,7 @@ export function renderHeaderHtml(totalAlerts = 0) {
             onclick="appActions.toggleThemeMode()"
             title="${isDark ? 'Chuyển sang Light Mode' : 'Chuyển sang Dark Mode'}"
             aria-label="${isDark ? 'Light Mode' : 'Dark Mode'}"
-            style="border-radius: 5px !important; background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);"
+            style="border-radius: 6px !important; background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);"
             class="h-6 w-6 border text-[10.5px] inline-flex items-center justify-center shrink-0 cursor-pointer transition"
           >
             <i class="fa-regular ${isDark ? 'fa-sun text-amber-300' : 'fa-moon'}"></i>
@@ -278,19 +279,19 @@ export function renderHeaderHtml(totalAlerts = 0) {
             type="button"
             onclick="appActions.openQuickExpenseModal()"
             title="Note phát sinh"
-            style="border-radius: 5px !important; background-color: var(--secondary);"
-            class="as-header-note-btn h-6 px-2 hover:opacity-95 active:scale-95 text-[#18181b] text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer"
+            style="border-radius: 6px !important; background-color: var(--secondary);"
+            class="as-header-note-btn h-6 px-2 hover:opacity-95 active:scale-95 text-[#18181b] text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer border-0"
           >
             ${H_SVG.note}
             <span>Note<span class="hidden sm:inline">&nbsp;phát sinh</span></span>
           </button>
 
-          <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" style="border-radius: 5px !important; background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="relative h-6 w-6 border inline-flex items-center justify-center shrink-0 transition cursor-pointer ${alertCount > 0 ? 'has-alert' : ''}" title="Thông báo">
+          <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" style="border-radius: 6px !important; background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="relative h-6 w-6 border inline-flex items-center justify-center shrink-0 transition cursor-pointer ${alertCount > 0 ? 'has-alert' : ''}" title="Thông báo">
             ${H_SVG.bell}
             ${alertCount > 0 ? `<span id="as-header-bell-badge" style="color: #ffffff !important; background-color: var(--danger) !important;" class="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-1 rounded-full text-white text-[9px] font-bold flex items-center justify-center leading-none">${alertCount}</span>` : ''}
           </button>
 
-          <button type="button" onclick="appActions.openCrewPassModal()" title="Thẻ VIP & Hồ sơ" style="border-radius: 5px !important; background-color: var(--bg-subtle); border-color: var(--border-default);" class="h-6 flex items-center border p-0.5 shrink-0 cursor-pointer">
+          <button type="button" onclick="appActions.openCrewPassModal()" title="Thẻ VIP & Hồ sơ" style="border-radius: 6px !important; background-color: var(--bg-subtle); border-color: var(--border-default);" class="h-6 flex items-center border p-0.5 shrink-0 cursor-pointer">
             ${avatarSrc
               ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(curMem.name)}" style="border-radius: 4px !important;" class="w-5 h-5 object-cover shrink-0" />`
               : `<span style="background-color:${curMem.bg};color:${curMem.text};border-radius:4px !important;" class="w-5 h-5 text-[9.5px] font-bold uppercase flex items-center justify-center shrink-0">${escapeHtml((curMem.shortLabel || curMem.name || 'AS').slice(0, 2))}</span>`
@@ -302,16 +303,16 @@ export function renderHeaderHtml(totalAlerts = 0) {
       ${!isExpanded ? renderLiveMarqueeHtml() : ''}
 
       ${!isExpanded && state.cloudSynced && state.readonlyMaintenanceMode === true && state.isAdminMode ? `
-        <div class="bg-[#261f10] border border-[#4d3c1a] text-amber-300 rounded-[5px] px-2.5 py-1 text-[10.5px] font-semibold flex items-center justify-between gap-2">
+        <div style="background-color: var(--warning-soft); border-color: var(--warning-border); color: var(--warning);" class="border rounded-[6px] px-2.5 py-1 text-[10.5px] font-semibold flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
             ${H_SVG.shield}<span class="truncate">Đang bật chế độ Bảo trì — thành viên đang thấy màn hình tạm khóa</span>
           </div>
-          <button type="button" onclick="adminProActions.toggleMaintenanceMode()" class="px-2 py-0.5 rounded-[4px] bg-zinc-900 hover:bg-zinc-800 text-white text-[10px] font-bold shrink-0 cursor-pointer transition">Tắt bảo trì</button>
+          <button type="button" onclick="adminProActions.toggleMaintenanceMode()" class="px-2 py-0.5 rounded-[5px] bg-zinc-900 hover:bg-zinc-800 text-white text-[10px] font-bold shrink-0 cursor-pointer border-0 transition">Tắt bảo trì</button>
         </div>
       ` : ''}
 
       ${!isExpanded && state.studioBroadcast?.enabled && state.studioBroadcast?.text ? `
-        <div data-studio-broadcast="true" class="bg-[#2a1414] border border-[#522020] text-rose-300 rounded-[5px] px-3 py-1 text-[11px] font-bold flex items-center gap-2">
+        <div data-studio-broadcast="true" style="background-color: var(--danger-soft); border-color: var(--danger-border); color: var(--danger);" class="border rounded-[6px] px-3 py-1 text-[11px] font-bold flex items-center gap-2">
           <span style="color: #ffffff !important; background-color: var(--danger) !important;" class="text-white text-[9.5px] font-bold px-2 py-0.5 rounded-[4px] shrink-0">THÔNG BÁO</span>
           <span class="flex-1 font-semibold truncate">${escapeHtml(state.studioBroadcast.text)}</span>
           <button
@@ -319,7 +320,8 @@ export function renderHeaderHtml(totalAlerts = 0) {
             onclick="if(window.appActions?.dismissBroadcast){window.appActions.dismissBroadcast();}else{document.querySelectorAll('[data-studio-broadcast]').forEach(el=>el.style.display='none');}"
             title="Đóng thông báo"
             aria-label="Đóng thông báo"
-            class="w-5 h-5 rounded-[4px] bg-white/10 hover:bg-white/20 text-rose-200 text-[10px] font-bold flex items-center justify-center shrink-0 cursor-pointer transition"
+            style="background-color: var(--bg-surface); color: var(--danger);"
+            class="w-5 h-5 rounded-[4px] border-0 text-[10px] font-bold flex items-center justify-center shrink-0 cursor-pointer transition"
           >✕</button>
         </div>
       ` : ''}
@@ -329,8 +331,8 @@ export function renderHeaderHtml(totalAlerts = 0) {
           ${renderUnifiedDateBarHtml('shows')}
           ${!isExpanded ? `
             <div class="as-datebar-show-actions hidden items-center gap-1.5 shrink-0">
-              <button type="button" onclick="appActions.openZaloTomorrowModal()" style="border-radius: 5px !important; background-color: var(--accent);" class="h-6 px-2.5 text-[10px] font-semibold text-white inline-flex items-center gap-1 shrink-0 whitespace-nowrap">${H_SVG.list}<span>Điểm danh Mai</span></button>
-              <button type="button" onclick="appActions.toggleAllMonths()" style="border-radius: 5px !important;" class="h-6 px-2.5 text-[10px] font-semibold border shrink-0 whitespace-nowrap ${state.filterAllMonthsInList ? 'bg-[#18181b] text-white border-[#18181b]' : 'bg-white text-zinc-700 border-[#e2e2e7]'}">
+              <button type="button" onclick="appActions.openZaloTomorrowModal()" style="border-radius: 6px !important; background: var(--accent-grad);" class="h-6 px-2.5 text-[10px] font-semibold text-white inline-flex items-center gap-1 shrink-0 whitespace-nowrap border-0">${H_SVG.list}<span>Điểm danh Mai</span></button>
+              <button type="button" onclick="appActions.toggleAllMonths()" style="border-radius: 6px !important;${state.filterAllMonthsInList ? 'background-color: var(--hero-bg); color: #ffffff;' : 'background-color: var(--bg-subtle); color: var(--text-primary);'}" class="h-6 px-2.5 text-[10px] font-semibold border-0 shrink-0 whitespace-nowrap">
                 ${state.filterAllMonthsInList ? `Tất cả (${(state.shows || []).length})` : `T${state.selectedMonth} (${filteredShowsCount})`}
               </button>
             </div>
@@ -406,10 +408,10 @@ export function renderBottomNavHtml() {
     <button
       type="button"
       onclick="bottomNavActions.closeMore(); appActions.setTab('${item.id}')"
-      style="color: ${item.active ? 'var(--text-primary)' : 'var(--text-muted)'};"
-      class="flex flex-col items-center justify-center py-1.5 gap-1 rounded-[8px] whitespace-nowrap transition-colors cursor-pointer min-w-0 ${item.active ? 'font-bold' : 'font-medium'}"
+      style="background-color: ${item.active ? 'var(--accent-soft)' : 'transparent'}; color: ${item.active ? 'var(--accent)' : 'var(--text-muted)'};"
+      class="flex flex-col items-center justify-center py-1.5 px-1 gap-0.5 rounded-[12px] border-0 whitespace-nowrap transition cursor-pointer min-w-0 ${item.active ? 'font-extrabold' : 'font-semibold'}"
     >
-      <i class="fa-solid ${item.icon} text-[13.5px] transition-colors"></i>
+      <i class="fa-solid ${item.icon} text-[14px]"></i>
       <span class="text-[8.5px] sm:text-[9.5px] tracking-tight leading-none truncate max-w-full">${item.label}</span>
     </button>
   `;
@@ -418,31 +420,32 @@ export function renderBottomNavHtml() {
     <div
       id="as-bottom-more-backdrop"
       onclick="bottomNavActions.closeMore()"
-      class="hidden fixed inset-0 z-30 bg-black/45"
+      class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px]"
     ></div>
 
     <div
       id="as-bottom-more-sheet"
-      style="bottom: calc(74px + env(safe-area-inset-bottom)); font-family: var(--app-font); background-color: var(--bg-elevated); border-color: var(--border-default);"
-      class="hidden fixed right-2.5 sm:right-auto sm:left-1/2 sm:translate-x-[115px] z-40 w-[246px] rounded-[8px] border shadow-2xl overflow-hidden"
+      style="bottom: calc(74px + env(safe-area-inset-bottom, 0px)); font-family: var(--app-font); background-color: var(--bg-elevated); box-shadow: var(--shadow-dock);"
+      class="hidden fixed right-3 sm:right-auto sm:left-1/2 sm:translate-x-[120px] z-50 w-[256px] rounded-[20px] overflow-hidden"
     >
-      <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-3 py-2 border-b flex items-center justify-between">
-        <span class="text-[10.5px] font-bold uppercase tracking-wide" style="color: var(--text-secondary);">Tiện ích thêm</span>
-        <button type="button" onclick="bottomNavActions.closeMore()" class="w-5 h-5 rounded-[4px] text-[10px] font-bold inline-flex items-center justify-center cursor-pointer">✕</button>
+      <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-4 py-2.5 border-b flex items-center justify-between">
+        <span class="text-[10.5px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">Tiện ích thêm</span>
+        <button type="button" onclick="bottomNavActions.closeMore()" style="background-color: var(--bg-surface); color: var(--text-secondary);" class="w-6 h-6 rounded-full border-0 text-[10px] font-bold inline-flex items-center justify-center cursor-pointer">✕</button>
       </div>
-      <div class="p-1.5 space-y-1">
+      <div class="p-2 space-y-1">
         ${moreItems.map(mi => `
           <button
             type="button"
             onclick="${mi.onClick}"
-            class="w-full p-2 rounded-[6px] hover:bg-black/5 active:scale-[0.99] flex items-center gap-2.5 text-left cursor-pointer transition"
+            style="background-color: transparent;"
+            class="w-full p-2.5 rounded-[13px] border-0 hover:bg-black/5 active:scale-[0.99] flex items-center gap-2.5 text-left cursor-pointer transition"
           >
-            <span style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="w-8 h-8 rounded-[6px] border inline-flex items-center justify-center shrink-0">
+            <span style="background-color: var(--bg-subtle); color: var(--accent);" class="w-8 h-8 rounded-[10px] inline-flex items-center justify-center shrink-0">
               <i class="fa-solid ${mi.icon} text-[13px]"></i>
             </span>
             <span class="min-w-0 flex-1">
-              <span class="block text-[11.5px] font-bold leading-tight truncate" style="color: var(--text-primary);">${mi.label}</span>
-              <span class="block text-[9.5px] leading-tight mt-0.5 truncate" style="color: var(--text-secondary);">${mi.desc}</span>
+              <span class="block text-[12px] font-bold leading-tight truncate" style="color: var(--text-primary);">${mi.label}</span>
+              <span class="block text-[10px] leading-tight mt-0.5 truncate" style="color: var(--text-secondary);">${mi.desc}</span>
             </span>
           </button>
         `).join('')}
@@ -450,10 +453,10 @@ export function renderBottomNavHtml() {
     </div>
 
     <div
-      style="padding-bottom: max(4px, env(safe-area-inset-bottom)); font-family: var(--app-font);"
-      class="as-bottom-nav-wrap px-2 sm:px-4 pt-1 shrink-0 z-30 bg-transparent pointer-events-none"
+      style="font-family: var(--app-font);"
+      class="as-bottom-nav-wrap shrink-0 z-40 pointer-events-none"
     >
-      <nav style="background-color: var(--bg-elevated); border-color: var(--border-default);" class="pointer-events-auto max-w-2xl mx-auto w-full border rounded-[12px] px-1.5 sm:px-2 py-1 shadow-lg grid grid-cols-7 gap-0.5 sm:gap-1 items-center">
+      <nav class="pointer-events-auto grid grid-cols-7 gap-0.5 sm:gap-1 items-center">
         ${leftItems.map(renderTabBtn).join('')}
 
         <button
@@ -461,12 +464,14 @@ export function renderBottomNavHtml() {
           onclick="bottomNavActions.closeMore(); appActions.openAddModal();"
           aria-label="Nổ Show"
           title="Nổ Show"
-          class="flex flex-col items-center justify-center py-1 gap-0.5 cursor-pointer active:scale-95 transition min-w-0"
+          class="flex flex-col items-center justify-center py-0.5 cursor-pointer border-0 bg-transparent active:scale-95 transition min-w-0"
         >
-          <span style="background-color: var(--danger);" class="w-9 h-7 sm:w-10 sm:h-7 rounded-[6px] text-white inline-flex items-center justify-center">
-            <i class="fa-solid fa-bolt text-[11px] text-white"></i>
+          <span
+            style="background: var(--accent-grad); box-shadow: 0 6px 16px -6px rgba(234, 88, 12, 0.65);"
+            class="w-11 h-9 sm:w-12 sm:h-9 rounded-[13px] text-white inline-flex items-center justify-center"
+          >
+            <i class="fa-solid fa-bolt text-[14px] text-white"></i>
           </span>
-          <span style="color: var(--danger);" class="text-[8px] sm:text-[8.5px] font-bold leading-none tracking-tight whitespace-nowrap">NỔ SHOW</span>
         </button>
 
         ${rightItems.map(renderTabBtn).join('')}
@@ -477,9 +482,9 @@ export function renderBottomNavHtml() {
           aria-label="Thêm tiện ích"
           title="Thêm"
           style="color: var(--text-muted);"
-          class="flex flex-col items-center justify-center py-1.5 gap-1 rounded-[8px] whitespace-nowrap transition-colors cursor-pointer min-w-0 font-medium"
+          class="flex flex-col items-center justify-center py-1.5 px-1 gap-0.5 rounded-[12px] border-0 bg-transparent whitespace-nowrap transition cursor-pointer min-w-0 font-semibold"
         >
-          <i class="fa-solid fa-bars text-[13.5px]"></i>
+          <i class="fa-solid fa-bars text-[14px]"></i>
           <span class="text-[8.5px] sm:text-[9.5px] tracking-tight leading-none truncate max-w-full">Thêm</span>
         </button>
       </nav>
