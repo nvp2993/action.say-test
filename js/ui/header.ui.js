@@ -106,9 +106,7 @@ if (typeof window !== 'undefined' && !window.__asLandscapeAutoHideV4) {
 
     const isWindowTarget = !targetEl || targetEl === document || targetEl === window;
     if (!isWindowTarget) {
-      // Bỏ qua các dải cuộn ngang (thanh tháng, dải lọc nhân sự...)
       if ((targetEl.scrollHeight || 0) <= (targetEl.clientHeight || 0) + 16) return;
-      // Bỏ qua cuộn bên trong modal/popup
       if (targetEl.closest && targetEl.closest('.as-backdrop-anim, #as-bottom-more-sheet')) return;
     }
 
@@ -151,19 +149,16 @@ if (typeof window !== 'undefined' && !window.__asLandscapeAutoHideV4) {
     });
   };
 
-  // Gắn class ngay khi load trang
   if (document.body) {
     syncPhoneLandscapeClass();
   } else {
     document.addEventListener('DOMContentLoaded', syncPhoneLandscapeClass, { once: true });
   }
 
-  // Bắt mọi sự kiện cuộn dọc trên toàn app (capture: true để bắt cả div overflow-y-auto)
   document.addEventListener('scroll', (e) => {
     window.asHandleLandscapeScroll(e.target);
   }, { capture: true, passive: true });
 
-  // Cập nhật ngay khi xoay màn hình hoặc thay đổi kích thước cửa sổ
   window.addEventListener('resize', syncPhoneLandscapeClass, { passive: true });
   window.addEventListener('orientationchange', () => {
     setTimeout(syncPhoneLandscapeClass, 120);
@@ -346,8 +341,8 @@ export function renderHeaderHtml(totalAlerts = 0) {
   const alertCount = totalAlerts > 0 ? totalAlerts : activeHolds.length;
 
   return `
-    <header style="position: sticky; top: 0; padding-top: max(8px, env(safe-area-inset-top)); font-family: var(--app-font); background-color: var(--bg-header); border-color: var(--border-default); color: var(--text-primary);" class="as-sticky-header px-2 sm:px-3 pb-1.5 shrink-0 border-b z-30 space-y-1.5 tabular-nums">
-      <div class="as-header-top-row flex items-center justify-between gap-1.5">
+    <header style="position: sticky; top: 0; padding-top: max(8px, env(safe-area-inset-top)); font-family: var(--app-font); background-color: var(--bg-header); border-color: var(--border-default); color: var(--text-primary);" class="as-sticky-header pb-1.5 shrink-0 border-b z-30 space-y-1.5 tabular-nums">
+      <div class="as-header-top-row flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 shrink-0">
           <div onclick="appActions.tapLogoSecret()" style="border-radius: 11px !important; background-color: var(--hero-bg);" class="as-header-logo-box w-9 h-9 overflow-hidden flex items-center justify-center shrink-0 cursor-pointer active:scale-95 text-white font-extrabold text-[11px]">
             <img data-brand-logo="true" src="${escapeHtml(logoSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Action x Say" class="w-full h-full object-cover block" />
