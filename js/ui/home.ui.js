@@ -823,7 +823,7 @@ export function renderHomeTabHtml() {
 
         <!-- HÀNG 2: KHỐI LỊCH & ĐIỀU PHỐI (BOX RIÊNG) + BỤC BẢNG VÀNG (BOX RIÊNG) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          <section id="as-home-dispatch-card" class="lg:col-span-9 as-humind-card rounded-[22px] overflow-hidden flex flex-col">
+          <section id="as-home-dispatch-card" class="lg:col-span-9 xl:col-span-10 as-humind-card rounded-[22px] overflow-hidden flex flex-col">
             <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-white" style="background-color: var(--hero-bg);">
               <div class="flex items-center gap-2 min-w-0">
                 <button type="button" onclick="appActions.setMonth(${prevMonth}); appActions.setYear(${prevYear});" class="w-7 h-7 rounded-full border-0 cursor-pointer text-white/80 hover:text-white flex items-center justify-center" style="background-color: rgba(255,255,255,0.08);">‹</button>
@@ -843,7 +843,7 @@ export function renderHomeTabHtml() {
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-[296px_minmax(0,1fr)] items-stretch flex-1" style="background-color: var(--bg-surface); color: var(--text-primary);">
+            <div class="grid grid-cols-1 md:grid-cols-[360px_minmax(0,1fr)] items-stretch flex-1" style="background-color: var(--bg-surface); color: var(--text-primary);">
               <div class="p-3 md:border-r" style="border-color: var(--border-subtle);">
                 <div class="rounded-[18px] overflow-hidden h-full flex flex-col justify-between" style="background-color: var(--bg-subtle);">
                   <div style="background-color: var(--bg-surface);" class="pb-2">
@@ -999,9 +999,9 @@ export function renderHomeTabHtml() {
             </div>
           </section>
 
-          <section class="lg:col-span-3 as-humind-card as-podium-stage rounded-[22px] p-4 flex flex-col justify-between min-h-[320px]">
-            <div class="flex items-center justify-between text-[13px]">
-              <span class="font-extrabold">Bảng Vàng · T${targetMonth}</span>
+          <section class="lg:col-span-3 xl:col-span-2 as-humind-card as-podium-stage rounded-[22px] p-3.5 flex flex-col justify-between min-h-[320px]">
+            <div class="flex items-center justify-between text-[12.5px] gap-1">
+              <span class="font-extrabold truncate">Bảng Vàng · T${targetMonth}</span>
               <button
                 type="button"
                 onclick="appActions.openLeaderboardModal()"
