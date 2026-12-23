@@ -600,8 +600,6 @@ export function renderHomeTabHtml() {
 
           <!-- Thân 2 cột cân đối: Trái = Lịch + Trạng thái Ekip liền mạch | Phải = Lưới Show ngày -->
           <div class="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] items-stretch" style="background-color: var(--bg-surface); color: var(--text-primary);">
-          <!-- Thân 2 cột cân đối: Trái = 1 box Lịch + Thống kê nhân sự liền khối | Phải = Lưới Show ngày -->
-          <div class="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] items-stretch" style="background-color: var(--bg-surface); color: var(--text-primary);">
             <!-- Cột trái: Duy nhất 1 box Lịch tháng + Thống kê nhân sự liền mạch -->
             <div class="p-3 lg:border-r" style="border-color: var(--border-subtle);">
               <div class="rounded-[18px] overflow-hidden h-full flex flex-col justify-between" style="background-color: var(--bg-subtle);">
