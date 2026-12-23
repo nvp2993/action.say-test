@@ -55,6 +55,56 @@ function getDaysUntil(fromIso, toIso) {
   return Math.round((b - a) / 86400000);
 }
 
+/**
+ * Xác định loại hậu kỳ & hạn chót theo quy luật:
+ * - Bắt đầu tính từ 00:00 ngày kế tiếp sau endDate (ngày mới).
+ * - Làm hình / retouch: +24h; Dựng / edit: +72h.
+ * - Quá hạn -> Trễ Deadline; trong hạn -> Đang làm hình | Đang dựng.
+ */
+function computePostDeadlineMeta(sh, uid, nowMs) {
+  const endIso = sh?.endDate || sh?.startDate || '';
+  if (!endIso) {
+    return {
+      mode: 'edit',
+      badgeLabel: sh?.postStatus === 'editing' ? 'Đang dựng' : 'Chờ chép file',
+      isOverdue: false,
+      deadlineText: 'Chưa rõ hạn',
+      sortKey: Number.MAX_SAFE_INTEGER
+    };
+  }
+
+  const endParts = String(endIso).split('-').map(Number);
+  const nextDayStartMs = new Date(endParts[0], (endParts[1] || 1) - 1, (endParts[2] || 1) + 1, 0, 0, 0, 0).getTime();
+
+  const rawRoles = [
+    ...(Array.isArray(sh?.roles?.[uid]) ? sh.roles[uid] : []),
+    ...Object.values(sh?.roles || {}).flat()
+  ].map(r => String(r || '').toLowerCase());
+
+  const hasPhotoRole = rawRoles.some(r => r.includes('hình') || r.includes('ảnh') || r.includes('chụp') || r.includes('retouch') || r.includes('photo'));
+  const hasEditRole = rawRoles.some(r => r.includes('dựng') || r.includes('edit') || r.includes('video') || r.includes('film'));
+
+  const isPhotoOnly = hasPhotoRole && !hasEditRole;
+  const limitHours = isPhotoOnly ? 24 : 72;
+  const activeLabel = isPhotoOnly ? 'Đang làm hình' : 'Đang dựng';
+  const deadlineMs = nextDayStartMs + limitHours * 3600 * 1000;
+  const isOverdue = nowMs > deadlineMs;
+
+  const remHours = Math.ceil((deadlineMs - nowMs) / 3600000);
+  const overdueHours = Math.max(1, Math.ceil((nowMs - deadlineMs) / 3600000));
+  const deadlineText = isOverdue
+    ? `Quá hạn ${overdueHours}h (mốc ${limitHours}h)`
+    : `Còn ~${Math.max(1, remHours)}h (mốc ${limitHours}h)`;
+
+  return {
+    mode: isPhotoOnly ? 'photo' : 'edit',
+    badgeLabel: isOverdue ? 'Trễ Deadline' : activeLabel,
+    isOverdue,
+    deadlineText,
+    sortKey: deadlineMs
+  };
+}
+
 function computeDayTeamStats(dateIso, officialShows, members) {
   const dayShows = officialShows.filter(sh => getShowActiveDates(sh).includes(dateIso));
   const workingSet = new Set();
@@ -235,9 +285,25 @@ export function renderHomeTabHtml() {
   const heroShow = myUpcomingShows[0] || null;
   const upcomingNext = myUpcomingShows.slice(1);
 
+  const nowMs = Date.now();
   const pendingPost = officialShows
-    .filter(sh => sh.postStatus !== 'done' && ((sh.memberIds || []).includes(uid) || sh.ownerId === uid))
+    .filter(sh => {
+      if (!sh || sh.postStatus === 'done') return false;
+      const involved = (sh.memberIds || []).includes(uid) || sh.ownerId === uid;
+      if (!involved) return false;
+      const endIso = sh.endDate || sh.startDate || '';
+      return endIso <= todayIso;
+    })
+    .map(sh => ({
+      show: sh,
+      meta: computePostDeadlineMeta(sh, uid, nowMs)
+    }))
+    .sort((a, b) => {
+      if (a.meta.isOverdue !== b.meta.isOverdue) return a.meta.isOverdue ? -1 : 1;
+      return String(b.show.endDate || b.show.startDate || '').localeCompare(String(a.show.endDate || a.show.startDate || ''));
+    })
     .slice(0, 5);
+  const overduePostCount = pendingPost.filter(x => x.meta.isOverdue).length;
 
   const curProf = state.memberProfiles?.[uid] || {};
   const myAvatarSrc = curProf.avatarUrl || curProf.avatar || savedAvatars[uid] || '';
@@ -689,12 +755,21 @@ export function renderHomeTabHtml() {
 
                 ${selectedStats.dayShows.length === 0 ? (() => {
                   const funLines = [
-                    'Khoảng lặng giữa những khung hình — sạc lại pin, mài sắc lens và chờ cú máy tiếp theo.',
-                    'Mặt giấy trắng của một ngày đẹp — đủ tĩnh để thở, đủ mở để đón một kịch bản bất ngờ.',
-                    'Chưa có đèn trường quay sáng — rủ ekip làm ly cà phê, giữ nhịp cho cú bứt tốc kế tiếp.'
+                    'Khoảng lặng giữa những khung hình — tuyết rơi ngoài ô cửa, sạc lại pin chờ cú máy tiếp theo.',
+                    'Mặt giấy trắng phủ sương lạnh — đủ tĩnh để thở, đủ mở để đón một kịch bản bất ngờ.',
+                    'Gió mùa lướt qua trường quay vắng — rủ ekip làm ly cà phê nóng, giữ nhịp cho cú bứt tốc kế tiếp.'
                   ];
                   const daySeed = Number(String(selectedIso || '23').split('-')[2] || 23);
                   const funLine = funLines[daySeed % funLines.length];
+                  const flakes = [
+                    { left: '8%', size: 4, dur: '7.5s', delay: '0s', op: '0.65' },
+                    { left: '20%', size: 6, dur: '9.2s', delay: '-2.5s', op: '0.45' },
+                    { left: '34%', size: 3.5, dur: '6.8s', delay: '-4s', op: '0.7' },
+                    { left: '49%', size: 5.5, dur: '8.8s', delay: '-1.2s', op: '0.5' },
+                    { left: '63%', size: 4, dur: '7.9s', delay: '-5.2s', op: '0.6' },
+                    { left: '77%', size: 6.5, dur: '10.1s', delay: '-3.1s', op: '0.4' },
+                    { left: '89%', size: 4.5, dur: '7.2s', delay: '-6s', op: '0.65' }
+                  ];
                   return `
                     <style>
                       @keyframes asSosPulse {
@@ -711,32 +786,60 @@ export function renderHomeTabHtml() {
                         0%, 100% { opacity: 1; transform: scale(1); }
                         50% { opacity: 0.25; transform: scale(1.35); }
                       }
+                      @keyframes asSnowDrift {
+                        0% { transform: translate3d(0, -18px, 0); opacity: 0; }
+                        15% { opacity: 1; }
+                        85% { opacity: 1; }
+                        100% { transform: translate3d(-18px, 145px, 0); opacity: 0; }
+                      }
+                      @keyframes asQuoteFloat {
+                        0%, 100% { transform: translateY(0px); }
+                        50% { transform: translateY(-2.5px); }
+                      }
                       .as-sos-rescue-btn {
                         animation: asSosPulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
                       }
                       .as-sos-beacon-dot {
                         animation: asSosBeacon 1s ease-in-out infinite;
                       }
+                      .as-snow-flake {
+                        position: absolute;
+                        top: -12px;
+                        border-radius: 9999px;
+                        pointer-events: none;
+                        animation-name: asSnowDrift;
+                        animation-timing-function: linear;
+                        animation-iteration-count: infinite;
+                      }
+                      .as-quote-drift {
+                        animation: asQuoteFloat 3.6s ease-in-out infinite;
+                      }
                       @media (prefers-reduced-motion: reduce) {
-                        .as-sos-rescue-btn, .as-sos-beacon-dot { animation: none !important; }
+                        .as-sos-rescue-btn, .as-sos-beacon-dot, .as-snow-flake, .as-quote-drift { animation: none !important; }
                       }
                     </style>
-                    <div class="rounded-[16px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4" style="background-color: var(--bg-subtle);">
-                      <div class="space-y-1.5 min-w-0">
+                    <div class="relative overflow-hidden rounded-[16px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4" style="background: linear-gradient(135deg, var(--bg-subtle) 0%, rgba(148, 163, 184, 0.14) 100%);">
+                      ${flakes.map(f => `
+                        <span
+                          class="as-snow-flake"
+                          style="left:${f.left};width:${f.size}px;height:${f.size}px;animation-duration:${f.dur};animation-delay:${f.delay};opacity:${f.op};background-color:${isDark ? '#e2e8f0' : '#ffffff'};box-shadow:0 0 6px rgba(255,255,255,0.85);"
+                        ></span>
+                      `).join('')}
+                      <div class="relative z-10 space-y-1.5 min-w-0">
                         <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background-color: var(--accent-soft); color: var(--accent);">
-                          <span>Intermission · ${escapeHtml(formatDayMonth(selectedIso))}</span>
+                          <span>❄ Intermission · ${escapeHtml(formatDayMonth(selectedIso))}</span>
                         </div>
                         <div class="text-[16px] sm:text-[18px] font-extrabold tracking-tight leading-snug" style="color: var(--text-primary);">
                           Ngày trống <span class="font-serif-italic font-semibold" style="color: var(--accent);">thơ mộng</span>.
                         </div>
-                        <p class="text-[12px] italic leading-relaxed max-w-xl" style="color: var(--text-secondary);">
+                        <p class="as-quote-drift text-[12px] italic leading-relaxed max-w-xl" style="color: var(--text-secondary);">
                           “${escapeHtml(funLine)}”
                         </p>
                       </div>
                       <button
                         type="button"
                         onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
-                        class="as-sos-rescue-btn h-12 px-6 rounded-[14px] text-[13px] font-black uppercase tracking-[0.12em] text-white cursor-pointer border-0 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2.5"
+                        class="relative z-10 as-sos-rescue-btn h-12 px-6 rounded-[14px] text-[13px] font-black uppercase tracking-[0.12em] text-white cursor-pointer border-0 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2.5"
                         style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);"
                       >
                         <span class="as-sos-beacon-dot w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0"></span>
@@ -798,16 +901,20 @@ export function renderHomeTabHtml() {
         <!-- HÀNG 3: HẬU KỲ CẦN XỬ LÝ (7 cột) + TOP 3 BẢNG VÀNG (5 cột) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           <section class="lg:col-span-7 as-humind-card rounded-[22px] p-4 space-y-2.5">
-            <div class="flex items-center justify-between text-[12.5px]">
+            <div class="flex items-center justify-between gap-2 text-[12.5px]">
               <span class="font-extrabold">Hậu kỳ cần xử lý</span>
-              <span class="text-[11px] font-bold" style="color: var(--warning);">${pendingPost.length} show</span>
+              <div class="flex items-center gap-1.5">
+                ${overduePostCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold" style="background-color: var(--danger-soft); color: var(--danger);">${overduePostCount} trễ hạn</span>` : ''}
+                <span class="text-[11px] font-bold" style="color: var(--warning);">${pendingPost.length} show</span>
+              </div>
             </div>
             <div class="space-y-1.5">
               ${pendingPost.length === 0
                 ? `<div class="rounded-[12px] p-3 text-center text-[11.5px]" style="background-color: var(--bg-subtle); color: var(--text-muted);">Không có show tồn hậu kỳ.</div>`
-                : pendingPost.map(sh => {
-                  const stLabel = sh.postStatus === 'editing' ? 'Đang dựng' : 'Chờ chép file';
+                : pendingPost.map(({ show: sh, meta }) => {
                   const partner = getVisiblePartnerText(sh);
+                  const badgeBg = meta.isOverdue ? 'var(--danger-soft)' : 'var(--warning-soft)';
+                  const badgeColor = meta.isOverdue ? 'var(--danger)' : 'var(--warning)';
                   return `
                     <div
                       onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')"
@@ -816,9 +923,9 @@ export function renderHomeTabHtml() {
                     >
                       <div class="min-w-0">
                         <div class="text-[12px] font-bold truncate">${escapeHtml(sh.location)}${partner ? ` <span class="font-normal" style="color: var(--text-muted);">· ${escapeHtml(partner)}</span>` : ''}</div>
-                        <div class="text-[10.5px]" style="color: var(--text-muted);">${escapeHtml(formatDateRangeShort(sh))}</div>
+                        <div class="text-[10.5px]" style="color: var(--text-muted);">${escapeHtml(formatDateRangeShort(sh))} · ${escapeHtml(meta.deadlineText)}</div>
                       </div>
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background-color: var(--warning-soft); color: var(--warning);">${stLabel}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0" style="background-color: ${badgeBg}; color: ${badgeColor};">${escapeHtml(meta.badgeLabel)}</span>
                     </div>
                   `;
                 }).join('')
