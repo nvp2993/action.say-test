@@ -667,13 +667,7 @@ export function renderHomeTabHtml() {
                     >
                       <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: #ea580c;"></span>
                       <span>${escapeHtml(m.name)}</span>
-                    </span>
-                  `).join('')}
-                </div>
-              </div>
-            </div>
-
-            <!-- Cột phải: Toàn bộ show ngày được chọn + khối lấp trống thông minh khi ít/không có show -->
+            <!-- Cột phải: Toàn bộ show ngày được chọn + điều phối rảnh/giữ lịch khi ít hoặc không có show -->
             <div class="p-4 flex flex-col justify-between gap-4 border-t lg:border-t-0 min-w-0" style="border-color: var(--border-subtle);">
               <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2">
@@ -686,24 +680,46 @@ export function renderHomeTabHtml() {
                 </div>
 
                 ${selectedStats.dayShows.length === 0 ? `
-                  <div class="rounded-[16px] px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px]" style="background-color: var(--bg-subtle); color: var(--text-muted);">
-                    <div>
-                      <div class="font-bold" style="color: var(--text-primary);">Ngày ${escapeHtml(formatDayMonth(selectedIso))} chưa có show chính thức</div>
-                      <div class="text-[11px] mt-0.5">Ekip đang có ${freeCrewList.length} người rảnh — có thể giữ chỗ hoặc nổ show mới.</div>
+                  <div class="rounded-[16px] p-4 space-y-3.5" style="background-color: var(--bg-subtle);">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="text-[13px] font-extrabold" style="color: var(--text-primary);">Ngày ${escapeHtml(formatDayMonth(selectedIso))} chưa có show chính thức</div>
+                        <div class="text-[11px] mt-0.5" style="color: var(--text-secondary);">Có thể giữ chỗ tạm hoặc nổ show nhanh cho ekip.</div>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onclick="holdBellActions.openQuickHoldSheet('${escapeHtml(selectedIso)}')"
+                          class="h-8 px-3 rounded-[10px] text-[11px] font-bold cursor-pointer border-0 shrink-0"
+                          style="background-color: var(--warning-soft); color: var(--warning);"
+                        >Giữ lịch</button>
+                        <button
+                          type="button"
+                          onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
+                          class="h-8 px-3.5 rounded-[10px] text-[11px] font-extrabold text-white cursor-pointer border-0 shrink-0"
+                          style="background: var(--accent-grad);"
+                        >+ Nổ show</button>
+                      </div>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onclick="holdBellActions.openQuickHoldSheet('${escapeHtml(selectedIso)}')"
-                        class="px-3 py-1.5 rounded-[9px] text-[11px] font-bold cursor-pointer border-0 shrink-0"
-                        style="background-color: var(--warning-soft); color: var(--warning);"
-                      >Giữ lịch</button>
-                      <button
-                        type="button"
-                        onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
-                        class="px-3.5 py-1.5 rounded-[9px] text-[11px] font-bold text-white cursor-pointer border-0 shrink-0"
-                        style="background: var(--accent-grad);"
-                      >+ Nổ show</button>
+
+                    <div class="pt-3 border-t space-y-2" style="border-color: var(--border-subtle);">
+                      <div class="flex items-center justify-between text-[10.5px]">
+                        <span class="font-bold uppercase tracking-wider" style="color: var(--text-muted);">Gợi ý gán nhanh NS rảnh (${freeCrewList.length})</span>
+                        <span style="color: var(--text-muted);">Chạm tên để nổ show</span>
+                      </div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${freeCrewList.map(m => `
+                          <button
+                            type="button"
+                            onclick="appActions.openAddModal('${escapeHtml(selectedIso)}', '${escapeHtml(m.id)}')"
+                            class="h-7 px-2.5 rounded-[9px] border-0 cursor-pointer inline-flex items-center gap-1.5 text-[11px] font-bold transition hover:opacity-85"
+                            style="background-color: var(--bg-surface); color: var(--text-primary);"
+                          >
+                            <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${okColor};"></span>
+                            <span>${escapeHtml(m.name)}</span>
+                          </button>
+                        `).join('')}
+                      </div>
                     </div>
                   </div>
                 ` : `
@@ -752,22 +768,6 @@ export function renderHomeTabHtml() {
                     }).join('')}
                   </div>
                 `}
-              </div>
-
-              <!-- Khối tóm tắt nhanh dưới cột phải giúp cân chiều cao khi ngày ít/không có show -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                <div class="rounded-[13px] px-3 py-2.5 flex items-center justify-between" style="background-color: var(--bg-subtle); color: var(--text-primary);">
-                  <span class="text-[10.5px] font-semibold" style="color: var(--text-muted);">Show ngày</span>
-                  <span class="text-[13px] font-extrabold" style="color: var(--accent);">${selectedStats.dayShows.length}</span>
-                </div>
-                <div class="rounded-[13px] px-3 py-2.5 flex items-center justify-between" style="background-color: var(--bg-subtle); color: var(--text-primary);">
-                  <span class="text-[10.5px] font-semibold" style="color: var(--text-muted);">Nhân sự rảnh</span>
-                  <span class="text-[13px] font-extrabold" style="color: ${okColor};">${freeCrewList.length}/${members.length}</span>
-                </div>
-                <div class="rounded-[13px] px-3 py-2.5 flex items-center justify-between" style="background-color: var(--bg-subtle); color: var(--text-primary);">
-                  <span class="text-[10.5px] font-semibold" style="color: var(--text-muted);">Giữ lịch</span>
-                  <span class="text-[13px] font-extrabold" style="color: var(--warning);">${holdCrewList.length}</span>
-                </div>
               </div>
             </div>
           </div>
