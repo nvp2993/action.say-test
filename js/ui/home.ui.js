@@ -55,56 +55,6 @@ function getDaysUntil(fromIso, toIso) {
   return Math.round((b - a) / 86400000);
 }
 
-/**
- * Xác định loại hậu kỳ & hạn chót theo quy luật:
- * - Bắt đầu tính từ 00:00 ngày kế tiếp sau endDate (ngày mới).
- * - Làm hình / retouch: +24h; Dựng / edit: +72h.
- * - Quá hạn -> Trễ Deadline; trong hạn -> Đang làm hình | Đang dựng.
- */
-function computePostDeadlineMeta(sh, uid, nowMs) {
-  const endIso = sh?.endDate || sh?.startDate || '';
-  if (!endIso) {
-    return {
-      mode: 'edit',
-      badgeLabel: sh?.postStatus === 'editing' ? 'Đang dựng' : 'Chờ chép file',
-      isOverdue: false,
-      deadlineText: 'Chưa rõ hạn',
-      sortKey: Number.MAX_SAFE_INTEGER
-    };
-  }
-
-  const endParts = String(endIso).split('-').map(Number);
-  const nextDayStartMs = new Date(endParts[0], (endParts[1] || 1) - 1, (endParts[2] || 1) + 1, 0, 0, 0, 0).getTime();
-
-  const rawRoles = [
-    ...(Array.isArray(sh?.roles?.[uid]) ? sh.roles[uid] : []),
-    ...Object.values(sh?.roles || {}).flat()
-  ].map(r => String(r || '').toLowerCase());
-
-  const hasPhotoRole = rawRoles.some(r => r.includes('hình') || r.includes('ảnh') || r.includes('chụp') || r.includes('retouch') || r.includes('photo'));
-  const hasEditRole = rawRoles.some(r => r.includes('dựng') || r.includes('edit') || r.includes('video') || r.includes('film'));
-
-  const isPhotoOnly = hasPhotoRole && !hasEditRole;
-  const limitHours = isPhotoOnly ? 24 : 72;
-  const activeLabel = isPhotoOnly ? 'Đang làm hình' : 'Đang dựng';
-  const deadlineMs = nextDayStartMs + limitHours * 3600 * 1000;
-  const isOverdue = nowMs > deadlineMs;
-
-  const remHours = Math.ceil((deadlineMs - nowMs) / 3600000);
-  const overdueHours = Math.max(1, Math.ceil((nowMs - deadlineMs) / 3600000));
-  const deadlineText = isOverdue
-    ? `Quá hạn ${overdueHours}h (mốc ${limitHours}h)`
-    : `Còn ~${Math.max(1, remHours)}h (mốc ${limitHours}h)`;
-
-  return {
-    mode: isPhotoOnly ? 'photo' : 'edit',
-    badgeLabel: isOverdue ? 'Trễ Deadline' : activeLabel,
-    isOverdue,
-    deadlineText,
-    sortKey: deadlineMs
-  };
-}
-
 function computeDayTeamStats(dateIso, officialShows, members) {
   const dayShows = officialShows.filter(sh => getShowActiveDates(sh).includes(dateIso));
   const workingSet = new Set();
@@ -285,25 +235,31 @@ export function renderHomeTabHtml() {
   const heroShow = myUpcomingShows[0] || null;
   const upcomingNext = myUpcomingShows.slice(1);
 
-  const nowMs = Date.now();
+  // Hậu kỳ các show gần nhất vừa kết thúc: chưa done -> "Chờ xử lý", đã done -> "Đã xong"
   const pendingPost = officialShows
     .filter(sh => {
-      if (!sh || sh.postStatus === 'done') return false;
+      if (!sh) return false;
       const involved = (sh.memberIds || []).includes(uid) || sh.ownerId === uid;
       if (!involved) return false;
       const endIso = sh.endDate || sh.startDate || '';
       return endIso <= todayIso;
     })
-    .map(sh => ({
-      show: sh,
-      meta: computePostDeadlineMeta(sh, uid, nowMs)
-    }))
     .sort((a, b) => {
-      if (a.meta.isOverdue !== b.meta.isOverdue) return a.meta.isOverdue ? -1 : 1;
-      return String(b.show.endDate || b.show.startDate || '').localeCompare(String(a.show.endDate || a.show.startDate || ''));
+      const aDone = a.postStatus === 'done' ? 1 : 0;
+      const bDone = b.postStatus === 'done' ? 1 : 0;
+      if (aDone !== bDone) return aDone - bDone;
+      return String(b.endDate || b.startDate || '').localeCompare(String(a.endDate || a.startDate || ''));
     })
-    .slice(0, 5);
-  const overduePostCount = pendingPost.filter(x => x.meta.isOverdue).length;
+    .slice(0, 5)
+    .map(sh => {
+      const isDone = sh.postStatus === 'done';
+      return {
+        show: sh,
+        isDone,
+        badgeLabel: isDone ? 'Đã xong' : 'Chờ xử lý'
+      };
+    });
+  const pendingPostCount = pendingPost.filter(x => !x.isDone).length;
 
   const curProf = state.memberProfiles?.[uid] || {};
   const myAvatarSrc = curProf.avatarUrl || curProf.avatar || savedAvatars[uid] || '';
@@ -903,18 +859,15 @@ export function renderHomeTabHtml() {
           <section class="lg:col-span-7 as-humind-card rounded-[22px] p-4 space-y-2.5">
             <div class="flex items-center justify-between gap-2 text-[12.5px]">
               <span class="font-extrabold">Hậu kỳ cần xử lý</span>
-              <div class="flex items-center gap-1.5">
-                ${overduePostCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold" style="background-color: var(--danger-soft); color: var(--danger);">${overduePostCount} trễ hạn</span>` : ''}
-                <span class="text-[11px] font-bold" style="color: var(--warning);">${pendingPost.length} show</span>
-              </div>
+              <span class="text-[11px] font-bold" style="color: ${pendingPostCount > 0 ? 'var(--warning)' : '#10b981'};">${pendingPostCount} chờ xử lý</span>
             </div>
             <div class="space-y-1.5">
               ${pendingPost.length === 0
-                ? `<div class="rounded-[12px] p-3 text-center text-[11.5px]" style="background-color: var(--bg-subtle); color: var(--text-muted);">Không có show tồn hậu kỳ.</div>`
-                : pendingPost.map(({ show: sh, meta }) => {
+                ? `<div class="rounded-[12px] p-3 text-center text-[11.5px]" style="background-color: var(--bg-subtle); color: var(--text-muted);">Chưa có show nào kết thúc.</div>`
+                : pendingPost.map(({ show: sh, isDone, badgeLabel }) => {
                   const partner = getVisiblePartnerText(sh);
-                  const badgeBg = meta.isOverdue ? 'var(--danger-soft)' : 'var(--warning-soft)';
-                  const badgeColor = meta.isOverdue ? 'var(--danger)' : 'var(--warning)';
+                  const badgeBg = isDone ? 'rgba(16, 185, 129, 0.14)' : 'var(--warning-soft)';
+                  const badgeColor = isDone ? '#059669' : 'var(--warning)';
                   return `
                     <div
                       onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')"
@@ -923,9 +876,9 @@ export function renderHomeTabHtml() {
                     >
                       <div class="min-w-0">
                         <div class="text-[12px] font-bold truncate">${escapeHtml(sh.location)}${partner ? ` <span class="font-normal" style="color: var(--text-muted);">· ${escapeHtml(partner)}</span>` : ''}</div>
-                        <div class="text-[10.5px]" style="color: var(--text-muted);">${escapeHtml(formatDateRangeShort(sh))} · ${escapeHtml(meta.deadlineText)}</div>
+                        <div class="text-[10.5px]" style="color: var(--text-muted);">${escapeHtml(formatDateRangeShort(sh))}</div>
                       </div>
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0" style="background-color: ${badgeBg}; color: ${badgeColor};">${escapeHtml(meta.badgeLabel)}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0" style="background-color: ${badgeBg}; color: ${badgeColor};">${escapeHtml(badgeLabel)}</span>
                     </div>
                   `;
                 }).join('')
