@@ -663,19 +663,30 @@ export function renderFormModalHtml() {
 
       <div class="space-y-1.5 pt-0.5">
         <label class="text-[11px] font-bold" style="color: var(--text-secondary);">Chủ show</label>
-        <div class="flex flex-wrap gap-1.5">
+        <div class="grid grid-cols-7 gap-1.5">
           ${sortedMembers.map(m => {
             const active = f.ownerId === m.id;
+            const prof = state.memberProfiles?.[m.id] || {};
+            const av = prof.avatarUrl || prof.avatar || savedAvatars[m.id] || '';
             return `
               <button
                 type="button"
                 onclick="appActions.updateFormField('ownerId', '${escapeHtml(m.id)}')"
-                class="h-8 px-3 rounded-full inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer transition border-0"
+                title="${escapeHtml(m.name)}"
+                class="relative py-1.5 px-0.5 rounded-[10px] flex flex-col items-center gap-1 cursor-pointer transition border-0 min-w-0"
                 style="background:${active ? 'var(--hero-bg, #141416)' : 'var(--bg-subtle)'}; color:${active ? '#ffffff' : 'var(--text-secondary)'};"
               >
-                <span class="w-2 h-2 rounded-full shrink-0" style="background:${m.bg || '#334155'};"></span>
-                <span class="whitespace-nowrap">${escapeHtml(getShortMemberLabel(m.name))}</span>
-                ${active ? `<span class="w-3.5 h-3.5 rounded-full text-white inline-flex items-center justify-center shrink-0" style="background: var(--accent-grad, linear-gradient(135deg, #f97316 0%, #dc2626 100%));">${M_SVG.check}</span>` : ''}
+                <span
+                  style="${av ? '' : `background:${m.bg || '#334155'};color:${m.text || '#ffffff'};`}"
+                  class="w-6 h-6 rounded-full text-[8.5px] font-extrabold overflow-hidden inline-flex items-center justify-center shrink-0"
+                >
+                  ${av
+                    ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover block" />`
+                    : escapeHtml(getMemberInitials(m))
+                  }
+                </span>
+                <span class="text-[9px] font-bold leading-none truncate w-full text-center">${escapeHtml(getShortMemberLabel(m.name))}</span>
+                ${active ? `<span class="w-3.5 h-3.5 rounded-full text-white inline-flex items-center justify-center shrink-0 absolute -top-1 -right-1" style="background: var(--accent-grad, linear-gradient(135deg, #f97316 0%, #dc2626 100%));">${M_SVG.check}</span>` : ''}
               </button>
             `;
           }).join('')}
@@ -699,15 +710,34 @@ export function renderFormModalHtml() {
       </div>
 
       ${isSplit ? renderSplitMiniCalendarHtml(f) : `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="space-y-1.5 min-w-0">
-            <label class="text-[11px] font-bold" style="color: var(--text-secondary);">Từ ngày</label>
-            <input type="date" value="${escapeHtml(f.startDate || '')}" onchange="appActions.updateFormField('startDate', this.value)" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full min-w-0 h-10 px-3 rounded-[12px] text-[12.5px] font-bold border-0 focus:outline-none" />
-          </div>
-          <div class="space-y-1.5 min-w-0">
-            <label class="text-[11px] font-bold" style="color: var(--text-secondary);">Đến ngày</label>
-            <input type="date" min="${escapeHtml(f.startDate || '')}" value="${escapeHtml(f.endDate || f.startDate || '')}" onchange="appActions.updateFormField('endDate', this.value)" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full min-w-0 h-10 px-3 rounded-[12px] text-[12.5px] font-bold border-0 focus:outline-none" />
-          </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <label title="Chọn ngày bắt đầu" style="background-color: var(--bg-subtle);" class="relative flex items-center justify-between h-11 px-3.5 rounded-[12px] min-w-0 cursor-pointer transition select-none">
+            <span class="min-w-0">
+              <span style="color: var(--text-muted);" class="block text-[9.5px] font-bold uppercase leading-none">Từ ngày</span>
+              <span id="form-start-dmy" style="color: var(--text-primary);" class="text-[12.5px] font-extrabold tracking-tight tabular-nums whitespace-nowrap">${escapeHtml(formatIsoToDmy(f.startDate || ''))}</span>
+            </span>
+            ${M_SVG.calendar}
+            <input
+              type="date"
+              value="${escapeHtml(f.startDate || '')}"
+              onchange="const p=this.value.split('-');const el=document.getElementById('form-start-dmy');if(el&&p.length===3)el.textContent=p[2]+'/'+p[1]+'/'+p[0];appActions.updateFormField('startDate', this.value)"
+              class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+            />
+          </label>
+          <label title="Chọn ngày kết thúc" style="background-color: var(--bg-subtle);" class="relative flex items-center justify-between h-11 px-3.5 rounded-[12px] min-w-0 cursor-pointer transition select-none">
+            <span class="min-w-0">
+              <span style="color: var(--text-muted);" class="block text-[9.5px] font-bold uppercase leading-none">Đến ngày</span>
+              <span id="form-end-dmy" style="color: var(--text-primary);" class="text-[12.5px] font-extrabold tracking-tight tabular-nums whitespace-nowrap">${escapeHtml(formatIsoToDmy(f.endDate || f.startDate || ''))}</span>
+            </span>
+            ${M_SVG.calendar}
+            <input
+              type="date"
+              min="${escapeHtml(f.startDate || '')}"
+              value="${escapeHtml(f.endDate || f.startDate || '')}"
+              onchange="const p=this.value.split('-');const el=document.getElementById('form-end-dmy');if(el&&p.length===3)el.textContent=p[2]+'/'+p[1]+'/'+p[0];appActions.updateFormField('endDate', this.value)"
+              class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+            />
+          </label>
         </div>
       `}
 
@@ -732,33 +762,43 @@ export function renderFormModalHtml() {
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-1.5">
+      <div class="grid grid-cols-7 gap-1.5">
         ${sortedMembers.map(m => {
           const picked = selectedIds.includes(m.id);
           const busyShows = busyMap[m.id] || [];
           const hasConflict = busyShows.length > 0;
+          const prof = state.memberProfiles?.[m.id] || {};
+          const av = prof.avatarUrl || prof.avatar || savedAvatars[m.id] || '';
           return `
             <button
               type="button"
               onclick="appActions.toggleFormMember('${escapeHtml(m.id)}')"
               title="${escapeHtml(m.name)}${hasConflict ? ` (Trùng: ${escapeHtml(busyShows.join(', '))})` : ''}"
-              class="relative h-8 px-3 rounded-full inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer border-0 transition"
+              class="relative py-1.5 px-0.5 rounded-[10px] flex flex-col items-center gap-1 cursor-pointer border-0 transition min-w-0"
               style="background:${picked ? 'var(--hero-bg, #141416)' : 'var(--bg-subtle)'}; color:${picked ? '#ffffff' : 'var(--text-secondary)'};"
             >
-              <span class="w-2 h-2 rounded-full shrink-0" style="background:${m.bg || '#334155'};"></span>
-              <span class="whitespace-nowrap">${escapeHtml(getShortMemberLabel(m.name))}</span>
-              ${hasConflict ? `<span class="w-2 h-2 rounded-full bg-[#ef4444] shrink-0"></span>` : ''}
+              <span
+                style="${av ? '' : `background:${m.bg || '#334155'};color:${m.text || '#ffffff'};`}"
+                class="w-6 h-6 rounded-full text-[8.5px] font-extrabold overflow-hidden inline-flex items-center justify-center shrink-0"
+              >
+                ${av
+                  ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover block" />`
+                  : escapeHtml(getMemberInitials(m))
+                }
+              </span>
+              <span class="text-[9px] font-bold leading-none truncate w-full text-center">${escapeHtml(getShortMemberLabel(m.name))}</span>
+              ${hasConflict ? `<span class="w-2 h-2 rounded-full bg-[#ef4444] shrink-0 absolute top-1 right-1"></span>` : ''}
             </button>
           `;
         }).join('')}
         <button
           type="button"
           onclick="appActions.addExternalCrewDraft()"
-          class="h-8 px-3 rounded-full inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer border-0 transition"
+          class="py-1.5 px-0.5 rounded-[10px] flex flex-col items-center justify-center gap-1 cursor-pointer border-0 transition min-w-0"
           style="background-color: var(--accent-soft); color: var(--accent);"
         >
-          ${M_SVG.plus}
-          <span>CTV</span>
+          <span class="w-6 h-6 rounded-full inline-flex items-center justify-center shrink-0" style="background-color: var(--bg-surface);">${M_SVG.plus}</span>
+          <span class="text-[9px] font-bold leading-none truncate w-full text-center">CTV</span>
         </button>
       </div>
 
