@@ -268,7 +268,7 @@ border-color: rgba(234, 88, 12, 0.35);
 }
 
 /* ==========================================================================
-PODIUM BẢNG VÀNG (3 BẬC KÍNH/ÁNH SÁNG MẢNH + SỐ IN CHÌM, KHÔNG DẤU #)
+PODIUM BẢNG VÀNG
 ========================================================================== */
 .as-podium-stage {
 background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(251, 146, 60, 0.16), transparent 72%);
@@ -303,7 +303,7 @@ animation: asCrownFloat 2.8s ease-in-out infinite;
 }
 
 /* ==========================================================================
-HẬU KỲ CẦN XỬ LÝ CARDS (KHÔNG VIỀN TRÁI, 5 CỘT DESKTOP / CHỒNG MOBILE)
+HẬU KỲ CẦN XỬ LÝ CARDS
 ========================================================================== */
 .as-post-card {
 background-color: var(--bg-subtle);
@@ -495,10 +495,61 @@ padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
 }
 
 /* ==========================================================================
-RESPONSIVE XOAY NGANG (CHỈ ÁP DỤNG CHO ĐIỆN THOẠI, KHÔNG ĐỤNG DESKTOP)
-========================================================================== /
-@media (orientation: landscape) and (max-height: 560px) and (max-width: 960px) {
-/ Auto-hide Header top row & Bottom Nav khi cuộn xuống */
+MẶC ĐỊNH AN TOÀN CHO MOBILE DỌC (< 568px): LUÔN 1 CỘT THẺ SHOW, KHÔNG BAO GIỜ VỠ
+========================================================================== */
+.as-ctp-side-actions,
+.as-debt-side-actions,
+.as-debt-inline-seg {
+display: none;
+}
+
+@media (max-width: 567px) {
+.as-ctp-content-inner,
+.as-debt-content-inner {
+display: flex !important;
+flex-direction: column !important;
+gap: 10px !important;
+}
+
+.as-ctp-sidebar-col,
+.as-debt-sidebar-col {
+position: static !important;
+}
+
+.as-ctp-stats-strip,
+.as-debt-stats-strip {
+display: grid !important;
+grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+gap: 6px !important;
+}
+
+.as-ctp-cards-grid,
+.as-debt-cards-grid {
+display: grid !important;
+grid-template-columns: 1fr !important;
+gap: 10px !important;
+}
+
+.as-ctp-side-actions,
+.as-debt-side-actions,
+.as-debt-inline-seg {
+display: none !important;
+}
+
+.as-debt-portrait-seg {
+display: flex !important;
+}
+
+.as-rank-ghost.rank-1 { font-size: 56px !important; }
+.as-rank-ghost.rank-2 { font-size: 42px !important; }
+.as-rank-ghost.rank-3 { font-size: 36px !important; }
+}
+
+/* ==========================================================================
+CHỈ DÀNH RIÊNG CHO ĐIỆN THOẠI XOAY NGANG (KHÓA CẢ RỘNG 568–960px & CAO <= 500px)
+TUYỆT ĐỐI KHÔNG ĐỤNG MOBILE DỌC HAY DESKTOP
+========================================================================== */
+@media (orientation: landscape) and (min-width: 568px) and (max-width: 960px) and (max-height: 500px) {
 header.as-sticky-header {
 transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
 will-change: transform;
@@ -524,7 +575,7 @@ pointer-events: none !important;
 padding: 3px 8px max(4px, env(safe-area-inset-bottom));
 }
 
-/* Layout 2 cột kiểu cũ cho CTP xoay ngang (Sidebar trái KPI + Lưới 2 show phải) */
+/* Layout 2 cột kiểu cũ cho CTP xoay ngang */
 .as-ctp-content-inner {
 display: grid !important;
 grid-template-columns: 152px minmax(0, 1fr) !important;
@@ -607,12 +658,6 @@ display: none !important;
 display: flex !important;
 max-width: 340px;
 }
-}
-
-@media (max-width: 639px) {
-.as-rank-ghost.rank-1 { font-size: 56px !important; }
-.as-rank-ghost.rank-2 { font-size: 42px !important; }
-.as-rank-ghost.rank-3 { font-size: 36px !important; }
 }
 
 /* ==========================================================================
