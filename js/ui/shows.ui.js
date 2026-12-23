@@ -126,7 +126,7 @@ function renderTableHtml(filtered) {
         .as-col-creator { width: 88px; }
         .as-col-status { width: 84px; }
 
-        @media (orientation: landscape) and (max-height: 560px) {
+        @media (orientation: landscape) and (min-width: 568px) and (max-width: 960px) and (max-height: 500px) {
           #as-shows-table-region {
             overflow-x: hidden !important;
             padding: 0 !important;
@@ -140,31 +140,31 @@ function renderTableHtml(filtered) {
             min-width: 0 !important;
             width: 100% !important;
             table-layout: fixed !important;
-            font-size: 10px !important;
+            font-size: 9.5px !important;
           }
           .as-ledger-table th,
           .as-ledger-table td {
-            padding: 4px 5px !important;
+            padding: 3.5px 4px !important;
           }
           .as-shows-sticky-stt {
             position: static !important;
-            width: 28px !important;
-            min-width: 28px !important;
-            max-width: 28px !important;
+            width: 26px !important;
+            min-width: 26px !important;
+            max-width: 26px !important;
           }
           .as-shows-sticky-loc {
             position: static !important;
-            width: 112px !important;
+            width: 104px !important;
             min-width: 0 !important;
             max-width: none !important;
             box-shadow: none !important;
           }
-          .as-col-partner { width: 106px !important; }
-          .as-col-date { width: 84px !important; }
+          .as-col-partner { width: 92px !important; }
+          .as-col-date { width: 76px !important; }
           .as-col-crew { min-width: 0 !important; width: auto !important; }
-          .as-col-owner { width: 68px !important; }
-          .as-col-creator { width: 68px !important; }
-          .as-col-status { width: 64px !important; }
+          .as-col-owner { width: 60px !important; }
+          .as-col-creator { width: 60px !important; }
+          .as-col-status { width: 76px !important; }
           .as-crew-row-pill {
             height: 17px !important;
             padding: 0 5px !important;
