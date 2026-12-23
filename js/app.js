@@ -893,7 +893,7 @@ function renderApp() {
       ? 'as-tab-slide-right'
       : '';
   state._tabSlideDir = '';
-
+  const prevHomeScroll = document.querySelector('.as-home-main')?.scrollTop || 0;
   const prevCtpScroll = document.getElementById('ctp-shows-scroll-list')?.scrollTop || 0;
   const prevDebtScroll = document.getElementById('owner-debt-scroll-list')?.scrollTop || 0;
   const prevModalScroll = document.querySelector('.ios-sheet')?.scrollTop || 0;
@@ -918,10 +918,10 @@ function renderApp() {
     ${renderHandoverModalHtml()}
     ${renderToastHtml()}
   `;
-  applyCustomLogoToDom();
-  applyThemeConfigToDom();
-  scrollActiveMonthIntoView();
-
+  if (prevHomeScroll > 0 && state.activeTab === 'home') {
+    const nextHomeScroll = document.querySelector('.as-home-main');
+    if (nextHomeScroll) nextHomeScroll.scrollTop = prevHomeScroll;
+  }
   if (prevCtpScroll > 0) {
     const nextCtpScroll = document.getElementById('ctp-shows-scroll-list');
     if (nextCtpScroll) nextCtpScroll.scrollTop = prevCtpScroll;
