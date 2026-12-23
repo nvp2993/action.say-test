@@ -1,21 +1,17 @@
 /* ==========================================================================
-SPLIT BADGE TÁCH RỜI — CSS FULL (SCOPED, 400+ DÒNG)
-Mục tiêu:
+SPLIT BADGE TÁCH RỜI — CSS FULL (ĐÃ RÀ SOÁT, SCOPED AN TOÀN)
+Lưu ý:
 
-Khóa chặt lưới chọn nhân sự 2 hàng, cuộn ngang mượt trên iOS/Android.
+Toàn bộ rule được bọc kín trong .as-detach-scope để KHÔNG ghi đè
+:root, *, html, body hay làm vỡ giao diện các trang khác.
 
-Tách rời avatar bo góc ở trên và chân đế tên ở dưới.
-
-Bọc toàn bộ trong .as-detach-scope để KHÔNG ghi đè :root, *,
-html, body của toàn bộ ứng dụng.
-
-Hỗ trợ Light/Dark theme, trạng thái chọn, trùng lịch, CTV, focus-visible,
-container queries, print và prefers-reduced-motion.
+Kế thừa biến sẵn có của app (--bg-surface, --bg-subtle, --accent,
+--border-default, --danger, ...), có fallback đầy đủ.
 ========================================================================== */
 
 /* --------------------------------------------------------------------------
 
-Scope & Design Tokens (Light mặc định, kế thừa biến app nếu có)
+Scope & Design Tokens (Light mặc định)
 -------------------------------------------------------------------------- */
 .as-detach-scope {
 --detach-bg: var(--bg-canvas, #eef0f4);
@@ -59,8 +55,6 @@ font-variant-numeric: tabular-nums;
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 -webkit-tap-highlight-color: transparent;
-container-type: inline-size;
-container-name: detach-container;
 }
 
 .as-detach-scope *,
@@ -70,7 +64,7 @@ box-sizing: border-box;
 }
 
 /* --------------------------------------------------------------------------
-2. Dark Theme Overrides (tự bám html[data-theme="dark"] hoặc attribute cục bộ)
+2. Dark Theme Overrides
 -------------------------------------------------------------------------- */
 html[data-theme="dark"] .as-detach-scope,
 .as-detach-scope[data-theme="dark"],
@@ -112,7 +106,7 @@ html[data-theme="dark"] .as-detach-scope,
 }
 
 /* --------------------------------------------------------------------------
-3. Tiện ích cuộn & khung Preview/Stage
+3. Tiện ích cuộn & khung Panel
 -------------------------------------------------------------------------- */
 .as-detach-scope .no-scrollbar {
 scrollbar-width: none;
@@ -139,27 +133,6 @@ margin 0.24s cubic-bezier(0.22, 1, 0.36, 1),
 background-color 0.2s ease;
 }
 
-.as-detach-scope .detach-section-head {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 8px;
-margin-bottom: 8px;
-}
-
-.as-detach-scope .detach-section-title {
-font-size: 11px;
-font-weight: 800;
-letter-spacing: 0.01em;
-color: var(--detach-ink-2);
-}
-
-.as-detach-scope .detach-section-meta {
-font-size: 10.5px;
-font-weight: 700;
-color: var(--detach-ink-3);
-}
-
 /* --------------------------------------------------------------------------
 4. Lưới khóa chặt 2 hàng — Vuốt ngang mượt trên iOS Safari
 -------------------------------------------------------------------------- */
@@ -183,14 +156,6 @@ scrollbar-width: none;
 
 .as-detach-scope .detach-grid::-webkit-scrollbar {
 display: none;
-}
-
-.as-detach-scope .detach-grid--dense {
-gap: 6px;
-}
-
-.as-detach-scope .detach-grid--single-row {
-grid-template-rows: minmax(0, auto);
 }
 
 /* --------------------------------------------------------------------------
@@ -290,7 +255,7 @@ user-select: none;
 }
 
 /* --------------------------------------------------------------------------
-7. Badges trên avatar: Tick chọn, Trùng lịch, Vai trò, Online
+7. Badges trên avatar: Tick chọn, Trùng lịch, Vai trò, Giữ lịch
 -------------------------------------------------------------------------- */
 .as-detach-scope .detach-check {
 position: absolute;
@@ -398,7 +363,7 @@ color: var(--detach-danger);
 }
 
 /* --------------------------------------------------------------------------
-9. Nút + CTV (Cộng tác viên ngoài)
+9. Nút + CTV
 -------------------------------------------------------------------------- */
 .as-detach-scope .detach-ctv-btn .detach-avatar,
 .as-detach-scope .detach-ctv-box {
@@ -426,81 +391,8 @@ color: var(--detach-accent);
 }
 
 /* --------------------------------------------------------------------------
-10. Chips điều khiển & Toast thông báo
+10. Responsive & Giảm chuyển động
 -------------------------------------------------------------------------- */
-.as-detach-scope .demo-chip-btn {
-height: 32px;
-padding: 0 12px;
-border-radius: 9999px;
-border: 1px solid var(--detach-line);
-font-size: 11px;
-font-weight: 700;
-cursor: pointer;
-background-color: var(--detach-subtle);
-color: var(--detach-ink-2);
-display: inline-flex;
-align-items: center;
-justify-content: center;
-gap: 6px;
-transition:
-background-color 0.15s ease,
-color 0.15s ease,
-border-color 0.15s ease,
-transform 0.12s ease;
-}
-
-.as-detach-scope .demo-chip-btn:hover {
-background-color: var(--detach-subtle-hover);
-color: var(--detach-ink);
-}
-
-.as-detach-scope .demo-chip-btn:active {
-transform: scale(0.96);
-}
-
-.as-detach-scope .demo-chip-btn.is-active {
-background: var(--detach-accent-grad);
-border-color: transparent;
-color: #ffffff;
-}
-
-.as-detach-scope .detach-toast {
-position: fixed;
-bottom: max(20px, env(safe-area-inset-bottom));
-left: 50%;
-transform: translateX(-50%);
-padding: 8px 16px;
-border-radius: 9999px;
-background-color: var(--detach-toast-bg);
-color: var(--detach-toast-ink);
-font-size: 11.5px;
-font-weight: 700;
-box-shadow: var(--detach-shadow-toast);
-z-index: 60;
-pointer-events: none;
-}
-
-/* --------------------------------------------------------------------------
-11. Container Queries & Responsive (Mobile / Tablet / Desktop)
--------------------------------------------------------------------------- */
-@container detach-container (max-width: 420px) {
-.as-detach-scope .detach-grid {
-gap: 6px;
-}
-.as-detach-scope .detach-btn {
-width: 50px;
-}
-.as-detach-scope .detach-avatar,
-.as-detach-scope .detach-ctv-box {
-width: 33px;
-height: 33px;
-border-radius: 10px;
-}
-.as-detach-scope .detach-name {
-font-size: 8.5px;
-}
-}
-
 @media (max-width: 640px) {
 .as-detach-scope .detach-grid {
 gap: 6px;
@@ -534,31 +426,13 @@ font-size: 9.5px;
 }
 }
 
-/* --------------------------------------------------------------------------
-12. Giảm chuyển động & Print
--------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
 .as-detach-scope .detach-stage,
 .as-detach-scope .detach-btn,
 .as-detach-scope .detach-avatar,
 .as-detach-scope .detach-name,
-.as-detach-scope .detach-conflict,
-.as-detach-scope .demo-chip-btn {
+.as-detach-scope .detach-conflict {
 transition: none !important;
 animation: none !important;
-}
-}
-
-@media print {
-.as-detach-scope .detach-grid {
-display: grid;
-grid-template-rows: none;
-grid-auto-flow: row;
-grid-template-columns: repeat(7, minmax(0, 1fr));
-overflow: visible;
-}
-.as-detach-scope .demo-chip-btn,
-.as-detach-scope .detach-toast {
-display: none !important;
 }
 }
