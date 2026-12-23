@@ -567,8 +567,10 @@ export function renderFormModalHtml() {
   const conflictCount = selectedIds.filter(mid => (busyMap[mid] || []).length > 0).length;
   const externalCrewList = Array.isArray(f.externalCrew) ? f.externalCrew : [];
   const ownerObj = getMember(f.ownerId) || sortedMembers[0] || { name: '-' };
+  const noAnim = !f._animateIn;
+  if (f._animateIn) f._animateIn = false;
 
-  const setStepJs = (target) => `if(state.formModal){state.formModal.step=${target};appActions.updateFormField('ownerId',state.formModal.ownerId);}`;
+  const setStepJs = (target) => `appActions.goToFormStep(${target})`;
 
   const STEPS = [
     { id: 1, title: 'Thông tin', desc: 'Địa điểm & chủ show', icon: 'fa-location-dot' },
@@ -615,7 +617,7 @@ export function renderFormModalHtml() {
   }).join('');
 
   const errHtml = f.error ? `
-    <div class="px-3 py-2 rounded-[10px] bg-[#fff1f2] text-[#be123c] font-semibold text-[11px] flex items-center gap-1.5">
+    <div id="as-form-error-banner" class="px-3 py-2 rounded-[10px] bg-[#fff1f2] text-[#be123c] font-semibold text-[11px] flex items-center gap-1.5">
       <span class="shrink-0">${M_SVG.warn}</span>
       <span class="truncate">${escapeHtml(f.error)}</span>
     </div>
@@ -633,6 +635,7 @@ export function renderFormModalHtml() {
         <div class="space-y-1">
           <label class="text-[11px] font-bold" style="color: var(--text-secondary);">Địa điểm <span class="text-[#e11d48]">*</span></label>
           <input
+            id="as-form-location-input"
             type="text"
             value="${escapeHtml(f.location || '')}"
             oninput="appActions.updateFormField('location', this.value)"
@@ -663,7 +666,7 @@ export function renderFormModalHtml() {
 
       <div class="space-y-1.5 pt-0.5">
         <label class="text-[11px] font-bold" style="color: var(--text-secondary);">Chủ show</label>
-        <div class="grid grid-cols-7 gap-1.5">
+        <div class="grid grid-rows-2 grid-flow-col auto-cols-max gap-2 overflow-x-auto no-scrollbar py-0.5" style="-webkit-overflow-scrolling: touch; touch-action: pan-x;">
           ${sortedMembers.map(m => {
             const active = f.ownerId === m.id;
             const prof = state.memberProfiles?.[m.id] || {};
@@ -673,20 +676,16 @@ export function renderFormModalHtml() {
                 type="button"
                 onclick="appActions.updateFormField('ownerId', '${escapeHtml(m.id)}')"
                 title="${escapeHtml(m.name)}"
-                class="relative py-1.5 px-0.5 rounded-[10px] flex flex-col items-center gap-1 cursor-pointer transition border-0 min-w-0"
-                style="background:${active ? 'var(--hero-bg, #141416)' : 'var(--bg-subtle)'}; color:${active ? '#ffffff' : 'var(--text-secondary)'};"
+                class="w-[56px] flex flex-col items-center gap-1 bg-transparent border-0 p-0 cursor-pointer transition shrink-0"
               >
-                <span
-                  style="${av ? '' : `background:${m.bg || '#334155'};color:${m.text || '#ffffff'};`}"
-                  class="w-6 h-6 rounded-full text-[8.5px] font-extrabold overflow-hidden inline-flex items-center justify-center shrink-0"
-                >
+                <span class="relative w-[36px] h-[36px] rounded-[11px] overflow-hidden inline-flex items-center justify-center shrink-0" style="${active ? 'box-shadow: 0 0 0 2px var(--accent);' : 'box-shadow: inset 0 0 0 1px var(--border-default);'} background:${av ? 'transparent' : (m.bg || '#334155')}; color:${m.text || '#ffffff'};">
                   ${av
                     ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover block" />`
-                    : escapeHtml(getMemberInitials(m))
+                    : `<span class="text-[10px] font-extrabold">${escapeHtml(getMemberInitials(m))}</span>`
                   }
+                  ${active ? `<span class="absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full text-white text-[8px] font-black flex items-center justify-center" style="background: var(--accent-grad);">✓</span>` : ''}
                 </span>
-                <span class="text-[9px] font-bold leading-none truncate w-full text-center">${escapeHtml(getShortMemberLabel(m.name))}</span>
-                ${active ? `<span class="w-3.5 h-3.5 rounded-full text-white inline-flex items-center justify-center shrink-0 absolute -top-1 -right-1" style="background: var(--accent-grad, linear-gradient(135deg, #f97316 0%, #dc2626 100%));">${M_SVG.check}</span>` : ''}
+                <span class="w-full px-1 py-[2px] rounded-[6px] text-[9px] font-extrabold truncate leading-tight text-center" style="background:${active ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; color:${active ? 'var(--accent)' : 'var(--text-secondary)'};">${escapeHtml(getShortMemberLabel(m.name))}</span>
               </button>
             `;
           }).join('')}
@@ -762,7 +761,7 @@ export function renderFormModalHtml() {
         </div>
       </div>
 
-      <div class="grid grid-cols-7 gap-1.5">
+      <div class="grid grid-rows-2 grid-flow-col auto-cols-max gap-2 overflow-x-auto no-scrollbar py-0.5" style="-webkit-overflow-scrolling: touch; touch-action: pan-x;">
         ${sortedMembers.map(m => {
           const picked = selectedIds.includes(m.id);
           const busyShows = busyMap[m.id] || [];
@@ -774,31 +773,27 @@ export function renderFormModalHtml() {
               type="button"
               onclick="appActions.toggleFormMember('${escapeHtml(m.id)}')"
               title="${escapeHtml(m.name)}${hasConflict ? ` (Trùng: ${escapeHtml(busyShows.join(', '))})` : ''}"
-              class="relative py-1.5 px-0.5 rounded-[10px] flex flex-col items-center gap-1 cursor-pointer border-0 transition min-w-0"
-              style="background:${picked ? 'var(--hero-bg, #141416)' : 'var(--bg-subtle)'}; color:${picked ? '#ffffff' : 'var(--text-secondary)'};"
+              class="relative w-[56px] flex flex-col items-center gap-1 bg-transparent border-0 p-0 cursor-pointer transition shrink-0"
             >
-              <span
-                style="${av ? '' : `background:${m.bg || '#334155'};color:${m.text || '#ffffff'};`}"
-                class="w-6 h-6 rounded-full text-[8.5px] font-extrabold overflow-hidden inline-flex items-center justify-center shrink-0"
-              >
+              <span class="relative w-[36px] h-[36px] rounded-[11px] overflow-hidden inline-flex items-center justify-center shrink-0" style="${picked ? 'box-shadow: 0 0 0 2px var(--accent);' : 'box-shadow: inset 0 0 0 1px var(--border-default);'} background:${av ? 'transparent' : (m.bg || '#334155')}; color:${m.text || '#ffffff'};">
                 ${av
                   ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover block" />`
-                  : escapeHtml(getMemberInitials(m))
+                  : `<span class="text-[10px] font-extrabold">${escapeHtml(getMemberInitials(m))}</span>`
                 }
+                ${picked ? `<span class="absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full text-white text-[8px] font-black flex items-center justify-center" style="background: var(--accent-grad);">✓</span>` : ''}
+                ${hasConflict ? `<span class="w-2 h-2 rounded-full bg-[#ef4444] ring-1 ring-white absolute top-0.5 right-0.5"></span>` : ''}
               </span>
-              <span class="text-[9px] font-bold leading-none truncate w-full text-center">${escapeHtml(getShortMemberLabel(m.name))}</span>
-              ${hasConflict ? `<span class="w-2 h-2 rounded-full bg-[#ef4444] shrink-0 absolute top-1 right-1"></span>` : ''}
+              <span class="w-full px-1 py-[2px] rounded-[6px] text-[9px] font-extrabold truncate leading-tight text-center" style="background:${picked ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; color:${picked ? 'var(--accent)' : 'var(--text-secondary)'};">${escapeHtml(getShortMemberLabel(m.name))}</span>
             </button>
           `;
         }).join('')}
         <button
           type="button"
           onclick="appActions.addExternalCrewDraft()"
-          class="py-1.5 px-0.5 rounded-[10px] flex flex-col items-center justify-center gap-1 cursor-pointer border-0 transition min-w-0"
-          style="background-color: var(--accent-soft); color: var(--accent);"
+          class="w-[56px] flex flex-col items-center gap-1 bg-transparent border-0 p-0 cursor-pointer transition shrink-0"
         >
-          <span class="w-6 h-6 rounded-full inline-flex items-center justify-center shrink-0" style="background-color: var(--bg-surface);">${M_SVG.plus}</span>
-          <span class="text-[9px] font-bold leading-none truncate w-full text-center">CTV</span>
+          <span class="w-[36px] h-[36px] rounded-[11px] inline-flex items-center justify-center text-[16px] font-black shrink-0" style="background-color: var(--bg-subtle); color: var(--accent);">+</span>
+          <span class="w-full px-1 py-[2px] rounded-[6px] text-[9px] font-extrabold leading-tight text-center" style="background: var(--accent-soft); color: var(--accent);">CTV</span>
         </button>
       </div>
 
@@ -887,6 +882,7 @@ export function renderFormModalHtml() {
     onBackdropClick: 'appActions.closeFormModal()',
     maxWidthCls: 'max-w-[820px]',
     bodyNoPadding: true,
+    noAnim,
     headerHtml: '',
     bodyHtml: `
       <div class="grid grid-cols-1 md:grid-cols-[248px_minmax(0,1fr)] flex-1 min-h-0 overflow-hidden">
