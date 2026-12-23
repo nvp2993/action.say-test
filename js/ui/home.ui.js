@@ -227,6 +227,53 @@ export function renderHomeTabHtml() {
   );
 
   const selectedStats = computeDayTeamStats(selectedIso, officialShows, members);
+
+  // Phân tách 3 trạng thái ekip trong ngày được chọn: Rảnh / Giữ lịch / Đi show
+  const holdCrewSet = new Set();
+  (state.shows || []).forEach(s => {
+    if (!s || !s.isHold || s.isPersonalBusy || s.isCancelled) return;
+    if (!getShowActiveDates(s).includes(selectedIso)) return;
+    (s.memberIds || []).forEach(mid => holdCrewSet.add(mid));
+  });
+  const busyCrewList = selectedStats.onSet;
+  const busyCrewIds = new Set(busyCrewList.map(m => m.id));
+  const holdCrewList = members.filter(m => !busyCrewIds.has(m.id) && holdCrewSet.has(m.id));
+  const freeCrewList = members.filter(m => !busyCrewIds.has(m.id) && !holdCrewSet.has(m.id));
+
+  // Biểu đồ mật độ show 7 ngày tới (tính từ hôm nay)
+  const dowLabels = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const next7Days = Array.from({ length: 7 }, (_, i) => {
+    const dt = new Date(`${todayIso}T00:00:00`);
+    dt.setDate(dt.getDate() + i);
+    const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    const count = officialShows.filter(sh => getShowActiveDates(sh).includes(iso)).length;
+    return {
+      iso,
+      dayNum: dt.getDate(),
+      dowLabel: dowLabels[dt.getDay()],
+      count,
+      isToday: iso === todayIso,
+      isSelected: iso === selectedIso
+    };
+  });
+  const max7Count = Math.max(1, ...next7Days.map(d => d.count));
+
+  // Top 3 Bảng Vàng tháng đang chọn (MVP mini)
+  const monthPrefix = `${targetYear}-${String(targetMonth).padStart(2, '0')}`;
+  const mvpBoard = members
+    .map(m => {
+      const cnt = officialShows.filter(sh => {
+        if (!Array.isArray(sh.memberIds) || !sh.memberIds.includes(m.id)) return false;
+        const dates = getShowActiveDates(sh);
+        return dates.some(d => String(d).startsWith(monthPrefix));
+      }).length;
+      return { member: m, count: cnt };
+    })
+    .filter(x => x.count > 0)
+    .sort((a, b) => b.count - a.count || String(a.member.name || '').localeCompare(String(b.member.name || ''), 'vi'))
+    .slice(0, 3);
+  const medalLabels = ['🥇', '🥈', '🥉'];
+
   const myUpcomingShows = officialShows
     .filter(sh => {
       const end = sh.endDate || sh.startDate || '';
@@ -245,41 +292,6 @@ export function renderHomeTabHtml() {
   const hideMoney = Boolean(state.hideMoneyMode);
   const moneyText = (val) => (hideMoney ? '••••••' : (val > 0 ? formatCompactMoneyPlain(val) : '0đ'));
 
-  // 1. Mật độ show 7 ngày tới (tính từ hôm nay)
-  const next7Days = Array.from({ length: 7 }, (_, i) => {
-    const dt = new Date(`${todayIso}T00:00:00`);
-    dt.setDate(dt.getDate() + i);
-    const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-    const count = officialShows.filter(sh => getShowActiveDates(sh).includes(iso)).length;
-    const dowLabel = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][dt.getDay()];
-    return { iso, dayNum: dt.getDate(), dowLabel, count, isSelected: iso === selectedIso, isToday: i === 0 };
-  });
-  const max7Count = Math.max(1, ...next7Days.map(d => d.count));
-
-  // 2. Top 3 bảng vàng tháng (MVP mini)
-  const mvpBoard = members.map(m => {
-    const count = officialShows.filter(sh => {
-      if (!sh.startDate) return false;
-      const [y, mo] = String(sh.startDate).split('-').map(Number);
-      return y === targetYear && mo === targetMonth && ((sh.memberIds || []).includes(m.id) || sh.ownerId === m.id);
-    }).length;
-    return { member: m, count };
-  }).sort((a, b) => b.count - a.count).slice(0, 3);
-
-  // 3. Phân tách trạng thái Check Ekip (Rảnh / Giữ lịch / Đi show) cho ngày đang chọn
-  const holdDayShows = (state.shows || []).filter(
-    s => s && s.isHold && !s.isPersonalBusy && !s.isCancelled && getShowActiveDates(s).includes(selectedIso)
-  );
-  const busyCrewSet = new Set();
-  const holdCrewSet = new Set();
-  selectedStats.dayShows.forEach(sh => (sh.memberIds || []).forEach(id => busyCrewSet.add(id)));
-  holdDayShows.forEach(sh => (sh.memberIds || []).forEach(id => {
-    if (!busyCrewSet.has(id)) holdCrewSet.add(id);
-  }));
-  const freeCrewList = members.filter(m => !busyCrewSet.has(m.id) && !holdCrewSet.has(m.id));
-  const holdCrewList = members.filter(m => holdCrewSet.has(m.id));
-  const busyCrewList = members.filter(m => busyCrewSet.has(m.id));
-
   const curProf = state.memberProfiles?.[uid] || {};
   const myAvatarSrc = curProf.avatarUrl || curProf.avatar || savedAvatars[uid] || '';
   const logoSrc =
@@ -297,8 +309,9 @@ export function renderHomeTabHtml() {
   const fallbackLogoSvg =
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141416'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%23fb923c'%3EA%C3%97S%3C/text%3E%3C/svg%3E";
 
+  // Vector phẳng tối giản (máy quay + flycam + clapperboard)
   const heroVectorSvg = `
-    <svg viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="hidden sm:block w-[142px] md:w-[158px] h-auto shrink-0 pointer-events-none select-none">
+    <svg viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="hidden sm:block w-[136px] md:w-[152px] h-auto shrink-0 pointer-events-none select-none">
       <circle cx="104" cy="62" r="46" fill="rgba(251,146,60,0.13)"/>
       <circle cx="138" cy="32" r="18" fill="rgba(239,68,68,0.13)"/>
       <g transform="translate(88 12) rotate(-7)">
@@ -336,7 +349,7 @@ export function renderHomeTabHtml() {
   const okColor = isDark ? '#34d399' : '#059669';
   const okSoft = isDark ? 'rgba(52, 211, 153, 0.12)' : 'rgba(16, 185, 129, 0.11)';
 
-  // KHỐI 1: HERO (Chào user + Show gần nhất + Lịch sắp tới)
+  // 1. HERO: CHÀO USER + SHOW GẦN NHẤT + LỊCH SẮP TỚI GỌN NHẸ
   const heroBlockHtml = (() => {
     const greetingHeader = `
       <div class="flex items-center justify-between gap-3">
@@ -365,8 +378,8 @@ export function renderHomeTabHtml() {
 
     if (!heroShow) {
       return `
-        <section class="as-humind-card rounded-[22px] overflow-hidden flex-1 flex flex-col justify-center">
-          <div class="p-4 sm:p-5 text-white flex items-center justify-between gap-4 flex-1" style="background-color: var(--hero-bg);">
+        <section class="as-humind-card rounded-[22px] overflow-hidden h-full flex flex-col">
+          <div class="p-4 sm:p-5 text-white flex-1 flex items-center justify-between gap-4" style="background-color: var(--hero-bg);">
             <div class="min-w-0 flex-1 space-y-3">
               ${greetingHeader}
               <div class="rounded-[16px] p-3.5 flex items-center justify-between gap-3" style="background-color: rgba(255,255,255,0.06);">
@@ -407,10 +420,10 @@ export function renderHomeTabHtml() {
     const myRoles = Array.isArray(heroShow.roles?.[uid]) ? heroShow.roles[uid].filter(Boolean).join(', ') : '';
 
     return `
-      <section class="as-humind-card rounded-[22px] overflow-hidden flex-1 flex flex-col justify-between">
-        <div class="p-4 sm:p-5 text-white flex-1 flex flex-col justify-center" style="background-color: var(--hero-bg);">
+      <section class="as-humind-card rounded-[22px] overflow-hidden h-full flex flex-col">
+        <div class="p-4 sm:p-5 text-white flex-1" style="background-color: var(--hero-bg);">
           <div class="flex items-center justify-between gap-4">
-            <div class="min-w-0 flex-1 space-y-3.5">
+            <div class="min-w-0 flex-1 space-y-3">
               ${greetingHeader}
 
               <div
@@ -452,19 +465,19 @@ export function renderHomeTabHtml() {
         </div>
 
         ${upcomingNext.length > 0 ? `
-          <div class="p-3.5 sm:px-5 sm:py-3.5" style="background-color: var(--bg-surface);">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[10.5px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">Lịch sắp tới của bạn (${upcomingNext.length})</span>
+          <div class="p-3 sm:px-5 sm:py-3" style="background-color: var(--bg-surface);">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">Lịch sắp tới của bạn (${upcomingNext.length})</span>
               <button
                 type="button"
                 onclick="appActions.setTab('shows')"
-                class="text-[11px] font-bold cursor-pointer bg-transparent border-0 p-0"
+                class="text-[10.5px] font-bold cursor-pointer bg-transparent border-0 p-0"
                 style="color: var(--accent);"
               >
                 Xem tất cả →
               </button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="flex sm:grid sm:grid-cols-3 gap-2 overflow-x-auto no-scrollbar pb-0.5">
               ${upcomingNext.map(sh => {
                 const p = getVisiblePartnerText(sh);
                 const ow = getMember(sh.ownerId);
@@ -472,17 +485,17 @@ export function renderHomeTabHtml() {
                 return `
                   <div
                     onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')"
-                    class="rounded-[13px] px-3 py-2.5 cursor-pointer transition flex items-center justify-between gap-2"
+                    class="min-w-[186px] sm:min-w-0 shrink-0 rounded-[12px] px-2.5 py-2 cursor-pointer transition flex items-center justify-between gap-2"
                     style="background-color: var(--bg-subtle);"
                   >
                     <div class="min-w-0">
-                      <div class="text-[10.5px] font-extrabold" style="color: var(--accent);">
+                      <div class="text-[10px] font-extrabold leading-tight" style="color: var(--accent);">
                         ${escapeHtml(formatDateRangeShort(sh))} <span style="opacity: 0.75;">(${days}n)</span>
                       </div>
-                      <div class="text-[12px] font-bold truncate mt-0.5">${escapeHtml(sh.location)}</div>
-                      <div class="text-[10px] truncate" style="color: var(--text-muted);">${escapeHtml(p || ow.name)}</div>
+                      <div class="text-[11.5px] font-bold truncate mt-0.5 leading-snug">${escapeHtml(sh.location)}</div>
+                      <div class="text-[9.5px] truncate leading-tight" style="color: var(--text-muted);">${escapeHtml(p || ow.name)}</div>
                     </div>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background-color: var(--bg-surface); color: var(--text-secondary);">
+                    <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style="background-color: var(--bg-surface); color: var(--text-secondary);">
                       ${(sh.memberIds || []).length} NS
                     </span>
                   </div>
@@ -495,14 +508,12 @@ export function renderHomeTabHtml() {
     `;
   })();
 
-  const medalLabels = ['🥇', '🥈', '🥉'];
-
   return `
     <main
       style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary); -webkit-overflow-scrolling: touch;"
       class="as-home-main flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-5 lg:px-7 tabular-nums"
     >
-      <div class="w-full max-w-none mx-auto space-y-4">
+      <div class="w-full max-w-none space-y-4">
 
         <!-- Header -->
         <div class="flex items-center justify-between gap-2 pb-0.5">
@@ -570,16 +581,16 @@ export function renderHomeTabHtml() {
           </div>
         </div>
 
-        <!-- 1 & 2. HERO SHOW (8 cột) + 2 Ô TÀI CHÍNH (4 cột) TRÊN DESKTOP; MOBILE XẾP DỌC Y CŨ -->
+        <!-- HÀNG 1: HERO (8 cột Desktop) + 2 Ô TÀI CHÍNH CÔNG NỢ & CTP (4 cột Desktop) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          <div class="lg:col-span-8 flex flex-col">
+          <div class="lg:col-span-8">
             ${heroBlockHtml}
           </div>
 
           <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3">
             <div
               onclick="appActions.setTab('owner_stats')"
-              class="as-humind-card rounded-[20px] p-4 sm:p-5 cursor-pointer flex items-center justify-between gap-2"
+              class="as-humind-card rounded-[20px] p-4 cursor-pointer flex items-center justify-between gap-2"
             >
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">
@@ -600,7 +611,7 @@ export function renderHomeTabHtml() {
 
             <div
               onclick="appActions.setTab('ctp')"
-              class="as-humind-card rounded-[20px] p-4 sm:p-5 cursor-pointer flex items-center justify-between gap-2"
+              class="as-humind-card rounded-[20px] p-4 cursor-pointer flex items-center justify-between gap-2"
             >
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">
@@ -621,11 +632,11 @@ export function renderHomeTabHtml() {
           </div>
         </div>
 
-        <!-- Lưới nội dung chính 12 cột full-width -->
+        <!-- HÀNG 2: LỊCH THÁNG (5 cột) + TOÀN BỘ SHOW NGÀY ĐƯỢC CHỌN (7 cột) — LIỀN KỀ NHAU -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-          <!-- Cột trái (5 cột Desktop): Lịch tháng + Mật độ 7 ngày tới + Top 3 MVP tháng -->
-          <div class="lg:col-span-5 space-y-4">
+          <!-- Lịch tháng -->
+          <div class="lg:col-span-5">
             <section class="as-humind-card rounded-[20px] overflow-hidden">
               <div class="px-4 py-2.5 flex items-center justify-between text-white" style="background-color: var(--hero-bg);">
                 <button
@@ -679,90 +690,10 @@ export function renderHomeTabHtml() {
                 </div>
               </div>
             </section>
-
-            <!-- Biểu đồ cột mini: Mật độ show 7 ngày tới -->
-            <section class="as-humind-card rounded-[20px] p-4 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <div class="text-[12.5px] font-extrabold">Mật độ show 7 ngày tới</div>
-                  <div class="text-[10.5px]" style="color: var(--text-muted);">Chạm vào cột ngày để xem lịch chi tiết</div>
-                </div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--accent-soft); color: var(--accent);">
-                  ${next7Days.reduce((s, d) => s + d.count, 0)} show
-                </span>
-              </div>
-
-              <div class="grid grid-cols-7 gap-1.5 items-end pt-1">
-                ${next7Days.map(d => {
-                  const barH = d.count === 0 ? 6 : Math.max(18, Math.round((d.count / max7Count) * 52));
-                  return `
-                    <button
-                      type="button"
-                      onclick="appActions.setHomeSelectedDate('${escapeHtml(d.iso)}')"
-                      class="flex flex-col items-center gap-1.5 p-1.5 rounded-[12px] border-0 cursor-pointer transition"
-                      style="background-color: ${d.isSelected ? 'var(--accent-soft)' : 'transparent'};"
-                    >
-                      <span class="text-[10px] font-extrabold" style="color: ${d.count > 0 ? 'var(--accent)' : 'var(--text-muted)'};">${d.count}</span>
-                      <div class="w-full h-[54px] flex items-end justify-center">
-                        <span
-                          class="w-4 rounded-full transition-all"
-                          style="height: ${barH}px; background: ${d.count > 0 ? 'var(--accent-grad)' : 'var(--bg-subtle)'};"
-                        ></span>
-                      </div>
-                      <div class="leading-tight text-center">
-                        <div class="text-[10px] font-extrabold" style="color: ${d.isSelected ? 'var(--accent)' : 'var(--text-primary)'};">${d.dayNum}</div>
-                        <div class="text-[9px] font-semibold" style="color: var(--text-muted);">${d.isToday ? 'Nay' : d.dowLabel}</div>
-                      </div>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </section>
-
-            <!-- Top 3 Bảng Vàng Tháng (MVP mini) -->
-            <section class="as-humind-card rounded-[20px] p-4 space-y-2.5">
-              <div class="flex items-center justify-between text-[12.5px]">
-                <span class="font-extrabold">Top 3 Bảng Vàng · T${targetMonth}</span>
-                <button
-                  type="button"
-                  onclick="appActions.openCrewPassModal()"
-                  class="text-[11px] font-bold bg-transparent border-0 p-0 cursor-pointer"
-                  style="color: var(--accent);"
-                >Xem BXH →</button>
-              </div>
-              <div class="space-y-1.5">
-                ${mvpBoard.length === 0 ? `
-                  <div class="rounded-[12px] p-3 text-center text-[11.5px]" style="background-color: var(--bg-subtle); color: var(--text-muted);">Chưa có dữ liệu thi đua tháng này.</div>
-                ` : mvpBoard.map((item, idx) => {
-                  const m = item.member;
-                  const prof = state.memberProfiles?.[m.id] || {};
-                  const av = prof.avatarUrl || prof.avatar || savedAvatars[m.id] || '';
-                  return `
-                    <div class="px-3 py-2 rounded-[13px] flex items-center justify-between gap-2" style="background-color: var(--bg-subtle);">
-                      <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="text-[14px] leading-none shrink-0">${medalLabels[idx] || `#${idx + 1}`}</span>
-                        <span
-                          class="w-7 h-7 rounded-full overflow-hidden inline-flex items-center justify-center text-[10px] font-extrabold text-white shrink-0"
-                          style="background-color: ${escapeHtml(m.bg || '#27272a')};"
-                        >
-                          ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover block" />` : escapeHtml(getMemberInitials(m))}
-                        </span>
-                        <span class="text-[12px] font-bold truncate">${escapeHtml(m.name)}</span>
-                      </div>
-                      <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold shrink-0" style="background-color: var(--bg-surface); color: var(--accent);">
-                        ${item.count} show
-                      </span>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </section>
           </div>
 
-          <!-- Cột phải (7 cột Desktop): Toàn bộ show trong ngày -> Check Ekip trực quan -> Hậu kỳ -->
-          <div class="lg:col-span-7 space-y-4">
-
-            <!-- 4. Toàn bộ show trong ngày được chọn -->
+          <!-- Toàn bộ show trong ngày được chọn -->
+          <div class="lg:col-span-7">
             <section class="as-humind-card rounded-[20px] overflow-hidden">
               <div class="px-4 py-2.5 flex items-center justify-between text-[11.5px] font-bold text-white" style="background-color: var(--hero-bg);">
                 <span>Toàn bộ show ngày · ${escapeHtml(formatDayMonth(selectedIso))}</span>
@@ -829,8 +760,14 @@ export function renderHomeTabHtml() {
                 }).join('')}
               </div>
             </section>
+          </div>
+        </div>
 
-            <!-- 5. Check Ekip trực quan (Rảnh / Giữ lịch / Đi show) -->
+        <!-- HÀNG 3: CHECK EKIP & HẬU KỲ (7 cột) + MẬT ĐỘ 7 NGÀY & TOP 3 BẢNG VÀNG (5 cột) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+          <!-- Check Ekip + Hậu kỳ cần xử lý -->
+          <div class="lg:col-span-7 lg:order-2 space-y-4">
             <section class="as-humind-card rounded-[20px] p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -895,7 +832,6 @@ export function renderHomeTabHtml() {
               </div>
             </section>
 
-            <!-- 6. Hậu kỳ cần xử lý -->
             <section class="as-humind-card rounded-[20px] p-4 space-y-2.5">
               <div class="flex items-center justify-between text-[12.5px]">
                 <span class="font-extrabold">Hậu kỳ cần xử lý</span>
@@ -924,7 +860,85 @@ export function renderHomeTabHtml() {
                 }
               </div>
             </section>
+          </div>
 
+          <!-- Mật độ 7 ngày tới + Top 3 Bảng Vàng -->
+          <div class="lg:col-span-5 lg:order-1 space-y-4">
+            <section class="as-humind-card rounded-[20px] p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[12.5px] font-extrabold">Mật độ show 7 ngày tới</div>
+                  <div class="text-[10.5px]" style="color: var(--text-muted);">Chạm vào cột ngày để xem lịch chi tiết</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--accent-soft); color: var(--accent);">
+                  ${next7Days.reduce((s, d) => s + d.count, 0)} show
+                </span>
+              </div>
+
+              <div class="grid grid-cols-7 gap-1.5 items-end pt-1">
+                ${next7Days.map(d => {
+                  const barH = d.count === 0 ? 6 : Math.max(18, Math.round((d.count / max7Count) * 52));
+                  return `
+                    <button
+                      type="button"
+                      onclick="appActions.setHomeSelectedDate('${escapeHtml(d.iso)}')"
+                      class="flex flex-col items-center gap-1.5 p-1.5 rounded-[12px] border-0 cursor-pointer transition"
+                      style="background-color: ${d.isSelected ? 'var(--accent-soft)' : 'transparent'};"
+                    >
+                      <span class="text-[10px] font-extrabold" style="color: ${d.count > 0 ? 'var(--accent)' : 'var(--text-muted)'};">${d.count}</span>
+                      <div class="w-full h-[54px] flex items-end justify-center">
+                        <span
+                          class="w-4 rounded-full transition-all"
+                          style="height: ${barH}px; background: ${d.count > 0 ? 'var(--accent-grad)' : 'var(--bg-subtle)'};"
+                        ></span>
+                      </div>
+                      <div class="leading-tight text-center">
+                        <div class="text-[10px] font-extrabold" style="color: ${d.isSelected ? 'var(--accent)' : 'var(--text-primary)'};">${d.dayNum}</div>
+                        <div class="text-[9px] font-semibold" style="color: var(--text-muted);">${d.isToday ? 'Nay' : d.dowLabel}</div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <section class="as-humind-card rounded-[20px] p-4 space-y-2.5">
+              <div class="flex items-center justify-between text-[12.5px]">
+                <span class="font-extrabold">Top 3 Bảng Vàng · T${targetMonth}</span>
+                <button
+                  type="button"
+                  onclick="appActions.openCrewPassModal()"
+                  class="text-[11px] font-bold bg-transparent border-0 p-0 cursor-pointer"
+                  style="color: var(--accent);"
+                >Xem BXH →</button>
+              </div>
+              <div class="space-y-1.5">
+                ${mvpBoard.length === 0 ? `
+                  <div class="rounded-[12px] p-3 text-center text-[11.5px]" style="background-color: var(--bg-subtle); color: var(--text-muted);">Chưa có dữ liệu thi đua tháng này.</div>
+                ` : mvpBoard.map((item, idx) => {
+                  const m = item.member;
+                  const prof = state.memberProfiles?.[m.id] || {};
+                  const av = prof.avatarUrl || prof.avatar || savedAvatars[m.id] || '';
+                  return `
+                    <div class="px-3 py-2 rounded-[13px] flex items-center justify-between gap-2" style="background-color: var(--bg-subtle);">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-[14px] leading-none shrink-0">${medalLabels[idx] || `#${idx + 1}`}</span>
+                        <span
+                          class="w-7 h-7 rounded-full overflow-hidden inline-flex items-center justify-center text-[10px] font-extrabold text-white shrink-0"
+                          style="background-color: ${escapeHtml(m.bg || '#27272a')};"
+                        >
+                          ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover block" />` : escapeHtml(getMemberInitials(m))}
+                        </span>
+                        <span class="text-[12px] font-bold truncate">${escapeHtml(m.name)}</span>
+                      </div>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold shrink-0" style="background-color: var(--bg-surface); color: var(--accent);">
+                        ${item.count} show
+                      </span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
           </div>
         </div>
       </div>
