@@ -1238,26 +1238,36 @@ export function renderHomeTabHtml() {
                   const partner = getVisiblePartnerText(sh);
                   const isEditing = !isDone && sh.postStatus === 'editing';
                   const isUrgent = !isDone && (isEditing || idx === 0);
-                  const badgeBg = isDone
-                    ? 'rgba(16, 185, 129, 0.14)'
+                  const cardBg = isDone
+                    ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, var(--bg-subtle) 75%)'
                     : isUrgent
-                      ? 'var(--accent-soft)'
-                      : 'var(--bg-surface)';
+                      ? 'linear-gradient(135deg, rgba(249, 115, 22, 0.16) 0%, var(--bg-subtle) 75%)'
+                      : 'linear-gradient(135deg, rgba(245, 158, 11, 0.11) 0%, var(--bg-subtle) 78%)';
+                  const cardBorder = isDone
+                    ? 'rgba(16, 185, 129, 0.28)'
+                    : isUrgent
+                      ? 'rgba(249, 115, 22, 0.30)'
+                      : 'rgba(245, 158, 11, 0.20)';
+                  const badgeBg = isDone
+                    ? 'rgba(16, 185, 129, 0.18)'
+                    : isUrgent
+                      ? 'var(--accent-grad)'
+                      : 'var(--warning-soft)';
                   const badgeColor = isDone
                     ? '#059669'
                     : isUrgent
-                      ? 'var(--accent)'
-                      : 'var(--text-secondary)';
+                      ? '#ffffff'
+                      : 'var(--warning)';
                   return `
                     <button
                       type="button"
                       onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')"
-                      class="as-post-card rounded-[14px] px-3 py-2.5 flex sm:flex-col items-center sm:items-stretch justify-between gap-2.5 text-left cursor-pointer min-w-0 border-0"
-                      style="background-color: var(--bg-subtle);"
+                      class="as-post-card ${isUrgent ? 'is-urgent' : ''} rounded-[14px] px-3 py-2.5 flex sm:flex-col items-center sm:items-stretch justify-between gap-2.5 text-left cursor-pointer min-w-0"
+                      style="background: ${cardBg}; border-color: ${cardBorder};"
                     >
                       <div class="min-w-0 flex-1 sm:space-y-1">
                         <div class="flex items-center gap-1.5 text-[10px]">
-                          <span class="font-extrabold" style="color: ${isDone ? '#059669' : isUrgent ? 'var(--accent)' : 'var(--text-muted)'};">${escapeHtml(formatDateRangeShort(sh))}</span>
+                          <span class="font-extrabold" style="color: ${isDone ? '#059669' : isUrgent ? 'var(--accent)' : 'var(--warning)'};">${escapeHtml(formatDateRangeShort(sh))}</span>
                           <span class="hidden sm:inline" style="color: var(--text-muted);">·</span>
                           <span class="hidden sm:inline font-semibold" style="color: var(--text-muted);">${isDone ? 'Xong' : 'Hậu kỳ'}</span>
                         </div>
