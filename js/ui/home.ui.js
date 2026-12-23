@@ -365,8 +365,8 @@ export function renderHomeTabHtml() {
 
     if (!heroShow) {
       return `
-        <section class="as-humind-card rounded-[22px] overflow-hidden">
-          <div class="p-4 sm:p-5 text-white flex items-center justify-between gap-4" style="background-color: var(--hero-bg);">
+        <section class="as-humind-card rounded-[22px] overflow-hidden flex-1 flex flex-col justify-center">
+          <div class="p-4 sm:p-5 text-white flex items-center justify-between gap-4 flex-1" style="background-color: var(--hero-bg);">
             <div class="min-w-0 flex-1 space-y-3">
               ${greetingHeader}
               <div class="rounded-[16px] p-3.5 flex items-center justify-between gap-3" style="background-color: rgba(255,255,255,0.06);">
@@ -407,8 +407,8 @@ export function renderHomeTabHtml() {
     const myRoles = Array.isArray(heroShow.roles?.[uid]) ? heroShow.roles[uid].filter(Boolean).join(', ') : '';
 
     return `
-      <section class="as-humind-card rounded-[22px] overflow-hidden">
-        <div class="p-4 sm:p-5 text-white" style="background-color: var(--hero-bg);">
+      <section class="as-humind-card rounded-[22px] overflow-hidden flex-1 flex flex-col justify-between">
+        <div class="p-4 sm:p-5 text-white flex-1 flex flex-col justify-center" style="background-color: var(--hero-bg);">
           <div class="flex items-center justify-between gap-4">
             <div class="min-w-0 flex-1 space-y-3.5">
               ${greetingHeader}
@@ -567,54 +567,54 @@ export function renderHomeTabHtml() {
                 : escapeHtml(getMemberInitials(curMem))
               }
             </button>
-          </div>
-        </div>
-
-        <!-- 1. HERO SHOW -->
-        ${heroBlockHtml}
-
-        <!-- 2. HAI Ô THỐNG KÊ CÔNG NỢ & CTP -->
-        <div class="grid grid-cols-2 gap-3">
-          <div
-            onclick="appActions.setTab('owner_stats')"
-            class="as-humind-card rounded-[18px] p-3.5 sm:p-4 cursor-pointer flex items-center justify-between gap-2"
-          >
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">
-                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--danger);"></span>
-                <span>Công nợ T${targetMonth}</span>
-              </div>
-              <div class="text-[19px] sm:text-[22px] font-extrabold tracking-tight mt-1 truncate" style="color: var(--danger);">
-                ${moneyText(clientDebtRemain)}
-              </div>
-              <div class="text-[10.5px] mt-0.5" style="color: var(--text-muted);">
-                ${clientDebtCount > 0 ? `${clientDebtCount} show chưa thu đủ` : 'Đã thu gọn kỳ này'}
-              </div>
-            </div>
-            <span class="w-7 h-7 rounded-full inline-flex items-center justify-center text-[11px] font-bold shrink-0" style="background-color: var(--danger-soft); color: var(--danger);">
-              →
-            </span>
+        <!-- 1 & 2. HERO SHOW (8 cột) + 2 Ô TÀI CHÍNH (4 cột) TRÊN DESKTOP; MOBILE XẾP DỌC Y CŨ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-8 flex flex-col">
+            ${heroBlockHtml}
           </div>
 
-          <div
-            onclick="appActions.setTab('ctp')"
-            class="as-humind-card rounded-[18px] p-3.5 sm:p-4 cursor-pointer flex items-center justify-between gap-2"
-          >
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">
-                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--accent);"></span>
-                <span>CTP T${targetMonth}</span>
+          <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3">
+            <div
+              onclick="appActions.setTab('owner_stats')"
+              class="as-humind-card rounded-[20px] p-4 sm:p-5 cursor-pointer flex items-center justify-between gap-2"
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--danger);"></span>
+                  <span>Công nợ T${targetMonth}</span>
+                </div>
+                <div class="text-[20px] sm:text-[24px] font-extrabold tracking-tight mt-1 truncate" style="color: var(--danger);">
+                  ${moneyText(clientDebtRemain)}
+                </div>
+                <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">
+                  ${clientDebtCount > 0 ? `${clientDebtCount} show chưa thu đủ` : 'Đã thu gọn kỳ này'}
+                </div>
               </div>
-              <div class="text-[19px] sm:text-[22px] font-extrabold tracking-tight mt-1 truncate" style="color: var(--accent);">
-                ${moneyText(ctpTotal)}
-              </div>
-              <div class="text-[10.5px] mt-0.5" style="color: var(--text-muted);">
-                ${ctpPendingCount > 0 ? `${ctpPendingCount} show chờ nhận` : 'Xem chi tiết bill CTP'}
-              </div>
+              <span class="w-8 h-8 rounded-full inline-flex items-center justify-center text-[12px] font-bold shrink-0" style="background-color: var(--danger-soft); color: var(--danger);">
+                →
+              </span>
             </div>
-            <span class="w-7 h-7 rounded-full inline-flex items-center justify-center text-[11px] font-bold shrink-0" style="background-color: var(--accent-soft); color: var(--accent);">
-              →
-            </span>
+
+            <div
+              onclick="appActions.setTab('ctp')"
+              class="as-humind-card rounded-[20px] p-4 sm:p-5 cursor-pointer flex items-center justify-between gap-2"
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--accent);"></span>
+                  <span>CTP T${targetMonth}</span>
+                </div>
+                <div class="text-[20px] sm:text-[24px] font-extrabold tracking-tight mt-1 truncate" style="color: var(--accent);">
+                  ${moneyText(ctpTotal)}
+                </div>
+                <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">
+                  ${ctpPendingCount > 0 ? `${ctpPendingCount} show chờ nhận` : 'Xem chi tiết bill CTP'}
+                </div>
+              </div>
+              <span class="w-8 h-8 rounded-full inline-flex items-center justify-center text-[12px] font-bold shrink-0" style="background-color: var(--accent-soft); color: var(--accent);">
+                →
+              </span>
+            </div>
           </div>
         </div>
 
@@ -776,12 +776,12 @@ export function renderHomeTabHtml() {
 
               <div class="p-3.5 sm:p-4 space-y-2.5">
                 ${selectedStats.dayShows.length === 0 ? `
-                  <div class="rounded-[14px] p-4 text-center text-[12px] space-y-2" style="background-color: var(--bg-subtle); color: var(--text-muted);">
-                    <div>Ngày ${escapeHtml(formatDayMonth(selectedIso))} chưa có show chính thức nào.</div>
+                  <div class="rounded-[14px] px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-[12px]" style="background-color: var(--bg-subtle); color: var(--text-muted);">
+                    <span>Ngày ${escapeHtml(formatDayMonth(selectedIso))} chưa có show chính thức nào.</span>
                     <button
                       type="button"
                       onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
-                      class="px-3 py-1.5 rounded-[9px] text-[11px] font-bold text-white cursor-pointer border-0"
+                      class="px-3.5 py-1.5 rounded-[9px] text-[11px] font-bold text-white cursor-pointer border-0 shrink-0"
                       style="background: var(--accent-grad);"
                     >+ Nổ show ngày này</button>
                   </div>
