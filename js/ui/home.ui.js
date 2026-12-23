@@ -567,6 +567,9 @@ export function renderHomeTabHtml() {
                 : escapeHtml(getMemberInitials(curMem))
               }
             </button>
+          </div>
+        </div>
+
         <!-- 1 & 2. HERO SHOW (8 cột) + 2 Ô TÀI CHÍNH (4 cột) TRÊN DESKTOP; MOBILE XẾP DỌC Y CŨ -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           <div class="lg:col-span-8 flex flex-col">
