@@ -622,19 +622,16 @@ export function renderFormModalHtml() {
   ` : '';
 
   const step1Html = `
-    <div class="space-y-4">
+    <div class="space-y-3.5">
       ${errHtml}
-      <div>
-        <div class="text-[10.5px] font-bold uppercase tracking-[0.14em]" style="color: var(--accent);">Bước 1 — Thông tin</div>
-        <h2 class="text-[20px] sm:text-[22px] font-extrabold tracking-tight mt-0.5" style="color: var(--text-primary);">${isEdit ? 'Sửa thông tin show.' : 'Tạo show mới nào.'}</h2>
-        <p class="text-[11.5px] mt-0.5" style="color: var(--text-secondary);">Nhập địa điểm, đối tác và chọn người đứng tên chủ show.</p>
+      <div class="flex items-baseline justify-between gap-2">
+        <h2 class="text-[19px] sm:text-[21px] font-extrabold tracking-tight" style="color: var(--text-primary);">${isEdit ? 'Sửa show' : 'Tạo show mới'}</h2>
+        <span class="text-[11px] font-bold truncate" style="color: var(--accent);">${escapeHtml(ownerObj.name)}</span>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="space-y-1.5">
-          <div class="h-5 flex items-center">
-            <label class="text-[11px] font-bold" style="color: var(--text-secondary);">Địa điểm / Tên show <span class="text-[#e11d48]">*</span></label>
-          </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold" style="color: var(--text-secondary);">Địa điểm <span class="text-[#e11d48]">*</span></label>
           <input
             type="text"
             value="${escapeHtml(f.location || '')}"
@@ -645,30 +642,27 @@ export function renderFormModalHtml() {
           />
         </div>
 
-        <div class="space-y-1.5">
-          <div class="h-5 flex items-center justify-between gap-2">
-            <label class="text-[11px] font-bold truncate" style="color: var(--text-secondary);">Đối tác / Khách hàng</label>
-            <label class="inline-flex items-center gap-1.5 text-[10.5px] font-semibold cursor-pointer select-none whitespace-nowrap shrink-0" style="color: var(--text-muted);">
+        <div class="space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-bold truncate" style="color: var(--text-secondary);">Đối tác</label>
+            <label class="inline-flex items-center gap-1 text-[10.5px] font-semibold cursor-pointer select-none whitespace-nowrap shrink-0" style="color: var(--text-muted);">
               <input type="checkbox" ${f.hidePartner ? 'checked' : ''} onchange="appActions.updateFormField('hidePartner', this.checked)" class="rounded accent-[#ea580c]" />
-              <span>Ẩn đối tác</span>
+              <span>Ẩn</span>
             </label>
           </div>
           <input
             type="text"
             value="${escapeHtml(f.partner || '')}"
             oninput="appActions.updateFormField('partner', this.value)"
-            placeholder="Tên công ty hoặc khách hàng..."
+            placeholder="Tên khách / công ty..."
             style="background-color: var(--bg-subtle); color: var(--text-primary);"
             class="w-full h-10 px-3.5 rounded-[12px] text-[12.5px] font-semibold border-0 focus:outline-none"
           />
         </div>
       </div>
 
-      <div class="space-y-2 pt-1">
-        <div class="flex items-center justify-between">
-          <label class="text-[11px] font-bold" style="color: var(--text-secondary);">Chủ show (${sortedMembers.length})</label>
-          <span class="text-[10.5px] font-bold" style="color: var(--accent);">Đang chọn: ${escapeHtml(ownerObj.name)}</span>
-        </div>
+      <div class="space-y-1.5 pt-0.5">
+        <label class="text-[11px] font-bold" style="color: var(--text-secondary);">Chủ show</label>
         <div class="grid grid-cols-5 sm:grid-cols-7 gap-1.5">
           ${sortedMembers.map(m => {
             const active = f.ownerId === m.id;
