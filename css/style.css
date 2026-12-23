@@ -1,5 +1,5 @@
 /* ==========================================================================
-ACTION × SAY — FULL STYLESHEET (LIGHT / DARK + MOBILE / DESKTOP + LANDSCAPE)
+ACTION × SAY — FULL STYLESHEET (LIGHT / DARK + MOBILE / DESKTOP + QA FIXES)
 ========================================================================== */
 
 :root {
@@ -268,7 +268,7 @@ border-color: rgba(234, 88, 12, 0.35);
 }
 
 /* ==========================================================================
-PODIUM BẢNG VÀNG
+PODIUM BẢNG VÀNG (3 BẬC KÍNH/ÁNH SÁNG MẢNH + SỐ IN CHÌM, KHÔNG DẤU #)
 ========================================================================== */
 .as-podium-stage {
 background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(251, 146, 60, 0.16), transparent 72%);
@@ -303,7 +303,7 @@ animation: asCrownFloat 2.8s ease-in-out infinite;
 }
 
 /* ==========================================================================
-HẬU KỲ CẦN XỬ LÝ CARDS
+HẬU KỲ CẦN XỬ LÝ CARDS (KHÔNG VIỀN TRÁI, 5 CỘT DESKTOP / CHỒNG MOBILE)
 ========================================================================== */
 .as-post-card {
 background-color: var(--bg-subtle);
@@ -495,58 +495,44 @@ padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
 }
 
 /* ==========================================================================
-RESPONSIVE XOAY NGANG (LAYOUT BẢN CŨ THOÁNG + STYLE MỚI + AUTO-HIDE)
+RESPONSIVE XOAY NGANG (CHỈ ÁP DỤNG CHO ĐIỆN THOẠI, KHÔNG ĐỤNG DESKTOP)
 ========================================================================== /
-@media (orientation: landscape) and (max-height: 560px) {
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 960px) {
 / Auto-hide Header top row & Bottom Nav khi cuộn xuống */
 header.as-sticky-header {
-transition: max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, padding 0.2s ease;
-max-height: 140px;
-overflow: hidden;
+transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+will-change: transform;
 }
 
 body.as-nav-hidden-landscape header.as-sticky-header .as-header-top-row {
-display: none !important;
+max-height: 0 !important;
+opacity: 0 !important;
+margin-bottom: 0 !important;
+padding-top: 0 !important;
+padding-bottom: 0 !important;
+overflow: hidden !important;
+pointer-events: none !important;
 }
 
-body.as-nav-hidden-landscape header.as-sticky-header {
-padding-top: max(4px, env(safe-area-inset-top)) !important;
-padding-bottom: 4px !important;
+body.as-nav-hidden-landscape .as-bottom-nav-wrap {
+transform: translate3d(0, 115%, 0) !important;
+opacity: 0 !important;
+pointer-events: none !important;
 }
 
 .as-bottom-nav-wrap {
 padding: 3px 8px max(4px, env(safe-area-inset-bottom));
-transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
 
-body.as-nav-hidden-landscape .as-bottom-nav-wrap {
-transform: translate3d(0, 120%, 0);
-opacity: 0;
-pointer-events: none !important;
-}
-
-/* Tab CTP — Bố cục 2 cột kiểu bản cũ (Sidebar KPI trái + 2 cột show phải) */
-.as-ctp-header-shell {
-padding-top: 4px !important;
-padding-bottom: 4px !important;
-}
-.as-ctp-mobile-quick-row {
-display: none !important;
-}
-.as-ctp-lum-dock {
-display: none !important;
-}
-#ctp-shows-scroll-list {
-padding-top: 6px !important;
-padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
-}
+/* Layout 2 cột kiểu cũ cho CTP xoay ngang (Sidebar trái KPI + Lưới 2 show phải) */
 .as-ctp-content-inner {
 display: grid !important;
-grid-template-columns: 156px minmax(0, 1fr) !important;
+grid-template-columns: 152px minmax(0, 1fr) !important;
 gap: 10px !important;
 align-items: start !important;
-padding-top: 0 !important;
+padding-top: 6px !important;
 }
+
 .as-ctp-sidebar-col {
 position: sticky !important;
 top: 6px !important;
@@ -554,55 +540,37 @@ display: flex !important;
 flex-direction: column !important;
 gap: 6px !important;
 }
+
 .as-ctp-stats-strip {
-display: grid !important;
-grid-template-columns: 1fr !important;
+display: flex !important;
+flex-direction: column !important;
 gap: 5px !important;
-padding: 0 !important;
-margin: 0 !important;
 }
-.as-ctp-stat-card {
-padding: 6px 10px !important;
-border-radius: 11px !important;
-}
-.as-ctp-stat-val {
-font-size: 12.5px !important;
-}
+
 .as-ctp-side-actions {
 display: flex !important;
 flex-direction: column !important;
 gap: 5px !important;
 }
+
+.as-ctp-mobile-quick-row,
+.as-ctp-lum-dock {
+display: none !important;
+}
+
 .as-ctp-cards-grid {
 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 gap: 8px !important;
 }
 
-/* Tab Công Nợ — Bố cục 2 cột kiểu bản cũ (Sidebar KPI trái + 2 cột show phải) */
-.as-debt-header-shell {
-padding-top: 4px !important;
-padding-bottom: 4px !important;
-}
-.as-debt-portrait-seg {
-display: none !important;
-}
-.as-debt-inline-seg {
-display: flex !important;
-max-width: 340px;
-}
-.as-debt-top-send-btn {
-display: none !important;
-}
-#owner-debt-scroll-list {
-padding-top: 6px !important;
-padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
-}
+/* Layout 2 cột kiểu cũ cho Công nợ xoay ngang */
 .as-debt-content-inner {
 display: grid !important;
-grid-template-columns: 156px minmax(0, 1fr) !important;
+grid-template-columns: 152px minmax(0, 1fr) !important;
 gap: 10px !important;
 align-items: start !important;
 }
+
 .as-debt-sidebar-col {
 position: sticky !important;
 top: 6px !important;
@@ -610,29 +578,34 @@ display: flex !important;
 flex-direction: column !important;
 gap: 6px !important;
 }
+
 .as-debt-stats-strip {
 position: static !important;
-display: grid !important;
-grid-template-columns: 1fr !important;
+display: flex !important;
+flex-direction: column !important;
 gap: 5px !important;
 padding: 0 !important;
 margin: 0 !important;
 }
-.as-debt-stat-card {
-padding: 6px 10px !important;
-border-radius: 11px !important;
-}
-.as-debt-stat-val {
-font-size: 12.5px !important;
-}
+
 .as-debt-side-actions {
 display: flex !important;
 flex-direction: column !important;
 gap: 5px !important;
 }
+
 .as-debt-cards-grid {
 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 gap: 8px !important;
+}
+
+.as-debt-portrait-seg {
+display: none !important;
+}
+
+.as-debt-inline-seg {
+display: flex !important;
+max-width: 340px;
 }
 }
 
