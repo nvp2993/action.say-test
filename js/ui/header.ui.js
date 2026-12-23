@@ -62,6 +62,98 @@ if (typeof window !== 'undefined' && !window.__asMonthScrollSyncBound) {
   };
 }
 
+/**
+ * Bộ bắt cuộn xoay ngang (WeakMap theo từng vùng cuộn) — tự ẩn Header & Bottom Nav
+ * hoạt động đồng bộ trên MỌI tab (Home, Lịch, Bảng CT, NS Rảnh, CTP, Công nợ).
+ */
+if (typeof window !== 'undefined' && !window.__asLandscapeAutoHideV3) {
+  window.__asLandscapeAutoHideV3 = true;
+
+  const lastScrollMap = new WeakMap();
+  let winLastY = 0;
+  let rafId = 0;
+
+  const isPhoneLandscape = () =>
+    window.innerWidth > window.innerHeight &&
+    window.innerWidth >= 568 &&
+    window.innerWidth <= 960 &&
+    window.innerHeight <= 520;
+
+  const setHidden = (hidden) => {
+    if (!document.body) return;
+    document.body.classList.toggle('as-nav-hidden-landscape', Boolean(hidden));
+  };
+
+  const evaluateScroll = (targetEl) => {
+    if (!isPhoneLandscape()) {
+      setHidden(false);
+      winLastY = 0;
+      return;
+    }
+
+    const isWindowTarget = !targetEl || targetEl === document || targetEl === window;
+    if (!isWindowTarget) {
+      // Bỏ qua các dải cuộn ngang (như thanh tháng, dải lọc nhân sự)
+      if ((targetEl.scrollHeight || 0) <= (targetEl.clientHeight || 0) + 16) return;
+      // Bỏ qua cuộn bên trong modal/popup
+      if (targetEl.closest && targetEl.closest('.as-backdrop-anim, #as-bottom-more-sheet')) return;
+    }
+
+    const curY = isWindowTarget
+      ? (window.scrollY || document.documentElement.scrollTop || 0)
+      : (targetEl.scrollTop || 0);
+
+    const prevY = isWindowTarget
+      ? winLastY
+      : (lastScrollMap.has(targetEl) ? lastScrollMap.get(targetEl) : curY);
+
+    const delta = curY - prevY;
+
+    if (curY <= 10) {
+      setHidden(false);
+    } else if (delta > 5) {
+      setHidden(true);
+    } else if (delta < -5) {
+      setHidden(false);
+    }
+
+    if (isWindowTarget) {
+      winLastY = curY;
+    } else {
+      lastScrollMap.set(targetEl, curY);
+    }
+  };
+
+  window.asResetLandscapeChrome = () => {
+    setHidden(false);
+    if (document.body) document.body.classList.remove('as-ctp-nav-hidden');
+  };
+
+  window.asHandleLandscapeScroll = (el) => {
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(() => {
+      evaluateScroll(el);
+      rafId = 0;
+    });
+  };
+
+  // Bắt mọi sự kiện cuộn dọc trên toàn app (capture: true để bắt cả div overflow-y-auto)
+  document.addEventListener('scroll', (e) => {
+    window.asHandleLandscapeScroll(e.target);
+  }, { capture: true, passive: true });
+
+  // Reset trạng thái ẩn khi xoay màn hình hoặc thay đổi kích thước
+  window.addEventListener('resize', () => {
+    if (!isPhoneLandscape()) window.asResetLandscapeChrome();
+  }, { passive: true });
+
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      if (!isPhoneLandscape()) window.asResetLandscapeChrome();
+    }, 120);
+  }, { passive: true });
+}
+
 export function renderUnifiedDateBarHtml(mode = 'shows', options = {}) {
   if (mode === 'free_finder') return '';
 
@@ -241,12 +333,12 @@ export function renderHeaderHtml(totalAlerts = 0) {
     <header style="position: sticky; top: 0; padding-top: max(8px, env(safe-area-inset-top)); font-family: var(--app-font); background-color: var(--bg-header); border-color: var(--border-default); color: var(--text-primary);" class="as-sticky-header px-2 sm:px-3 pb-1.5 shrink-0 border-b z-30 space-y-1.5 tabular-nums">
       <div class="as-header-top-row flex items-center justify-between gap-1.5">
         <div class="flex items-center gap-2 min-w-0 shrink-0">
-          <div onclick="appActions.tapLogoSecret()" style="border-radius: 11px !important; background-color: var(--hero-bg);" class="w-9 h-9 overflow-hidden flex items-center justify-center shrink-0 cursor-pointer active:scale-95 text-white font-extrabold text-[11px]">
+          <div onclick="appActions.tapLogoSecret()" style="border-radius: 11px !important; background-color: var(--hero-bg);" class="as-header-logo-box w-9 h-9 overflow-hidden flex items-center justify-center shrink-0 cursor-pointer active:scale-95 text-white font-extrabold text-[11px]">
             <img data-brand-logo="true" src="${escapeHtml(logoSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Action x Say" class="w-full h-full object-cover block" />
           </div>
-          <div class="min-w-0 leading-tight">
-            <div class="text-[14px] font-extrabold tracking-tight truncate" style="color: var(--text-primary);">ACTION x SAY</div>
-            <div class="text-[10.5px] font-semibold flex items-center gap-1.5">
+          <div class="as-header-brand-stack min-w-0 leading-tight">
+            <div class="as-header-brand-name text-[14px] font-extrabold tracking-tight truncate" style="color: var(--text-primary);">ACTION x SAY</div>
+            <div class="as-header-brand-meta text-[10.5px] font-semibold flex items-center gap-1.5">
               <span style="color: var(--text-secondary);">${state.selectedYear}</span>
               <span class="inline-flex items-center gap-1" style="color: ${state.cloudSynced ? 'var(--ok)' : 'var(--warning)'};">
                 <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${state.cloudSynced ? 'var(--ok)' : 'var(--warning)'};"></span>
@@ -267,18 +359,18 @@ export function renderHeaderHtml(totalAlerts = 0) {
             type="button"
             onclick="appActions.toggleThemeMode()"
             style="background-color: var(--bg-subtle); color: var(--text-primary); box-shadow: var(--shadow-card);"
-            class="w-8 h-8 rounded-full border-0 text-xs inline-flex items-center justify-center shrink-0 cursor-pointer transition"
+            class="as-header-icon-btn w-8 h-8 rounded-full border-0 text-xs inline-flex items-center justify-center shrink-0 cursor-pointer transition"
             title="Đổi giao diện Sáng / Tối"
           >
             <i class="fa-regular ${isDark ? 'fa-sun text-amber-300' : 'fa-moon'}"></i>
           </button>
 
-          <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" style="background-color: var(--bg-subtle); color: var(--text-primary); box-shadow: var(--shadow-card);" class="relative h-8 w-8 rounded-full border-0 inline-flex items-center justify-center shrink-0 transition cursor-pointer ${alertCount > 0 ? 'has-alert' : ''}" title="Lịch giữ chỗ">
+          <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" style="background-color: var(--bg-subtle); color: var(--text-primary); box-shadow: var(--shadow-card);" class="as-header-icon-btn relative h-8 w-8 rounded-full border-0 inline-flex items-center justify-center shrink-0 transition cursor-pointer ${alertCount > 0 ? 'has-alert' : ''}" title="Lịch giữ chỗ">
             ${H_SVG.bell}
             ${alertCount > 0 ? `<span id="as-header-bell-badge" style="color: #ffffff !important; background: var(--accent-grad);" class="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full text-white text-[9px] font-bold flex items-center justify-center leading-none">${alertCount}</span>` : ''}
           </button>
 
-          <button type="button" onclick="appActions.openCrewPassModal()" title="Thẻ VIP & Hồ sơ" class="w-8 h-8 rounded-full overflow-hidden shrink-0 cursor-pointer border-0 p-0 font-bold text-[10px] inline-flex items-center justify-center text-white" style="background-color: ${escapeHtml(curMem.bg || '#141416')};">
+          <button type="button" onclick="appActions.openCrewPassModal()" title="Thẻ VIP & Hồ sơ" class="as-header-icon-btn w-8 h-8 rounded-full overflow-hidden shrink-0 cursor-pointer border-0 p-0 font-bold text-[10px] inline-flex items-center justify-center text-white" style="background-color: ${escapeHtml(curMem.bg || '#141416')};">
             ${avatarSrc
               ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(curMem.name)}" class="w-full h-full object-cover block" />`
               : `${escapeHtml((curMem.shortLabel || curMem.name || 'AS').slice(0, 2))}`
@@ -394,9 +486,9 @@ export function renderBottomNavHtml() {
   const renderTabBtn = (item) => `
     <button
       type="button"
-      onclick="bottomNavActions.closeMore(); appActions.setTab('${item.id}')"
+      onclick="bottomNavActions.closeMore(); window.asResetLandscapeChrome && window.asResetLandscapeChrome(); appActions.setTab('${item.id}')"
       style="background-color: ${item.active ? 'var(--accent-soft)' : 'transparent'}; color: ${item.active ? 'var(--accent)' : 'var(--text-muted)'};"
-      class="flex flex-col items-center justify-center py-1.5 px-1 gap-0.5 rounded-[12px] border-0 whitespace-nowrap transition cursor-pointer min-w-0 ${item.active ? 'font-extrabold' : 'font-semibold'}"
+      class="as-bnav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 gap-0.5 rounded-[12px] border-0 whitespace-nowrap transition cursor-pointer min-w-0 ${item.active ? 'font-extrabold' : 'font-semibold'}"
     >
       <i class="fa-solid ${item.icon} text-[14px]"></i>
       <span class="text-[8.5px] sm:text-[9.5px] tracking-tight leading-none truncate max-w-full">${item.label}</span>
@@ -412,8 +504,8 @@ export function renderBottomNavHtml() {
 
     <div
       id="as-bottom-more-sheet"
-      style="bottom: calc(74px + env(safe-area-inset-bottom, 0px)); font-family: var(--app-font); background-color: var(--bg-elevated); box-shadow: var(--shadow-dock);"
-      class="hidden fixed right-3 sm:right-auto sm:left-1/2 sm:translate-x-[120px] z-50 w-[256px] rounded-[20px] overflow-hidden"
+      style="bottom: calc(74px + env(safe-area-inset-bottom, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); font-family: var(--app-font); background-color: var(--bg-elevated); box-shadow: var(--shadow-dock);"
+      class="hidden fixed sm:right-auto sm:left-1/2 sm:translate-x-[120px] z-50 w-[256px] rounded-[20px] overflow-hidden"
     >
       <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-4 py-2.5 border-b flex items-center justify-between">
         <span class="text-[10.5px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">Tiện ích thêm</span>
@@ -451,11 +543,11 @@ export function renderBottomNavHtml() {
           onclick="bottomNavActions.closeMore(); appActions.openAddModal();"
           aria-label="Nổ Show"
           title="Nổ Show"
-          class="flex flex-col items-center justify-center py-0.5 cursor-pointer border-0 bg-transparent active:scale-95 transition min-w-0"
+          class="as-bnav-bolt-btn flex flex-col items-center justify-center py-0.5 cursor-pointer border-0 bg-transparent active:scale-95 transition min-w-0"
         >
           <span
             style="background: var(--accent-grad); box-shadow: 0 6px 16px -6px rgba(234, 88, 12, 0.65);"
-            class="w-11 h-9 sm:w-12 sm:h-9 rounded-[13px] text-white inline-flex items-center justify-center"
+            class="as-bnav-bolt-pill w-11 h-9 sm:w-12 sm:h-9 rounded-[13px] text-white inline-flex items-center justify-center"
           >
             <i class="fa-solid fa-bolt text-[14px] text-white"></i>
           </span>
@@ -469,7 +561,7 @@ export function renderBottomNavHtml() {
           aria-label="Thêm tiện ích"
           title="Thêm"
           style="color: var(--text-muted);"
-          class="flex flex-col items-center justify-center py-1.5 px-1 gap-0.5 rounded-[12px] border-0 bg-transparent whitespace-nowrap transition cursor-pointer min-w-0 font-semibold"
+          class="as-bnav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 gap-0.5 rounded-[12px] border-0 bg-transparent whitespace-nowrap transition cursor-pointer min-w-0 font-semibold"
         >
           <i class="fa-solid fa-bars text-[14px]"></i>
           <span class="text-[8.5px] sm:text-[9.5px] tracking-tight leading-none truncate max-w-full">Thêm</span>
