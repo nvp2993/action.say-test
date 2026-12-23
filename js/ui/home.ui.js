@@ -1001,6 +1001,8 @@ export function renderHomeTabHtml() {
                         .as-house-glow { animation: asWindowWarm 3.2s ease-in-out infinite; }
                         @media (prefers-reduced-motion: reduce) {
                           .as-sos-rescue-btn, .as-sos-beacon-dot, .as-snow-flake, .as-quote-drift, .as-tree-light, .as-house-glow { animation: none !important; }
+                        }
+                      </style>
                       <div class="relative overflow-hidden rounded-[18px] px-4 sm:px-5 py-4 flex flex-col justify-between gap-3.5 flex-1 min-h-[276px] sm:min-h-[214px]" style="background: ${sceneBg}; border: 1px solid var(--border-subtle);">
                         <div class="pointer-events-none select-none absolute inset-x-0 top-0 h-5 z-10">
                           <svg viewBox="0 0 600 28" preserveAspectRatio="none" class="w-full h-full">
