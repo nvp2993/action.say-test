@@ -1,583 +1,541 @@
 import { state } from '../state/store.js';
-import { escapeHtml, getMember, getTodayISO } from '../utils/helpers.js';
-import { getFilteredShows } from '../services/show.service.js';
+import { escapeHtml, getShowDays, getMember, formatCompactMoneyPlain, buildVietQrUrl, getBankName } from '../utils/helpers.js';
+import { getVisiblePartnerText } from '../services/show.service.js';
+import { getCombinedCtpShows, getDefaultRateForTask, ensureOwnerFinRecord, getMemberExtrasForShow } from '../services/finance.service.js';
+import { renderUnifiedDateBarHtml } from './header.ui.js';
 
-const DEFAULT_STUDIO_LOGO = './assets/logo.png';
-const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141416'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%23fb923c'%3EA%C3%97S%3C/text%3E%3C/svg%3E";
-
-const H_SVG = {
-  shield: `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>`,
-  bell: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
-  list: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="18" x="5" y="3" rx="2"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>`
+const CTP_SVG = {
+  briefcase: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+  receipt: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>`,
+  save: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>`,
+  bolt: `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
+  plus: `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>`,
+  camera: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`,
+  copy: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
+  close: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+  empty: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m14 14-4 4"/><path d="m10 14 4 4"/></svg>`
 };
 
-function isDarkModeActive() {
-  if (typeof document !== 'undefined' && document.documentElement?.getAttribute('data-theme') === 'dark') {
-    return true;
+function getEyeIconSvg(isHidden) {
+  if (isHidden) {
+    return `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="m1 1 22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>`;
   }
-  try {
-    return localStorage.getItem('as_theme_mode_2026') === 'dark';
-  } catch {
-    return false;
-  }
+  return `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
 }
 
-function getHeaderLogoSrc() {
-  const custom =
-    state.customLogoDataUrl ||
-    state.customLogoUrl ||
-    state.studioLogoUrl ||
-    (() => {
-      try {
-        return localStorage.getItem('as_custom_logo_2026') || '';
-      } catch {
-        return '';
-      }
-    })();
+function cleanHoldTitle(loc) {
+  return String(loc || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim();
+}
 
-  if (
-    custom &&
-    (custom.startsWith('data:image/') ||
-      custom.startsWith('http://') ||
-      custom.startsWith('https://') ||
-      custom.startsWith('./') ||
-      custom.startsWith('/'))
-  ) {
-    return custom;
+function formatShowDateRange(sh, days) {
+  const parseIso = (raw) => {
+    const m = String(raw || '').trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (!m) return null;
+    return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) };
+  };
+  const start = parseIso(sh?.startDate);
+  if (!start) return '';
+  const totalDays = Math.max(1, Number(days || getShowDays(sh) || 1));
+  let end = parseIso(sh?.endDate);
+  if (!end) {
+    const dt = new Date(start.y, start.m - 1, start.d + totalDays - 1);
+    end = { y: dt.getFullYear(), m: dt.getMonth() + 1, d: dt.getDate() };
   }
-  return DEFAULT_STUDIO_LOGO;
+  if (totalDays <= 1 || (start.d === end.d && start.m === end.m && start.y === end.y)) {
+    return `${start.d}/${start.m}`;
+  }
+  if (start.m === end.m && start.y === end.y) {
+    return `${start.d}-${end.d}/${start.m}`;
+  }
+  return `${start.d}/${start.m}-${end.d}/${end.month || end.m}`;
 }
 
-if (typeof window !== 'undefined' && !window.__asMonthScrollSyncBound) {
-  window.__asMonthScrollSyncBound = true;
-  window.asScrollActiveMonthIntoView = function () {
-    requestAnimationFrame(() => {
-      document.querySelectorAll('.as-month-scroller-sync').forEach(scroller => {
-        const activeBtn = scroller.querySelector('[data-month-active="1"]');
-        if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
-          activeBtn.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' });
-        }
-      });
-    });
-  };
-}
+export function renderCtpTabHtml() {
+  const uid = state.currentUserId;
+  const curMem = getMember(uid);
+  const shows = getCombinedCtpShows();
+  const hide = Boolean(state.hideMoneyMode);
+  const fmtMoney = (n) => (hide ? '••••••đ' : `${Number(n || 0).toLocaleString('vi-VN')}đ`);
 
-/**
- * Quản lý chế độ Điện thoại Xoay Ngang (body.as-phone-landscape) & Auto-hide Header/Bottom Nav
- * Chỉ kích hoạt trên thiết bị cảm ứng (pointer: coarse) có kích thước điện thoại xoay ngang.
- * Tuyệt đối KHÔNG bao giờ bật trên Desktop hoặc Mobile dọc.
- */
-if (typeof window !== 'undefined' && !window.__asLandscapeAutoHideV4) {
-  window.__asLandscapeAutoHideV4 = true;
+  const taskKeys = ['quay', 'dung', 'chup', 'lamhinh', 'flycam', 'gimbal'];
+  const taskLabels = { quay: 'Quay', dung: 'Dựng', chup: 'Chụp', lamhinh: 'Hình', flycam: 'Flycam', gimbal: 'Gimbal' };
 
-  const lastScrollMap = new WeakMap();
-  let winLastY = 0;
-  let rafId = 0;
+  const ownerSet = new Map();
+  let grandTotal = 0;
+  let totalExtra = 0;
+  let unpaidTotal = 0;
+  let settledTotal = 0;
+  let settledCount = 0;
 
-  const isPhoneLandscape = () => {
-    const w = window.innerWidth || 0;
-    const h = window.innerHeight || 0;
-    const isCoarse = window.matchMedia
-      ? window.matchMedia('(pointer: coarse)').matches
-      : ('ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0);
-    return Boolean(isCoarse && w > h && w >= 568 && w <= 980 && h <= 500);
-  };
-
-  const setHidden = (hidden) => {
-    if (!document.body) return;
-    document.body.classList.toggle('as-nav-hidden-landscape', Boolean(hidden));
-  };
-
-  const syncPhoneLandscapeClass = () => {
-    if (!document.body) return;
-    const active = isPhoneLandscape();
-    document.body.classList.toggle('as-phone-landscape', active);
-    if (!active) {
-      setHidden(false);
-      winLastY = 0;
+  shows.forEach(sh => {
+    if (sh.ownerId) {
+      const om = getMember(sh.ownerId);
+      if (!ownerSet.has(sh.ownerId)) ownerSet.set(sh.ownerId, om.name);
     }
-  };
+    if (sh?.isHold && !sh?.countHoldForBilling) return;
+    const it = state.ctpItems?.[sh.id] || { tasks: {}, extras: [] };
+    const myExtras = sh.ownerId === uid ? [] : getMemberExtrasForShow(sh.id, uid);
+    const taskSum = Object.entries(it.tasks || {}).reduce((s, [, v]) => (v !== null && v !== undefined) ? s + (Number(v) || 0) : s, 0);
+    const extraSum = myExtras.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
+    const rowSum = taskSum + extraSum;
+    grandTotal += rowSum;
+    totalExtra += extraSum;
 
-  const evaluateScroll = (targetEl) => {
-    if (!isPhoneLandscape()) {
-      syncPhoneLandscapeClass();
-      return;
-    }
-
-    const isWindowTarget = !targetEl || targetEl === document || targetEl === window;
-    if (!isWindowTarget) {
-      if ((targetEl.scrollHeight || 0) <= (targetEl.clientHeight || 0) + 16) return;
-      if (targetEl.closest && targetEl.closest('.as-backdrop-anim, #as-bottom-more-sheet')) return;
-    }
-
-    const curY = isWindowTarget
-      ? (window.scrollY || document.documentElement.scrollTop || 0)
-      : (targetEl.scrollTop || 0);
-
-    const prevY = isWindowTarget
-      ? winLastY
-      : (lastScrollMap.has(targetEl) ? lastScrollMap.get(targetEl) : curY);
-
-    const delta = curY - prevY;
-
-    if (curY <= 10) {
-      setHidden(false);
-    } else if (delta > 5) {
-      setHidden(true);
-    } else if (delta < -5) {
-      setHidden(false);
-    }
-
-    if (isWindowTarget) {
-      winLastY = curY;
+    const isSettled = ensureOwnerFinRecord(sh)?.crewMemberMeta?.[uid]?.ctpStatus === 'settled';
+    if (isSettled) {
+      settledTotal += rowSum;
+      settledCount++;
     } else {
-      lastScrollMap.set(targetEl, curY);
+      unpaidTotal += rowSum;
     }
-  };
+  });
 
-  window.asResetLandscapeChrome = () => {
-    syncPhoneLandscapeClass();
-    setHidden(false);
-    if (document.body) document.body.classList.remove('as-ctp-nav-hidden');
-  };
-
-  window.asHandleLandscapeScroll = (el) => {
-    if (rafId) return;
-    rafId = window.requestAnimationFrame(() => {
-      evaluateScroll(el);
-      rafId = 0;
-    });
-  };
-
-  if (document.body) {
-    syncPhoneLandscapeClass();
-  } else {
-    document.addEventListener('DOMContentLoaded', syncPhoneLandscapeClass, { once: true });
-  }
-
-  document.addEventListener('scroll', (e) => {
-    window.asHandleLandscapeScroll(e.target);
-  }, { capture: true, passive: true });
-
-  window.addEventListener('resize', syncPhoneLandscapeClass, { passive: true });
-  window.addEventListener('orientationchange', () => {
-    setTimeout(syncPhoneLandscapeClass, 120);
-  }, { passive: true });
-}
-
-export function renderUnifiedDateBarHtml(mode = 'shows', options = {}) {
-  if (mode === 'free_finder') return '';
-
-  const activeMonth = mode === 'ctp' ? state.ctpMonth : mode === 'owner' ? state.ownerMonth : state.selectedMonth;
-  const isAllActive = mode === 'shows' ? state.filterAllMonthsInList : mode === 'owner' ? state.ownerAllMonths : false;
-  const showAllBtn = (mode === 'shows' || mode === 'owner');
-  const allLabel = mode === 'owner' ? 'Cả năm' : 'Tất cả';
-  const allClick = mode === 'owner' ? 'ownerActions.toggleAllMonths()' : 'appActions.toggleAllMonths()';
-  const monthClickFn = mode === 'ctp' ? 'ctpActions.setMonth' : mode === 'owner' ? 'ownerActions.setMonth' : 'appActions.setMonth';
-  const isExpanded = !!state.zenFullscreen;
-  const showZenBtn = options.hideZen ? false : (mode === 'shows');
-
-  if (typeof window !== 'undefined' && window.asScrollActiveMonthIntoView) {
-    window.asScrollActiveMonthIntoView();
-  }
+  const ownerOptions = Array.from(new Set([
+    ...(state.members || []).map(m => m.id),
+    ...ownerSet.keys()
+  ])).map(id => getMember(id));
 
   return `
-    <div style="font-family: var(--app-font); -webkit-overflow-scrolling: touch; background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);" class="as-datebar-fix border rounded-[8px] px-1.5 py-1 flex items-center gap-1.5 min-w-0 tabular-nums text-[11px]">
-      <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="inline-flex items-center gap-0.5 p-0.5 rounded-[6px] border shrink-0">
-        ${(state.visibleYears || [2026, 2027]).map(y => {
-          const active = Number(state.selectedYear) === Number(y);
-          return `<button type="button" onclick="appActions.setYear(${y})" style="border-radius: 5px !important;${active ? 'background-color: var(--hero-bg); color: #ffffff;' : 'color: var(--text-secondary);'}" class="h-5 px-1.5 text-[10px] font-bold leading-none transition cursor-pointer border-0 ${active ? '' : 'bg-transparent hover:opacity-80'}">${y}</button>`;
-        }).join('')}
-      </div>
-
-      <span style="background-color: var(--border-default);" class="h-3.5 w-[1px] shrink-0"></span>
-
-      <div style="-webkit-overflow-scrolling: touch; touch-action: pan-x;" class="as-month-scroller-sync flex items-center gap-1 min-w-0 flex-1 overflow-x-auto no-scrollbar">
-        ${showAllBtn ? `<button type="button" onclick="${allClick}" ${isAllActive ? 'data-month-active="1"' : ''} style="border-radius: 6px !important;${isAllActive ? 'background: var(--accent-grad); color: #ffffff;' : 'color: var(--text-primary);'}" class="h-6 px-2 text-[10.5px] font-semibold whitespace-nowrap shrink-0 transition cursor-pointer border-0 ${isAllActive ? 'font-bold' : 'bg-transparent hover:bg-black/5'}">${allLabel}</button>` : ''}
-        ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => {
-          const active = !isAllActive && Number(activeMonth) === m;
-          return `<button type="button" onclick="${monthClickFn}(${m})" ${active ? 'data-month-active="1"' : ''} style="border-radius: 6px !important;${active ? 'background: var(--accent-grad); color: #ffffff;' : 'color: var(--text-primary);'}" class="h-6 px-2 text-[10.5px] font-semibold whitespace-nowrap shrink-0 transition cursor-pointer border-0 ${active ? 'font-bold' : 'bg-transparent hover:bg-black/5'}">T${m}</button>`;
-        }).join('')}
-      </div>
-
-      ${showZenBtn ? `
-        <span style="background-color: var(--border-default);" class="h-4 w-[1px] shrink-0"></span>
-        <button type="button" onclick="appActions.toggleZenFullscreen()" title="${isExpanded ? 'Thu gọn về bình thường' : 'Mở rộng bảng'}" style="border-radius: 6px !important;${isExpanded ? 'background: var(--accent-grad); color: #ffffff;' : 'background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);'}" class="shrink-0 h-6 px-2 text-[10px] font-semibold border flex items-center justify-center transition cursor-pointer">
-          <span>${isExpanded ? 'Thu gọn' : 'Mở rộng'}</span>
-        </button>
-      ` : ''}
-    </div>
-  `;
-}
-
-function getLiveNoticeKey(badge, sentence) {
-  return `${badge}::${sentence.replace(/<[^>]+>/g, '').trim()}`;
-}
-
-function isLiveNoticeDismissed(key) {
-  if (!key) return false;
-  try {
-    return localStorage.getItem('as_live_marquee_dismissed_2026') === key;
-  } catch {
-    return false;
-  }
-}
-
-function renderLiveMarqueeHtml() {
-  const uid = state.currentUserId;
-  const todayIso = getTodayISO();
-  const tmr = new Date();
-  tmr.setDate(tmr.getDate() + 1);
-  const tmrIso = `${tmr.getFullYear()}-${String(tmr.getMonth() + 1).padStart(2, '0')}-${String(tmr.getDate()).padStart(2, '0')}`;
-
-  const myActive = (state.shows || []).filter(s => s && !s.isCancelled && !s.isHold && !s.isPersonalBusy && (s.memberIds || []).includes(uid));
-  const todayShows = myActive.filter(s => s.startDate <= todayIso && s.endDate >= todayIso);
-  const tmrShows = myActive.filter(s => s.startDate <= tmrIso && s.endDate >= tmrIso);
-
-  let badge = 'TRỐNG LỊCH';
-  let wrapStyle = 'background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);';
-  let pillStyle = 'background: var(--accent-grad); color: #ffffff;';
-  let barStyle = 'background: var(--accent-grad);';
-  let sentence = '';
-
-  if (todayShows.length > 0) {
-    badge = 'HÔM NAY';
-    wrapStyle = 'background-color: var(--danger-soft); border-color: var(--danger-border); color: var(--text-primary);';
-    pillStyle = 'background-color: var(--danger); color: #ffffff;';
-    barStyle = 'background-color: var(--danger);';
-    sentence = `Bạn có <b>${todayShows.length} show</b> tại <b>${escapeHtml(todayShows[0].location)}</b> — Kiểm tra pin, thẻ nhớ &amp; thiết bị sẵn sàng.`;
-  } else if (tmrShows.length > 0) {
-    badge = 'NGÀY MAI';
-    wrapStyle = 'background-color: var(--warning-soft); border-color: var(--warning-border); color: var(--text-primary);';
-    pillStyle = 'background-color: var(--warning); color: #ffffff;';
-    barStyle = 'background-color: var(--warning);';
-    sentence = `Ngày mai bạn có <b>${tmrShows.length} show</b> tại <b>${escapeHtml(tmrShows[0].location)}</b> — Chuẩn bị thiết bị sẵn sàng.`;
-  } else {
-    sentence = `Hôm nay &amp; Ngày mai không có show — Tranh thủ trả deadline hoặc nghỉ ngơi, rủ anh em cà phê lụm job thêm.`;
-  }
-
-  const noticeKey = getLiveNoticeKey(badge, sentence);
-  if (isLiveNoticeDismissed(noticeKey)) return '';
-
-  return `
-    <style>
-      @keyframes asTickerScroll {
-        0% { transform: translate3d(0, 0, 0); }
-        100% { transform: translate3d(-50%, 0, 0); }
-      }
-      @keyframes asTickerAutoHideBar {
-        0% { width: 100%; }
-        100% { width: 0%; }
-      }
-      .as-ticker-track {
-        display: inline-flex;
-        white-space: nowrap;
-        will-change: transform;
-        animation: asTickerScroll 16s linear infinite;
-      }
-      .as-ticker-wrap:hover .as-ticker-track { animation-play-state: paused; }
-      .as-ticker-progress-15s { animation: asTickerAutoHideBar 15s linear forwards; }
-      .as-live-marquee-box {
-        max-height: 56px;
-        opacity: 1;
-        transition: max-height 0.36s ease, opacity 0.28s ease;
-      }
-      .as-live-marquee-box.as-live-marquee-leaving {
-        max-height: 0 !important;
-        opacity: 0 !important;
-        pointer-events: none !important;
-      }
-    </style>
-    <div
-      data-live-marquee="true"
-      data-marquee-key="${escapeHtml(noticeKey)}"
-      style="${wrapStyle}"
-      class="as-live-marquee-box relative overflow-hidden rounded-[8px] border flex items-center gap-2 px-1.5 py-1"
-    >
-      <span style="${pillStyle}" class="px-1.5 py-0.5 rounded-[5px] text-[9px] font-bold uppercase tracking-wider shrink-0 inline-flex items-center gap-1">
-        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-        <span>${badge}</span>
-      </span>
-      <div style="color: var(--text-primary);" class="as-ticker-wrap flex-1 min-w-0 overflow-hidden text-[11px] font-medium">
-        <div class="as-ticker-track">
-          <span class="pr-10">${sentence}</span>
-          <span class="pr-10" aria-hidden="true">${sentence}</span>
-        </div>
-      </div>
-      <button
-        type="button"
-        onclick="appActions.dismissLiveMarquee()"
-        title="Ẩn dòng thông báo"
-        aria-label="Ẩn dòng thông báo"
-        style="background-color: var(--bg-surface); color: var(--text-secondary);"
-        class="w-5 h-5 rounded-[5px] border-0 text-[10px] font-bold inline-flex items-center justify-center shrink-0 cursor-pointer transition hover:opacity-80"
-      >✕</button>
-      <span style="${barStyle}" class="as-ticker-progress-15s pointer-events-none absolute left-0 bottom-0 h-[1.5px] opacity-85"></span>
-    </div>
-  `;
-}
-
-export function renderHeaderHtml(totalAlerts = 0) {
-  const curMem = getMember(state.currentUserId);
-  const prof = state.memberProfiles?.[state.currentUserId] || {};
-  let savedAvatars = {};
-  try {
-    savedAvatars = JSON.parse(localStorage.getItem('as_member_avatars_2026') || '{}') || {};
-  } catch {
-    savedAvatars = {};
-  }
-  const avatarSrc = prof.avatarUrl || prof.avatar || savedAvatars[state.currentUserId] || '';
-  const logoSrc = getHeaderLogoSrc();
-  const isExpanded = !!state.zenFullscreen;
-  const isShowsTab = state.activeTab === 'shows';
-  const filteredShowsCount = isShowsTab ? getFilteredShows().length : 0;
-
-  const uid = state.currentUserId;
-  const isDark = isDarkModeActive();
-  const activeHolds = (state.shows || []).filter(s =>
-    s && s.isHold && !s.isPersonalBusy && !s.isCancelled &&
-    (s.ownerId === uid || (s.memberIds || []).includes(uid))
-  );
-  const alertCount = totalAlerts > 0 ? totalAlerts : activeHolds.length;
-
-  return `
-    <header style="position: sticky; top: 0; padding-top: max(8px, env(safe-area-inset-top)); font-family: var(--app-font); background-color: var(--bg-header); border-color: var(--border-default); color: var(--text-primary);" class="as-sticky-header pb-1.5 shrink-0 border-b z-30 space-y-1.5 tabular-nums">
-      <div class="as-header-top-row flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0 shrink-0">
-          <div onclick="appActions.tapLogoSecret()" style="border-radius: 11px !important; background-color: var(--hero-bg);" class="as-header-logo-box w-9 h-9 overflow-hidden flex items-center justify-center shrink-0 cursor-pointer active:scale-95 text-white font-extrabold text-[11px]">
-            <img data-brand-logo="true" src="${escapeHtml(logoSrc)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Action x Say" class="w-full h-full object-cover block" />
+    <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="flex-1 flex flex-col min-h-0 min-w-0 text-xs tabular-nums">
+      <div style="background-color: var(--bg-surface);" class="as-ctp-header-shell px-2.5 sm:px-3 py-1.5 sm:py-2 shrink-0 space-y-1.5">
+        <div class="as-ctp-top-bar flex items-center justify-between gap-2">
+          <div class="as-ctp-brand flex items-center gap-1.5 min-w-0 shrink-0">
+            <span class="w-[3px] h-3.5 rounded-full shrink-0" style="background: var(--accent-grad);"></span>
+            ${CTP_SVG.briefcase}
+            <span class="as-ctp-title font-bold text-xs uppercase tracking-tight truncate">CTP (${escapeHtml(curMem.name)})</span>
           </div>
-          <div class="as-header-brand-stack min-w-0 leading-tight">
-            <div class="as-header-brand-name text-[14px] font-extrabold tracking-tight truncate" style="color: var(--text-primary);">ACTION x SAY</div>
-            <div class="as-header-brand-meta text-[10.5px] font-semibold flex items-center gap-1.5">
-              <span style="color: var(--text-secondary);">${state.selectedYear}</span>
-              <span class="inline-flex items-center gap-1" style="color: ${state.cloudSynced ? 'var(--ok)' : 'var(--warning)'};">
-                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${state.cloudSynced ? 'var(--ok)' : 'var(--warning)'};"></span>
-                <span>${state.cloudSynced ? 'Cloud' : 'Local'}</span>
-              </span>
-            </div>
-          </div>
-        </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
-          ${state.isAdminMode ? `
-            <button type="button" onclick="appActions.enterBackendPortal()" style="background: var(--accent-grad);" class="h-7 px-2.5 rounded-full text-white text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer border-0 transition">
-              ${H_SVG.shield}<span>ADMIN</span>
+          <div class="as-ctp-inline-controls flex items-center gap-1.5 min-w-0 justify-end">
+            <select
+              onchange="ctpActions.setOwner(this.value)"
+              style="background-color: var(--bg-subtle); color: var(--text-primary);"
+              class="h-6 px-2 rounded-[8px] border-0 text-[10.5px] font-bold focus:outline-none max-w-[138px] cursor-pointer"
+            >
+              <option value="all" ${state.ctpOwnerId === 'all' ? 'selected' : ''}>Tất cả Chủ show</option>
+              ${ownerOptions.map(om => `<option value="${escapeHtml(om.id)}" ${state.ctpOwnerId === om.id ? 'selected' : ''}>Sếp ${escapeHtml(om.name)}</option>`).join('')}
+            </select>
+
+            <button
+              type="button"
+              onclick="appActions.toggleHideMoneyMode()"
+              title="${hide ? 'Hiện tiền' : 'Ẩn tiền'}"
+              aria-label="${hide ? 'Hiện tiền' : 'Ẩn tiền'}"
+              style="background-color: var(--bg-subtle); color: var(--text-primary);"
+              class="as-hide-money-btn h-6 px-2 rounded-[8px] text-[10.5px] font-semibold transition inline-flex items-center justify-center gap-1 shrink-0 cursor-pointer border-0"
+            >
+              ${getEyeIconSvg(hide)}
+              <span class="as-hide-money-label hidden sm:inline">${hide ? 'Hiện tiền' : 'Ẩn tiền'}</span>
             </button>
-          ` : ''}
+          </div>
+        </div>
+
+        <div class="as-ctp-datebar-wrap">${renderUnifiedDateBarHtml('ctp')}</div>
+      </div>
+
+      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <aside style="background-color: var(--bg-subtle);" class="hidden lg:flex flex-col gap-3 p-3.5 overflow-y-auto custom-scroll">
+          <div class="as-humind-card p-3.5 rounded-[16px] space-y-2.5">
+            <div style="border-color: var(--border-subtle);" class="flex items-center justify-between pb-2 border-b">
+              <span class="font-bold text-[11px]">Tổng hợp Tháng ${state.ctpMonth}/${state.selectedYear}</span>
+              <span style="background-color: var(--accent-soft); color: var(--accent);" class="px-2 py-0.5 rounded-full font-bold text-[9.5px]">${shows.length} show</span>
+            </div>
+            <div class="space-y-1.5 text-[11px]">
+              <div class="flex items-center justify-between"><span style="color: var(--text-secondary);">Tổng bill CTP</span><span class="font-extrabold">${fmtMoney(grandTotal)}</span></div>
+              <div class="flex items-center justify-between"><span style="color: var(--text-secondary);">Phát sinh</span><span class="font-bold">${fmtMoney(totalExtra)}</span></div>
+              <div class="flex items-center justify-between"><span style="color: var(--text-secondary);">Chưa nhận</span><span class="font-extrabold" style="color: var(--warning);">${fmtMoney(unpaidTotal)}</span></div>
+              <div class="flex items-center justify-between"><span style="color: var(--text-secondary);">Đã nhận (${settledCount})</span><span class="font-extrabold" style="color: var(--ok);">${fmtMoney(settledTotal)}</span></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="ctpActions.autoFillFromRoles()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-9 px-2.5 rounded-[11px] font-bold text-[10.5px] inline-flex items-center justify-center gap-1 cursor-pointer border-0 shadow-xs">
+              ${CTP_SVG.bolt}<span>Tự điền vai</span>
+            </button>
+            <button type="button" onclick="ctpActions.openAddCustomShowModal()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-9 px-2.5 rounded-[11px] font-bold text-[10.5px] inline-flex items-center justify-center gap-1 cursor-pointer border-0 shadow-xs">
+              ${CTP_SVG.plus}<span>Show ngoài</span>
+            </button>
+          </div>
 
           <button
             type="button"
-            onclick="appActions.toggleThemeMode()"
-            style="background-color: var(--bg-subtle); color: var(--text-primary); box-shadow: var(--shadow-card);"
-            class="as-header-icon-btn w-8 h-8 rounded-full border-0 text-xs inline-flex items-center justify-center shrink-0 cursor-pointer transition"
-            title="Đổi giao diện Sáng / Tối"
+            onclick="ctpActions.generateBill()"
+            style="background: var(--accent-grad);"
+            class="mt-auto w-full h-11 px-3 rounded-[13px] text-white font-extrabold text-[12px] uppercase tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer border-0"
           >
-            <i class="fa-regular ${isDark ? 'fa-sun text-amber-300' : 'fa-moon'}"></i>
+            ${CTP_SVG.receipt}<span>LỤM CTP</span>
           </button>
+        </aside>
 
-          <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" style="background-color: var(--bg-subtle); color: var(--text-primary); box-shadow: var(--shadow-card);" class="as-header-icon-btn relative h-8 w-8 rounded-full border-0 inline-flex items-center justify-center shrink-0 transition cursor-pointer ${alertCount > 0 ? 'has-alert' : ''}" title="Lịch giữ chỗ">
-            ${H_SVG.bell}
-            ${alertCount > 0 ? `<span id="as-header-bell-badge" style="color: #ffffff !important; background: var(--accent-grad);" class="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full text-white text-[9px] font-bold flex items-center justify-center leading-none">${alertCount}</span>` : ''}
-          </button>
+        <div
+          id="ctp-shows-scroll-list"
+          onscroll="window.asHandleLandscapeScroll && window.asHandleLandscapeScroll(this)"
+          style="-webkit-overflow-scrolling: touch; background-color: var(--bg-canvas);"
+          class="flex-1 min-h-0 overflow-y-auto custom-scroll px-2.5 sm:px-3.5"
+        >
+          <div class="as-ctp-content-inner max-w-[1380px] mx-auto space-y-2.5 pt-2">
+            <div class="as-ctp-sidebar-col">
+              <div onclick="appActions.toggleHideMoneyMode()" class="as-ctp-stats-strip grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 cursor-pointer">
+                <div style="background: var(--hero-bg); box-shadow: var(--shadow-card);" class="as-ctp-stat-card px-3 py-2 rounded-[14px] flex flex-col justify-between gap-0.5">
+                  <span class="text-[9.5px] font-semibold uppercase tracking-wide text-zinc-300 truncate">Tổng bill CTP</span>
+                  <span id="ctp-grand-total-display" class="as-ctp-stat-val font-extrabold text-[14px] sm:text-[15px] text-white truncate">${fmtMoney(grandTotal)}</span>
+                </div>
+                <div style="background: var(--bg-surface); box-shadow: var(--shadow-card);" class="as-ctp-stat-card px-3 py-2 rounded-[14px] flex flex-col justify-between gap-0.5">
+                  <span class="text-[9.5px] font-semibold uppercase tracking-wide truncate" style="color: var(--text-secondary);">Chi phí phát sinh</span>
+                  <span id="ctp-extra-total-display" class="as-ctp-stat-val font-extrabold text-[14px] sm:text-[15px] truncate" style="color: var(--text-primary);">${fmtMoney(totalExtra)}</span>
+                </div>
+                <div style="background: var(--bg-surface); box-shadow: var(--shadow-card);" class="as-ctp-stat-card px-3 py-2 rounded-[14px] flex flex-col justify-between gap-0.5">
+                  <span class="text-[9.5px] font-semibold uppercase tracking-wide truncate" style="color: var(--text-secondary);">CTP chưa nhận</span>
+                  <span id="ctp-unpaid-total-display" class="as-ctp-stat-val font-extrabold text-[14px] sm:text-[15px] truncate" style="color: var(--warning);">${fmtMoney(unpaidTotal)}</span>
+                </div>
+                <div style="background: var(--bg-surface); box-shadow: var(--shadow-card);" class="as-ctp-stat-card px-3 py-2 rounded-[14px] flex flex-col justify-between gap-0.5">
+                  <span class="text-[9.5px] font-semibold uppercase tracking-wide truncate" style="color: var(--text-secondary);">CTP đã nhận</span>
+                  <span id="ctp-settled-total-display" class="as-ctp-stat-val font-extrabold text-[14px] sm:text-[15px] truncate" style="color: var(--ok);">${fmtMoney(settledTotal)}</span>
+                </div>
+              </div>
 
-          <button type="button" onclick="appActions.openCrewPassModal()" title="Thẻ VIP & Hồ sơ" class="as-header-icon-btn w-8 h-8 rounded-full overflow-hidden shrink-0 cursor-pointer border-0 p-0 font-bold text-[10px] inline-flex items-center justify-center text-white" style="background-color: ${escapeHtml(curMem.bg || '#141416')};">
-            ${avatarSrc
-              ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(curMem.name)}" class="w-full h-full object-cover block" />`
-              : `${escapeHtml((curMem.shortLabel || curMem.name || 'AS').slice(0, 2))}`
-            }
-          </button>
+              <div class="as-ctp-side-actions hidden">
+                <button type="button" onclick="ctpActions.generateBill()" style="background: var(--accent-grad);" class="w-full h-9 px-2 rounded-[11px] text-white font-extrabold text-[10.5px] uppercase tracking-wide inline-flex items-center justify-center gap-1.5 cursor-pointer border-0 active:scale-[0.98] transition">
+                  ${CTP_SVG.receipt}<span>LỤM CTP</span>
+                </button>
+                <div class="grid grid-cols-2 gap-1">
+                  <button type="button" onclick="ctpActions.autoFillFromRoles()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-7 px-1.5 rounded-[8px] font-bold text-[9.5px] inline-flex items-center justify-center gap-1 cursor-pointer border-0 whitespace-nowrap active:scale-[0.98] transition">
+                    <span style="color: var(--accent);">${CTP_SVG.bolt}</span><span>Điền vai</span>
+                  </button>
+                  <button type="button" onclick="ctpActions.openAddCustomShowModal()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-7 px-1.5 rounded-[8px] font-bold text-[9.5px] inline-flex items-center justify-center gap-1 cursor-pointer border-0 whitespace-nowrap active:scale-[0.98] transition">
+                    <span style="color: var(--accent);">${CTP_SVG.plus}</span><span>Ngoài</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="min-w-0 space-y-2.5">
+              <div class="as-ctp-mobile-quick-row flex lg:hidden items-center justify-between gap-2">
+                <button type="button" onclick="ctpActions.autoFillFromRoles()" style="background-color: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-card);" class="flex-1 h-8 px-2.5 rounded-[10px] font-bold text-[10.5px] inline-flex items-center justify-center gap-1 cursor-pointer border-0">
+                  ${CTP_SVG.bolt}<span>Tự điền vai trò</span>
+                </button>
+                <button type="button" onclick="ctpActions.openAddCustomShowModal()" style="background-color: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-card);" class="flex-1 h-8 px-2.5 rounded-[10px] font-bold text-[10.5px] inline-flex items-center justify-center gap-1 cursor-pointer border-0">
+                  ${CTP_SVG.plus}<span>Note Show Ngoài</span>
+                </button>
+              </div>
+
+              ${shows.length === 0 ? `
+                <div class="as-humind-card text-center py-10 rounded-[18px] mx-auto max-w-sm space-y-2.5 p-4">
+                  <div style="background-color: var(--bg-subtle); color: var(--text-muted);" class="w-10 h-10 mx-auto rounded-[10px] flex items-center justify-center">${CTP_SVG.empty}</div>
+                  <div class="font-bold text-xs">Tháng ${state.ctpMonth}/${state.selectedYear} chưa có show CTP nào</div>
+                  <button type="button" onclick="ctpActions.openAddCustomShowModal()" style="background: var(--accent-grad);" class="h-8 px-4 rounded-[10px] text-white font-bold text-[11px] border-0 cursor-pointer">+ Note Show Ngoài</button>
+                </div>
+              ` : `
+                <div class="as-ctp-cards-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 items-stretch">
+                  ${shows.map(sh => {
+                    const days = Math.max(1, Number(getShowDays(sh) || 1));
+                    const dateLabel = formatShowDateRange(sh, days);
+                    const owner = getMember(sh.ownerId);
+                    const partnerText = getVisiblePartnerText(sh);
+                    const displayLocation = sh.isHold ? cleanHoldTitle(sh.location) : sh.location;
+                    const it = state.ctpItems?.[sh.id] || { tasks: {}, extras: [] };
+                    const curTasks = it.tasks || {};
+                    const myExtras = sh.ownerId === uid ? [] : getMemberExtrasForShow(sh.id, uid);
+                    const taskSum = Object.entries(curTasks).reduce((s, [, v]) => (v !== null && v !== undefined) ? s + (Number(v) || 0) : s, 0);
+                    const extraSum = myExtras.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
+                    const showTotal = (sh.isHold && !sh.countHoldForBilling) ? 0 : (taskSum + extraSum);
+
+                    const isSettled = ensureOwnerFinRecord(sh)?.crewMemberMeta?.[uid]?.ctpStatus === 'settled';
+                    const isDirty = Boolean(state.ctpDirtyShows?.[sh.id]);
+                    const headBg = sh.isHold
+                      ? 'var(--warning-soft)'
+                      : isSettled
+                        ? 'var(--ok-soft)'
+                        : 'var(--accent-soft)';
+                    const headAccent = sh.isHold ? 'var(--warning)' : isSettled ? 'var(--ok)' : 'var(--accent)';
+
+                    return `
+                      <article style="background-color: var(--bg-surface); box-shadow: var(--shadow-card);" class="rounded-[18px] overflow-hidden flex flex-col justify-between min-w-0">
+                        <div style="background-color: ${headBg};" class="px-3.5 py-2.5 flex items-start justify-between gap-2">
+                          <div class="min-w-0 flex-1 space-y-0.5">
+                            <div class="flex items-center gap-1 text-[10.5px] font-bold flex-nowrap overflow-hidden min-w-0">
+                              <span class="shrink-0 whitespace-nowrap" style="color: ${headAccent};">${escapeHtml(dateLabel)} (${days}n)</span>
+                              <span class="opacity-40 shrink-0">·</span>
+                              <span class="truncate" style="color: var(--text-secondary);">Sếp ${escapeHtml(owner.name)}${partnerText ? ` · ${escapeHtml(partnerText)}` : ''}</span>
+                            </div>
+                            <h4 class="font-extrabold text-[14px] leading-snug truncate" style="color: var(--text-primary);">${escapeHtml(displayLocation)}</h4>
+                          </div>
+                          <div class="flex flex-col items-end gap-1 shrink-0">
+                            <span id="ctp-show-total-${escapeHtml(sh.id)}" class="font-extrabold text-[13.5px] tracking-tight whitespace-nowrap" style="color: ${showTotal > 0 ? headAccent : 'var(--text-muted)'};">${fmtMoney(showTotal)}</span>
+                            <div class="flex items-center gap-1">
+                              <span style="background-color: var(--bg-surface); color: ${isSettled ? 'var(--ok)' : 'var(--text-secondary)'};" class="px-2 py-[1px] rounded-full text-[9.5px] font-extrabold whitespace-nowrap">${isSettled ? 'Đã nhận' : 'Chờ trả'}</span>
+                              ${sh.isCustomCtp ? `<button type="button" onclick="ctpActions.removeCustomShow('${escapeHtml(sh.id)}')" style="background-color: var(--danger-soft); color: var(--danger);" class="px-1.5 py-[1px] rounded-full text-[9px] font-bold border-0 cursor-pointer">Xóa</button>` : ''}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="p-3 space-y-2.5 flex-1">
+                          ${sh.isHold ? `
+                            <div onclick="ctpActions.toggleHoldBilling('${escapeHtml(sh.id)}')" style="background-color: ${sh.countHoldForBilling ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; color: ${sh.countHoldForBilling ? 'var(--accent)' : 'var(--warning)'};" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[9px] cursor-pointer select-none">
+                              <span class="text-[10px] font-bold truncate">${sh.countHoldForBilling ? 'Đang tính tiền lịch giữ' : 'Tính tiền lịch giữ (0đ)'}</span>
+                              <span class="text-[9.5px] font-extrabold">${sh.countHoldForBilling ? 'ON' : 'OFF'}</span>
+                            </div>
+                          ` : ''}
+
+                          <div class="space-y-1.5">
+                            <span class="text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">Nhiệm vụ</span>
+                            <div class="grid grid-cols-3 gap-1.5">
+                              ${taskKeys.map(tk => {
+                                const active = curTasks[tk] !== undefined && curTasks[tk] !== null;
+                                const tVal = active ? curTasks[tk] : getDefaultRateForTask(tk, sh);
+                                return `
+                                  <div style="background-color: ${active ? 'var(--accent-soft)' : 'var(--bg-subtle)'};" class="h-8 rounded-[9px] px-2 flex items-center justify-between gap-1 min-w-0">
+                                    <button type="button" onclick="ctpActions.toggleTask('${escapeHtml(sh.id)}', '${tk}')" style="color: ${active ? 'var(--accent)' : 'var(--text-secondary)'};" class="text-left text-[10.5px] truncate cursor-pointer border-0 bg-transparent p-0 ${active ? 'font-extrabold shrink-0' : 'font-semibold w-full'}">${taskLabels[tk]}</button>
+                                    ${active ? `<input type="text" inputmode="decimal" value="${formatCompactMoneyPlain(tVal)}" onfocus="state.isTypingFinanceInput=true;this.value='${Number(tVal || 0) || ''}';this.select();" oninput="ctpActions.handleTaskPriceInput('${escapeHtml(sh.id)}', '${tk}', this)" onblur="ctpActions.finishTaskPriceInput('${escapeHtml(sh.id)}', '${tk}', this)" style="color: var(--text-primary);" class="flex-1 min-w-0 bg-transparent text-right font-extrabold text-[10.5px] focus:outline-none border-0" />` : ''}
+                                  </div>
+                                `;
+                              }).join('')}
+                            </div>
+                          </div>
+
+                          <div class="space-y-1.5 pt-0.5">
+                            <div class="flex items-center justify-between gap-2">
+                              <div class="flex items-center gap-1.5">
+                                <span class="text-[9.5px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Phát sinh</span>
+                                ${myExtras.length > 0 ? `<span id="ctp-show-extra-sum-${escapeHtml(sh.id)}" class="text-[10px] font-extrabold" style="color: var(--accent);">${extraSum.toLocaleString('vi-VN')}đ</span>` : ''}
+                              </div>
+                              <button type="button" onclick="ctpActions.addExtraItem('${escapeHtml(sh.id)}')" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="h-6 px-2 rounded-[7px] border-0 text-[10px] font-bold cursor-pointer">+ Thêm</button>
+                            </div>
+
+                            ${myExtras.length === 0 ? `
+                              <div class="text-[10.5px]" style="color: var(--text-muted);">Không có phát sinh</div>
+                            ` : `
+                              <ul class="space-y-1">
+                                ${myExtras.map((ex, idx) => {
+                                  const rowKey = `${sh.id}_${ex.id || idx}`;
+                                  const isEditing = state.ctpEditingExtraKey === rowKey;
+                                  if (isEditing) {
+                                    return `
+                                      <li class="flex items-center gap-1">
+                                        <div style="background-color: var(--bg-subtle);" class="flex-1 min-w-0 flex items-center gap-1 p-1 rounded-[8px]">
+                                          <input id="ctp-extra-name-${escapeHtml(rowKey)}" type="text" value="${escapeHtml(ex.name || '')}" oninput="ctpActions.saveExtraField('${escapeHtml(sh.id)}', ${idx}, 'name', this, '${escapeHtml(ex.id || '')}')" onkeydown="if(event.key==='Enter'){event.preventDefault();ctpActions.finishEditExtra();}" placeholder="Khoản chi..." style="background-color: var(--bg-surface); color: var(--text-primary);" class="flex-1 min-w-0 h-6 px-2 rounded-[6px] border-0 text-[10.5px] font-semibold focus:outline-none" />
+                                          <input type="text" inputmode="decimal" value="${ex.amount ? Number(ex.amount) : ''}" oninput="ctpActions.saveExtraField('${escapeHtml(sh.id)}', ${idx}, 'amount', this, '${escapeHtml(ex.id || '')}')" onkeydown="if(event.key==='Enter'){event.preventDefault();ctpActions.finishEditExtra();}" placeholder="100k" style="background-color: var(--bg-surface); color: var(--accent);" class="w-16 shrink-0 h-6 px-1.5 rounded-[6px] border-0 text-[10.5px] font-extrabold text-right focus:outline-none" />
+                                        </div>
+                                        <button type="button" onclick="ctpActions.finishEditExtra()" style="color: var(--accent);" class="px-1.5 font-extrabold text-[10.5px] bg-transparent border-0 cursor-pointer">Lưu</button>
+                                        <button type="button" onclick="ctpActions.removeExtraItem('${escapeHtml(sh.id)}', ${idx}, '${escapeHtml(ex.id || '')}')" style="color: var(--text-muted);" class="px-1 font-bold text-[10.5px] bg-transparent border-0 cursor-pointer">✕</button>
+                                      </li>
+                                    `;
+                                  }
+                                  return `
+                                    <li class="flex items-center justify-between gap-2 py-0.5 text-[11px]">
+                                      <div class="min-w-0 flex items-center gap-1.5 flex-1">
+                                        <span class="font-semibold truncate">${escapeHtml(ex.name || 'Phát sinh')}</span>
+                                        <span style="color: var(--text-muted);">—</span>
+                                        <span class="font-extrabold shrink-0" style="color: var(--accent);">${Number(ex.amount || 0).toLocaleString('vi-VN')}đ</span>
+                                      </div>
+                                      <div class="flex items-center gap-1 shrink-0">
+                                        <button type="button" onclick="ctpActions.startEditExtra('${escapeHtml(rowKey)}', '${escapeHtml(sh.id)}', '${escapeHtml(ex.id || '')}')" style="color: var(--text-secondary);" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-transparent border-0 cursor-pointer">Sửa</button>
+                                        <button type="button" onclick="ctpActions.removeExtraItem('${escapeHtml(sh.id)}', ${idx}, '${escapeHtml(ex.id || '')}')" style="color: var(--text-muted);" class="px-1 text-[10px] font-bold bg-transparent border-0 cursor-pointer">✕</button>
+                                      </div>
+                                    </li>
+                                  `;
+                                }).join('')}
+                              </ul>
+                            `}
+                          </div>
+                        </div>
+
+                        <div id="ctp-save-show-bar-${escapeHtml(sh.id)}" style="background-color: var(--accent-soft);" class="${isDirty ? 'flex' : 'hidden'} items-center justify-between gap-2 px-3.5 py-2">
+                          <span class="text-[10px] font-bold truncate" style="color: var(--accent);">Có thay đổi chưa lưu</span>
+                          <button type="button" onclick="ctpActions.saveShowCtp('${escapeHtml(sh.id)}')" style="background: var(--accent-grad);" class="h-6 px-3 rounded-[8px] text-white font-bold text-[10px] inline-flex items-center gap-1 cursor-pointer border-0 shrink-0">${CTP_SVG.save}<span>Lưu</span></button>
+                        </div>
+                      </article>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
         </div>
       </div>
 
-      ${!isExpanded ? renderLiveMarqueeHtml() : ''}
-
-      ${!isExpanded && state.cloudSynced && state.readonlyMaintenanceMode === true && state.isAdminMode ? `
-        <div style="background-color: var(--warning-soft); border-color: var(--warning-border); color: var(--warning);" class="border rounded-[6px] px-2.5 py-1 text-[10.5px] font-semibold flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 min-w-0">
-            ${H_SVG.shield}<span class="truncate">Đang bật chế độ Bảo trì — thành viên đang thấy màn hình tạm khóa</span>
-          </div>
-          <button type="button" onclick="adminProActions.toggleMaintenanceMode()" class="px-2 py-0.5 rounded-[5px] bg-zinc-900 hover:bg-zinc-800 text-white text-[10px] font-bold shrink-0 cursor-pointer border-0 transition">Tắt bảo trì</button>
-        </div>
-      ` : ''}
-
-      ${!isExpanded && state.studioBroadcast?.enabled && state.studioBroadcast?.text ? `
-        <div data-studio-broadcast="true" style="background-color: var(--danger-soft); border-color: var(--danger-border); color: var(--danger);" class="border rounded-[6px] px-3 py-1 text-[11px] font-bold flex items-center gap-2">
-          <span style="color: #ffffff !important; background-color: var(--danger) !important;" class="text-white text-[9.5px] font-bold px-2 py-0.5 rounded-[4px] shrink-0">THÔNG BÁO</span>
-          <span class="flex-1 font-semibold truncate">${escapeHtml(state.studioBroadcast.text)}</span>
-          <button
-            type="button"
-            onclick="if(window.appActions?.dismissBroadcast){window.appActions.dismissBroadcast();}else{document.querySelectorAll('[data-studio-broadcast]').forEach(el=>el.style.display='none');}"
-            title="Đóng thông báo"
-            aria-label="Đóng thông báo"
-            style="background-color: var(--bg-surface); color: var(--danger);"
-            class="w-5 h-5 rounded-[4px] border-0 text-[10px] font-bold flex items-center justify-center shrink-0 cursor-pointer transition"
-          >✕</button>
-        </div>
-      ` : ''}
-
-      ${isShowsTab ? `
-        <div class="as-header-datebar-tray">
-          ${renderUnifiedDateBarHtml('shows')}
-          ${!isExpanded ? `
-            <div class="as-datebar-show-actions hidden items-center gap-1.5 shrink-0">
-              <button type="button" onclick="appActions.openZaloTomorrowModal()" style="border-radius: 6px !important; background: var(--accent-grad);" class="h-6 px-2.5 text-[10px] font-semibold text-white inline-flex items-center gap-1 shrink-0 whitespace-nowrap border-0">${H_SVG.list}<span>Điểm danh Mai</span></button>
-              <button type="button" onclick="appActions.toggleAllMonths()" style="border-radius: 6px !important;${state.filterAllMonthsInList ? 'background-color: var(--hero-bg); color: #ffffff;' : 'background-color: var(--bg-subtle); color: var(--text-primary);'}" class="h-6 px-2.5 text-[10px] font-semibold border-0 shrink-0 whitespace-nowrap">
-                ${state.filterAllMonthsInList ? `Tất cả (${(state.shows || []).length})` : `T${state.selectedMonth} (${filteredShowsCount})`}
-              </button>
-            </div>
-          ` : ''}
-        </div>
-      ` : ''}
-    </header>
+      <div class="as-ctp-lum-dock lg:hidden pointer-events-none">
+        <button
+          type="button"
+          onclick="ctpActions.generateBill()"
+          style="background: var(--accent-grad); box-shadow: 0 12px 26px -10px rgba(234, 88, 12, 0.65);"
+          class="pointer-events-auto w-full h-11 rounded-[14px] text-white font-extrabold text-[12px] uppercase tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.98] transition"
+        >
+          ${CTP_SVG.receipt}
+          <span>LỤM CTP</span>
+        </button>
+      </div>
+    </div>
   `;
 }
 
-if (typeof window !== 'undefined' && !window.bottomNavActions) {
-  window.bottomNavActions = {
-    toggleMore() {
-      const sheet = document.getElementById('as-bottom-more-sheet');
-      const backdrop = document.getElementById('as-bottom-more-backdrop');
-      if (!sheet || !backdrop) return;
-      const isHidden = sheet.classList.contains('hidden');
-      sheet.classList.toggle('hidden', !isHidden);
-      backdrop.classList.toggle('hidden', !isHidden);
-    },
-    closeMore() {
-      const sheet = document.getElementById('as-bottom-more-sheet');
-      const backdrop = document.getElementById('as-bottom-more-backdrop');
-      if (sheet) sheet.classList.add('hidden');
-      if (backdrop) backdrop.classList.add('hidden');
-    }
-  };
-}
+export function renderCtpBillModalHtml() {
+  const bm = state.ctpBillModal;
+  if (!bm) return '';
 
-export function renderBottomNavHtml() {
-  const isMatrixOrCrew = state.activeTab === 'matrix' || state.activeTab === 'free_finder';
-  const isDark = isDarkModeActive();
+  const uid = state.currentUserId;
+  const prof = state.memberProfiles?.[uid] || {};
+  const bankHolderName = (state.officialLegalNames?.[uid] || prof.fullName || bm.memberName || '').trim().toUpperCase();
+  const qrUrl = prof.bankAcc ? buildVietQrUrl(prof.bankBin, prof.bankAcc) : '';
+  const fmt = (n) => `${Number(n || 0).toLocaleString('vi-VN')}đ`;
 
-  const leftItems = [
-    { id: 'home', active: state.activeTab === 'home', icon: 'fa-house', label: 'Home' },
-    { id: 'shows', active: state.activeTab === 'shows', icon: 'fa-table-list', label: 'Lịch' },
-    { id: 'matrix', active: isMatrixOrCrew, icon: 'fa-calendar-days', label: 'Bảng CT' }
-  ];
+  const combinedShows = getCombinedCtpShows();
+  const showById = new Map((combinedShows || []).map(s => [s.id, s]));
+  const rawRows = Array.isArray(bm.rows) ? bm.rows : [];
 
-  const rightItems = [
-    { id: 'ctp', active: state.activeTab === 'ctp', icon: 'fa-file-invoice-dollar', label: 'CTP' },
-    { id: 'owner_stats', active: state.activeTab === 'owner_stats', icon: 'fa-wallet', label: 'Công nợ' }
-  ];
+  const enrichedRows = rawRows.map((r, idx) => {
+    const sh = r.showId ? showById.get(r.showId) : null;
+    const isSettled = typeof r.isSettled === 'boolean'
+      ? r.isSettled
+      : Boolean(sh && ensureOwnerFinRecord(sh)?.crewMemberMeta?.[uid]?.ctpStatus === 'settled');
+    const lines = [
+      ...(Array.isArray(r.taskBulletsCompact) ? r.taskBulletsCompact : []),
+      ...(Array.isArray(r.extraBulletsCompact) ? r.extraBulletsCompact : [])
+    ].filter(Boolean);
+    const mobileInlineDetails = lines
+      .map(line => String(line).replace(/^\s*[-•]\s*/, '').trim())
+      .filter(Boolean)
+      .join(' • ');
 
-  const moreItems = [
-    {
-      icon: 'fa-calendar-xmark',
-      label: 'Báo lịch bận',
-      desc: 'Đánh dấu ngày bận cá nhân',
-      onClick: 'bottomNavActions.closeMore(); busyActions.openModal();'
-    },
-    {
-      icon: 'fa-share-nodes',
-      label: 'Bàn giao show',
-      desc: 'Giờ có mặt, Maps, Lead & Zalo',
-      onClick: 'bottomNavActions.closeMore(); handoverActions.openModal();'
-    },
-    {
-      icon: 'fa-pen-to-square',
-      label: 'Note nhanh chi phí',
-      desc: 'Ghi phát sinh show đang chạy',
-      onClick: 'bottomNavActions.closeMore(); appActions.openQuickExpenseModal();'
-    },
-    {
-      icon: isDark ? 'fa-sun' : 'fa-moon',
-      label: isDark ? 'Giao diện Sáng' : 'Giao diện Tối',
-      desc: isDark ? 'Chuyển sang Light Mode' : 'Chuyển sang Dark Mode',
-      onClick: 'bottomNavActions.closeMore(); appActions.toggleThemeMode();'
-    }
-  ];
+    return {
+      ...r,
+      stt: r.stt ?? (idx + 1),
+      showSum: Number(r.showSum) || 0,
+      isSettled,
+      lines,
+      mobileInlineDetails
+    };
+  });
 
-  const renderTabBtn = (item) => `
-    <button
-      type="button"
-      onclick="bottomNavActions.closeMore(); window.asResetLandscapeChrome && window.asResetLandscapeChrome(); appActions.setTab('${item.id}')"
-      style="background-color: ${item.active ? 'var(--accent-soft)' : 'transparent'}; color: ${item.active ? 'var(--accent)' : 'var(--text-muted)'};"
-      class="as-bnav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 gap-0.5 rounded-[12px] border-0 whitespace-nowrap transition cursor-pointer min-w-0 ${item.active ? 'font-extrabold' : 'font-semibold'}"
-    >
-      <i class="fa-solid ${item.icon} text-[14px]"></i>
-      <span class="text-[8.5px] sm:text-[9.5px] tracking-tight leading-none truncate max-w-full">${item.label}</span>
-    </button>
-  `;
+  const totalBill = enrichedRows.length > 0
+    ? enrichedRows.reduce((s, r) => s + r.showSum, 0)
+    : (Number(bm.total) || 0);
+  const settledSum = enrichedRows.filter(r => r.isSettled).reduce((s, r) => s + r.showSum, 0);
+  const unpaidSum = Math.max(0, totalBill - settledSum);
 
   return `
     <div
-      id="as-bottom-more-backdrop"
-      onclick="bottomNavActions.closeMore()"
-      class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px]"
-    ></div>
-
-    <div
-      id="as-bottom-more-sheet"
-      style="bottom: calc(74px + env(safe-area-inset-bottom, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); font-family: var(--app-font); background-color: var(--bg-elevated); box-shadow: var(--shadow-dock);"
-      class="hidden fixed sm:right-auto sm:left-1/2 sm:translate-x-[120px] z-50 w-[256px] rounded-[20px] overflow-hidden"
+      onclick="ctpActions.closeBillModal()"
+      style="font-family: var(--app-font);"
+      class="as-backdrop-anim fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 tabular-nums"
     >
-      <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-4 py-2.5 border-b flex items-center justify-between">
-        <span class="text-[10.5px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">Tiện ích thêm</span>
-        <button type="button" onclick="bottomNavActions.closeMore()" style="background-color: var(--bg-surface); color: var(--text-secondary);" class="w-6 h-6 rounded-full border-0 text-[10px] font-bold inline-flex items-center justify-center cursor-pointer">✕</button>
-      </div>
-      <div class="p-2 space-y-1">
-        ${moreItems.map(mi => `
+      <div
+        onclick="event.stopPropagation()"
+        id="ctp-bill-capture-area"
+        style="background-color: var(--bg-elevated); color: var(--text-primary); box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.55);"
+        class="as-sheet-slide-up w-full max-w-2xl rounded-t-[26px] sm:rounded-[22px] flex flex-col max-h-[90dvh] overflow-hidden text-[11.5px]"
+      >
+        <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="flex items-center justify-between gap-2.5 px-4 sm:px-5 py-3.5 border-b shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span style="background: var(--accent-grad);" class="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold text-white uppercase shrink-0">BILL CTP</span>
+            <div class="min-w-0">
+              <h3 class="font-extrabold text-[14px] leading-tight truncate">Bảng CTP Tháng ${bm.month}/${state.selectedYear}</h3>
+              <p style="color: var(--text-secondary);" class="text-[10.5px] font-medium mt-0.5 truncate">
+                ${escapeHtml(bm.memberName)} • Chủ show: <b style="color: var(--text-primary);">${escapeHtml(bm.ownerTitle)}</b>
+              </p>
+            </div>
+          </div>
           <button
             type="button"
-            onclick="${mi.onClick}"
-            style="background-color: transparent;"
-            class="w-full p-2.5 rounded-[13px] border-0 hover:bg-black/5 active:scale-[0.99] flex items-center gap-2.5 text-left cursor-pointer transition"
-          >
-            <span style="background-color: var(--bg-subtle); color: var(--accent);" class="w-8 h-8 rounded-[10px] inline-flex items-center justify-center shrink-0">
-              <i class="fa-solid ${mi.icon} text-[13px]"></i>
-            </span>
-            <span class="min-w-0 flex-1">
-              <span class="block text-[12px] font-bold leading-tight truncate" style="color: var(--text-primary);">${mi.label}</span>
-              <span class="block text-[10px] leading-tight mt-0.5 truncate" style="color: var(--text-secondary);">${mi.desc}</span>
-            </span>
-          </button>
-        `).join('')}
+            onclick="ctpActions.closeBillModal()"
+            aria-label="Đóng"
+            style="background-color: var(--bg-surface); color: var(--text-secondary);"
+            class="w-8 h-8 rounded-full border-0 inline-flex items-center justify-center shrink-0 cursor-pointer transition"
+          >${CTP_SVG.close}</button>
+        </div>
+
+        <div style="-webkit-overflow-scrolling: touch;" class="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll p-4 sm:p-5 space-y-3">
+          ${enrichedRows.length === 0 ? `
+            <div style="background-color: var(--bg-subtle); color: var(--text-muted);" class="py-8 text-center rounded-[14px] text-[12px]">
+              Chưa có show CTP nào trong kỳ này.
+            </div>
+          ` : `
+            <div class="sm:hidden space-y-1.5">
+              ${enrichedRows.map(r => `
+                <div style="background-color: var(--bg-subtle);" class="px-3 py-2.5 rounded-[13px] space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-[5px] shrink-0" style="background-color: var(--bg-surface); color: var(--text-muted);">#${r.stt}</span>
+                      <span class="text-[11px] font-bold shrink-0" style="color: var(--accent);">${escapeHtml(r.dateLabel)}</span>
+                      <span class="text-[12px] font-extrabold truncate" style="color: var(--text-primary);">${escapeHtml(r.location)}</span>
+                    </div>
+                    <span class="text-[12.5px] font-extrabold shrink-0" style="color: ${r.showSum > 0 ? (r.isSettled ? 'var(--ok)' : 'var(--accent)') : 'var(--text-muted)'};">
+                      ${fmt(r.showSum)}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-[10.5px]">
+                    <span class="truncate" style="color: var(--text-secondary);">${escapeHtml(r.mobileInlineDetails || 'Chưa nhập nhiệm vụ')}</span>
+                    ${r.isSettled ? `<span class="px-1.5 py-[1px] rounded-full text-[9px] font-extrabold shrink-0" style="background-color: var(--ok-soft); color: var(--ok);">Đã nhận</span>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="background-color: var(--bg-subtle);" class="hidden sm:block rounded-[14px] overflow-hidden">
+              <table class="w-full border-collapse text-[11.5px]">
+                <thead style="color: var(--text-muted); border-bottom: 1px solid var(--border-subtle);" class="font-bold">
+                  <tr>
+                    <th class="py-2.5 px-3 text-center w-10">STT</th>
+                    <th class="py-2.5 px-2.5 text-center w-24">Ngày</th>
+                    <th class="py-2.5 px-3 text-left">Show</th>
+                    <th class="py-2.5 px-3 text-left">Chi tiết</th>
+                    <th class="py-2.5 px-3.5 text-right w-28">Tổng</th>
+                  </tr>
+                </thead>
+                <tbody style="background-color: var(--bg-surface);">
+                  ${enrichedRows.map(r => `
+                    <tr style="border-top: 1px solid var(--border-subtle);">
+                      <td class="py-2 px-3 text-center font-semibold align-top" style="color: var(--text-muted);">${r.stt}</td>
+                      <td class="py-2 px-2.5 text-center font-bold whitespace-nowrap align-top">${escapeHtml(r.dateLabel)}</td>
+                      <td class="py-2 px-3 font-bold align-top">${escapeHtml(r.location)}</td>
+                      <td class="py-2 px-3 text-[11px] leading-snug align-top space-y-0.5" style="color: var(--text-secondary);">
+                        ${r.lines.length > 0
+                          ? r.lines.map(line => `<div>${escapeHtml(line)}</div>`).join('')
+                          : `<div style="color: var(--text-muted);">-</div>`
+                        }
+                      </td>
+                      <td class="py-2 px-3.5 text-right font-extrabold whitespace-nowrap align-top" style="color: ${r.showSum > 0 ? (r.isSettled ? 'var(--ok)' : 'var(--accent)') : 'var(--text-muted)'};">${fmt(r.showSum)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+
+          <div class="grid grid-cols-3 gap-2">
+            <div style="background-color: var(--bg-subtle);" class="px-2.5 py-2 rounded-[12px]">
+              <div class="text-[9.5px] font-bold uppercase" style="color: var(--text-muted);">Tổng bill</div>
+              <div class="text-[12.5px] sm:text-[13.5px] font-extrabold mt-0.5 truncate" style="color: var(--accent);">${fmt(totalBill)}</div>
+            </div>
+            <div style="background-color: var(--ok-soft);" class="px-2.5 py-2 rounded-[12px]">
+              <div class="text-[9.5px] font-bold uppercase" style="color: var(--ok);">Đã nhận</div>
+              <div class="text-[12.5px] sm:text-[13.5px] font-extrabold mt-0.5 truncate" style="color: var(--ok);">${fmt(settledSum)}</div>
+            </div>
+            <div style="background-color: var(--warning-soft);" class="px-2.5 py-2 rounded-[12px]">
+              <div class="text-[9.5px] font-bold uppercase" style="color: var(--warning);">Chờ trả</div>
+              <div class="text-[12.5px] sm:text-[13.5px] font-extrabold mt-0.5 truncate" style="color: var(--warning);">${fmt(unpaidSum)}</div>
+            </div>
+          </div>
+
+          ${qrUrl ? `
+            <div style="background-color: var(--bg-subtle);" class="flex items-center justify-between gap-3 p-3 rounded-[16px]">
+              <div class="text-[11px] space-y-0.5 min-w-0">
+                <div class="font-extrabold uppercase tracking-wide text-[10px]" style="color: var(--text-muted);">Chuyển khoản VietQR</div>
+                <div style="color: var(--text-secondary);" class="truncate">Ngân hàng: <b style="color: var(--text-primary);">${escapeHtml(getBankName(prof.bankBin))}</b></div>
+                <div style="color: var(--text-secondary);" class="truncate">Chủ TK: <b class="uppercase" style="color: var(--text-primary);">${escapeHtml(bankHolderName)}</b></div>
+                <div style="color: var(--text-secondary);" class="truncate">Số TK: <b style="color: var(--accent);">${escapeHtml(prof.bankAcc)}</b></div>
+              </div>
+              <img src="${qrUrl}" alt="VietQR" class="vietqr-img-el w-20 h-20 sm:w-24 sm:h-24 object-contain bg-white p-1.5 rounded-[12px] shrink-0" />
+            </div>
+          ` : ''}
+        </div>
+
+        <div style="padding-bottom: max(12px, env(safe-area-inset-bottom)); background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-4 sm:px-5 pt-3 border-t grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+          <button type="button" onclick="ctpActions.captureBillImage()" style="background: var(--accent-grad);" class="h-10 rounded-[12px] border-0 text-white font-extrabold text-[11.5px] inline-flex items-center justify-center gap-1.5 cursor-pointer">${CTP_SVG.camera}<span>Xuất Ảnh</span></button>
+          <button type="button" onclick="ctpActions.copyBillText()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-10 rounded-[12px] border-0 font-bold text-[11.5px] inline-flex items-center justify-center gap-1.5 cursor-pointer">${CTP_SVG.copy}<span>Copy Zalo</span></button>
+          <button type="button" onclick="ctpActions.copyExcelTable()" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-10 rounded-[12px] border-0 font-bold text-[11.5px] cursor-pointer">Copy Bảng</button>
+          <button type="button" onclick="ctpActions.exportBillExcelFile()" style="background-color: var(--ok-soft); color: var(--ok);" class="h-10 rounded-[12px] border-0 font-extrabold text-[11.5px] cursor-pointer">Tải Excel</button>
+        </div>
       </div>
-    </div>
-
-    <div
-      style="font-family: var(--app-font);"
-      class="as-bottom-nav-wrap shrink-0 z-40 pointer-events-none"
-    >
-      <nav class="pointer-events-auto grid grid-cols-7 gap-0.5 sm:gap-1 items-center">
-        ${leftItems.map(renderTabBtn).join('')}
-
-        <button
-          type="button"
-          onclick="bottomNavActions.closeMore(); appActions.openAddModal();"
-          aria-label="Nổ Show"
-          title="Nổ Show"
-          class="as-bnav-bolt-btn flex flex-col items-center justify-center py-0.5 cursor-pointer border-0 bg-transparent active:scale-95 transition min-w-0"
-        >
-          <span
-            style="background: var(--accent-grad); box-shadow: 0 6px 16px -6px rgba(234, 88, 12, 0.65);"
-            class="as-bnav-bolt-pill w-11 h-9 sm:w-12 sm:h-9 rounded-[13px] text-white inline-flex items-center justify-center"
-          >
-            <i class="fa-solid fa-bolt text-[14px] text-white"></i>
-          </span>
-        </button>
-
-        ${rightItems.map(renderTabBtn).join('')}
-
-        <button
-          type="button"
-          onclick="bottomNavActions.toggleMore()"
-          aria-label="Thêm tiện ích"
-          title="Thêm"
-          style="color: var(--text-muted);"
-          class="as-bnav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 gap-0.5 rounded-[12px] border-0 bg-transparent whitespace-nowrap transition cursor-pointer min-w-0 font-semibold"
-        >
-          <i class="fa-solid fa-bars text-[14px]"></i>
-          <span class="text-[8.5px] sm:text-[9.5px] tracking-tight leading-none truncate max-w-full">Thêm</span>
-        </button>
-      </nav>
     </div>
   `;
 }
