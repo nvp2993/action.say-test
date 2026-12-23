@@ -235,6 +235,133 @@ export function renderHomeTabHtml() {
   const heroShow = myUpcomingShows[0] || null;
   const upcomingNext = myUpcomingShows.slice(1);
 
+  // Món 1 & 2: Live Call Sheet + Thời tiết/Golden Hour theo địa điểm show
+  const heroBrief = heroShow?.handoverBrief || {};
+  const heroHasCallSheet = Boolean(
+    heroBrief.callTime || heroBrief.meetingPlace || heroBrief.contactPhone || heroBrief.contactName
+  );
+  const heroMapsHref = heroBrief.meetingPlace
+    ? (/^https?:\/\//i.test(heroBrief.meetingPlace.trim())
+      ? heroBrief.meetingPlace.trim()
+      : `https://maps.google.com/?q=${encodeURIComponent(heroBrief.meetingPlace.trim())}`)
+    : (heroShow ? `https://maps.google.com/?q=${encodeURIComponent(heroShow.location || '')}` : '');
+  const heroTelHref = heroBrief.contactPhone
+    ? `tel:${String(heroBrief.contactPhone).replace(/[^0-9+]/g, '')}`
+    : '';
+  const heroWeather = (heroShow && typeof window !== 'undefined' && typeof window.asGetShowWeather === 'function')
+    ? window.asGetShowWeather(heroShow.location, heroShow.startDate || todayIso)
+    : null;
+
+  // Món 3: Radar tự động quét 4 lỗ hổng -> "Cần xử lý ngay" (2x2 Desktop / dọc Mobile, tự ẩn khi sạch việc)
+  const dismissedAlerts = new Set(Array.isArray(state.homeDismissedAlerts) ? state.homeDismissedAlerts : []);
+  const alertsExpanded = state.homeAlertsExpanded !== false;
+  const urgentAlerts = [];
+
+  // 3.1 Trùng lịch nhân sự trong ngày đang chọn
+  const conflictNames = [];
+  members.forEach(m => {
+    const cnt = officialShows.filter(sh => getShowActiveDates(sh).includes(selectedIso) && (sh.memberIds || []).includes(m.id)).length;
+    if (cnt >= 2) conflictNames.push(m.name);
+  });
+  if (conflictNames.length > 0) {
+    urgentAlerts.push({
+      id: `conflict_${selectedIso}`,
+      tone: 'danger',
+      icon: 'fa-triangle-exclamation',
+      badge: 'Trùng lịch',
+      title: `${conflictNames.slice(0, 2).join(', ')} trùng show ${formatDayMonth(selectedIso)}`,
+      sub: `${selectedStats.dayShows.length} show chạy cùng ngày`,
+      actionLabel: 'Xem lịch',
+      onAction: `appActions.setTab('matrix')`
+    });
+  }
+
+  // 3.2 Giữ lịch sát ngày (<= 3 ngày)
+  const soonHolds = (state.shows || []).filter(s => {
+    if (!s || !s.isHold || s.isPersonalBusy || s.isCancelled || !s.startDate) return false;
+    const diff = getDaysUntil(todayIso, s.startDate);
+    return diff >= 0 && diff <= 3;
+  });
+  if (soonHolds.length > 0) {
+    const h0 = soonHolds[0];
+    const diff0 = getDaysUntil(todayIso, h0.startDate);
+    urgentAlerts.push({
+      id: `hold_soon_${h0.id}`,
+      tone: 'warning',
+      icon: 'fa-clock',
+      badge: 'Giữ lịch sát ngày',
+      title: `${cleanHoldTitle(h0.location)} (${formatDayMonth(h0.startDate)}) còn ${diff0} ngày`,
+      sub: `${soonHolds.length} lịch giữ chỗ chưa chốt`,
+      actionLabel: 'Kiểm tra',
+      onAction: `holdBellActions.openBellDrawer()`
+    });
+  }
+
+  // 3.3 Quên tiền CTP cho show đã chạy xong trong tháng
+  const zeroCtpShows = officialShows.filter(sh => {
+    if (!sh || !(sh.memberIds || []).includes(uid)) return false;
+    const endIso = sh.endDate || sh.startDate || '';
+    if (!endIso || endIso > todayIso || !String(endIso).startsWith(monthPrefix)) return false;
+    const it = state.ctpItems?.[sh.id] || { tasks: {}, extras: [] };
+    const tSum = Object.values(it.tasks || {}).reduce((s, v) => (v !== null && v !== undefined) ? s + (Number(v) || 0) : s, 0);
+    const eSum = (it.extras || []).reduce((s, e) => s + (Number(e?.amount) || 0), 0);
+    return (tSum + eSum) === 0;
+  });
+  if (zeroCtpShows.length > 0) {
+    urgentAlerts.push({
+      id: `zero_ctp_${monthPrefix}`,
+      tone: 'accent',
+      icon: 'fa-receipt',
+      badge: 'Quên tiền CTP',
+      title: `${zeroCtpShows.length} show đã chạy xong đang để 0đ`,
+      sub: zeroCtpShows.slice(0, 2).map(s => `${s.location} (${formatDayMonth(s.startDate)})`).join(' · '),
+      actionLabel: 'Điền CTP',
+      onAction: `appActions.setTab('ctp')`
+    });
+  }
+
+  // 3.4 Thiếu vai trò ekip ở show sắp chạy trong 3 ngày
+  const missingRoleShows = officialShows.filter(sh => {
+    if (!sh || !sh.startDate) return false;
+    const diff = getDaysUntil(todayIso, sh.startDate);
+    if (diff < 0 || diff > 3) return false;
+    const crew = Array.isArray(sh.memberIds) ? sh.memberIds : [];
+    return crew.some(mid => !Array.isArray(sh.roles?.[mid]) || sh.roles[mid].filter(Boolean).length === 0);
+  });
+  if (missingRoleShows.length > 0) {
+    const m0 = missingRoleShows[0];
+    urgentAlerts.push({
+      id: `missing_role_${m0.id}`,
+      tone: 'warning',
+      icon: 'fa-user-tag',
+      badge: 'Thiếu vai trò',
+      title: `${m0.location} (${formatDayMonth(m0.startDate)}) chưa gắn vai trò`,
+      sub: `${missingRoleShows.length} show sắp chạy thiếu phân vai`,
+      actionLabel: 'Gắn vai',
+      onAction: `appActions.openEditModal('${escapeHtml(m0.id)}')`
+    });
+  }
+
+  const visibleAlerts = urgentAlerts.filter(a => !dismissedAlerts.has(a.id));
+
+  // Món 4: Bảng Vàng đầy đủ (để tính vị thế của bạn)
+  const fullMonthBoard = members
+    .map(m => {
+      const cnt = officialShows.filter(sh => {
+        if (!Array.isArray(sh.memberIds) || !sh.memberIds.includes(m.id)) return false;
+        return getShowActiveDates(sh).some(d => String(d).startsWith(monthPrefix));
+      }).length;
+      return { member: m, count: cnt };
+    })
+    .sort((a, b) => b.count - a.count || String(a.member.name || '').localeCompare(String(b.member.name || ''), 'vi'));
+  const mvpBoard = fullMonthBoard.filter(x => x.count > 0).slice(0, 3);
+  const myRankIdx = fullMonthBoard.findIndex(x => x.member.id === uid);
+  const myRank = myRankIdx >= 0 ? myRankIdx + 1 : members.length;
+  const myMonthCount = myRankIdx >= 0 ? fullMonthBoard[myRankIdx].count : 0;
+  const thirdCount = fullMonthBoard[2]?.count || 1;
+  const gapToTop3 = Math.max(0, thirdCount - myMonthCount);
+  const pctToTop3 = Math.min(100, Math.round((myMonthCount / Math.max(1, thirdCount)) * 100));
+
   // Hậu kỳ các show gần nhất vừa kết thúc: chưa done -> "Chờ xử lý", đã done -> "Đã xong"
   const pendingPost = officialShows
     .filter(sh => {
@@ -417,6 +544,15 @@ export function renderHomeTabHtml() {
                   ${escapeHtml(heroShow.location)}${partner ? ` <span class="font-medium text-zinc-400">· ${escapeHtml(partner)}</span>` : ''}
                 </h2>
 
+                ${heroWeather ? `
+                  <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[10.5px] text-zinc-300">
+                    <span class="px-2 py-0.5 rounded-full font-bold" style="background-color: rgba(255,255,255,0.09); color: #f4f4f6;">
+                      <i class="fa-solid ${escapeHtml(heroWeather.icon)} mr-1 text-amber-300"></i>${escapeHtml(heroWeather.text)}${heroWeather.rain ? ` · ${escapeHtml(heroWeather.rain)}` : ''}
+                    </span>
+                    ${heroWeather.golden ? `<span class="text-zinc-400"><i class="fa-regular fa-sun mr-1 text-amber-300"></i>${escapeHtml(heroWeather.golden)}</span>` : ''}
+                  </div>
+                ` : ''}
+
                 <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">
                     ${renderCrewAvatarStack(crewIds, savedAvatars)}
@@ -425,6 +561,41 @@ export function renderHomeTabHtml() {
                     </div>
                   </div>
                 </div>
+
+                ${heroHasCallSheet ? `
+                  <div onclick="event.stopPropagation();" class="mt-3 pt-2.5 flex flex-wrap items-center gap-1.5" style="border-top: 1px solid rgba(255,255,255,0.09);">
+                    ${heroBrief.callTime ? `
+                      <span class="h-7 px-2.5 rounded-[9px] text-[10.5px] font-extrabold inline-flex items-center gap-1.5" style="background-color: rgba(255,255,255,0.12); color: #ffffff;">
+                        <i class="fa-regular fa-clock text-amber-300"></i>${escapeHtml(heroBrief.callTime)} Có mặt
+                      </span>
+                    ` : ''}
+                    ${heroMapsHref ? `
+                      <a href="${escapeHtml(heroMapsHref)}" target="_blank" rel="noopener" class="h-7 px-2.5 rounded-[9px] text-[10.5px] font-bold inline-flex items-center gap-1.5 no-underline" style="background-color: rgba(255,255,255,0.09); color: #e4e4e7;">
+                        <i class="fa-solid fa-location-dot text-orange-400"></i>Mở Maps
+                      </a>
+                    ` : ''}
+                    ${heroTelHref ? `
+                      <a href="${escapeHtml(heroTelHref)}" class="h-7 px-2.5 rounded-[9px] text-[10.5px] font-bold inline-flex items-center gap-1.5 no-underline" style="background-color: rgba(255,255,255,0.09); color: #e4e4e7;">
+                        <i class="fa-solid fa-phone text-emerald-400"></i>Gọi Lead
+                      </a>
+                    ` : ''}
+                    <button type="button" onclick="appActions.openQuickExpenseModal()" class="h-7 px-2.5 rounded-[9px] border-0 cursor-pointer text-[10.5px] font-extrabold inline-flex items-center gap-1 text-white" style="background: var(--accent-grad);">
+                      <i class="fa-solid fa-plus"></i>Chi phí
+                    </button>
+                    <button type="button" onclick="appActions.openCallSheetFromHome('${escapeHtml(heroShow.id)}')" class="h-7 px-2.5 rounded-[9px] border-0 cursor-pointer text-[10.5px] font-bold ml-auto" style="background-color: rgba(255,255,255,0.07); color: #d4d4d8;">
+                      Call Sheet
+                    </button>
+                  </div>
+                ` : `
+                  <div onclick="event.stopPropagation();" class="mt-3 pt-2.5 flex items-center justify-between gap-2 flex-wrap" style="border-top: 1px solid rgba(255,255,255,0.09);">
+                    <span class="text-[11px] font-semibold text-amber-300">
+                      <i class="fa-solid fa-circle-exclamation mr-1"></i>Chưa có thông tin (giờ có mặt, Maps, SĐT BTC)
+                    </span>
+                    <button type="button" onclick="appActions.openCallSheetFromHome('${escapeHtml(heroShow.id)}')" class="h-7 px-3 rounded-[9px] border-0 cursor-pointer text-[10.5px] font-extrabold text-white" style="background: var(--accent-grad);">
+                      Điền ngay →
+                    </button>
+                  </div>
+                `}
               </div>
             </div>
 
@@ -598,6 +769,82 @@ export function renderHomeTabHtml() {
           </div>
         </div>
 
+        ${visibleAlerts.length > 0 ? `
+          <section class="as-humind-card rounded-[20px] overflow-hidden">
+            <div class="px-4 py-2.5 flex items-center justify-between gap-2" style="${alertsExpanded ? 'border-bottom: 1px solid var(--border-subtle);' : ''}">
+              <button
+                type="button"
+                onclick="appActions.toggleHomeAlertsExpanded()"
+                class="flex items-center gap-2 min-w-0 bg-transparent border-0 p-0 cursor-pointer text-left"
+              >
+                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--danger);"></span>
+                <span class="text-[12.5px] font-extrabold tracking-tight truncate" style="color: var(--text-primary);">Cần xử lý ngay</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0" style="background-color: var(--danger-soft); color: var(--danger);">
+                  ${visibleAlerts.length} việc
+                </span>
+                ${!alertsExpanded ? `
+                  <span class="hidden sm:inline text-[11px] font-medium truncate ml-1" style="color: var(--text-muted);">
+                    — ${escapeHtml(visibleAlerts[0].title)}${visibleAlerts.length > 1 ? ` và ${visibleAlerts.length - 1} việc khác` : ''}
+                  </span>
+                ` : ''}
+              </button>
+
+              <button
+                type="button"
+                onclick="appActions.toggleHomeAlertsExpanded()"
+                class="h-7 px-2.5 rounded-full text-[10.5px] font-bold border-0 cursor-pointer shrink-0 inline-flex items-center gap-1"
+                style="background-color: var(--bg-subtle); color: var(--text-secondary);"
+              >
+                <span>${alertsExpanded ? 'Thu gọn' : 'Mở xem'}</span>
+                <i class="fa-solid ${alertsExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-[9px]"></i>
+              </button>
+            </div>
+
+            ${alertsExpanded ? `
+              <div class="p-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+                ${visibleAlerts.map(item => {
+                  const colorVar = item.tone === 'danger' ? 'var(--danger)' : item.tone === 'warning' ? 'var(--warning)' : 'var(--accent)';
+                  const softVar = item.tone === 'danger' ? 'var(--danger-soft)' : item.tone === 'warning' ? 'var(--warning-soft)' : 'var(--accent-soft)';
+                  return `
+                    <div class="rounded-[14px] p-2.5 flex items-center justify-between gap-2.5 min-w-0" style="background-color: var(--bg-subtle);">
+                      <div onclick="${item.onAction}" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+                        <span class="w-9 h-9 rounded-[11px] inline-flex items-center justify-center text-[13px] shrink-0" style="background-color: ${softVar}; color: ${colorVar};">
+                          <i class="fa-solid ${escapeHtml(item.icon)}"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-[12px] font-extrabold truncate leading-snug" style="color: var(--text-primary);">${escapeHtml(item.title)}</div>
+                          <div class="flex items-center gap-1.5 text-[10.5px] mt-0.5 min-w-0">
+                            <span class="font-bold shrink-0" style="color: ${colorVar};">${escapeHtml(item.badge)}</span>
+                            <span style="color: var(--text-muted);">·</span>
+                            <span class="truncate" style="color: var(--text-secondary);">${escapeHtml(item.sub)}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onclick="${item.onAction}"
+                          class="h-7 px-2.5 rounded-[9px] border-0 text-[10.5px] font-extrabold cursor-pointer whitespace-nowrap"
+                          style="background-color: var(--bg-surface); color: ${colorVar};"
+                        >${escapeHtml(item.actionLabel)}</button>
+                        <button
+                          type="button"
+                          onclick="appActions.dismissHomeAlert('${escapeHtml(item.id)}')"
+                          title="Ẩn nhắc nhở này"
+                          aria-label="Ẩn nhắc nhở này"
+                          class="w-7 h-7 rounded-[9px] border-0 text-[11px] font-bold cursor-pointer inline-flex items-center justify-center shrink-0"
+                          style="background-color: var(--bg-surface); color: var(--text-muted);"
+                        ><i class="fa-solid fa-check"></i></button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </section>
+        ` : ''}
+
         <!-- HÀNG 2: KHỐI LỊCH & ĐIỀU PHỐI LIÊN KẾT THỐNG NHẤT TRONG 1 CARD -->
         <section id="as-home-dispatch-card" class="as-humind-card rounded-[22px] overflow-hidden">
           <!-- Thanh đầu chung gọn 1 dòng -->
@@ -731,16 +978,16 @@ export function renderHomeTabHtml() {
                       @keyframes asSosPulse {
                         0%, 100% {
                           transform: scale(1);
-                          box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55), 0 10px 24px -10px rgba(220, 38, 38, 0.65);
+                          box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.32), 0 8px 20px -10px rgba(220, 38, 38, 0.45);
                         }
                         50% {
-                          transform: scale(1.03);
-                          box-shadow: 0 0 0 10px rgba(220, 38, 38, 0), 0 14px 28px -10px rgba(220, 38, 38, 0.8);
+                          transform: scale(1.015);
+                          box-shadow: 0 0 0 6px rgba(220, 38, 38, 0), 0 10px 24px -10px rgba(220, 38, 38, 0.55);
                         }
                       }
                       @keyframes asSosBeacon {
                         0%, 100% { opacity: 1; transform: scale(1); }
-                        50% { opacity: 0.25; transform: scale(1.35); }
+                        50% { opacity: 0.4; transform: scale(1.2); }
                       }
                       @keyframes asSnowDrift {
                         0% { transform: translate3d(0, -18px, 0); opacity: 0; }
@@ -750,13 +997,13 @@ export function renderHomeTabHtml() {
                       }
                       @keyframes asQuoteFloat {
                         0%, 100% { transform: translateY(0px); }
-                        50% { transform: translateY(-2.5px); }
+                        50% { transform: translateY(-2px); }
                       }
                       .as-sos-rescue-btn {
-                        animation: asSosPulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+                        animation: asSosPulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
                       }
                       .as-sos-beacon-dot {
-                        animation: asSosBeacon 1s ease-in-out infinite;
+                        animation: asSosBeacon 1.4s ease-in-out infinite;
                       }
                       .as-snow-flake {
                         position: absolute;
@@ -778,7 +1025,7 @@ export function renderHomeTabHtml() {
                       ${flakes.map(f => `
                         <span
                           class="as-snow-flake"
-                          style="left:${f.left};width:${f.size}px;height:${f.size}px;animation-duration:${f.dur};animation-delay:${f.delay};opacity:${f.op};background-color:${isDark ? '#e2e8f0' : '#ffffff'};box-shadow:0 0 6px rgba(255,255,255,0.85);"
+                          style="left:${f.left};width:${f.size}px;height:${f.size}px;animation-duration:${f.dur};animation-delay:${f.delay};opacity:${f.op};background-color:${isDark ? '#e2e8f0' : 'rgba(100,116,139,0.45)'};box-shadow:${isDark ? '0 0 6px rgba(255,255,255,0.6)' : 'none'};"
                         ></span>
                       `).join('')}
                       <div class="relative z-10 space-y-1.5 min-w-0">
@@ -920,7 +1167,23 @@ export function renderHomeTabHtml() {
                     </span>
                   </div>
                 `;
-              }).join('')}
+              })}
+            </div>
+
+            <div class="rounded-[14px] p-3 space-y-1.5" style="background-color: ${myRank === 1 && myMonthCount > 0 ? 'var(--accent-soft)' : 'var(--bg-subtle)'};">
+              <div class="flex items-center justify-between gap-2 text-[11.5px]">
+                <span class="font-extrabold">
+                  ${myRank === 1 && myMonthCount > 0 ? `👑 Bạn đang giữ vương miện T${targetMonth}` : `Bạn: Hạng #${myRank} · ${myMonthCount} show`}
+                </span>
+                <span class="text-[10.5px] font-bold" style="color: var(--accent);">
+                  ${myRank <= 3 && myMonthCount > 0 ? 'Trong Top 3' : `Còn ${gapToTop3} show vào Top 3`}
+                </span>
+              </div>
+              ${!(myRank <= 3 && myMonthCount > 0) ? `
+                <div class="h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-surface);">
+                  <div class="h-full rounded-full" style="width: ${pctToTop3}%; background: var(--accent-grad);"></div>
+                </div>
+              ` : ''}
             </div>
           </section>
         </div>
