@@ -599,6 +599,13 @@ export function renderHomeTabHtml() {
             </div>
 
             <button
+              type="button"
+              onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
+              class="px-3 py-1 rounded-full text-[10.5px] font-bold text-white cursor-pointer border-0 shrink-0"
+              style="background: var(--accent-grad);"
+            >+ Nổ show</button>
+          </div>
+
           <!-- Thân 2 cột cân đối: Trái = Lịch + Trạng thái Ekip (360px cố định) | Phải = Lưới Show ngày -->
           <div class="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)]">
             <!-- Cột trái: Lịch tháng + Trạng thái Ekip kéo khít đáy (hết mảng trắng) -->
@@ -713,7 +720,7 @@ export function renderHomeTabHtml() {
                       <div
                         onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')"
                         class="rounded-[14px] p-3 cursor-pointer transition hover:opacity-90 flex items-center justify-between gap-2.5 min-w-0"
-                        style="background-color: var(--bg-subtle); box-shadow: inset 3px 0 0 ${escapeHtml(sh.color || '#ea580c')};"
+                        style="background-color: var(--bg-subtle);"
                       >
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
                           <div class="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center text-[10px] font-extrabold text-white shrink-0" style="background-color: ${escapeHtml(ownerObj.bg || '#27272a')};">
