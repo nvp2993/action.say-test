@@ -187,7 +187,7 @@ export function renderToastHtml() {
   if (!state.toast) return '';
   const isErr = state.toast.type === 'error';
   return `
-    <div style="font-family: var(--app-font); top: max(14px, env(safe-area-inset-top));" class="fixed left-1/2 -translate-x-1/2 z-[70] pointer-events-none px-3 w-full max-w-sm flex justify-center">
+    <div style="font-family: var(--app-font); bottom: calc(76px + env(safe-area-inset-bottom, 0px));" class="fixed left-1/2 -translate-x-1/2 z-[70] pointer-events-none px-3 w-full max-w-sm flex justify-center">
       <div style="${isErr ? 'background-color: #dc2626; color: #ffffff;' : 'background-color: var(--hero-bg, #141416); color: #ffffff;'}" class="px-4 py-2 rounded-full text-[11.5px] font-bold shadow-xl">
         ${escapeHtml(state.toast.message || '')}
       </div>
@@ -1457,6 +1457,8 @@ export function renderCrewPassModalHtml() {
 export function renderCtpCustomShowModalHtml() {
   const m = state.ctpCustomShowModal;
   if (!m) return '';
+  const startVal = m.startDate || '';
+  const endVal = m.endDate || m.startDate || '';
 
   const bodyHtml = `
     <div class="space-y-1.5">
@@ -1468,14 +1470,34 @@ export function renderCtpCustomShowModalHtml() {
       <input id="ctp-ext-partner" type="text" value="${escapeHtml(m.partner || '')}" placeholder="Tên đối tác..." style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3.5 rounded-[12px] text-[12.5px] border-0 focus:outline-none" />
     </div>
     <div class="grid grid-cols-2 gap-2.5">
-      <div class="space-y-1.5">
-        <label style="color: var(--text-secondary);" class="block text-[11px] font-bold">Từ ngày</label>
-        <input id="ctp-ext-start" type="date" value="${escapeHtml(m.startDate || '')}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] text-[12px] font-bold border-0 focus:outline-none" />
-      </div>
-      <div class="space-y-1.5">
-        <label style="color: var(--text-secondary);" class="block text-[11px] font-bold">Đến ngày</label>
-        <input id="ctp-ext-end" type="date" value="${escapeHtml(m.endDate || m.startDate || '')}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3 rounded-[12px] text-[12px] font-bold border-0 focus:outline-none" />
-      </div>
+      <label title="Chọn ngày bắt đầu" style="background-color: var(--bg-subtle);" class="relative flex items-center justify-between h-11 px-3 rounded-[12px] min-w-0 cursor-pointer select-none">
+        <span class="min-w-0">
+          <span style="color: var(--text-muted);" class="block text-[9px] font-extrabold uppercase leading-none">Từ ngày</span>
+          <span id="ctp-ext-start-dmy" style="color: var(--text-primary);" class="text-[12px] font-extrabold tracking-tight tabular-nums whitespace-nowrap">${escapeHtml(formatIsoToDmy(startVal))}</span>
+        </span>
+        ${M_SVG.calendar}
+        <input
+          id="ctp-ext-start"
+          type="date"
+          value="${escapeHtml(startVal)}"
+          onchange="const p=this.value.split('-');const el=document.getElementById('ctp-ext-start-dmy');if(el&&p.length===3)el.textContent=p[2]+'/'+p[1]+'/'+p[0];"
+          class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+        />
+      </label>
+      <label title="Chọn ngày kết thúc" style="background-color: var(--bg-subtle);" class="relative flex items-center justify-between h-11 px-3 rounded-[12px] min-w-0 cursor-pointer select-none">
+        <span class="min-w-0">
+          <span style="color: var(--text-muted);" class="block text-[9px] font-extrabold uppercase leading-none">Đến ngày</span>
+          <span id="ctp-ext-end-dmy" style="color: var(--text-primary);" class="text-[12px] font-extrabold tracking-tight tabular-nums whitespace-nowrap">${escapeHtml(formatIsoToDmy(endVal))}</span>
+        </span>
+        ${M_SVG.calendar}
+        <input
+          id="ctp-ext-end"
+          type="date"
+          value="${escapeHtml(endVal)}"
+          onchange="const p=this.value.split('-');const el=document.getElementById('ctp-ext-end-dmy');if(el&&p.length===3)el.textContent=p[2]+'/'+p[1]+'/'+p[0];"
+          class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+        />
+      </label>
     </div>
     <div class="space-y-1.5">
       <label style="color: var(--text-secondary);" class="block text-[11px] font-bold">Chủ show</label>
