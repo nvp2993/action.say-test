@@ -843,7 +843,7 @@ export function renderHomeTabHtml() {
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-[340px_minmax(0,1fr)] items-stretch flex-1" style="background-color: var(--bg-surface); color: var(--text-primary);">
+            <div class="grid grid-cols-1 md:grid-cols-[380px_minmax(0,1fr)] items-stretch flex-1" style="background-color: var(--bg-surface); color: var(--text-primary);">
               <div class="p-3 md:border-r" style="border-color: var(--border-subtle);">
                 <div class="rounded-[18px] overflow-hidden h-full flex flex-col justify-between" style="background-color: var(--bg-subtle);">
                   <div style="background-color: var(--bg-surface);" class="pb-2">
@@ -857,7 +857,7 @@ export function renderHomeTabHtml() {
 
                   <div class="flex-1 px-3.5 py-3 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                      <div class="flex flex-wrap items-center gap-2 text-[10.5px]">
+                      <div class="flex items-center gap-2 text-[10px] whitespace-nowrap">
                         <span class="inline-flex items-center gap-1 font-extrabold" style="color: ${okColor};">
                           <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${okColor};"></span>
                           ${freeCrewList.length} Rảnh
