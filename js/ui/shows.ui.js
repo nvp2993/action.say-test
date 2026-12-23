@@ -25,7 +25,7 @@ function getStatusTextMeta(sh) {
       label: 'Đã hủy',
       textColor: 'var(--danger)',
       textCls: 'font-semibold',
-      stickyBg: 'var(--danger-soft)',
+      stickyBg: 'var(--danger-solid-bg)',
       rowStyle: 'background-color: var(--danger-soft);'
     };
   }
@@ -34,7 +34,7 @@ function getStatusTextMeta(sh) {
       label: 'Giữ lịch',
       textColor: 'var(--warning)',
       textCls: 'font-bold',
-      stickyBg: 'var(--warning-soft)',
+      stickyBg: 'var(--warning-solid-bg)',
       rowStyle: 'background-color: var(--warning-soft);'
     };
   }
@@ -289,7 +289,7 @@ export function renderShowsTabHtml() {
   );
 
   return `
-    <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="as-tab-slide-left flex-1 flex flex-col min-h-0 min-w-0">
+    <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="flex-1 flex flex-col min-h-0 min-w-0">
       ${state.zenFullscreen ? '' : `
         <div style="background-color: var(--bg-surface);" class="as-shows-filter-bar px-2.5 sm:px-3.5 py-2 shrink-0 space-y-2">
           <div class="as-shows-search-row flex items-center gap-1.5">
