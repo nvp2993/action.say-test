@@ -580,8 +580,26 @@ export function renderHomeTabHtml() {
         <section id="as-home-dispatch-card" class="as-humind-card rounded-[22px] overflow-hidden">
           <!-- Thanh đầu chung gọn 1 dòng -->
           <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-white" style="background-color: var(--hero-bg);">
+            <div class="flex items-center gap-2 min-w-0">
+              <button type="button" onclick="appActions.setMonth(${prevMonth}); appActions.setYear(${prevYear});" class="w-7 h-7 rounded-full border-0 cursor-pointer text-white/80 hover:text-white flex items-center justify-center" style="background-color: rgba(255,255,255,0.08);">‹</button>
+              <span class="text-[13px] font-extrabold truncate">Tháng ${targetMonth}, ${targetYear}</span>
+              <button type="button" onclick="appActions.setMonth(${nextMonth}); appActions.setYear(${nextYear});" class="w-7 h-7 rounded-full border-0 cursor-pointer text-white/80 hover:text-white flex items-center justify-center" style="background-color: rgba(255,255,255,0.08);">›</button>
+              ${selectedIso !== todayIso ? `
+                <button type="button" onclick="appActions.setHomeSelectedDate('${escapeHtml(todayIso)}')" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border-0 cursor-pointer" style="background-color: rgba(251,146,60,0.2); color: #fb923c;">Hôm nay</button>
+              ` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background-color: rgba(255,255,255,0.1); color: #e4e4e7;">
+                ${escapeHtml(formatDayMonth(selectedIso))} · ${selectedStats.dayShows.length} show
+              </span>
+              <button type="button" onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')" class="h-7 px-3 rounded-full text-[11px] font-extrabold text-white border-0 cursor-pointer" style="background: var(--accent-grad);">
+                + Nổ show
+              </button>
+            </div>
+          </div>
+
           <!-- Thân 2 cột cân đối: Trái = Lịch + Trạng thái Ekip liền mạch | Phải = Lưới Show ngày -->
-          <div class="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] items-stretch">
+          <div class="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] items-stretch" style="background-color: var(--bg-surface); color: var(--text-primary);">
             <!-- Cột trái: Lịch tháng + Trạng thái Ekip liền khối (bỏ đường cắt ngang gãy giữa) -->
             <div class="flex flex-col justify-between lg:border-r" style="background-color: var(--bg-subtle); border-color: var(--border-subtle);">
               <div style="background-color: var(--bg-surface);" class="rounded-b-[18px] pb-2">
@@ -703,7 +721,7 @@ export function renderHomeTabHtml() {
                         <div
                           onclick="if(this.closest('[data-moved=\\'1\\']'))return;appActions.openShowDetail('${escapeHtml(sh.id)}')"
                           class="rounded-[14px] p-3 cursor-pointer transition hover:opacity-90 flex items-center justify-between gap-2.5 min-w-0"
-                          style="background-color: var(--bg-subtle);"
+                          style="background-color: var(--bg-subtle); color: var(--text-primary);"
                         >
                           <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             <div class="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center text-[10px] font-extrabold text-white shrink-0" style="background-color: ${escapeHtml(ownerObj.bg || '#27272a')};">
@@ -714,7 +732,7 @@ export function renderHomeTabHtml() {
                             </div>
                             <div class="min-w-0 flex-1">
                               <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="text-[12.5px] font-extrabold truncate leading-snug">
+                                <span class="text-[12.5px] font-extrabold truncate leading-snug" style="color: var(--text-primary);">
                                   ${escapeHtml(sh.location)}${partner ? ` <span class="font-medium" style="color: var(--text-muted);">· ${escapeHtml(partner)}</span>` : ''}
                                 </span>
                                 <span class="px-1.5 py-[1px] rounded-full text-[9px] font-extrabold shrink-0" style="background-color: var(--bg-surface); color: var(--text-secondary);">
@@ -738,15 +756,15 @@ export function renderHomeTabHtml() {
 
               <!-- Khối tóm tắt nhanh dưới cột phải giúp cân chiều cao khi ngày ít/không có show -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                <div class="rounded-[13px] px-3 py-2.5 flex items-center justify-between" style="background-color: var(--bg-subtle);">
+                <div class="rounded-[13px] px-3 py-2.5 flex items-center justify-between" style="background-color: var(--bg-subtle); color: var(--text-primary);">
                   <span class="text-[10.5px] font-semibold" style="color: var(--text-muted);">Show ngày</span>
                   <span class="text-[13px] font-extrabold" style="color: var(--accent);">${selectedStats.dayShows.length}</span>
                 </div>
-                <div class="rounded-[13px] px-3 py-2.5 flex items-center justify-between" style="background-color: var(--bg-subtle);">
+                <div class="rounded-[13px] px-3 py-2.5 flex items-center justify-between" style="background-color: var(--bg-subtle); color: var(--text-primary);">
                   <span class="text-[10.5px] font-semibold" style="color: var(--text-muted);">Nhân sự rảnh</span>
                   <span class="text-[13px] font-extrabold" style="color: ${okColor};">${freeCrewList.length}/${members.length}</span>
                 </div>
-                <div class="rounded-[13px] px-3 py-2.5 flex items-center justify-between" style="background-color: var(--bg-subtle);">
+                <div class="rounded-[13px] px-3 py-2.5 flex items-center justify-between" style="background-color: var(--bg-subtle); color: var(--text-primary);">
                   <span class="text-[10.5px] font-semibold" style="color: var(--text-muted);">Giữ lịch</span>
                   <span class="text-[13px] font-extrabold" style="color: var(--warning);">${holdCrewList.length}</span>
                 </div>
