@@ -77,11 +77,12 @@ function renderCrewBadgeInRowHtml(memberId) {
 
 function renderTableHtml(filtered) {
   if (!filtered || filtered.length === 0) {
+    const isSearching = Boolean(String(state.searchQuery || '').trim());
     return `
-      <div id="as-shows-table-region" style="background-color: var(--bg-canvas);" class="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-2.5">
+      <div id="as-shows-table-region" style="background-color: var(--bg-canvas);" class="flex-1 flex flex-col items-center ${isSearching ? 'justify-start pt-8' : 'justify-center'} p-6 text-center space-y-2.5">
         <div style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-muted);" class="w-10 h-10 rounded-[5px] border flex items-center justify-center">${SVG.empty}</div>
-        <div style="color: var(--text-secondary);" class="text-[11px] font-bold uppercase">Chưa có dữ liệu</div>
-        <button type="button" onclick="appActions.openAddModal('${state.selectedYear}-${String(state.selectedMonth).padStart(2, '0')}-01')" style="background-color: var(--accent);" class="px-3 py-1.5 rounded-[5px] text-white text-[11px] font-semibold inline-flex items-center gap-1 transition cursor-pointer">
+        <div style="color: var(--text-secondary);" class="text-[11px] font-bold uppercase">${isSearching ? 'Không tìm thấy show phù hợp' : 'Chưa có dữ liệu'}</div>
+        <button type="button" onclick="appActions.openAddModal('${state.selectedYear}-${String(state.selectedMonth).padStart(2, '0')}-01')" style="background-color: var(--accent);" class="px-3 py-1.5 rounded-[5px] text-white text-[11px] font-semibold inline-flex items-center gap-1 transition cursor-pointer border-0">
           ${SVG.bolt}<span>Nổ Show Mới</span>
         </button>
       </div>
@@ -370,9 +371,11 @@ export function renderDetailModalHtml() {
         <div style="border-color: var(--border-subtle);" class="px-5 pt-5 pb-3.5 border-b flex items-start justify-between gap-3 shrink-0">
           <div class="min-w-0 flex-1 space-y-1">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span style="background-color: var(--bg-subtle); color: var(--text-primary);" class="px-2 py-0.5 rounded-[7px] text-[10.5px] font-extrabold tracking-tight shrink-0">
-                STT ${sh.stt || '-'}
-              </span>
+              ${sh.stt ? `
+                <span style="background-color: var(--bg-subtle); color: var(--text-primary);" class="px-2 py-0.5 rounded-[7px] text-[10.5px] font-extrabold tracking-tight shrink-0">
+                  STT ${escapeHtml(sh.stt)}
+                </span>
+              ` : ''}
               <span style="background-color: ${statusPillBg}; color: ${statusPillColor};" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0">
                 <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${statusPillColor};"></span>
                 ${escapeHtml(st.label)}
