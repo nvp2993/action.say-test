@@ -1,5 +1,5 @@
 /* ==========================================================================
-ACTION × SAY — FULL STYLESHEET (LIGHT / DARK + SAFE-AREA + LANDSCAPE V4)
+ACTION × SAY — FULL STYLESHEET (LIGHT / DARK + SAFE-AREA + LANDSCAPE V5)
 ========================================================================== */
 
 :root {
@@ -584,48 +584,15 @@ margin: 0 !important;
 pointer-events: none !important;
 }
 
-/* Bottom Nav siêu mỏng dạng hàng ngang (Icon + Chữ cùng dòng, ~36px) */
+/* Bottom Nav giữ nguyên giao diện cũ gọn đẹp, chỉ thu nhẹ padding và tự ẩn khi cuộn */
 body.as-phone-landscape .as-bottom-nav-wrap {
-padding: 3px max(8px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) !important;
-}
-
-body.as-phone-landscape .as-bottom-nav-wrap nav {
-max-width: 720px !important;
-}
-
-body.as-phone-landscape .as-bottom-nav-wrap .as-bnav-tab-btn {
-flex-direction: row !important;
-gap: 4px !important;
-padding: 4px 6px !important;
-border-radius: 9px !important;
-}
-
-body.as-phone-landscape .as-bottom-nav-wrap .as-bnav-tab-btn i {
-font-size: 11.5px !important;
-}
-
-body.as-phone-landscape .as-bottom-nav-wrap .as-bnav-tab-btn span {
-font-size: 9.5px !important;
-}
-
-body.as-phone-landscape .as-bottom-nav-wrap .as-bnav-bolt-btn {
-padding: 0 !important;
-}
-
-body.as-phone-landscape .as-bottom-nav-wrap .as-bnav-bolt-pill {
-width: 38px !important;
-height: 26px !important;
-border-radius: 9px !important;
-}
-
-body.as-phone-landscape .as-bottom-nav-wrap .as-bnav-bolt-pill i {
-font-size: 11.5px !important;
+padding: 4px max(8px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
 }
 
 /* Tab Home */
 body.as-phone-landscape .as-home-main {
 padding-top: 6px !important;
-padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px)) !important;
+padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 /* Tab Lịch: nén bộ lọc & tự ẩn mượt khi cuộn xuống */
@@ -660,7 +627,7 @@ pointer-events: none !important;
 }
 
 body.as-phone-landscape #as-shows-table-region {
-padding-bottom: calc(42px + env(safe-area-inset-bottom, 0px)) !important;
+padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 /* Gộp Header CTP về đúng 1 hàng duy nhất giống bản cũ */
@@ -769,7 +736,55 @@ gap: 8px !important;
 
 body.as-phone-landscape #ctp-shows-scroll-list,
 body.as-phone-landscape #owner-debt-scroll-list {
-padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px)) !important;
+padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Gộp Header Công nợ về đúng 1 hàng duy nhất giống bên CTP */
+body.as-phone-landscape div:has(> .as-debt-portrait-seg) {
+display: flex !important;
+flex-direction: row !important;
+align-items: center !important;
+gap: 6px !important;
+padding: 3px 8px !important;
+}
+
+body.as-phone-landscape div:has(> .as-debt-portrait-seg) > * {
+margin-top: 0 !important;
+}
+
+body.as-phone-landscape div:has(> .as-debt-portrait-seg) > div:has(.as-debt-inline-seg) {
+display: contents !important;
+}
+
+body.as-phone-landscape div:has(> .as-debt-portrait-seg) > div:has(.as-debt-inline-seg) > :first-child:not(.as-debt-inline-seg) {
+display: none !important;
+}
+
+body.as-phone-landscape .as-debt-inline-seg {
+display: flex !important;
+order: 1 !important;
+flex-shrink: 0 !important;
+max-width: none !important;
+padding: 2px !important;
+border-radius: 8px !important;
+}
+
+body.as-phone-landscape .as-debt-inline-seg .as-ios-seg-item {
+height: 22px !important;
+padding: 0 6px !important;
+font-size: 9.5px !important;
+}
+
+body.as-phone-landscape div:has(> .as-debt-portrait-seg) > div:has(.as-datebar-fix),
+body.as-phone-landscape div:has(> .as-debt-portrait-seg) > .as-datebar-fix {
+order: 2 !important;
+flex: 1 1 auto !important;
+min-width: 0 !important;
+}
+
+body.as-phone-landscape div:has(> .as-debt-portrait-seg) > div:has(.as-debt-inline-seg) > :last-child:not(.as-debt-inline-seg) {
+order: 3 !important;
+flex-shrink: 0 !important;
 }
 
 /* Layout 2 cột nén siêu gọn cho Công nợ xoay ngang */
@@ -838,11 +853,6 @@ gap: 8px !important;
 
 body.as-phone-landscape .as-debt-portrait-seg {
 display: none !important;
-}
-
-body.as-phone-landscape .as-debt-inline-seg {
-display: flex !important;
-max-width: 340px;
 }
 
 /* ==========================================================================
