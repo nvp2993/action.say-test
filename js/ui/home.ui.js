@@ -1001,9 +1001,7 @@ export function renderHomeTabHtml() {
                         .as-house-glow { animation: asWindowWarm 3.2s ease-in-out infinite; }
                         @media (prefers-reduced-motion: reduce) {
                           .as-sos-rescue-btn, .as-sos-beacon-dot, .as-snow-flake, .as-quote-drift, .as-tree-light, .as-house-glow { animation: none !important; }
-                        }
-                      </style>
-                      <div class="relative overflow-hidden rounded-[18px] px-4 sm:px-5 py-4 flex flex-col justify-between gap-3.5 flex-1 min-h-[214px]" style="background: ${sceneBg}; border: 1px solid var(--border-subtle);">
+                      <div class="relative overflow-hidden rounded-[18px] px-4 sm:px-5 py-4 flex flex-col justify-between gap-3.5 flex-1 min-h-[276px] sm:min-h-[214px]" style="background: ${sceneBg}; border: 1px solid var(--border-subtle);">
                         <div class="pointer-events-none select-none absolute inset-x-0 top-0 h-5 z-10">
                           <svg viewBox="0 0 600 28" preserveAspectRatio="none" class="w-full h-full">
                             <path d="M0 4 Q75 18 150 5 T300 6 T450 5 T600 4" fill="none" stroke="${isDark ? 'rgba(255,255,255,0.22)' : 'rgba(20,20,22,0.16)'}" stroke-width="1.4"/>
@@ -1023,7 +1021,7 @@ export function renderHomeTabHtml() {
                           ></span>
                         `).join('')}
 
-                        <svg viewBox="0 0 320 130" fill="none" xmlns="http://www.w3.org/2000/svg" class="pointer-events-none select-none absolute right-2 sm:right-3 bottom-9 w-[210px] sm:w-[270px] h-auto z-0">
+                        <svg viewBox="0 0 320 130" fill="none" xmlns="http://www.w3.org/2000/svg" class="pointer-events-none select-none absolute inset-x-2 sm:inset-x-auto sm:right-3 bottom-9 w-[calc(100%-16px)] sm:w-[270px] h-[92px] sm:h-auto z-0" preserveAspectRatio="xMidYMax meet">
                           <path d="M0 116 Q85 96 175 108 T320 100 V130 H0 Z" fill="${snowSlopeFill}"/>
                           <g transform="translate(36 46)">
                             <rect x="44" y="2" width="12" height="22" rx="2" fill="${isDark ? '#3f3f46' : '#94a3b8'}"/>
@@ -1056,11 +1054,13 @@ export function renderHomeTabHtml() {
                             <circle cx="32" cy="49" r="1.8" fill="#141416"/>
                             <circle cx="32" cy="56" r="1.8" fill="#141416"/>
                           </g>
+                        </svg>
+
                         <div class="relative z-10 space-y-2 min-w-0 pt-2">
                           <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background-color: var(--accent-soft); color: var(--accent);">
                             <span>🎄 Intermission · ${escapeHtml(formatDayMonth(selectedIso))}</span>
                           </div>
-                          <div class="w-full rounded-[14px] px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: ${isDark ? 'rgba(20, 20, 24, 0.78)' : 'rgba(255, 255, 255, 0.84)'}; border: 1px solid var(--border-subtle); backdrop-filter: blur(4px);">
+                          <div class="w-full rounded-[14px] px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: ${isDark ? 'rgba(20, 20, 24, 0.72)' : 'rgba(255, 255, 255, 0.72)'}; border: 1px solid var(--border-subtle); backdrop-filter: blur(4px);">
                             <div class="space-y-1 min-w-0 flex-1">
                               <div class="text-[16px] sm:text-[18px] font-extrabold tracking-tight leading-snug" style="color: var(--text-primary);">
                                 Ngày trống <span class="font-serif-italic font-semibold" style="color: var(--accent);">thơ mộng</span>.
@@ -1081,7 +1081,7 @@ export function renderHomeTabHtml() {
                           </div>
                         </div>
 
-                        <div class="relative z-10 flex items-center justify-between gap-3 pt-2.5 border-t" style="border-color: var(--border-subtle);">
+                        <div class="relative z-10 flex items-center justify-between gap-3 pt-16 sm:pt-2.5 border-t" style="border-color: var(--border-subtle);">
                           <div class="text-[11px] font-semibold truncate" style="color: var(--text-secondary);">
                             <span style="color: var(--ok); font-weight: 800;">${freeCrewList.length} NS rảnh</span> · Sẵn sàng nhận kèo gấp
                           </div>
