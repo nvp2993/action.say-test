@@ -843,7 +843,7 @@ export function renderHomeTabHtml() {
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-[340px_minmax(0,0.86fr)] items-stretch flex-1" style="background-color: var(--bg-surface); color: var(--text-primary);">
+            <div class="grid grid-cols-1 md:grid-cols-[340px_minmax(0,1fr)] items-stretch flex-1" style="background-color: var(--bg-surface); color: var(--text-primary);">
               <div class="p-3 md:border-r" style="border-color: var(--border-subtle);">
                 <div class="rounded-[18px] overflow-hidden h-full flex flex-col justify-between" style="background-color: var(--bg-subtle);">
                   <div style="background-color: var(--bg-surface);" class="pb-2">
@@ -1033,7 +1033,7 @@ export function renderHomeTabHtml() {
                       </div>
                     `;
                   })() : `
-                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-2 max-h-[380px] overflow-y-auto no-scrollbar pr-0.5">
+                    <div class="grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-2 max-h-[380px] overflow-y-auto no-scrollbar pr-0.5">
                       ${selectedStats.dayShows.map(sh => {
                         const partner = getVisiblePartnerText(sh);
                         const crewIds = Array.isArray(sh.memberIds) ? sh.memberIds : [];
