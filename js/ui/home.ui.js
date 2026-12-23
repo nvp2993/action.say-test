@@ -982,7 +982,7 @@ export function renderHomeTabHtml() {
                           .as-sos-rescue-btn, .as-sos-beacon-dot, .as-snow-flake, .as-quote-drift, .as-tree-light { animation: none !important; }
                         }
                       </style>
-                      <div class="relative overflow-hidden -mx-4 px-4 sm:-mx-5 sm:px-5 py-4 flex flex-col justify-between gap-4 flex-1 min-h-[236px]" style="background: transparent;">
+                      <div class="relative overflow-hidden -mx-4 px-4 sm:-mx-5 sm:px-5 py-3.5 flex flex-col justify-between gap-3 flex-1 min-h-[196px]" style="background: transparent;">
                         ${flakes.map(f => `
                           <span
                             class="as-snow-flake"
@@ -991,7 +991,7 @@ export function renderHomeTabHtml() {
                         `).join('')}
 
                         <!-- Cây thông Noel trang trí nền bên phải -->
-                        <svg viewBox="0 0 140 165" fill="none" xmlns="http://www.w3.org/2000/svg" class="pointer-events-none select-none absolute right-2 sm:right-4 bottom-9 w-[112px] sm:w-[138px] h-auto z-0">
+                        <svg viewBox="0 0 140 165" fill="none" xmlns="http://www.w3.org/2000/svg" class="pointer-events-none select-none absolute right-2 sm:right-4 bottom-8 w-[104px] sm:w-[124px] h-auto z-0">
                           <polygon points="70,12 74,21 84,21 76,27 79,36 70,30 61,36 64,27 56,21 66,21" fill="#fbbf24" opacity="0.88"/>
                           <path d="M70 34 L34 78 H54 L26 114 H52 L20 146 H120 L88 114 H114 L86 78 H106 Z" fill="${treeFill}" stroke="${treeStroke}" stroke-width="1.6" stroke-linejoin="round"/>
                           <rect x="62" y="146" width="16" height="14" rx="2" fill="rgba(180, 83, 9, 0.35)"/>
@@ -1033,7 +1033,7 @@ export function renderHomeTabHtml() {
                       </div>
                     `;
                   })() : `
-                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-2 max-h-[420px] overflow-y-auto no-scrollbar pr-0.5">
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-2 max-h-[380px] overflow-y-auto no-scrollbar pr-0.5">
                       ${selectedStats.dayShows.map(sh => {
                         const partner = getVisiblePartnerText(sh);
                         const crewIds = Array.isArray(sh.memberIds) ? sh.memberIds : [];
