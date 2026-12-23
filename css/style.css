@@ -1,79 +1,180 @@
 /* ==========================================================================
-SPLIT BADGE TÁCH RỜI — CSS FULL (SCOPED, LIGHT / DARK + MOBILE / DESKTOP)
-Dùng: gắn class as-detach-scope vào vùng chọn Chủ show / Phân công ekip.
+SPLIT BADGE TÁCH RỜI — CSS FULL (SCOPED, 400+ DÒNG)
+Mục tiêu:
+
+Khóa chặt lưới chọn nhân sự 2 hàng, cuộn ngang mượt trên iOS/Android.
+
+Tách rời avatar bo góc ở trên và chân đế tên ở dưới.
+
+Bọc toàn bộ trong .as-detach-scope để KHÔNG ghi đè :root, *,
+html, body của toàn bộ ứng dụng.
+
+Hỗ trợ Light/Dark theme, trạng thái chọn, trùng lịch, CTV, focus-visible,
+container queries, print và prefers-reduced-motion.
 ========================================================================== */
 
+/* --------------------------------------------------------------------------
+
+Scope & Design Tokens (Light mặc định, kế thừa biến app nếu có)
+-------------------------------------------------------------------------- */
 .as-detach-scope {
-/* Kế thừa biến của app nếu có, fallback về bảng màu trung tính/cam */
+--detach-bg: var(--bg-canvas, #eef0f4);
 --detach-surface: var(--bg-surface, #ffffff);
+--detach-elevated: var(--bg-elevated, #ffffff);
 --detach-subtle: var(--bg-subtle, #f2f3f6);
+--detach-subtle-hover: var(--bg-subtle-hover, #e6e7ec);
+
 --detach-ink: var(--text-primary, #141416);
 --detach-ink-2: var(--text-secondary, #52525b);
 --detach-ink-3: var(--text-muted, #8e8e96);
+
 --detach-line: var(--border-default, rgba(20, 20, 22, 0.10));
+--detach-line-subtle: var(--border-subtle, rgba(20, 20, 22, 0.06));
+
 --detach-accent: var(--accent, #ea580c);
+--detach-accent-strong: #c2410c;
 --detach-accent-grad: var(--accent-grad, linear-gradient(135deg, #f97316 0%, #dc2626 100%));
 --detach-accent-soft: var(--accent-soft, rgba(234, 88, 12, 0.13));
+--detach-accent-glow: rgba(234, 88, 12, 0.45);
+
+--detach-ok: var(--ok, #059669);
+--detach-ok-soft: var(--ok-soft, rgba(16, 185, 129, 0.13));
+--detach-warn: var(--warning, #d97706);
+--detach-warn-soft: var(--warning-soft, rgba(217, 119, 6, 0.14));
 --detach-danger: var(--danger, #ef4444);
+--detach-danger-soft: var(--danger-soft, rgba(239, 68, 68, 0.14));
+
 --detach-ring: var(--bg-surface, #ffffff);
+--detach-toast-bg: #141416;
+--detach-toast-ink: #ffffff;
+
 --detach-shadow-card: 0 12px 30px -18px rgba(15, 23, 42, 0.22);
+--detach-shadow-active: 0 6px 14px -6px rgba(234, 88, 12, 0.45);
+--detach-shadow-check: 0 2px 6px rgba(0, 0, 0, 0.25);
 --detach-shadow-toast: 0 18px 38px -14px rgba(15, 23, 42, 0.55);
 
+position: relative;
+color: var(--detach-ink);
 font-variant-numeric: tabular-nums;
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
 -webkit-tap-highlight-color: transparent;
+container-type: inline-size;
+container-name: detach-container;
 }
 
-/* Hỗ trợ ép theme cục bộ nếu mở riêng trong khung demo/preview */
+.as-detach-scope *,
+.as-detach-scope *::before,
+.as-detach-scope *::after {
+box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+2. Dark Theme Overrides (tự bám html[data-theme="dark"] hoặc attribute cục bộ)
+-------------------------------------------------------------------------- */
 html[data-theme="dark"] .as-detach-scope,
-.as-detach-scope[data-theme="dark"] {
+.as-detach-scope[data-theme="dark"],
+.as-detach-scope.is-dark {
+--detach-bg: var(--bg-canvas, #0c0c0f);
 --detach-surface: var(--bg-surface, #17171c);
+--detach-elevated: var(--bg-elevated, #1e1e26);
 --detach-subtle: var(--bg-subtle, #22222a);
+--detach-subtle-hover: var(--bg-subtle-hover, #2b2b36);
+
 --detach-ink: var(--text-primary, #f4f4f6);
 --detach-ink-2: var(--text-secondary, #a1a1aa);
 --detach-ink-3: var(--text-muted, #71717a);
+
 --detach-line: var(--border-default, rgba(255, 255, 255, 0.12));
+--detach-line-subtle: var(--border-subtle, rgba(255, 255, 255, 0.07));
+
 --detach-accent: var(--accent, #fb923c);
+--detach-accent-strong: #ea580c;
 --detach-accent-grad: var(--accent-grad, linear-gradient(135deg, #fb923c 0%, #ef4444 100%));
 --detach-accent-soft: var(--accent-soft, rgba(251, 146, 60, 0.17));
+--detach-accent-glow: rgba(251, 146, 60, 0.42);
+
+--detach-ok: var(--ok, #34d399);
+--detach-ok-soft: var(--ok-soft, rgba(52, 211, 153, 0.14));
+--detach-warn: var(--warning, #fbbf24);
+--detach-warn-soft: var(--warning-soft, rgba(251, 191, 36, 0.15));
 --detach-danger: var(--danger, #f87171);
+--detach-danger-soft: var(--danger-soft, rgba(248, 113, 113, 0.15));
+
 --detach-ring: var(--bg-surface, #17171c);
+--detach-toast-bg: #f4f4f6;
+--detach-toast-ink: #141416;
+
 --detach-shadow-card: 0 18px 40px -20px rgba(0, 0, 0, 0.78);
+--detach-shadow-active: 0 8px 18px -6px rgba(251, 146, 60, 0.45);
+--detach-shadow-check: 0 2px 8px rgba(0, 0, 0, 0.45);
 --detach-shadow-toast: 0 20px 44px -12px rgba(0, 0, 0, 0.85);
 }
 
-/* Ẩn scrollbar cho dải cuộn ngang 2 hàng trong scope */
+/* --------------------------------------------------------------------------
+3. Tiện ích cuộn & khung Preview/Stage
+-------------------------------------------------------------------------- */
 .as-detach-scope .no-scrollbar {
 scrollbar-width: none;
 -ms-overflow-style: none;
 }
+
 .as-detach-scope .no-scrollbar::-webkit-scrollbar {
 display: none;
 }
 
-/* Khung điều khiển & stage (nếu dùng cho trang preview) */
 .as-detach-scope .detach-panel,
 .as-detach-scope .detach-stage {
 background-color: var(--detach-surface);
 color: var(--detach-ink);
-box-shadow: var(--detach-shadow-card);
 border: 1px solid var(--detach-line);
+box-shadow: var(--detach-shadow-card);
 }
 
 .as-detach-scope .detach-stage {
-transition: max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1), margin 0.24s ease;
+border-radius: 22px;
+transition:
+max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+margin 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+background-color 0.2s ease;
 }
 
-/* Lưới khóa chặt 2 hàng, vuốt ngang mượt trên iOS */
+.as-detach-scope .detach-section-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+margin-bottom: 8px;
+}
+
+.as-detach-scope .detach-section-title {
+font-size: 11px;
+font-weight: 800;
+letter-spacing: 0.01em;
+color: var(--detach-ink-2);
+}
+
+.as-detach-scope .detach-section-meta {
+font-size: 10.5px;
+font-weight: 700;
+color: var(--detach-ink-3);
+}
+
+/* --------------------------------------------------------------------------
+4. Lưới khóa chặt 2 hàng — Vuốt ngang mượt trên iOS Safari
+-------------------------------------------------------------------------- */
 .as-detach-scope .detach-grid {
 display: grid;
 grid-template-rows: repeat(2, minmax(0, auto));
 grid-auto-flow: column;
 grid-auto-columns: max-content;
+align-items: start;
 gap: 8px;
 overflow-x: auto;
 overflow-y: hidden;
-padding: 2px 0 4px;
+padding: 2px 2px 6px;
 -webkit-overflow-scrolling: touch;
+overscroll-behavior-x: contain;
 touch-action: pan-x;
 scroll-snap-type: x proximity;
 scrollbar-width: none;
@@ -84,7 +185,17 @@ scrollbar-width: none;
 display: none;
 }
 
-/* Nút thành viên tách rời: Avatar vuông bo góc ở trên + tên tách rời ở dưới */
+.as-detach-scope .detach-grid--dense {
+gap: 6px;
+}
+
+.as-detach-scope .detach-grid--single-row {
+grid-template-rows: minmax(0, auto);
+}
+
+/* --------------------------------------------------------------------------
+5. Nút thành viên tách rời (Avatar trên + Chân đế tên dưới)
+-------------------------------------------------------------------------- */
 .as-detach-scope .detach-btn {
 width: 56px;
 padding: 0;
@@ -103,6 +214,7 @@ transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
 
 .as-detach-scope .detach-btn:hover .detach-avatar {
 transform: translateY(-1px);
+box-shadow: inset 0 0 0 1px var(--detach-accent), 0 4px 10px -6px var(--detach-accent-glow);
 }
 
 .as-detach-scope .detach-btn:active {
@@ -115,7 +227,16 @@ outline-offset: 2px;
 border-radius: 12px;
 }
 
-/* Khung avatar tách rời */
+.as-detach-scope .detach-btn.is-disabled,
+.as-detach-scope .detach-btn:disabled {
+opacity: 0.48;
+cursor: not-allowed;
+pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+6. Khung avatar tách rời + Ảnh / Chữ viết tắt
+-------------------------------------------------------------------------- */
 .as-detach-scope .detach-avatar {
 position: relative;
 width: 36px;
@@ -126,18 +247,32 @@ display: inline-flex;
 align-items: center;
 justify-content: center;
 flex-shrink: 0;
+background-color: var(--detach-subtle);
 box-shadow: inset 0 0 0 1px var(--detach-line);
-transition: transform 0.14s ease, box-shadow 0.16s ease;
+transition:
+transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+box-shadow 0.16s ease,
+background-color 0.16s ease;
 }
 
-.as-detach-scope .detach-btn.is-active .detach-avatar {
-box-shadow: 0 0 0 2px var(--detach-accent), 0 6px 14px -6px rgba(234, 88, 12, 0.45);
+.as-detach-scope .detach-btn.is-active .detach-avatar,
+.as-detach-scope .detach-btn[aria-pressed="true"] .detach-avatar {
+box-shadow:
+0 0 0 2px var(--detach-accent),
+var(--detach-shadow-active);
+}
+
+.as-detach-scope .detach-btn.is-owner .detach-avatar {
+box-shadow:
+0 0 0 2px var(--detach-ok),
+0 6px 14px -6px rgba(16, 185, 129, 0.42);
 }
 
 .as-detach-scope .detach-avatar img {
 width: 100%;
 height: 100%;
 object-fit: cover;
+object-position: center top;
 display: block;
 }
 
@@ -151,9 +286,12 @@ font-size: 10px;
 font-weight: 800;
 color: #ffffff;
 letter-spacing: 0.02em;
+user-select: none;
 }
 
-/* Badge tick khi được chọn */
+/* --------------------------------------------------------------------------
+7. Badges trên avatar: Tick chọn, Trùng lịch, Vai trò, Online
+-------------------------------------------------------------------------- */
 .as-detach-scope .detach-check {
 position: absolute;
 top: 2px;
@@ -165,13 +303,14 @@ background: var(--detach-accent-grad);
 color: #ffffff;
 font-size: 8px;
 font-weight: 900;
+line-height: 1;
 display: inline-flex;
 align-items: center;
 justify-content: center;
-box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+box-shadow: var(--detach-shadow-check);
+z-index: 2;
 }
 
-/* Chấm đỏ cảnh báo trùng lịch */
 .as-detach-scope .detach-conflict {
 position: absolute;
 top: 2px;
@@ -182,14 +321,50 @@ border-radius: 9999px;
 background-color: var(--detach-danger);
 box-shadow: 0 0 0 1.5px var(--detach-ring);
 animation: asDetachPulse 1.8s ease-in-out infinite;
+z-index: 3;
+}
+
+.as-detach-scope .detach-role-tag {
+position: absolute;
+bottom: 1px;
+right: 1px;
+padding: 1px 3px;
+border-radius: 4px;
+background-color: rgba(20, 20, 22, 0.82);
+color: #ffffff;
+font-size: 7px;
+font-weight: 800;
+line-height: 1;
+letter-spacing: 0.02em;
+z-index: 2;
+}
+
+.as-detach-scope .detach-hold-dot {
+position: absolute;
+bottom: 2px;
+left: 2px;
+width: 7px;
+height: 7px;
+border-radius: 9999px;
+background-color: var(--detach-warn);
+box-shadow: 0 0 0 1.5px var(--detach-ring);
+z-index: 2;
 }
 
 @keyframes asDetachPulse {
-0%, 100% { transform: scale(1); opacity: 1; }
-50% { transform: scale(1.22); opacity: 0.72; }
+0%, 100% {
+transform: scale(1);
+opacity: 1;
+}
+50% {
+transform: scale(1.24);
+opacity: 0.72;
+}
 }
 
-/* Chân đế tên tách rời */
+/* --------------------------------------------------------------------------
+8. Chân đế tên tách rời
+-------------------------------------------------------------------------- */
 .as-detach-scope .detach-name {
 width: 100%;
 padding: 2px 4px;
@@ -206,12 +381,26 @@ color: var(--detach-ink-2);
 transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-.as-detach-scope .detach-btn.is-active .detach-name {
+.as-detach-scope .detach-btn:hover .detach-name {
+background-color: var(--detach-subtle-hover);
+color: var(--detach-ink);
+}
+
+.as-detach-scope .detach-btn.is-active .detach-name,
+.as-detach-scope .detach-btn[aria-pressed="true"] .detach-name {
 background-color: var(--detach-accent-soft);
 color: var(--detach-accent);
 }
 
-/* Nút + CTV */
+.as-detach-scope .detach-btn.is-conflict .detach-name {
+background-color: var(--detach-danger-soft);
+color: var(--detach-danger);
+}
+
+/* --------------------------------------------------------------------------
+9. Nút + CTV (Cộng tác viên ngoài)
+-------------------------------------------------------------------------- */
+.as-detach-scope .detach-ctv-btn .detach-avatar,
 .as-detach-scope .detach-ctv-box {
 width: 36px;
 height: 36px;
@@ -226,23 +415,43 @@ color: var(--detach-accent);
 box-shadow: inset 0 0 0 1px var(--detach-line);
 }
 
+.as-detach-scope .detach-ctv-btn:hover .detach-ctv-box {
+background-color: var(--detach-accent-soft);
+box-shadow: inset 0 0 0 1px var(--detach-accent);
+}
+
 .as-detach-scope .detach-ctv-name {
 background-color: var(--detach-accent-soft);
 color: var(--detach-accent);
 }
 
-/* Nút điều khiển trên thanh preview */
+/* --------------------------------------------------------------------------
+10. Chips điều khiển & Toast thông báo
+-------------------------------------------------------------------------- */
 .as-detach-scope .demo-chip-btn {
 height: 32px;
 padding: 0 12px;
 border-radius: 9999px;
-border: 0;
+border: 1px solid var(--detach-line);
 font-size: 11px;
 font-weight: 700;
 cursor: pointer;
 background-color: var(--detach-subtle);
 color: var(--detach-ink-2);
-transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+transition:
+background-color 0.15s ease,
+color 0.15s ease,
+border-color 0.15s ease,
+transform 0.12s ease;
+}
+
+.as-detach-scope .demo-chip-btn:hover {
+background-color: var(--detach-subtle-hover);
+color: var(--detach-ink);
 }
 
 .as-detach-scope .demo-chip-btn:active {
@@ -251,10 +460,10 @@ transform: scale(0.96);
 
 .as-detach-scope .demo-chip-btn.is-active {
 background: var(--detach-accent-grad);
+border-color: transparent;
 color: #ffffff;
 }
 
-/* Toast thông báo */
 .as-detach-scope .detach-toast {
 position: fixed;
 bottom: max(20px, env(safe-area-inset-bottom));
@@ -262,28 +471,36 @@ left: 50%;
 transform: translateX(-50%);
 padding: 8px 16px;
 border-radius: 9999px;
-background-color: #141416;
-color: #ffffff;
+background-color: var(--detach-toast-bg);
+color: var(--detach-toast-ink);
 font-size: 11.5px;
 font-weight: 700;
 box-shadow: var(--detach-shadow-toast);
 z-index: 60;
+pointer-events: none;
 }
 
-/* Giảm chuyển động nếu người dùng bật trong hệ thống */
-@media (prefers-reduced-motion: reduce) {
-.as-detach-scope .detach-stage,
-.as-detach-scope .detach-btn,
+/* --------------------------------------------------------------------------
+11. Container Queries & Responsive (Mobile / Tablet / Desktop)
+-------------------------------------------------------------------------- */
+@container detach-container (max-width: 420px) {
+.as-detach-scope .detach-grid {
+gap: 6px;
+}
+.as-detach-scope .detach-btn {
+width: 50px;
+}
 .as-detach-scope .detach-avatar,
-.as-detach-scope .detach-name,
-.as-detach-scope .detach-conflict,
-.as-detach-scope .demo-chip-btn {
-transition: none !important;
-animation: none !important;
+.as-detach-scope .detach-ctv-box {
+width: 33px;
+height: 33px;
+border-radius: 10px;
+}
+.as-detach-scope .detach-name {
+font-size: 8.5px;
 }
 }
 
-/* Mobile tinh chỉnh khoảng cách */
 @media (max-width: 640px) {
 .as-detach-scope .detach-grid {
 gap: 6px;
@@ -296,5 +513,52 @@ width: 52px;
 width: 34px;
 height: 34px;
 border-radius: 10px;
+}
+}
+
+@media (min-width: 1024px) {
+.as-detach-scope .detach-grid {
+gap: 9px;
+}
+.as-detach-scope .detach-btn {
+width: 60px;
+}
+.as-detach-scope .detach-avatar,
+.as-detach-scope .detach-ctv-box {
+width: 38px;
+height: 38px;
+border-radius: 12px;
+}
+.as-detach-scope .detach-name {
+font-size: 9.5px;
+}
+}
+
+/* --------------------------------------------------------------------------
+12. Giảm chuyển động & Print
+-------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+.as-detach-scope .detach-stage,
+.as-detach-scope .detach-btn,
+.as-detach-scope .detach-avatar,
+.as-detach-scope .detach-name,
+.as-detach-scope .detach-conflict,
+.as-detach-scope .demo-chip-btn {
+transition: none !important;
+animation: none !important;
+}
+}
+
+@media print {
+.as-detach-scope .detach-grid {
+display: grid;
+grid-template-rows: none;
+grid-auto-flow: row;
+grid-template-columns: repeat(7, minmax(0, 1fr));
+overflow: visible;
+}
+.as-detach-scope .demo-chip-btn,
+.as-detach-scope .detach-toast {
+display: none !important;
 }
 }
