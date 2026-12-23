@@ -1,4 +1,92 @@
-/* ... existing code ... */
+/* ==========================================================================
+ACTION × SAY — FULL STYLESHEET (LIGHT / DARK + MOBILE / DESKTOP + QA FIXES)
+========================================================================== */
+
+:root {
+--app-font: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+/* Nền & Bề mặt (Light Mode — chuẩn màu Safari) */
+--bg-canvas: #f3f4f6;
+--bg-surface: #ffffff;
+--bg-elevated: #ffffff;
+--bg-subtle: #f1f2f5;
+--bg-subtle-hover: #e6e8ee;
+--bg-header: rgba(255, 255, 255, 0.94);
+--hero-bg: #141416;
+
+/* Chữ */
+--text-primary: #141416;
+--text-secondary: #52525b;
+--text-muted: #8e8e96;
+
+/* Đường viền */
+--border-default: rgba(20, 20, 22, 0.10);
+--border-subtle: rgba(20, 20, 22, 0.06);
+
+/* Màu nhấn Sunset Coral chuẩn Safari */
+--accent: #ea580c;
+--accent-grad: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+--accent-soft: rgba(234, 88, 12, 0.12);
+--secondary: #ffffff;
+
+/* Trạng thái */
+--ok: #059669;
+--ok-soft: rgba(16, 185, 129, 0.13);
+--warning: #d97706;
+--warning-soft: rgba(245, 158, 11, 0.14);
+--warning-border: rgba(217, 119, 6, 0.28);
+--warning-solid-bg: #fffbeb;
+--danger: #dc2626;
+--danger-soft: rgba(220, 38, 38, 0.11);
+--danger-border: rgba(220, 38, 38, 0.25);
+--danger-solid-bg: #fef2f2;
+
+/* Đổ bóng & Dock */
+--shadow-card: 0 2px 14px -4px rgba(15, 23, 42, 0.06);
+--shadow-dock: 0 12px 32px -10px rgba(15, 23, 42, 0.22);
+--dock-bg: rgba(255, 255, 255, 0.96);
+}
+
+html[data-theme="dark"] {
+--bg-canvas: #0c0c0f;
+--bg-surface: #17171c;
+--bg-elevated: #1c1c23;
+--bg-subtle: #22222b;
+--bg-subtle-hover: #2b2b36;
+--bg-header: rgba(23, 23, 28, 0.94);
+--hero-bg: #141418;
+
+--text-primary: #f4f4f6;
+--text-secondary: #a1a1aa;
+--text-muted: #71717a;
+
+--border-default: rgba(255, 255, 255, 0.10);
+--border-subtle: rgba(255, 255, 255, 0.06);
+
+--accent: #fb923c;
+--accent-grad: linear-gradient(135deg, #fb923c 0%, #ef4444 100%);
+--accent-soft: rgba(251, 146, 60, 0.16);
+--secondary: #ffffff;
+
+--ok: #34d399;
+--ok-soft: rgba(52, 211, 153, 0.14);
+--warning: #fbbf24;
+--warning-soft: rgba(251, 191, 36, 0.14);
+--warning-border: rgba(251, 191, 36, 0.28);
+--warning-solid-bg: #292114;
+--danger: #f87171;
+--danger-soft: rgba(248, 113, 113, 0.14);
+--danger-border: rgba(248, 113, 113, 0.28);
+--danger-solid-bg: #2a1619;
+
+--shadow-card: 0 6px 24px -10px rgba(0, 0, 0, 0.55);
+--shadow-dock: 0 16px 40px -10px rgba(0, 0, 0, 0.80);
+--dock-bg: rgba(23, 23, 28, 0.96);
+}
+
+/* ==========================================================================
+RESET & CHẶN DOUBLE-TAP ZOOM TRÊN IOS SAFARI
+========================================================================== */
 *,
 *::before,
 *::after {
@@ -17,8 +105,119 @@ touch-action: manipulation;
 
 html,
 body {
-/* ... existing code ... /
-/ ==========================================================================
+margin: 0;
+padding: 0;
+width: 100%;
+height: 100%;
+overflow: hidden;
+font-family: var(--app-font);
+background-color: var(--bg-canvas);
+color: var(--text-primary);
+font-variant-numeric: tabular-nums;
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+}
+
+#app,
+#root {
+width: 100%;
+height: 100dvh;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+background-color: var(--bg-canvas);
+color: var(--text-primary);
+}
+
+.font-serif-italic {
+font-family: Georgia, "Times New Roman", serif;
+font-style: italic;
+}
+
+/* ==========================================================================
+SCROLLBARS & CARD BASE
+========================================================================== */
+.no-scrollbar {
+scrollbar-width: none;
+-ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+display: none;
+}
+
+.custom-scroll::-webkit-scrollbar {
+width: 5px;
+height: 5px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+background: rgba(148, 163, 184, 0.35);
+border-radius: 9999px;
+}
+
+.as-humind-card {
+background-color: var(--bg-surface);
+box-shadow: var(--shadow-card);
+}
+
+/* ==========================================================================
+HEADER BRAND TITLE & SYNC PILL
+========================================================================== */
+#as-two-line-brand-title {
+display: flex;
+flex-direction: column;
+line-height: 1.05;
+min-width: 0;
+}
+
+#as-two-line-brand-title .as-title-top {
+font-size: 9px;
+font-weight: 800;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+}
+
+#as-two-line-brand-title .as-title-bottom-row {
+display: flex;
+align-items: center;
+gap: 5px;
+margin-top: 1px;
+}
+
+#as-two-line-brand-title .as-title-year {
+font-size: 13.5px;
+font-weight: 900;
+letter-spacing: -0.02em;
+}
+
+#as-compact-sync-pill {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+font-size: 9.5px;
+font-weight: 700;
+color: var(--text-secondary);
+}
+
+#as-compact-sync-pill .as-sync-dot {
+width: 6px;
+height: 6px;
+border-radius: 9999px;
+display: inline-block;
+background-color: var(--warning);
+}
+
+#as-compact-sync-pill.is-cloud .as-sync-dot {
+background-color: var(--ok);
+}
+
+#as-compact-sync-pill.is-cloud {
+color: var(--ok);
+}
+
+/* ==========================================================================
 IOS SEGMENTED CONTROL (CÔNG NỢ) — KHÔNG CẮT CHỮ "Tất cả (12)"
 ========================================================================== */
 .as-ios-seg-bar {
@@ -71,9 +270,121 @@ color: #141416 !important;
 
 /* ==========================================================================
 PULL TO REFRESH INDICATOR (ẨN GỌN KHI KHÔNG KÉO)
-========================================================================== /
-/ ... existing code ... /
-/ Thanh LỤM CTP cố định gọn trên Bottom Nav (Mobile) + dải nền mờ đỡ sạch */
+========================================================================== */
+#as-fb-ptr-indicator {
+position: fixed;
+top: -64px;
+left: 50%;
+transform: translate3d(-50%, 0, 0);
+z-index: 60;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+padding: 6px 14px;
+border-radius: 9999px;
+background-color: var(--bg-elevated);
+color: var(--text-primary);
+font-size: 11px;
+font-weight: 700;
+box-shadow: var(--shadow-dock);
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+#as-fb-ptr-indicator.is-visible,
+#as-fb-ptr-indicator.is-refreshing {
+opacity: 1;
+}
+
+/* ==========================================================================
+CHUYỂN ĐỘNG TAB & MODAL (CHỈ 1 LỚP MƯỢT, KHÔNG GIẬT)
+========================================================================== */
+@keyframes asTabSlideFromRight {
+from {
+opacity: 0.65;
+transform: translate3d(20px, 0, 0);
+}
+to {
+opacity: 1;
+transform: translate3d(0, 0, 0);
+}
+}
+
+@keyframes asTabSlideFromLeft {
+from {
+opacity: 0.65;
+transform: translate3d(-20px, 0, 0);
+}
+to {
+opacity: 1;
+transform: translate3d(0, 0, 0);
+}
+}
+
+.as-tab-slide-right {
+animation: asTabSlideFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.as-tab-slide-left {
+animation: asTabSlideFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes asBackdropFadeIn {
+from { opacity: 0; }
+to { opacity: 1; }
+}
+
+@keyframes asSheetSlideUp {
+from {
+opacity: 0;
+transform: translate3d(0, 28px, 0) scale(0.985);
+}
+to {
+opacity: 1;
+transform: translate3d(0, 0, 0) scale(1);
+}
+}
+
+.as-backdrop-anim {
+animation: asBackdropFadeIn 0.18s ease-out both;
+}
+
+.as-sheet-slide-up {
+animation: asSheetSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ==========================================================================
+BOTTOM NAV SÁT ĐÁY + TỰ ẨN NHỊP NHÀNG KHI CUỘN XUỐNG Ở TAB CTP
+========================================================================== */
+.as-bottom-nav-wrap {
+position: fixed;
+left: 0;
+right: 0;
+bottom: 0;
+z-index: 40;
+padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+background-color: var(--dock-bg);
+border-top: 1px solid var(--border-subtle);
+backdrop-filter: blur(14px);
+-webkit-backdrop-filter: blur(14px);
+transform: translate3d(0, 0, 0);
+transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+will-change: transform;
+}
+
+.as-bottom-nav-wrap nav {
+max-width: 640px;
+margin: 0 auto;
+}
+
+body.as-ctp-nav-hidden .as-bottom-nav-wrap {
+transform: translate3d(0, 115%, 0);
+opacity: 0;
+pointer-events: none !important;
+}
+
+/* Thanh LỤM CTP cố định gọn trên Bottom Nav (Mobile) + dải nền mờ đỡ sạch */
 .as-ctp-lum-dock {
 position: fixed;
 left: 0;
@@ -92,5 +403,95 @@ bottom: 0;
 padding-bottom: max(10px, env(safe-area-inset-bottom));
 }
 
-/* Đệm đáy an toàn cho các danh sách cuộn để không bị Bottom Nav che /
-/ ... existing code ... */
+/* Đệm đáy an toàn cho các danh sách cuộn để không bị Bottom Nav / LỤM CTP che */
+.as-home-main {
+padding-top: max(10px, env(safe-area-inset-top));
+padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+
+#owner-debt-scroll-list {
+padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+
+#ctp-shows-scroll-list {
+padding-bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+#ctp-shows-scroll-list {
+padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+}
+
+#as-shows-table-region {
+padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ==========================================================================
+RESPONSIVE XOAY NGANG TRÊN ĐIỆN THOẠI (LANDSCAPE)
+========================================================================== */
+@media (orientation: landscape) and (max-height: 560px) {
+.as-bottom-nav-wrap {
+padding: 3px 8px max(4px, env(safe-area-inset-bottom));
+}
+.as-ctp-lum-dock {
+bottom: calc(46px + env(safe-area-inset-bottom, 0px));
+padding: 8px 12px 4px;
+}
+.as-debt-portrait-seg {
+display: none !important;
+}
+.as-debt-inline-seg {
+display: flex !important;
+max-width: 340px;
+}
+}
+
+/* ==========================================================================
+SPLIT BADGE TÁCH RỜI (SCOPED AN TOÀN TRONG .as-detach-scope)
+========================================================================== */
+.as-detach-scope .detach-grid {
+display: grid;
+grid-template-rows: repeat(2, minmax(0, auto));
+grid-auto-flow: column;
+grid-auto-columns: max-content;
+gap: 8px;
+overflow-x: auto;
+overflow-y: hidden;
+padding: 2px 0 4px;
+-webkit-overflow-scrolling: touch;
+touch-action: pan-x;
+}
+
+.as-detach-scope .detach-btn {
+width: 56px;
+padding: 0;
+border: 0;
+background: transparent;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 4px;
+flex-shrink: 0;
+cursor: pointer;
+transition: transform 0.12s ease;
+}
+
+.as-detach-scope .detach-btn:active {
+transform: scale(0.95);
+}
+
+/* ==========================================================================
+GIẢM CHUYỂN ĐỘNG THEO CÀI ĐẶT HỆ THỐNG
+========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+.as-tab-slide-right,
+.as-tab-slide-left,
+.as-backdrop-anim,
+.as-sheet-slide-up,
+.as-bottom-nav-wrap,
+.as-ctp-lum-dock {
+animation: none !important;
+transition: none !important;
+}
+}
