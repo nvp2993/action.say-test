@@ -63,37 +63,50 @@ if (typeof window !== 'undefined' && !window.__asMonthScrollSyncBound) {
 }
 
 /**
- * Bộ bắt cuộn xoay ngang (WeakMap theo từng vùng cuộn) — tự ẩn Header & Bottom Nav
- * hoạt động đồng bộ trên MỌI tab (Home, Lịch, Bảng CT, NS Rảnh, CTP, Công nợ).
+ * Quản lý chế độ Điện thoại Xoay Ngang (body.as-phone-landscape) & Auto-hide Header/Bottom Nav
+ * Chỉ kích hoạt trên thiết bị cảm ứng (pointer: coarse) có kích thước điện thoại xoay ngang.
+ * Tuyệt đối KHÔNG bao giờ bật trên Desktop hoặc Mobile dọc.
  */
-if (typeof window !== 'undefined' && !window.__asLandscapeAutoHideV3) {
-  window.__asLandscapeAutoHideV3 = true;
+if (typeof window !== 'undefined' && !window.__asLandscapeAutoHideV4) {
+  window.__asLandscapeAutoHideV4 = true;
 
   const lastScrollMap = new WeakMap();
   let winLastY = 0;
   let rafId = 0;
 
-  const isPhoneLandscape = () =>
-    window.innerWidth > window.innerHeight &&
-    window.innerWidth >= 568 &&
-    window.innerWidth <= 960 &&
-    window.innerHeight <= 520;
+  const isPhoneLandscape = () => {
+    const w = window.innerWidth || 0;
+    const h = window.innerHeight || 0;
+    const isCoarse = window.matchMedia
+      ? window.matchMedia('(pointer: coarse)').matches
+      : ('ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0);
+    return Boolean(isCoarse && w > h && w >= 568 && w <= 980 && h <= 500);
+  };
 
   const setHidden = (hidden) => {
     if (!document.body) return;
     document.body.classList.toggle('as-nav-hidden-landscape', Boolean(hidden));
   };
 
-  const evaluateScroll = (targetEl) => {
-    if (!isPhoneLandscape()) {
+  const syncPhoneLandscapeClass = () => {
+    if (!document.body) return;
+    const active = isPhoneLandscape();
+    document.body.classList.toggle('as-phone-landscape', active);
+    if (!active) {
       setHidden(false);
       winLastY = 0;
+    }
+  };
+
+  const evaluateScroll = (targetEl) => {
+    if (!isPhoneLandscape()) {
+      syncPhoneLandscapeClass();
       return;
     }
 
     const isWindowTarget = !targetEl || targetEl === document || targetEl === window;
     if (!isWindowTarget) {
-      // Bỏ qua các dải cuộn ngang (như thanh tháng, dải lọc nhân sự)
+      // Bỏ qua các dải cuộn ngang (thanh tháng, dải lọc nhân sự...)
       if ((targetEl.scrollHeight || 0) <= (targetEl.clientHeight || 0) + 16) return;
       // Bỏ qua cuộn bên trong modal/popup
       if (targetEl.closest && targetEl.closest('.as-backdrop-anim, #as-bottom-more-sheet')) return;
@@ -125,6 +138,7 @@ if (typeof window !== 'undefined' && !window.__asLandscapeAutoHideV3) {
   };
 
   window.asResetLandscapeChrome = () => {
+    syncPhoneLandscapeClass();
     setHidden(false);
     if (document.body) document.body.classList.remove('as-ctp-nav-hidden');
   };
@@ -137,20 +151,22 @@ if (typeof window !== 'undefined' && !window.__asLandscapeAutoHideV3) {
     });
   };
 
+  // Gắn class ngay khi load trang
+  if (document.body) {
+    syncPhoneLandscapeClass();
+  } else {
+    document.addEventListener('DOMContentLoaded', syncPhoneLandscapeClass, { once: true });
+  }
+
   // Bắt mọi sự kiện cuộn dọc trên toàn app (capture: true để bắt cả div overflow-y-auto)
   document.addEventListener('scroll', (e) => {
     window.asHandleLandscapeScroll(e.target);
   }, { capture: true, passive: true });
 
-  // Reset trạng thái ẩn khi xoay màn hình hoặc thay đổi kích thước
-  window.addEventListener('resize', () => {
-    if (!isPhoneLandscape()) window.asResetLandscapeChrome();
-  }, { passive: true });
-
+  // Cập nhật ngay khi xoay màn hình hoặc thay đổi kích thước cửa sổ
+  window.addEventListener('resize', syncPhoneLandscapeClass, { passive: true });
   window.addEventListener('orientationchange', () => {
-    setTimeout(() => {
-      if (!isPhoneLandscape()) window.asResetLandscapeChrome();
-    }, 120);
+    setTimeout(syncPhoneLandscapeClass, 120);
   }, { passive: true });
 }
 
