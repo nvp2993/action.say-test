@@ -925,14 +925,16 @@ export function renderHomeTabHtml() {
                     const daySeed = Number(String(selectedIso || '23').split('-')[2] || 23);
                     const funLine = funLines[daySeed % funLines.length];
                     const flakes = [
-                      { left: '8%', size: 4, dur: '7.5s', delay: '0s', op: '0.65' },
-                      { left: '21%', size: 6, dur: '9.2s', delay: '-2.5s', op: '0.45' },
-                      { left: '36%', size: 3.5, dur: '6.8s', delay: '-4s', op: '0.7' },
-                      { left: '52%', size: 5.5, dur: '8.8s', delay: '-1.2s', op: '0.5' },
-                      { left: '67%', size: 4, dur: '7.9s', delay: '-5.2s', op: '0.6' },
-                      { left: '81%', size: 6.5, dur: '10.1s', delay: '-3.1s', op: '0.4' },
-                      { left: '92%', size: 4.5, dur: '7.2s', delay: '-6s', op: '0.65' }
+                      { left: '6%', size: 4, dur: '7.5s', delay: '0s', op: '0.65' },
+                      { left: '19%', size: 6, dur: '9.2s', delay: '-2.5s', op: '0.45' },
+                      { left: '33%', size: 3.5, dur: '6.8s', delay: '-4s', op: '0.7' },
+                      { left: '48%', size: 5.5, dur: '8.8s', delay: '-1.2s', op: '0.5' },
+                      { left: '64%', size: 4, dur: '7.9s', delay: '-5.2s', op: '0.6' },
+                      { left: '79%', size: 6.5, dur: '10.1s', delay: '-3.1s', op: '0.4' },
+                      { left: '91%', size: 4.5, dur: '7.2s', delay: '-6s', op: '0.65' }
                     ];
+                    const treeStroke = isDark ? 'rgba(52, 211, 153, 0.34)' : 'rgba(5, 150, 105, 0.24)';
+                    const treeFill = isDark ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.08)';
                     return `
                       <style>
                         @keyframes asSosPulse {
@@ -953,11 +955,15 @@ export function renderHomeTabHtml() {
                           0% { transform: translate3d(0, -18px, 0); opacity: 0; }
                           15% { opacity: 1; }
                           85% { opacity: 1; }
-                          100% { transform: translate3d(-18px, 230px, 0); opacity: 0; }
+                          100% { transform: translate3d(-18px, 240px, 0); opacity: 0; }
                         }
                         @keyframes asQuoteFloat {
                           0%, 100% { transform: translateY(0px); }
                           50% { transform: translateY(-2px); }
+                        }
+                        @keyframes asOrnamentTwinkle {
+                          0%, 100% { opacity: 0.45; transform: scale(0.92); }
+                          50% { opacity: 1; transform: scale(1.18); }
                         }
                         .as-sos-rescue-btn { animation: asSosPulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
                         .as-sos-beacon-dot { animation: asSosBeacon 1.4s ease-in-out infinite; }
@@ -971,20 +977,37 @@ export function renderHomeTabHtml() {
                           animation-iteration-count: infinite;
                         }
                         .as-quote-drift { animation: asQuoteFloat 3.6s ease-in-out infinite; }
+                        .as-tree-light { animation: asOrnamentTwinkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
                         @media (prefers-reduced-motion: reduce) {
-                          .as-sos-rescue-btn, .as-sos-beacon-dot, .as-snow-flake, .as-quote-drift { animation: none !important; }
+                          .as-sos-rescue-btn, .as-sos-beacon-dot, .as-snow-flake, .as-quote-drift, .as-tree-light { animation: none !important; }
                         }
                       </style>
-                      <div class="relative overflow-hidden rounded-[16px] p-4 sm:p-5 flex flex-col justify-between gap-4 flex-1 min-h-[240px]" style="background: linear-gradient(135deg, var(--bg-subtle) 0%, rgba(148, 163, 184, 0.14) 100%);">
+                      <div class="relative overflow-hidden -mx-4 px-4 sm:-mx-5 sm:px-5 py-4 flex flex-col justify-between gap-4 flex-1 min-h-[236px]" style="background: transparent;">
                         ${flakes.map(f => `
                           <span
                             class="as-snow-flake"
                             style="left:${f.left};width:${f.size}px;height:${f.size}px;animation-duration:${f.dur};animation-delay:${f.delay};opacity:${f.op};background-color:${isDark ? '#e2e8f0' : 'rgba(148, 163, 184, 0.55)'};box-shadow:${isDark ? '0 0 6px rgba(255,255,255,0.6)' : 'none'};"
                           ></span>
                         `).join('')}
-                        <div class="relative z-10 space-y-1.5 min-w-0">
+
+                        <!-- Cây thông Noel trang trí nền bên phải -->
+                        <svg viewBox="0 0 140 165" fill="none" xmlns="http://www.w3.org/2000/svg" class="pointer-events-none select-none absolute right-2 sm:right-4 bottom-9 w-[112px] sm:w-[138px] h-auto z-0">
+                          <polygon points="70,12 74,21 84,21 76,27 79,36 70,30 61,36 64,27 56,21 66,21" fill="#fbbf24" opacity="0.88"/>
+                          <path d="M70 34 L34 78 H54 L26 114 H52 L20 146 H120 L88 114 H114 L86 78 H106 Z" fill="${treeFill}" stroke="${treeStroke}" stroke-width="1.6" stroke-linejoin="round"/>
+                          <rect x="62" y="146" width="16" height="14" rx="2" fill="rgba(180, 83, 9, 0.35)"/>
+                          <circle class="as-tree-light" cx="56" cy="72" r="3.2" fill="#f97316" style="animation-delay:0s;"/>
+                          <circle class="as-tree-light" cx="84" cy="66" r="3" fill="#ef4444" style="animation-delay:-0.6s;"/>
+                          <circle class="as-tree-light" cx="46" cy="108" r="3.2" fill="#fbbf24" style="animation-delay:-1.1s;"/>
+                          <circle class="as-tree-light" cx="72" cy="100" r="3" fill="#38bdf8" style="animation-delay:-1.6s;"/>
+                          <circle class="as-tree-light" cx="94" cy="110" r="3.2" fill="#f97316" style="animation-delay:-0.3s;"/>
+                          <circle class="as-tree-light" cx="38" cy="138" r="3.2" fill="#ef4444" style="animation-delay:-1.4s;"/>
+                          <circle class="as-tree-light" cx="68" cy="132" r="3.4" fill="#fbbf24" style="animation-delay:-0.8s;"/>
+                          <circle class="as-tree-light" cx="98" cy="139" r="3.2" fill="#34d399" style="animation-delay:-1.9s;"/>
+                        </svg>
+
+                        <div class="relative z-10 space-y-1.5 min-w-0 pr-24 sm:pr-32">
                           <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background-color: var(--accent-soft); color: var(--accent);">
-                            <span>❄ Intermission · ${escapeHtml(formatDayMonth(selectedIso))}</span>
+                            <span>🎄 Intermission · ${escapeHtml(formatDayMonth(selectedIso))}</span>
                           </div>
                           <div class="text-[16px] sm:text-[18px] font-extrabold tracking-tight leading-snug" style="color: var(--text-primary);">
                             Ngày trống <span class="font-serif-italic font-semibold" style="color: var(--accent);">thơ mộng</span>.
