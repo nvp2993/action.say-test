@@ -292,7 +292,7 @@ export function renderDebtTabHtml() {
   const taskLabels = { quay: 'Quay', dung: 'Dựng', chup: 'Chụp', lamhinh: 'Hình', flycam: 'Flycam', gimbal: 'Gimbal' };
 
   const segItemsHtml = [
-    { id: 'all', label: `ALL (${allInvolved.length})` },
+    { id: 'all', label: `Tất cả (${allInvolved.length})` },
     { id: 'role_owner', label: `Chủ (${cOwner})` },
     { id: 'role_crew', label: `CTP (${cCrew})` },
     { id: 'unsettled', label: 'Chưa thu' },
@@ -300,8 +300,8 @@ export function renderDebtTabHtml() {
   ].map(f => `<button type="button" onclick="ownerActions.setFilterStatus('${f.id}')" class="as-ios-seg-item ${filterMode === f.id ? 'active' : ''}">${f.label}</button>`).join('');
 
   return `
-    <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="as-tab-slide-right flex-1 flex flex-col min-h-0 min-w-0 text-xs tabular-nums">
-      <div style="background-color: var(--bg-surface);" class="as-debt-header-shell px-2.5 sm:px-3 py-1.5 sm:py-2 shrink-0 space-y-1.5">
+    <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="flex-1 flex flex-col min-h-0 min-w-0 text-xs tabular-nums">
+      <div style="background-color: var(--bg-surface);" class="as-debt-header-shell px-2.5 sm:px-3 py-1.5 shrink-0 space-y-1">
         <div class="as-debt-top-row flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="w-[3px] h-3.5 rounded-full shrink-0" style="background: var(--accent-grad);"></span>
