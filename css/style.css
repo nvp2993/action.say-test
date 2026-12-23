@@ -498,13 +498,42 @@ padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
 RESPONSIVE XOAY NGANG & MOBILE REFINEMENTS
 ========================================================================== */
 @media (orientation: landscape) and (max-height: 560px) {
+header.as-sticky-header {
+transition: max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, padding 0.2s ease;
+max-height: 140px;
+overflow: hidden;
+}
+
+body.as-nav-hidden-landscape header.as-sticky-header .as-header-top-row {
+display: none !important;
+}
+
+body.as-nav-hidden-landscape header.as-sticky-header {
+padding-top: max(4px, env(safe-area-inset-top)) !important;
+padding-bottom: 4px !important;
+}
+
 .as-bottom-nav-wrap {
 padding: 3px 8px max(4px, env(safe-area-inset-bottom));
+transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
+
+body.as-nav-hidden-landscape .as-bottom-nav-wrap {
+transform: translate3d(0, 120%, 0);
+opacity: 0;
+pointer-events: none !important;
+}
+
 .as-ctp-lum-dock {
 bottom: calc(46px + env(safe-area-inset-bottom, 0px));
 padding: 8px 12px 4px;
 }
+
+body.as-nav-hidden-landscape .as-ctp-lum-dock {
+bottom: 0 !important;
+padding-bottom: max(6px, env(safe-area-inset-bottom));
+}
+
 .as-debt-portrait-seg {
 display: none !important;
 }
