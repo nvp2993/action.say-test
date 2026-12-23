@@ -654,7 +654,10 @@ export function renderHomeTabHtml() {
               <div class="text-[14px] font-extrabold tracking-tight truncate">ACTION x SAY</div>
               <div class="text-[10.5px] font-semibold flex items-center gap-1.5">
                 <span style="color: var(--text-secondary);">${targetYear}</span>
-                <span style="color: var(--ok);">${state.cloudSynced ? 'Cloud' : 'Local'}</span>
+                <span class="inline-flex items-center gap-1" style="color: ${state.cloudSynced ? 'var(--ok)' : 'var(--warning)'};">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${state.cloudSynced ? 'var(--ok)' : 'var(--warning)'};"></span>
+                  <span>${state.cloudSynced ? 'Cloud' : 'Local'}</span>
+                </span>
               </div>
             </div>
           </div>
