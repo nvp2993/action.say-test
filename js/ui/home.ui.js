@@ -698,6 +698,31 @@ export function renderHomeTabHtml() {
                   const daySeed = Number(String(selectedIso || '23').split('-')[2] || 23);
                   const funLine = funLines[daySeed % funLines.length];
                   return `
+                    <style>
+                      @keyframes asSosPulse {
+                        0%, 100% {
+                          transform: scale(1);
+                          box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55), 0 10px 24px -10px rgba(220, 38, 38, 0.65);
+                        }
+                        50% {
+                          transform: scale(1.03);
+                          box-shadow: 0 0 0 10px rgba(220, 38, 38, 0), 0 14px 28px -10px rgba(220, 38, 38, 0.8);
+                        }
+                      }
+                      @keyframes asSosBeacon {
+                        0%, 100% { opacity: 1; transform: scale(1); }
+                        50% { opacity: 0.25; transform: scale(1.35); }
+                      }
+                      .as-sos-rescue-btn {
+                        animation: asSosPulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+                      }
+                      .as-sos-beacon-dot {
+                        animation: asSosBeacon 1s ease-in-out infinite;
+                      }
+                      @media (prefers-reduced-motion: reduce) {
+                        .as-sos-rescue-btn, .as-sos-beacon-dot { animation: none !important; }
+                      }
+                    </style>
                     <div class="rounded-[18px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4" style="background-color: var(--bg-subtle);">
                       <div class="space-y-1 min-w-0">
                         <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide" style="background-color: ${okSoft}; color: ${okColor};">
@@ -706,26 +731,15 @@ export function renderHomeTabHtml() {
                         <div class="text-[15px] font-extrabold" style="color: var(--text-primary);">Ngày ${escapeHtml(formatDayMonth(selectedIso))} đang trống lịch</div>
                         <div class="text-[12px]" style="color: var(--text-secondary);">${escapeHtml(funLine)}</div>
                       </div>
-                      <div class="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onclick="busyActions.openModal('${escapeHtml(selectedIso)}')"
-                          class="h-9 px-3.5 rounded-[11px] text-[11.5px] font-bold cursor-pointer border-0 shrink-0"
-                          style="background-color: var(--bg-surface); color: var(--text-primary);"
-                        >Báo bận</button>
-                        <button
-                          type="button"
-                          onclick="holdBellActions.openQuickHoldSheet('${escapeHtml(selectedIso)}')"
-                          class="h-9 px-3.5 rounded-[11px] text-[11.5px] font-bold cursor-pointer border-0 shrink-0"
-                          style="background-color: var(--warning-soft); color: var(--warning);"
-                        >Giữ lịch</button>
-                        <button
-                          type="button"
-                          onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
-                          class="h-9 px-4 rounded-[11px] text-[11.5px] font-extrabold text-white cursor-pointer border-0 shrink-0"
-                          style="background: var(--accent-grad);"
-                        >+ Nổ show</button>
-                      </div>
+                      <button
+                        type="button"
+                        onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
+                        class="as-sos-rescue-btn h-12 px-6 rounded-[14px] text-[13px] font-black uppercase tracking-[0.12em] text-white cursor-pointer border-0 shrink-0 inline-flex items-center justify-center gap-2.5"
+                        style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);"
+                      >
+                        <span class="as-sos-beacon-dot w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0"></span>
+                        <span>CỨU ĐÓI</span>
+                      </button>
                     </div>
                   `;
                 })() : `
