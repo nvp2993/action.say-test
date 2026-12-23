@@ -103,7 +103,7 @@ function renderCrewAvatarStack(crewIds, savedAvatars) {
 function buildMonthCalendarCells(year, month, selectedIso, todayIso, officialShows) {
   const first = new Date(year, month - 1, 1);
   const totalDays = new Date(year, month, 0).getDate();
-  const startOffset = (first.getDay() + 6) % 7; // Mon = 0
+  const startOffset = (first.getDay() + 6) % 7;
   const cells = [];
 
   for (let i = 0; i < startOffset; i++) {
@@ -171,7 +171,6 @@ export function renderHomeTabHtml() {
 
   const selectedStats = computeDayTeamStats(selectedIso, officialShows, members);
 
-  // Phân tách 3 trạng thái ekip trong ngày được chọn: Rảnh / Giữ lịch / Đi show
   const holdCrewSet = new Set();
   (state.shows || []).forEach(s => {
     if (!s || !s.isHold || s.isPersonalBusy || s.isCancelled) return;
@@ -183,7 +182,6 @@ export function renderHomeTabHtml() {
   const holdCrewList = members.filter(m => !busyCrewIds.has(m.id) && holdCrewSet.has(m.id));
   const freeCrewList = members.filter(m => !busyCrewIds.has(m.id) && !holdCrewSet.has(m.id));
 
-  // Biểu đồ mật độ show 7 ngày tới (tính từ hôm nay)
   const dowLabels = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
   const next7Days = Array.from({ length: 7 }, (_, i) => {
     const dt = new Date(`${todayIso}T00:00:00`);
@@ -205,7 +203,6 @@ export function renderHomeTabHtml() {
 
   const monthPrefix = `${targetYear}-${String(targetMonth).padStart(2, '0')}`;
 
-  // Toàn bộ show sắp tới của user (cho vuốt ngang hết danh sách)
   const myUpcomingShows = officialShows
     .filter(sh => {
       const end = sh.endDate || sh.startDate || '';
@@ -216,7 +213,6 @@ export function renderHomeTabHtml() {
   const heroShow = myUpcomingShows[0] || null;
   const upcomingNext = myUpcomingShows.slice(1);
 
-  // Live Call Sheet + Thời tiết/Golden Hour theo địa điểm show
   const heroBrief = heroShow?.handoverBrief || {};
   const heroHasCallSheet = Boolean(
     heroBrief.callTime || heroBrief.meetingPlace || heroBrief.contactPhone || heroBrief.contactName
@@ -233,7 +229,6 @@ export function renderHomeTabHtml() {
     ? window.asGetShowWeather(heroShow.location, heroShow.startDate || todayIso)
     : null;
 
-  // Radar tự động quét 4 lỗ hổng -> "Cần xử lý ngay"
   const dismissedAlerts = new Set(Array.isArray(state.homeDismissedAlerts) ? state.homeDismissedAlerts : []);
   const alertsExpanded = state.homeAlertsExpanded !== false;
   const urgentAlerts = [];
@@ -321,7 +316,6 @@ export function renderHomeTabHtml() {
 
   const visibleAlerts = urgentAlerts.filter(a => !dismissedAlerts.has(a.id));
 
-  // Bảng Vàng đầy đủ & Bục 3 bậc
   const fullMonthBoard = members
     .map(m => {
       const cnt = officialShows.filter(sh => {
@@ -344,7 +338,6 @@ export function renderHomeTabHtml() {
   const gapToTop3 = Math.max(0, thirdCount - myMonthCount);
   const pctToTop3 = Math.min(100, Math.round((myMonthCount / Math.max(1, thirdCount)) * 100));
 
-  // Hậu kỳ các show gần nhất vừa kết thúc
   const pendingPost = officialShows
     .filter(sh => {
       if (!sh) return false;
@@ -812,6 +805,20 @@ export function renderHomeTabHtml() {
                         <button
                           type="button"
                           onclick="appActions.dismissHomeAlert('${escapeHtml(item.id)}')"
+                          title="Ẩn nhắc nhở này"
+                          aria-label="Ẩn nhắc nhở này"
+                          class="w-7 h-7 rounded-[9px] border-0 text-[11px] font-bold cursor-pointer inline-flex items-center justify-center shrink-0"
+                          style="background-color: var(--bg-surface); color: var(--text-muted);"
+                        ><i class="fa-solid fa-check"></i></button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </section>
+        ` : ''}
+
         <!-- HÀNG 2: KHỐI LỊCH & ĐIỀU PHỐI (BOX RIÊNG) + BỤC BẢNG VÀNG (BOX RIÊNG) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           <section id="as-home-dispatch-card" class="lg:col-span-8 as-humind-card rounded-[22px] overflow-hidden flex flex-col">
@@ -835,7 +842,6 @@ export function renderHomeTabHtml() {
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-[320px_minmax(0,1fr)] items-stretch flex-1" style="background-color: var(--bg-surface); color: var(--text-primary);">
-              <!-- Cột trái: Lịch tháng + Thống kê nhân sự -->
               <div class="p-3 md:border-r" style="border-color: var(--border-subtle);">
                 <div class="rounded-[18px] overflow-hidden h-full flex flex-col justify-between" style="background-color: var(--bg-subtle);">
                   <div style="background-color: var(--bg-surface);" class="pb-2">
@@ -897,7 +903,6 @@ export function renderHomeTabHtml() {
                 </div>
               </div>
 
-              <!-- Cột phải trong box Lịch: Show ngày thu gọn -->
               <div class="p-4 flex flex-col justify-between gap-4 border-t md:border-t-0 min-w-0" style="border-color: var(--border-subtle);">
                 <div class="space-y-3 h-full flex flex-col">
                   <div class="flex items-center justify-between gap-2">
@@ -992,7 +997,6 @@ export function renderHomeTabHtml() {
             </div>
           </section>
 
-          <!-- Box riêng: Bục Bảng Vàng 3 bậc (số 1 / 2 / 3 in chìm, không dấu #) -->
           <section class="lg:col-span-4 as-humind-card as-podium-stage rounded-[22px] p-4 sm:p-5 flex flex-col justify-between min-h-[320px]">
             <div class="flex items-center justify-between text-[13px]">
               <span class="font-extrabold">Bảng Vàng · T${targetMonth}</span>
