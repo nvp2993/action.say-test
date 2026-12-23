@@ -7,7 +7,6 @@ const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 
 const H_SVG = {
   shield: `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>`,
-  note: `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
   bell: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
   list: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="18" x="5" y="3" rx="2"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>`
 };
@@ -229,7 +228,6 @@ export function renderHeaderHtml(totalAlerts = 0) {
   const isExpanded = !!state.zenFullscreen;
   const isShowsTab = state.activeTab === 'shows';
   const filteredShowsCount = isShowsTab ? getFilteredShows().length : 0;
-  const isDark = isDarkModeActive();
 
   const uid = state.currentUserId;
   const activeHolds = (state.shows || []).filter(s =>
@@ -257,44 +255,22 @@ export function renderHeaderHtml(totalAlerts = 0) {
           </div>
         </div>
 
-        <div class="flex items-center gap-1 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           ${state.isAdminMode ? `
-            <button type="button" onclick="appActions.enterBackendPortal()" style="border-radius: 6px !important; background: var(--accent-grad);" class="h-6 px-2 text-white text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer border-0 transition">
+            <button type="button" onclick="appActions.enterBackendPortal()" style="background: var(--accent-grad);" class="h-7 px-2.5 rounded-full text-white text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer border-0 transition">
               ${H_SVG.shield}<span>ADMIN</span>
             </button>
           ` : ''}
 
-          <button
-            type="button"
-            onclick="appActions.toggleThemeMode()"
-            title="${isDark ? 'Chuyển sang Light Mode' : 'Chuyển sang Dark Mode'}"
-            aria-label="${isDark ? 'Light Mode' : 'Dark Mode'}"
-            style="border-radius: 6px !important; background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);"
-            class="h-6 w-6 border text-[10.5px] inline-flex items-center justify-center shrink-0 cursor-pointer transition"
-          >
-            <i class="fa-regular ${isDark ? 'fa-sun text-amber-300' : 'fa-moon'}"></i>
-          </button>
-
-          <button
-            type="button"
-            onclick="appActions.openQuickExpenseModal()"
-            title="Note phát sinh"
-            style="border-radius: 6px !important; background-color: var(--secondary);"
-            class="as-header-note-btn h-6 px-2 hover:opacity-95 active:scale-95 text-[#18181b] text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer border-0"
-          >
-            ${H_SVG.note}
-            <span>Note<span class="hidden sm:inline">&nbsp;phát sinh</span></span>
-          </button>
-
-          <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" style="border-radius: 6px !important; background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);" class="relative h-6 w-6 border inline-flex items-center justify-center shrink-0 transition cursor-pointer ${alertCount > 0 ? 'has-alert' : ''}" title="Thông báo">
+          <button type="button" id="as-header-bell-btn" onclick="holdBellActions.openBellDrawer()" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="relative h-8 w-8 rounded-full border-0 inline-flex items-center justify-center shrink-0 transition cursor-pointer ${alertCount > 0 ? 'has-alert' : ''}" title="Lịch giữ chỗ">
             ${H_SVG.bell}
-            ${alertCount > 0 ? `<span id="as-header-bell-badge" style="color: #ffffff !important; background-color: var(--danger) !important;" class="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-1 rounded-full text-white text-[9px] font-bold flex items-center justify-center leading-none">${alertCount}</span>` : ''}
+            ${alertCount > 0 ? `<span id="as-header-bell-badge" style="color: #ffffff !important; background: var(--accent-grad);" class="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full text-white text-[9px] font-bold flex items-center justify-center leading-none">${alertCount}</span>` : ''}
           </button>
 
-          <button type="button" onclick="appActions.openCrewPassModal()" title="Thẻ VIP & Hồ sơ" style="border-radius: 6px !important; background-color: var(--bg-subtle); border-color: var(--border-default);" class="h-6 flex items-center border p-0.5 shrink-0 cursor-pointer">
+          <button type="button" onclick="appActions.openCrewPassModal()" title="Thẻ VIP & Hồ sơ" class="w-8 h-8 rounded-full overflow-hidden shrink-0 cursor-pointer border-0 p-0 font-bold text-[10px] inline-flex items-center justify-center text-white" style="background-color: ${escapeHtml(curMem.bg || '#141416')};">
             ${avatarSrc
-              ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(curMem.name)}" style="border-radius: 4px !important;" class="w-5 h-5 object-cover shrink-0" />`
-              : `<span style="background-color:${curMem.bg};color:${curMem.text};border-radius:4px !important;" class="w-5 h-5 text-[9.5px] font-bold uppercase flex items-center justify-center shrink-0">${escapeHtml((curMem.shortLabel || curMem.name || 'AS').slice(0, 2))}</span>`
+              ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(curMem.name)}" class="w-full h-full object-cover block" />`
+              : `${escapeHtml((curMem.shortLabel || curMem.name || 'AS').slice(0, 2))}`
             }
           </button>
         </div>
@@ -367,7 +343,7 @@ export function renderBottomNavHtml() {
   const isDark = isDarkModeActive();
 
   const leftItems = [
-    { id: 'home', active: state.activeTab === 'home', icon: 'fa-house', label: 'Trang chủ' },
+    { id: 'home', active: state.activeTab === 'home', icon: 'fa-house', label: 'Home' },
     { id: 'shows', active: state.activeTab === 'shows', icon: 'fa-table-list', label: 'Lịch' },
     { id: 'matrix', active: isMatrixOrCrew, icon: 'fa-calendar-days', label: 'Bảng CT' }
   ];
