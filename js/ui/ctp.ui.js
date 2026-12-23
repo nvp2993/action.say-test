@@ -99,7 +99,7 @@ export function renderCtpTabHtml() {
     <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="flex-1 flex flex-col min-h-0 min-w-0 text-xs tabular-nums">
       <div style="background-color: var(--bg-surface);" class="as-ctp-header-shell px-2.5 sm:px-3 py-1.5 sm:py-2 shrink-0 space-y-1.5">
         <div class="as-ctp-top-bar flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 min-w-0 shrink-0">
+          <div class="as-ctp-brand flex items-center gap-1.5 min-w-0 shrink-0">
             <span class="w-[3px] h-3.5 rounded-full shrink-0" style="background: var(--accent-grad);"></span>
             ${CTP_SVG.briefcase}
             <span class="as-ctp-title font-bold text-xs uppercase tracking-tight truncate">CTP (${escapeHtml(curMem.name)})</span>
@@ -129,7 +129,7 @@ export function renderCtpTabHtml() {
           </div>
         </div>
 
-        <div>${renderUnifiedDateBarHtml('ctp')}</div>
+        <div class="as-ctp-datebar-wrap">${renderUnifiedDateBarHtml('ctp')}</div>
       </div>
 
       <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)]">
@@ -252,18 +252,17 @@ export function renderCtpTabHtml() {
                       <article style="background-color: var(--bg-surface); box-shadow: var(--shadow-card);" class="rounded-[18px] overflow-hidden flex flex-col justify-between min-w-0">
                         <div style="background-color: ${headBg};" class="px-3.5 py-2.5 flex items-start justify-between gap-2">
                           <div class="min-w-0 flex-1 space-y-0.5">
-                            <div class="flex items-center gap-1.5 text-[10.5px] font-bold flex-wrap">
-                              <span style="color: ${headAccent};">${escapeHtml(dateLabel)} (${days}n)</span>
-                              <span class="opacity-40">·</span>
-                              <span style="color: var(--text-secondary);">Sếp ${escapeHtml(owner.name)}</span>
-                              ${partnerText ? `<span class="opacity-40">·</span><span class="truncate" style="color: var(--text-secondary);">${escapeHtml(partnerText)}</span>` : ''}
+                            <div class="flex items-center gap-1 text-[10.5px] font-bold flex-nowrap overflow-hidden min-w-0">
+                              <span class="shrink-0 whitespace-nowrap" style="color: ${headAccent};">${escapeHtml(dateLabel)} (${days}n)</span>
+                              <span class="opacity-40 shrink-0">·</span>
+                              <span class="truncate" style="color: var(--text-secondary);">Sếp ${escapeHtml(owner.name)}${partnerText ? ` · ${escapeHtml(partnerText)}` : ''}</span>
                             </div>
                             <h4 class="font-extrabold text-[14px] leading-snug truncate" style="color: var(--text-primary);">${escapeHtml(displayLocation)}</h4>
                           </div>
                           <div class="flex flex-col items-end gap-1 shrink-0">
-                            <span id="ctp-show-total-${escapeHtml(sh.id)}" class="font-extrabold text-[13.5px] tracking-tight" style="color: ${showTotal > 0 ? headAccent : 'var(--text-muted)'};">${fmtMoney(showTotal)}</span>
+                            <span id="ctp-show-total-${escapeHtml(sh.id)}" class="font-extrabold text-[13.5px] tracking-tight whitespace-nowrap" style="color: ${showTotal > 0 ? headAccent : 'var(--text-muted)'};">${fmtMoney(showTotal)}</span>
                             <div class="flex items-center gap-1">
-                              <span style="background-color: var(--bg-surface); color: ${isSettled ? 'var(--ok)' : 'var(--text-secondary)'};" class="px-2 py-[1px] rounded-full text-[9.5px] font-extrabold">${isSettled ? 'Đã nhận' : 'Chờ trả'}</span>
+                              <span style="background-color: var(--bg-surface); color: ${isSettled ? 'var(--ok)' : 'var(--text-secondary)'};" class="px-2 py-[1px] rounded-full text-[9.5px] font-extrabold whitespace-nowrap">${isSettled ? 'Đã nhận' : 'Chờ trả'}</span>
                               ${sh.isCustomCtp ? `<button type="button" onclick="ctpActions.removeCustomShow('${escapeHtml(sh.id)}')" style="background-color: var(--danger-soft); color: var(--danger);" class="px-1.5 py-[1px] rounded-full text-[9px] font-bold border-0 cursor-pointer">Xóa</button>` : ''}
                             </div>
                           </div>
