@@ -1,153 +1,517 @@
 /* ==========================================================================
-SPLIT BADGE TÁCH RỜI — CSS FULL (ĐÃ RÀ SOÁT, SCOPED AN TOÀN)
-Lưu ý:
+ACTION × SAY — STYLESHEET CHÍNH (FULL)
+Bao gồm:
 
-Toàn bộ rule được bọc kín trong .as-detach-scope để KHÔNG ghi đè
-:root, *, html, body hay làm vỡ giao diện các trang khác.
+Design Tokens (Light & Dark Mode — Sunset Coral / Obsidian)
 
-Kế thừa biến sẵn có của app (--bg-surface, --bg-subtle, --accent,
---border-default, --danger, ...), có fallback đầy đủ.
+Base Reset & App Shell Layout
+
+Scrollbar & Typography Helpers
+
+Header Brand, Sync Pill & Unified Date Bar
+
+Floating Bottom Navigation Dock & Landscape Auto-Hide
+
+iOS Segmented Control & Stat Cards
+
+Smooth GPU Tab Slide (kiểu Facebook) & Modal Sheet Animations
+
+Pull-to-Refresh Indicator (#as-fb-ptr-indicator)
+
+Responsive Landscape Phone (CTP / Công nợ / Bảng Show)
+
+Scoped Split Badge Tách Rời (.as-detach-scope)
 ========================================================================== */
 
 /* --------------------------------------------------------------------------
 
-Scope & Design Tokens (Light mặc định)
+Design Tokens (Light mặc định)
 -------------------------------------------------------------------------- */
-.as-detach-scope {
---detach-bg: var(--bg-canvas, #eef0f4);
---detach-surface: var(--bg-surface, #ffffff);
---detach-elevated: var(--bg-elevated, #ffffff);
---detach-subtle: var(--bg-subtle, #f2f3f6);
---detach-subtle-hover: var(--bg-subtle-hover, #e6e7ec);
+:root {
+--app-font: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+--app-font-size: 13px;
 
---detach-ink: var(--text-primary, #141416);
---detach-ink-2: var(--text-secondary, #52525b);
---detach-ink-3: var(--text-muted, #8e8e96);
+--bg-canvas: #f3f3f5;
+--bg-surface: #ffffff;
+--bg-elevated: #ffffff;
+--bg-subtle: #f0f0f3;
+--bg-subtle-hover: #e6e7ec;
+--bg-header: rgba(255, 255, 255, 0.92);
 
---detach-line: var(--border-default, rgba(20, 20, 22, 0.10));
---detach-line-subtle: var(--border-subtle, rgba(20, 20, 22, 0.06));
+--hero-bg: #141416;
+--hero-border: rgba(255, 255, 255, 0.10);
 
---detach-accent: var(--accent, #ea580c);
---detach-accent-strong: #c2410c;
---detach-accent-grad: var(--accent-grad, linear-gradient(135deg, #f97316 0%, #dc2626 100%));
---detach-accent-soft: var(--accent-soft, rgba(234, 88, 12, 0.13));
---detach-accent-glow: rgba(234, 88, 12, 0.45);
+--text-primary: #141416;
+--text-secondary: #52525b;
+--text-muted: #8e8e96;
 
---detach-ok: var(--ok, #059669);
---detach-ok-soft: var(--ok-soft, rgba(16, 185, 129, 0.13));
---detach-warn: var(--warning, #d97706);
---detach-warn-soft: var(--warning-soft, rgba(217, 119, 6, 0.14));
---detach-danger: var(--danger, #ef4444);
---detach-danger-soft: var(--danger-soft, rgba(239, 68, 68, 0.14));
+--border-default: rgba(20, 20, 22, 0.09);
+--border-subtle: rgba(20, 20, 22, 0.06);
 
---detach-ring: var(--bg-surface, #ffffff);
---detach-toast-bg: #141416;
---detach-toast-ink: #ffffff;
+--accent: #ea580c;
+--accent-grad: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+--accent-soft: rgba(234, 88, 12, 0.11);
+--secondary: #fbbf24;
 
---detach-shadow-card: 0 12px 30px -18px rgba(15, 23, 42, 0.22);
---detach-shadow-active: 0 6px 14px -6px rgba(234, 88, 12, 0.45);
---detach-shadow-check: 0 2px 6px rgba(0, 0, 0, 0.25);
---detach-shadow-toast: 0 18px 38px -14px rgba(15, 23, 42, 0.55);
+--ok: #059669;
+--ok-soft: rgba(16, 185, 129, 0.12);
 
-position: relative;
-color: var(--detach-ink);
-font-variant-numeric: tabular-nums;
--webkit-font-smoothing: antialiased;
--moz-osx-font-smoothing: grayscale;
+--warning: #d97706;
+--warning-soft: rgba(245, 158, 11, 0.13);
+--warning-border: rgba(217, 119, 6, 0.28);
+
+--danger: #dc2626;
+--danger-soft: rgba(220, 38, 38, 0.10);
+--danger-border: rgba(220, 38, 38, 0.25);
+
+--dock-bg: rgba(255, 255, 255, 0.92);
+--shadow-card: 0 2px 14px -6px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+--shadow-dock: 0 14px 36px -10px rgba(15, 23, 42, 0.20), 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+/* Dark Theme Tokens */
+html[data-theme="dark"] {
+--bg-canvas: #0c0c0f;
+--bg-surface: #17171c;
+--bg-elevated: #1c1c22;
+--bg-subtle: #22222a;
+--bg-subtle-hover: #2b2b36;
+--bg-header: rgba(23, 23, 28, 0.92);
+
+--hero-bg: #1e1e26;
+--hero-border: rgba(255, 255, 255, 0.09);
+
+--text-primary: #f4f4f6;
+--text-secondary: #a1a1aa;
+--text-muted: #71717a;
+
+--border-default: rgba(255, 255, 255, 0.10);
+--border-subtle: rgba(255, 255, 255, 0.06);
+
+--accent: #fb923c;
+--accent-grad: linear-gradient(135deg, #fb923c 0%, #ef4444 100%);
+--accent-soft: rgba(251, 146, 60, 0.16);
+--secondary: #fbbf24;
+
+--ok: #34d399;
+--ok-soft: rgba(52, 211, 153, 0.14);
+
+--warning: #fbbf24;
+--warning-soft: rgba(251, 191, 36, 0.14);
+--warning-border: rgba(251, 191, 36, 0.28);
+
+--danger: #f87171;
+--danger-soft: rgba(248, 113, 113, 0.14);
+--danger-border: rgba(248, 113, 113, 0.28);
+
+--dock-bg: rgba(23, 23, 28, 0.92);
+--shadow-card: 0 6px 24px -10px rgba(0, 0, 0, 0.55);
+--shadow-dock: 0 18px 44px -10px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* --------------------------------------------------------------------------
+2. Base Reset & App Shell Layout
+-------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+box-sizing: border-box;
 -webkit-tap-highlight-color: transparent;
 }
 
-.as-detach-scope *,
-.as-detach-scope *::before,
-.as-detach-scope *::after {
-box-sizing: border-box;
+html,
+body {
+height: 100%;
+height: 100dvh;
+margin: 0;
+padding: 0;
+overflow: hidden;
+background-color: var(--bg-canvas);
+color: var(--text-primary);
+font-family: var(--app-font);
+font-size: var(--app-font-size);
+font-variant-numeric: tabular-nums;
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+overscroll-behavior-y: none;
+}
+
+#app {
+height: 100%;
+height: 100dvh;
+width: 100%;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+background-color: var(--bg-canvas);
+color: var(--text-primary);
 }
 
 /* --------------------------------------------------------------------------
-2. Dark Theme Overrides
+3. Card, Typography & Scrollbar Helpers
 -------------------------------------------------------------------------- */
-html[data-theme="dark"] .as-detach-scope,
-.as-detach-scope[data-theme="dark"],
-.as-detach-scope.is-dark {
---detach-bg: var(--bg-canvas, #0c0c0f);
---detach-surface: var(--bg-surface, #17171c);
---detach-elevated: var(--bg-elevated, #1e1e26);
---detach-subtle: var(--bg-subtle, #22222a);
---detach-subtle-hover: var(--bg-subtle-hover, #2b2b36);
-
---detach-ink: var(--text-primary, #f4f4f6);
---detach-ink-2: var(--text-secondary, #a1a1aa);
---detach-ink-3: var(--text-muted, #71717a);
-
---detach-line: var(--border-default, rgba(255, 255, 255, 0.12));
---detach-line-subtle: var(--border-subtle, rgba(255, 255, 255, 0.07));
-
---detach-accent: var(--accent, #fb923c);
---detach-accent-strong: #ea580c;
---detach-accent-grad: var(--accent-grad, linear-gradient(135deg, #fb923c 0%, #ef4444 100%));
---detach-accent-soft: var(--accent-soft, rgba(251, 146, 60, 0.17));
---detach-accent-glow: rgba(251, 146, 60, 0.42);
-
---detach-ok: var(--ok, #34d399);
---detach-ok-soft: var(--ok-soft, rgba(52, 211, 153, 0.14));
---detach-warn: var(--warning, #fbbf24);
---detach-warn-soft: var(--warning-soft, rgba(251, 191, 36, 0.15));
---detach-danger: var(--danger, #f87171);
---detach-danger-soft: var(--danger-soft, rgba(248, 113, 113, 0.15));
-
---detach-ring: var(--bg-surface, #17171c);
---detach-toast-bg: #f4f4f6;
---detach-toast-ink: #141416;
-
---detach-shadow-card: 0 18px 40px -20px rgba(0, 0, 0, 0.78);
---detach-shadow-active: 0 8px 18px -6px rgba(251, 146, 60, 0.45);
---detach-shadow-check: 0 2px 8px rgba(0, 0, 0, 0.45);
---detach-shadow-toast: 0 20px 44px -12px rgba(0, 0, 0, 0.85);
+.font-serif-italic {
+font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+font-style: italic;
 }
 
-/* --------------------------------------------------------------------------
-3. Tiện ích cuộn & khung Panel
--------------------------------------------------------------------------- */
-.as-detach-scope .no-scrollbar {
+.as-humind-card {
+background-color: var(--bg-surface);
+box-shadow: var(--shadow-card);
+}
+
+.as-home-main {
+padding-top: max(12px, env(safe-area-inset-top));
+padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+}
+
+.no-scrollbar {
 scrollbar-width: none;
 -ms-overflow-style: none;
 }
-
-.as-detach-scope .no-scrollbar::-webkit-scrollbar {
+.no-scrollbar::-webkit-scrollbar {
 display: none;
 }
 
-.as-detach-scope .detach-panel,
-.as-detach-scope .detach-stage {
-background-color: var(--detach-surface);
-color: var(--detach-ink);
-border: 1px solid var(--detach-line);
-box-shadow: var(--detach-shadow-card);
+.custom-scroll {
+scrollbar-width: thin;
+scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
 }
-
-.as-detach-scope .detach-stage {
-border-radius: 22px;
-transition:
-max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-margin 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-background-color 0.2s ease;
+.custom-scroll::-webkit-scrollbar {
+width: 5px;
+height: 5px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+background: rgba(148, 163, 184, 0.35);
+border-radius: 9999px;
+}
+html[data-theme="dark"] .custom-scroll::-webkit-scrollbar-thumb {
+background: rgba(255, 255, 255, 0.16);
 }
 
 /* --------------------------------------------------------------------------
-4. Lưới khóa chặt 2 hàng — Vuốt ngang mượt trên iOS Safari
+4. Header Brand Title, Sync Pill & Date Bar
 -------------------------------------------------------------------------- */
+#as-two-line-brand-title {
+display: flex;
+flex-direction: column;
+justify-content: center;
+line-height: 1.05;
+min-width: 0;
+}
+
+#as-two-line-brand-title .as-title-top {
+font-size: 8.5px;
+font-weight: 800;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+line-height: 1;
+}
+
+#as-two-line-brand-title .as-title-bottom-row {
+display: inline-flex;
+align-items: center;
+gap: 5px;
+margin-top: 2px;
+}
+
+#as-two-line-brand-title .as-title-year {
+font-size: 13px;
+font-weight: 900;
+letter-spacing: -0.02em;
+line-height: 1;
+}
+
+#as-compact-sync-pill {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+height: 15px;
+padding: 0 6px;
+border-radius: 9999px;
+font-size: 8.5px;
+font-weight: 800;
+line-height: 1;
+white-space: nowrap;
+}
+
+#as-compact-sync-pill.is-cloud {
+background-color: var(--ok-soft);
+color: var(--ok);
+}
+
+#as-compact-sync-pill.is-local {
+background-color: var(--warning-soft);
+color: var(--warning);
+}
+
+#as-compact-sync-pill .as-sync-dot {
+width: 5px;
+height: 5px;
+border-radius: 9999px;
+background-color: currentColor;
+flex-shrink: 0;
+}
+
+.as-header-datebar-tray {
+display: flex;
+align-items: center;
+gap: 6px;
+min-width: 0;
+}
+
+.as-header-datebar-tray > .as-datebar-fix {
+flex: 1;
+min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+5. Floating Bottom Navigation Dock
+-------------------------------------------------------------------------- */
+.as-bottom-nav-wrap {
+position: fixed;
+left: 0;
+right: 0;
+bottom: 0;
+padding: 0 12px max(10px, env(safe-area-inset-bottom));
+display: flex;
+justify-content: center;
+pointer-events: none;
+z-index: 40;
+}
+
+.as-bottom-nav-wrap > nav {
+width: 100%;
+max-width: 540px;
+padding: 5px 6px;
+border-radius: 22px;
+background-color: var(--dock-bg);
+backdrop-filter: blur(14px);
+-webkit-backdrop-filter: blur(14px);
+box-shadow: var(--shadow-dock);
+transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.as-bottom-nav-wrap > nav.as-nav-hidden,
+.as-bottom-nav-wrap > nav.as-nav-hidden-landscape,
+nav.as-nav-hidden,
+nav.as-nav-hidden-landscape {
+transform: translate3d(0, 130%, 0);
+opacity: 0;
+pointer-events: none !important;
+}
+
+/* Chừa khoảng trống dưới cho các vùng cuộn của tab khác không bị Dock che */
+#ctp-shows-scroll-list,
+#owner-debt-scroll-list,
+#as-shows-table-region {
+padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+}
+
+/* --------------------------------------------------------------------------
+6. iOS Segmented Control (Tab Công nợ)
+-------------------------------------------------------------------------- */
+.as-ios-seg-bar {
+display: grid;
+grid-auto-flow: column;
+grid-auto-columns: 1fr;
+gap: 3px;
+padding: 3px;
+border-radius: 11px;
+background-color: var(--bg-subtle);
+}
+
+.as-ios-seg-item {
+height: 27px;
+padding: 0 6px;
+border-radius: 8px;
+border: 0;
+background: transparent;
+color: var(--text-secondary);
+font-size: 10.5px;
+font-weight: 700;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+cursor: pointer;
+transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.as-ios-seg-item.active {
+background-color: var(--bg-surface);
+color: var(--accent);
+font-weight: 800;
+box-shadow: 0 2px 8px -3px rgba(0, 0, 0, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+7. Tab Slide (GPU-Composited, mượt như app native) & Modal Animations
+-------------------------------------------------------------------------- */
+@keyframes asTabSlideFromRight {
+0% {
+opacity: 0.72;
+transform: translate3d(26px, 0, 0);
+}
+100% {
+opacity: 1;
+transform: translate3d(0, 0, 0);
+}
+}
+
+@keyframes asTabSlideFromLeft {
+0% {
+opacity: 0.72;
+transform: translate3d(-26px, 0, 0);
+}
+100% {
+opacity: 1;
+transform: translate3d(0, 0, 0);
+}
+}
+
+.as-tab-slide-right {
+animation: asTabSlideFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+will-change: transform, opacity;
+}
+
+.as-tab-slide-left {
+animation: asTabSlideFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+will-change: transform, opacity;
+}
+
+.as-tab-fade {
+animation: none;
+}
+
+@keyframes asBackdropFadeIn {
+from { opacity: 0; }
+to { opacity: 1; }
+}
+
+@keyframes asSheetSlideUp {
+from {
+opacity: 0;
+transform: translate3d(0, 28px, 0) scale(0.985);
+}
+to {
+opacity: 1;
+transform: translate3d(0, 0, 0) scale(1);
+}
+}
+
+.as-backdrop-anim {
+animation: asBackdropFadeIn 0.18s ease-out both;
+}
+
+.as-sheet-slide-up {
+animation: asSheetSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* --------------------------------------------------------------------------
+8. Pull-to-Refresh Indicator (#as-fb-ptr-indicator)
+-------------------------------------------------------------------------- */
+#as-fb-ptr-indicator {
+position: fixed;
+top: max(10px, env(safe-area-inset-top));
+left: 50%;
+transform: translate3d(-50%, -140%, 0);
+opacity: 0;
+pointer-events: none;
+z-index: 65;
+display: inline-flex;
+align-items: center;
+gap: 8px;
+padding: 7px 14px;
+border-radius: 9999px;
+background-color: var(--hero-bg);
+color: #ffffff;
+font-size: 11px;
+font-weight: 700;
+box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.38);
+transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+white-space: nowrap;
+}
+
+#as-fb-ptr-indicator.is-visible,
+#as-fb-ptr-indicator.is-pulling,
+#as-fb-ptr-indicator.is-ready,
+#as-fb-ptr-indicator.is-refreshing {
+opacity: 1;
+transform: translate3d(-50%, 6px, 0);
+}
+
+#as-fb-ptr-indicator.is-ready {
+background: var(--accent-grad);
+}
+
+/* --------------------------------------------------------------------------
+9. Responsive Landscape Phone (Điện thoại xoay ngang)
+-------------------------------------------------------------------------- */
+@media (orientation: landscape) and (max-height: 560px) {
+.as-ctp-inline-datebar {
+display: block !important;
+}
+.as-ctp-portrait-subbar {
+display: none !important;
+}
+.as-ctp-bottom-bar {
+display: none !important;
+}
+.as-landscape-side-actions {
+display: block !important;
+margin-top: 6px;
+}
+.as-debt-inline-seg {
+display: grid !important;
+max-width: 340px;
+}
+.as-debt-portrait-seg {
+display: none !important;
+}
+.as-debt-side-actions {
+display: block !important;
+margin-top: 6px;
+}
+.as-datebar-show-actions {
+display: inline-flex !important;
+}
+.as-bottom-nav-wrap {
+padding-bottom: max(6px, env(safe-area-inset-bottom));
+}
+.as-bottom-nav-wrap > nav {
+padding: 3px 6px;
+border-radius: 18px;
+}
+}
+
+/* --------------------------------------------------------------------------
+10. Scoped Split Badge Tách Rời (.as-detach-scope)
+-------------------------------------------------------------------------- */
+.as-detach-scope {
+--detach-subtle: var(--bg-subtle, #f2f3f6);
+--detach-ink-2: var(--text-secondary, #52525b);
+--detach-line: var(--border-default, rgba(20, 20, 22, 0.10));
+--detach-accent: var(--accent, #ea580c);
+--detach-accent-grad: var(--accent-grad, linear-gradient(135deg, #f97316 0%, #dc2626 100%));
+--detach-accent-soft: var(--accent-soft, rgba(234, 88, 12, 0.13));
+--detach-danger: var(--danger, #ef4444);
+--detach-ring: var(--bg-surface, #ffffff);
+font-variant-numeric: tabular-nums;
+}
+
 .as-detach-scope .detach-grid {
 display: grid;
 grid-template-rows: repeat(2, minmax(0, auto));
 grid-auto-flow: column;
 grid-auto-columns: max-content;
-align-items: start;
 gap: 8px;
 overflow-x: auto;
 overflow-y: hidden;
-padding: 2px 2px 6px;
+padding: 2px 0 4px;
 -webkit-overflow-scrolling: touch;
-overscroll-behavior-x: contain;
 touch-action: pan-x;
 scroll-snap-type: x proximity;
 scrollbar-width: none;
@@ -158,9 +522,6 @@ scrollbar-width: none;
 display: none;
 }
 
-/* --------------------------------------------------------------------------
-5. Nút thành viên tách rời (Avatar trên + Chân đế tên dưới)
--------------------------------------------------------------------------- */
 .as-detach-scope .detach-btn {
 width: 56px;
 padding: 0;
@@ -177,31 +538,10 @@ scroll-snap-align: start;
 transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.as-detach-scope .detach-btn:hover .detach-avatar {
-transform: translateY(-1px);
-box-shadow: inset 0 0 0 1px var(--detach-accent), 0 4px 10px -6px var(--detach-accent-glow);
-}
-
 .as-detach-scope .detach-btn:active {
 transform: scale(0.95);
 }
 
-.as-detach-scope .detach-btn:focus-visible {
-outline: 2px solid var(--detach-accent);
-outline-offset: 2px;
-border-radius: 12px;
-}
-
-.as-detach-scope .detach-btn.is-disabled,
-.as-detach-scope .detach-btn:disabled {
-opacity: 0.48;
-cursor: not-allowed;
-pointer-events: none;
-}
-
-/* --------------------------------------------------------------------------
-6. Khung avatar tách rời + Ảnh / Chữ viết tắt
--------------------------------------------------------------------------- */
 .as-detach-scope .detach-avatar {
 position: relative;
 width: 36px;
@@ -212,51 +552,21 @@ display: inline-flex;
 align-items: center;
 justify-content: center;
 flex-shrink: 0;
-background-color: var(--detach-subtle);
 box-shadow: inset 0 0 0 1px var(--detach-line);
-transition:
-transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-box-shadow 0.16s ease,
-background-color 0.16s ease;
+transition: transform 0.14s ease, box-shadow 0.16s ease;
 }
 
-.as-detach-scope .detach-btn.is-active .detach-avatar,
-.as-detach-scope .detach-btn[aria-pressed="true"] .detach-avatar {
-box-shadow:
-0 0 0 2px var(--detach-accent),
-var(--detach-shadow-active);
-}
-
-.as-detach-scope .detach-btn.is-owner .detach-avatar {
-box-shadow:
-0 0 0 2px var(--detach-ok),
-0 6px 14px -6px rgba(16, 185, 129, 0.42);
+.as-detach-scope .detach-btn.is-active .detach-avatar {
+box-shadow: 0 0 0 2px var(--detach-accent), 0 6px 14px -6px rgba(234, 88, 12, 0.45);
 }
 
 .as-detach-scope .detach-avatar img {
 width: 100%;
 height: 100%;
 object-fit: cover;
-object-position: center top;
 display: block;
 }
 
-.as-detach-scope .detach-initials {
-width: 100%;
-height: 100%;
-display: inline-flex;
-align-items: center;
-justify-content: center;
-font-size: 10px;
-font-weight: 800;
-color: #ffffff;
-letter-spacing: 0.02em;
-user-select: none;
-}
-
-/* --------------------------------------------------------------------------
-7. Badges trên avatar: Tick chọn, Trùng lịch, Vai trò, Giữ lịch
--------------------------------------------------------------------------- */
 .as-detach-scope .detach-check {
 position: absolute;
 top: 2px;
@@ -268,12 +578,9 @@ background: var(--detach-accent-grad);
 color: #ffffff;
 font-size: 8px;
 font-weight: 900;
-line-height: 1;
 display: inline-flex;
 align-items: center;
 justify-content: center;
-box-shadow: var(--detach-shadow-check);
-z-index: 2;
 }
 
 .as-detach-scope .detach-conflict {
@@ -285,51 +592,8 @@ height: 8px;
 border-radius: 9999px;
 background-color: var(--detach-danger);
 box-shadow: 0 0 0 1.5px var(--detach-ring);
-animation: asDetachPulse 1.8s ease-in-out infinite;
-z-index: 3;
 }
 
-.as-detach-scope .detach-role-tag {
-position: absolute;
-bottom: 1px;
-right: 1px;
-padding: 1px 3px;
-border-radius: 4px;
-background-color: rgba(20, 20, 22, 0.82);
-color: #ffffff;
-font-size: 7px;
-font-weight: 800;
-line-height: 1;
-letter-spacing: 0.02em;
-z-index: 2;
-}
-
-.as-detach-scope .detach-hold-dot {
-position: absolute;
-bottom: 2px;
-left: 2px;
-width: 7px;
-height: 7px;
-border-radius: 9999px;
-background-color: var(--detach-warn);
-box-shadow: 0 0 0 1.5px var(--detach-ring);
-z-index: 2;
-}
-
-@keyframes asDetachPulse {
-0%, 100% {
-transform: scale(1);
-opacity: 1;
-}
-50% {
-transform: scale(1.24);
-opacity: 0.72;
-}
-}
-
-/* --------------------------------------------------------------------------
-8. Chân đế tên tách rời
--------------------------------------------------------------------------- */
 .as-detach-scope .detach-name {
 width: 100%;
 padding: 2px 4px;
@@ -343,29 +607,13 @@ overflow: hidden;
 text-overflow: ellipsis;
 background-color: var(--detach-subtle);
 color: var(--detach-ink-2);
-transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-.as-detach-scope .detach-btn:hover .detach-name {
-background-color: var(--detach-subtle-hover);
-color: var(--detach-ink);
-}
-
-.as-detach-scope .detach-btn.is-active .detach-name,
-.as-detach-scope .detach-btn[aria-pressed="true"] .detach-name {
+.as-detach-scope .detach-btn.is-active .detach-name {
 background-color: var(--detach-accent-soft);
 color: var(--detach-accent);
 }
 
-.as-detach-scope .detach-btn.is-conflict .detach-name {
-background-color: var(--detach-danger-soft);
-color: var(--detach-danger);
-}
-
-/* --------------------------------------------------------------------------
-9. Nút + CTV
--------------------------------------------------------------------------- */
-.as-detach-scope .detach-ctv-btn .detach-avatar,
 .as-detach-scope .detach-ctv-box {
 width: 36px;
 height: 36px;
@@ -377,22 +625,8 @@ font-size: 16px;
 font-weight: 900;
 background-color: var(--detach-subtle);
 color: var(--detach-accent);
-box-shadow: inset 0 0 0 1px var(--detach-line);
 }
 
-.as-detach-scope .detach-ctv-btn:hover .detach-ctv-box {
-background-color: var(--detach-accent-soft);
-box-shadow: inset 0 0 0 1px var(--detach-accent);
-}
-
-.as-detach-scope .detach-ctv-name {
-background-color: var(--detach-accent-soft);
-color: var(--detach-accent);
-}
-
-/* --------------------------------------------------------------------------
-10. Responsive & Giảm chuyển động
--------------------------------------------------------------------------- */
 @media (max-width: 640px) {
 .as-detach-scope .detach-grid {
 gap: 6px;
@@ -408,31 +642,11 @@ border-radius: 10px;
 }
 }
 
-@media (min-width: 1024px) {
-.as-detach-scope .detach-grid {
-gap: 9px;
-}
-.as-detach-scope .detach-btn {
-width: 60px;
-}
-.as-detach-scope .detach-avatar,
-.as-detach-scope .detach-ctv-box {
-width: 38px;
-height: 38px;
-border-radius: 12px;
-}
-.as-detach-scope .detach-name {
-font-size: 9.5px;
-}
-}
-
 @media (prefers-reduced-motion: reduce) {
-.as-detach-scope .detach-stage,
-.as-detach-scope .detach-btn,
-.as-detach-scope .detach-avatar,
-.as-detach-scope .detach-name,
-.as-detach-scope .detach-conflict {
-transition: none !important;
+.as-tab-slide-right,
+.as-tab-slide-left,
+.as-backdrop-anim,
+.as-sheet-slide-up {
 animation: none !important;
 }
 }
