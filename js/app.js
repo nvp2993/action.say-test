@@ -887,7 +887,12 @@ function renderApp() {
   else if (state.activeTab === 'ctp') main = renderCtpTabHtml();
   else if (state.activeTab === 'owner_stats') main = renderDebtTabHtml();
 
-  const tabAnimClass = state._tabSlideDir ? 'as-tab-fade' : '';
+  const tabSlideDir = state._tabSlideDir || '';
+  const tabAnimClass = tabSlideDir === 'left'
+    ? 'as-tab-slide-left'
+    : tabSlideDir === 'right'
+      ? 'as-tab-slide-right'
+      : '';
   state._tabSlideDir = '';
   const prevHomeScroll = document.querySelector('.as-home-main')?.scrollTop || 0;
   const prevCtpScroll = document.getElementById('ctp-shows-scroll-list')?.scrollTop || 0;
@@ -896,7 +901,7 @@ function renderApp() {
 
   root.innerHTML = `
     ${state.activeTab === 'home' ? '' : renderHeaderHtml(getBellAlertsCount())}
-    <div class="flex-1 flex flex-col min-h-0 min-w-0 ${tabAnimClass}">${main}</div>
+    <div class="flex-1 flex flex-col min-h-0 min-w-0 overflow-x-clip ${tabAnimClass}">${main}</div>
     ${renderBottomNavHtml()}
     ${renderDetailModalHtml()}
     ${renderFormModalHtml()}
@@ -1358,7 +1363,7 @@ window.appActions = {
       state._tabSlideDir = '';
     }
     state.activeTab = tab;
-    renderApp();
+    requestAnimationFrame(() => renderApp());
   },
   setHomeSelectedDate(iso) { state.homeSelectedDate = iso; renderApp(); },
   toggleHomeFreeDrawer() { state.homeFreeDrawerOpen = !state.homeFreeDrawerOpen; renderApp(); },
