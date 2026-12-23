@@ -109,6 +109,123 @@ function getTomorrowShowsList() {
   );
 }
 
+// Bảng tọa độ địa danh phổ biến của ekip (fallback TP.HCM nếu không khớp)
+const STUDIO_GEO_COORDS = [
+  { keys: ['ho tram', 'hồ tràm', 'xuyen moc', 'xuyên mộc'], name: 'Hồ Tràm', lat: 10.528, lon: 107.486 },
+  { keys: ['da lat', 'đà lạt', 'lien khuong', 'liên khương', 'dalat'], name: 'Đà Lạt', lat: 11.940, lon: 108.458 },
+  { keys: ['mui ne', 'mũi né', 'phan thiet', 'phan thiết'], name: 'Mũi Né', lat: 10.933, lon: 108.287 },
+  { keys: ['nha trang', 'cam ranh'], name: 'Nha Trang', lat: 12.238, lon: 109.196 },
+  { keys: ['da nang', 'đà nẵng'], name: 'Đà Nẵng', lat: 16.054, lon: 108.202 },
+  { keys: ['phu quoc', 'phú quốc'], name: 'Phú Quốc', lat: 10.227, lon: 103.963 },
+  { keys: ['dong thap', 'đồng tháp', 'cao lanh', 'sa dec', 'sa đéc'], name: 'Đồng Tháp', lat: 10.493, lon: 105.633 },
+  { keys: ['long khanh', 'long khánh'], name: 'Long Khánh', lat: 10.931, lon: 107.241 },
+  { keys: ['vung tau', 'vũng tàu', 'ba ria', 'bà rịa'], name: 'Vũng Tàu', lat: 10.411, lon: 107.136 },
+  { keys: ['can tho', 'cần thơ'], name: 'Cần Thơ', lat: 10.045, lon: 105.746 },
+  { keys: ['buon ma thuot', 'buôn ma thuột', 'bmt', 'dak lak', 'đắk lắk'], name: 'Buôn Ma Thuột', lat: 12.666, lon: 108.038 },
+  { keys: ['binh duong', 'bình dương', 'thu dau mot', 'thủ dầu một'], name: 'Bình Dương', lat: 10.980, lon: 106.651 },
+  { keys: ['ben tre', 'bến tre'], name: 'Bến Tre', lat: 10.243, lon: 106.375 },
+  { keys: ['vinh long', 'vĩnh long'], name: 'Vĩnh Long', lat: 10.253, lon: 105.972 },
+  { keys: ['tay ninh', 'tây ninh'], name: 'Tây Ninh', lat: 11.310, lon: 106.098 },
+  { keys: ['phu yen', 'phú yên', 'tuy hoa', 'tuy hòa'], name: 'Phú Yên', lat: 13.088, lon: 109.308 },
+  { keys: ['quy nhon', 'quy nhơn', 'binh dinh', 'bình định'], name: 'Quy Nhơn', lat: 13.783, lon: 109.219 },
+  { keys: ['hue', 'huế'], name: 'Huế', lat: 16.463, lon: 107.590 },
+  { keys: ['ha noi', 'hà nội'], name: 'Hà Nội', lat: 21.028, lon: 105.834 },
+  { keys: ['sg', 'sai gon', 'sài gòn', 'hcm', 'tp.hcm', 'tphcm', 'quan 1', 'quận 1', 'quan 7', 'quận 7', 'tan binh', 'tân bình'], name: 'TP.HCM', lat: 10.823, lon: 106.629 }
+];
+
+const _weatherCache = new Map();
+const _weatherPending = new Set();
+
+function resolveWeatherCoords(locationRaw) {
+  const norm = String(locationRaw || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd');
+  for (const item of STUDIO_GEO_COORDS) {
+    if (item.keys.some(k => norm.includes(k.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')))) {
+      return item;
+    }
+  }
+  return null;
+}
+
+function mapWeatherCodeMeta(code) {
+  const c = Number(code);
+  if (c === 0) return { icon: 'fa-sun', text: 'Trời quang' };
+  if (c <= 2) return { icon: 'fa-cloud-sun', text: 'Nắng nhẹ' };
+  if (c === 3) return { icon: 'fa-cloud', text: 'Nhiều mây' };
+  if (c >= 45 && c <= 48) return { icon: 'fa-smog', text: 'Sương mù' };
+  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return { icon: 'fa-cloud-rain', text: 'Có mưa' };
+  if (c >= 95) return { icon: 'fa-bolt', text: 'Dông' };
+  return { icon: 'fa-cloud-sun', text: 'Ổn định' };
+}
+
+function formatHmFromIso(isoStr) {
+  const m = String(isoStr || '').match(/T(\d{2}:\d{2})/);
+  return m ? m[1] : '';
+}
+
+function shiftHmMinutes(hm, deltaMin) {
+  if (!hm || !hm.includes(':')) return '';
+  const [h, min] = hm.split(':').map(Number);
+  const total = ((h * 60 + min + deltaMin) % 1440 + 1440) % 1440;
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
+function ensureHeroWeatherFetched(locationRaw, dateIso) {
+  if (!locationRaw || !dateIso || typeof fetch === 'undefined') return;
+  const coords = resolveWeatherCoords(locationRaw);
+  if (!coords) return;
+  const cacheKey = `${coords.name}|${dateIso}`;
+  if (_weatherCache.has(cacheKey) || _weatherPending.has(cacheKey)) return;
+
+  _weatherPending.add(cacheKey);
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&daily=weather_code,temperature_2m_max,precipitation_probability_max,sunrise,sunset&timezone=Asia%2FBangkok&start_date=${encodeURIComponent(dateIso)}&end_date=${encodeURIComponent(dateIso)}`;
+
+  fetch(url)
+    .then(r => (r.ok ? r.json() : null))
+    .then(data => {
+      const daily = data?.daily;
+      if (!daily || !Array.isArray(daily.time) || !daily.time.length) return;
+      const meta = mapWeatherCodeMeta(daily.weather_code?.[0]);
+      const temp = daily.temperature_2m_max?.[0];
+      const rain = daily.precipitation_probability_max?.[0];
+      const sr = formatHmFromIso(daily.sunrise?.[0]);
+      const ss = formatHmFromIso(daily.sunset?.[0]);
+      const golden = (sr && ss)
+        ? `Golden Hour ${shiftHmMinutes(sr, -15)}–${shiftHmMinutes(sr, 35)} · ${shiftHmMinutes(ss, -35)}–${shiftHmMinutes(ss, 15)}`
+        : '';
+
+      _weatherCache.set(cacheKey, {
+        place: coords.name,
+        icon: meta.icon,
+        text: `${temp != null ? `${Math.round(temp)}°C · ` : ''}${meta.text}`,
+        rain: rain != null ? `Mưa ${Math.round(rain)}%` : '',
+        golden
+      });
+
+      if (state.activeTab === 'home' && !state.isTypingFinanceInput) {
+        renderApp();
+      }
+    })
+    .catch(() => {})
+    .finally(() => {
+      _weatherPending.delete(cacheKey);
+    });
+}
+
+if (typeof window !== 'undefined') {
+  window.asGetShowWeather = function (locationRaw, dateIso) {
+    const coords = resolveWeatherCoords(locationRaw);
+    if (!coords || !dateIso) return null;
+    const key = `${coords.name}|${dateIso}`;
+    if (_weatherCache.has(key)) return _weatherCache.get(key);
+    ensureHeroWeatherFetched(locationRaw, dateIso);
+    return null;
+  };
+}
+
 /**
  * Chuyển đổi chuỗi nhập tiền linh hoạt (100k, 1.5tr, 2m, 500 -> 500000)
  */
@@ -1386,6 +1503,20 @@ window.appActions = {
   },
   setHomeSelectedDate(iso) { state.homeSelectedDate = iso; renderApp(); },
   toggleHomeFreeDrawer() { state.homeFreeDrawerOpen = !state.homeFreeDrawerOpen; renderApp(); },
+  toggleHomeAlertsExpanded() {
+    state.homeAlertsExpanded = state.homeAlertsExpanded === false ? true : false;
+    renderApp();
+  },
+  dismissHomeAlert(id) {
+    if (!id) return;
+    if (!Array.isArray(state.homeDismissedAlerts)) state.homeDismissedAlerts = [];
+    if (!state.homeDismissedAlerts.includes(id)) state.homeDismissedAlerts.push(id);
+    renderApp();
+  },
+  openCallSheetFromHome(showId) {
+    if (!showId) return handoverActions.openModal();
+    handoverActions.openModal(showId, true);
+  },
   setYear(y) {
     state.selectedYear = Number(y);
     const m = Number(y) === 2026 ? new Date().getMonth() + 1 : 1;
