@@ -1,5 +1,5 @@
 /* ==========================================================================
-ACTION × SAY — FULL STYLESHEET (LIGHT / DARK + MOBILE / DESKTOP + QA FIXES)
+ACTION × SAY — FULL STYLESHEET (LIGHT / DARK + MOBILE / DESKTOP + LANDSCAPE)
 ========================================================================== */
 
 :root {
@@ -268,7 +268,7 @@ border-color: rgba(234, 88, 12, 0.35);
 }
 
 /* ==========================================================================
-PODIUM BẢNG VÀNG (3 BẬC KÍNH/ÁNH SÁNG MẢNH + SỐ IN CHÌM, KHÔNG DẤU #)
+PODIUM BẢNG VÀNG
 ========================================================================== */
 .as-podium-stage {
 background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(251, 146, 60, 0.16), transparent 72%);
@@ -303,7 +303,7 @@ animation: asCrownFloat 2.8s ease-in-out infinite;
 }
 
 /* ==========================================================================
-HẬU KỲ CẦN XỬ LÝ CARDS (KHÔNG VIỀN TRÁI, 5 CỘT DESKTOP / CHỒNG MOBILE)
+HẬU KỲ CẦN XỬ LÝ CARDS
 ========================================================================== */
 .as-post-card {
 background-color: var(--bg-subtle);
@@ -495,9 +495,10 @@ padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
 }
 
 /* ==========================================================================
-RESPONSIVE XOAY NGANG & MOBILE REFINEMENTS
-========================================================================== */
+RESPONSIVE XOAY NGANG (LAYOUT BẢN CŨ THOÁNG + STYLE MỚI + AUTO-HIDE)
+========================================================================== /
 @media (orientation: landscape) and (max-height: 560px) {
+/ Auto-hide Header top row & Bottom Nav khi cuộn xuống */
 header.as-sticky-header {
 transition: max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, padding 0.2s ease;
 max-height: 140px;
@@ -524,22 +525,114 @@ opacity: 0;
 pointer-events: none !important;
 }
 
+/* Tab CTP — Bố cục 2 cột kiểu bản cũ (Sidebar KPI trái + 2 cột show phải) */
+.as-ctp-header-shell {
+padding-top: 4px !important;
+padding-bottom: 4px !important;
+}
+.as-ctp-mobile-quick-row {
+display: none !important;
+}
 .as-ctp-lum-dock {
-bottom: calc(46px + env(safe-area-inset-bottom, 0px));
-padding: 8px 12px 4px;
+display: none !important;
+}
+#ctp-shows-scroll-list {
+padding-top: 6px !important;
+padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+}
+.as-ctp-content-inner {
+display: grid !important;
+grid-template-columns: 156px minmax(0, 1fr) !important;
+gap: 10px !important;
+align-items: start !important;
+padding-top: 0 !important;
+}
+.as-ctp-sidebar-col {
+position: sticky !important;
+top: 6px !important;
+display: flex !important;
+flex-direction: column !important;
+gap: 6px !important;
+}
+.as-ctp-stats-strip {
+display: grid !important;
+grid-template-columns: 1fr !important;
+gap: 5px !important;
+padding: 0 !important;
+margin: 0 !important;
+}
+.as-ctp-stat-card {
+padding: 6px 10px !important;
+border-radius: 11px !important;
+}
+.as-ctp-stat-val {
+font-size: 12.5px !important;
+}
+.as-ctp-side-actions {
+display: flex !important;
+flex-direction: column !important;
+gap: 5px !important;
+}
+.as-ctp-cards-grid {
+grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+gap: 8px !important;
 }
 
-body.as-nav-hidden-landscape .as-ctp-lum-dock {
-bottom: 0 !important;
-padding-bottom: max(6px, env(safe-area-inset-bottom));
+/* Tab Công Nợ — Bố cục 2 cột kiểu bản cũ (Sidebar KPI trái + 2 cột show phải) */
+.as-debt-header-shell {
+padding-top: 4px !important;
+padding-bottom: 4px !important;
 }
-
 .as-debt-portrait-seg {
 display: none !important;
 }
 .as-debt-inline-seg {
 display: flex !important;
 max-width: 340px;
+}
+.as-debt-top-send-btn {
+display: none !important;
+}
+#owner-debt-scroll-list {
+padding-top: 6px !important;
+padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+}
+.as-debt-content-inner {
+display: grid !important;
+grid-template-columns: 156px minmax(0, 1fr) !important;
+gap: 10px !important;
+align-items: start !important;
+}
+.as-debt-sidebar-col {
+position: sticky !important;
+top: 6px !important;
+display: flex !important;
+flex-direction: column !important;
+gap: 6px !important;
+}
+.as-debt-stats-strip {
+position: static !important;
+display: grid !important;
+grid-template-columns: 1fr !important;
+gap: 5px !important;
+padding: 0 !important;
+margin: 0 !important;
+}
+.as-debt-stat-card {
+padding: 6px 10px !important;
+border-radius: 11px !important;
+}
+.as-debt-stat-val {
+font-size: 12.5px !important;
+}
+.as-debt-side-actions {
+display: flex !important;
+flex-direction: column !important;
+gap: 5px !important;
+}
+.as-debt-cards-grid {
+grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+gap: 8px !important;
 }
 }
 
