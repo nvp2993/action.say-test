@@ -28,6 +28,14 @@ function readSavedAvatarsSafe() {
   }
 }
 
+function getMemberInitials(m) {
+  const parts = String(m?.name || m?.shortLabel || 'AS').trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+  }
+  return String(m?.shortLabel || m?.name || 'AS').slice(0, 2).toUpperCase();
+}
+
 export function renderCrewBoardTabHtml() {
   const busyMap = getBusyMembersMap(state.checkStart, state.checkEnd);
   const savedAvatars = readSavedAvatarsSafe();
@@ -69,17 +77,17 @@ export function renderCrewBoardTabHtml() {
 
   const startDmy = formatIsoToDmy(state.checkStart);
   const endDmy = formatIsoToDmy(state.checkEnd);
-  const calIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted);" class="shrink-0 pointer-events-none"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`;
+  const calIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);" class="shrink-0 pointer-events-none"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`;
 
   const renderAvatarBox = (m) => {
     const prof = state.memberProfiles?.[m.id] || {};
     const avatarSrc = prof.avatarUrl || prof.avatar || savedAvatars[m.id] || '';
     if (avatarSrc) {
-      return `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(m.name)}" style="border-color: var(--border-default);" class="as-cb-ava w-9 h-9 rounded-[5px] object-cover border shrink-0" />`;
+      return `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(m.name)}" class="as-cb-ava w-9 h-9 rounded-[11px] object-cover shrink-0 block" />`;
     }
     return `
-      <span style="background-color:${m.bg || '#334155'};color:${m.text || '#ffffff'}" class="as-cb-ava w-9 h-9 rounded-[5px] text-[11px] font-bold uppercase flex items-center justify-center shrink-0">
-        ${escapeHtml((m.shortLabel || m.name || 'AS').slice(0, 2))}
+      <span style="background-color:${escapeHtml(m.bg || '#334155')};color:${escapeHtml(m.text || '#ffffff')}" class="as-cb-ava w-9 h-9 rounded-[11px] text-[11px] font-extrabold flex items-center justify-center shrink-0">
+        ${escapeHtml(getMemberInitials(m))}
       </span>
     `;
   };
@@ -87,29 +95,29 @@ export function renderCrewBoardTabHtml() {
   return `
     <div
       style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary); -webkit-font-smoothing: antialiased;"
-      class="flex-1 flex flex-col min-h-0 text-xs tabular-nums"
+      class="flex-1 flex flex-col min-h-0 min-w-0 text-xs tabular-nums"
     >
-      <!-- Thanh công cụ ngữ cảnh -->
-      <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="as-work-subbar border-b px-2.5 sm:px-3 py-1.5 shrink-0 flex items-center justify-between gap-2 min-h-[44px]">
+      <!-- Thanh công cụ ngữ cảnh (Bo mềm đồng bộ giao diện mới) -->
+      <div style="background-color: var(--bg-surface); border-color: var(--border-subtle);" class="as-work-subbar border-b px-2.5 sm:px-3.5 py-2 shrink-0 flex items-center justify-between gap-2 min-h-[46px]">
         <button
           type="button"
           onclick="appActions.setTab('matrix')"
-          style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);"
-          class="h-8 px-2.5 sm:px-3 rounded-[5px] border text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition"
+          style="background-color: var(--bg-subtle); color: var(--text-primary);"
+          class="h-8 px-3 rounded-[10px] border-0 text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition active:scale-[0.98]"
         >
           <span>←</span>
           <span class="sm:hidden">Quay lại</span>
-          <span class="hidden sm:inline">Quay lại Bảng</span>
+          <span class="hidden sm:inline">Quay lại Bảng CT</span>
         </button>
 
         <div class="flex items-center justify-end min-w-0 flex-1">
-          <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="inline-flex items-center h-8 border rounded-[5px] overflow-hidden max-w-full">
+          <div style="background-color: var(--bg-subtle);" class="inline-flex items-center h-8 rounded-[10px] overflow-hidden max-w-full px-1">
             <label
               title="Chọn ngày bắt đầu"
               class="relative h-full px-2 sm:px-2.5 inline-flex items-center gap-1.5 cursor-pointer transition select-none"
             >
               <span class="hidden sm:inline text-[10px] font-semibold" style="color: var(--text-muted);">Từ</span>
-              <span class="text-[11.5px] sm:text-[12px] font-bold tracking-tight tabular-nums whitespace-nowrap" style="color: var(--text-primary);">${escapeHtml(startDmy)}</span>
+              <span class="text-[11.5px] sm:text-[12px] font-extrabold tracking-tight tabular-nums whitespace-nowrap" style="color: var(--text-primary);">${escapeHtml(startDmy)}</span>
               ${calIconSvg}
               <input
                 type="date"
@@ -120,14 +128,14 @@ export function renderCrewBoardTabHtml() {
               />
             </label>
 
-            <span class="px-1 font-bold text-[11px] select-none shrink-0" style="color: var(--text-muted);">→</span>
+            <span class="px-0.5 font-bold text-[11px] select-none shrink-0" style="color: var(--text-muted);">→</span>
 
             <label
               title="Chọn ngày kết thúc"
               class="relative h-full px-2 sm:px-2.5 inline-flex items-center gap-1.5 cursor-pointer transition select-none"
             >
               <span class="hidden sm:inline text-[10px] font-semibold" style="color: var(--text-muted);">Đến</span>
-              <span class="text-[11.5px] sm:text-[12px] font-bold tracking-tight tabular-nums whitespace-nowrap" style="color: var(--text-primary);">${escapeHtml(endDmy)}</span>
+              <span class="text-[11.5px] sm:text-[12px] font-extrabold tracking-tight tabular-nums whitespace-nowrap" style="color: var(--text-primary);">${escapeHtml(endDmy)}</span>
               ${calIconSvg}
               <input
                 type="date"
@@ -142,72 +150,72 @@ export function renderCrewBoardTabHtml() {
         </div>
       </div>
 
-      <!-- Layout 2 cột đồng bộ trên Desktop -->
-      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)]">
+      <!-- Layout 2 cột đồng bộ trên Desktop / 1 cột Mobile -->
+      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)]">
         <!-- Sidebar Desktop -->
-        <aside style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="hidden lg:flex flex-col gap-2.5 p-3 border-r overflow-y-auto custom-scroll">
-          <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="p-3 rounded-[6px] border space-y-2 text-[11px]">
+        <aside style="background-color: var(--bg-subtle);" class="hidden lg:flex flex-col gap-3 p-3.5 overflow-y-auto custom-scroll">
+          <div class="as-humind-card p-3.5 rounded-[16px] space-y-2.5 text-[11px]">
             <div class="flex items-center justify-between gap-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Tổng quan quân số</span>
-              <span class="font-bold" style="color: var(--text-primary);">${totalCount} thành viên</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">Tổng quan quân số</span>
+              <span class="font-extrabold" style="color: var(--text-primary);">${totalCount} thành viên</span>
             </div>
             <div class="grid grid-cols-2 gap-1.5">
-              <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-2.5 py-1.5 rounded-[5px] border flex items-center justify-between">
-                <span class="font-medium" style="color: var(--text-secondary);">Sẵn sàng</span>
-                <span class="font-bold" style="color: var(--accent);">${freeList.length}</span>
+              <div style="background-color: var(--ok-soft);" class="px-2.5 py-2 rounded-[10px] flex items-center justify-between">
+                <span class="font-semibold" style="color: var(--ok);">Sẵn sàng</span>
+                <span class="font-extrabold" style="color: var(--ok);">${freeList.length}</span>
               </div>
-              <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-2.5 py-1.5 rounded-[5px] border flex items-center justify-between">
-                <span class="font-medium" style="color: var(--text-secondary);">Đang bận</span>
-                <span class="font-bold" style="color: var(--warning);">${busyList.length}</span>
+              <div style="background-color: var(--warning-soft);" class="px-2.5 py-2 rounded-[10px] flex items-center justify-between">
+                <span class="font-semibold" style="color: var(--warning);">Có lịch</span>
+                <span class="font-extrabold" style="color: var(--warning);">${busyList.length}</span>
               </div>
             </div>
             <div style="background-color: var(--bg-subtle);" class="w-full h-1.5 rounded-full overflow-hidden flex">
-              <div style="width:${freePct}%; background-color: var(--accent);" class="h-full transition-all"></div>
+              <div style="width:${freePct}%; background-color: var(--ok);" class="h-full transition-all"></div>
               <div style="width:${100 - freePct}%; background-color: var(--warning);" class="h-full transition-all"></div>
             </div>
           </div>
 
-          <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="p-3 rounded-[6px] border space-y-2">
+          <div class="as-humind-card p-3.5 rounded-[16px] space-y-2.5">
             <div class="flex items-center justify-between gap-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Chạm nhanh nổ show</span>
-              <span class="font-bold text-[10px]" style="color: var(--accent);">${freeList.length} rảnh</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">Chạm nhanh nổ show</span>
+              <span class="font-extrabold text-[10px]" style="color: var(--ok);">${freeList.length} rảnh</span>
             </div>
             ${freeList.length === 0 ? `
               <div class="text-[11px] py-2 text-center" style="color: var(--text-muted);">Toàn bộ ekip đều kín lịch</div>
             ` : `
-              <div class="flex flex-wrap gap-1">
+              <div class="flex flex-wrap gap-1.5">
                 ${freeList.map(m => `
                   <button
                     type="button"
                     onclick="appActions.openAddModal('${escapeHtml(state.checkStart)}', '${escapeHtml(m.id)}')"
-                    style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-primary);"
-                    class="h-6 px-2 rounded-[4px] border text-[10px] font-semibold cursor-pointer transition"
+                    style="background-color: var(--bg-subtle); color: var(--text-primary);"
+                    class="h-7 px-2.5 rounded-full border-0 text-[10.5px] font-bold cursor-pointer transition hover:opacity-85"
                   >+ ${escapeHtml(m.name)}</button>
                 `).join('')}
               </div>
             `}
           </div>
 
-          <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="p-3 rounded-[6px] border space-y-2">
+          <div class="as-humind-card p-3.5 rounded-[16px] space-y-2.5">
             <div class="flex items-center justify-between gap-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Lịch bận theo địa điểm</span>
-              <span class="font-bold text-[10px]" style="color: var(--warning);">${busyByLocation.length} địa điểm</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">Lịch bận theo địa điểm</span>
+              <span class="font-extrabold text-[10px]" style="color: var(--warning);">${busyByLocation.length} địa điểm</span>
             </div>
             ${busyByLocation.length === 0 ? `
-              <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle); color: var(--accent);" class="text-[11px] font-semibold py-2 px-2.5 rounded-[5px] border">
+              <div style="background-color: var(--ok-soft); color: var(--ok);" class="text-[11px] font-bold py-2.5 px-3 rounded-[11px]">
                 ✓ Không có thành viên nào trùng lịch
               </div>
             ` : `
               <div class="space-y-1.5">
                 ${busyByLocation.map(grp => `
-                  <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="px-2.5 py-1.5 rounded-[5px] border space-y-1">
+                  <div style="background-color: var(--bg-subtle);" class="px-3 py-2 rounded-[12px] space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="font-bold text-[11px] truncate" style="color: var(--text-primary);">${escapeHtml(grp.location)}</span>
-                      <span style="background-color: var(--warning-soft); border-color: var(--warning-border); color: var(--warning);" class="px-1.5 py-0.5 rounded-[4px] border font-bold text-[9.5px] shrink-0">${grp.members.length} người</span>
+                      <span class="font-extrabold text-[11.5px] truncate" style="color: var(--text-primary);">${escapeHtml(grp.location)}</span>
+                      <span style="background-color: var(--warning-soft); color: var(--warning);" class="px-2 py-0.5 rounded-full font-bold text-[9.5px] shrink-0">${grp.members.length} người</span>
                     </div>
                     <div class="flex flex-wrap gap-1">
                       ${grp.members.map(mem => `
-                        <span style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-secondary);" class="px-1.5 py-0.5 rounded-[4px] border text-[10px] font-semibold">${escapeHtml(mem.name)}</span>
+                        <span style="background-color: var(--bg-surface); color: var(--text-secondary);" class="px-2 py-0.5 rounded-[6px] text-[10px] font-bold">${escapeHtml(mem.name)}</span>
                       `).join('')}
                     </div>
                   </div>
@@ -218,67 +226,72 @@ export function renderCrewBoardTabHtml() {
         </aside>
 
         <!-- Main Content -->
-        <div id="crew-board-scroll-list" onscroll="window.asHandleLandscapeScroll && window.asHandleLandscapeScroll(this)" style="background-color: var(--bg-canvas);" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-4 pb-3">
-          <div class="as-cb-content-inner max-w-6xl mx-auto space-y-2.5">
-            <!-- Sticky 4 Stat Cards -->
-            <div style="background-color: var(--bg-canvas); border-color: var(--border-subtle);" class="as-cb-stats-col sticky top-0 z-20 grid grid-cols-2 sm:grid-cols-4 gap-2 -mx-3 sm:-mx-4 px-3 sm:px-4 pt-2.5 pb-2 border-b">
-              <div style="background-color: var(--hero-bg); border-color: var(--hero-border);" class="as-cb-stat-card px-3 py-2 rounded-[6px] border text-white flex flex-col justify-between gap-1">
-                <span class="text-[9.5px] font-semibold uppercase tracking-wide text-zinc-400 truncate">Tổng nhân sự</span>
+        <div
+          id="crew-board-scroll-list"
+          onscroll="window.asHandleLandscapeScroll && window.asHandleLandscapeScroll(this)"
+          style="background-color: var(--bg-canvas); -webkit-overflow-scrolling: touch; padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));"
+          class="flex-1 min-h-0 overflow-y-auto custom-scroll px-2.5 sm:px-4 pt-2.5"
+        >
+          <div class="as-cb-content-inner max-w-6xl mx-auto space-y-3">
+            <!-- 4 Stat Cards đồng bộ phong cách Home / CTP / Công nợ -->
+            <div class="as-cb-stats-col grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div style="background-color: var(--hero-bg); box-shadow: var(--shadow-card);" class="as-cb-stat-card px-3.5 py-2.5 rounded-[16px] text-white flex flex-col justify-between gap-1">
+                <span class="text-[9.5px] font-bold uppercase tracking-wider text-zinc-400 truncate">Tổng nhân sự</span>
                 <div class="flex items-baseline gap-1.5">
-                  <span class="as-cb-stat-val text-[17px] sm:text-[18px] font-extrabold leading-none text-white">${totalCount}</span>
+                  <span class="as-cb-stat-val text-[18px] sm:text-[19px] font-extrabold leading-none text-white">${totalCount}</span>
                   <span class="text-[10.5px] font-medium text-zinc-400">người</span>
                 </div>
               </div>
 
-              <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="as-cb-stat-card px-3 py-2 rounded-[6px] border flex flex-col justify-between gap-1">
+              <div class="as-humind-card as-cb-stat-card px-3.5 py-2.5 rounded-[16px] flex flex-col justify-between gap-1">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9.5px] font-semibold uppercase tracking-wide truncate" style="color: var(--text-secondary);">Sẵn sàng</span>
-                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--accent);"></span>
+                  <span class="text-[9.5px] font-bold uppercase tracking-wider truncate" style="color: var(--text-secondary);">Sẵn sàng</span>
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--ok);"></span>
                 </div>
                 <div class="flex items-baseline gap-1.5">
-                  <span class="as-cb-stat-val text-[17px] sm:text-[18px] font-extrabold leading-none" style="color: var(--accent);">${freeList.length}</span>
+                  <span class="as-cb-stat-val text-[18px] sm:text-[19px] font-extrabold leading-none" style="color: var(--ok);">${freeList.length}</span>
                   <span class="text-[10.5px] font-medium" style="color: var(--text-muted);">rảnh</span>
                 </div>
               </div>
 
-              <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="as-cb-stat-card px-3 py-2 rounded-[6px] border flex flex-col justify-between gap-1">
+              <div class="as-humind-card as-cb-stat-card px-3.5 py-2.5 rounded-[16px] flex flex-col justify-between gap-1">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9.5px] font-semibold uppercase tracking-wide truncate" style="color: var(--text-secondary);">Đang có lịch</span>
-                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--warning);"></span>
+                  <span class="text-[9.5px] font-bold uppercase tracking-wider truncate" style="color: var(--text-secondary);">Đang có lịch</span>
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--warning);"></span>
                 </div>
                 <div class="flex items-baseline gap-1.5">
-                  <span class="as-cb-stat-val text-[17px] sm:text-[18px] font-extrabold leading-none" style="color: var(--warning);">${busyList.length}</span>
+                  <span class="as-cb-stat-val text-[18px] sm:text-[19px] font-extrabold leading-none" style="color: var(--warning);">${busyList.length}</span>
                   <span class="text-[10.5px] font-medium" style="color: var(--text-muted);">bận</span>
                 </div>
               </div>
 
-              <div style="background-color: var(--bg-surface); border-color: var(--border-default);" class="as-cb-stat-card px-3 py-2 rounded-[6px] border flex flex-col justify-between gap-1">
+              <div class="as-humind-card as-cb-stat-card px-3.5 py-2.5 rounded-[16px] flex flex-col justify-between gap-1">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9.5px] font-semibold uppercase tracking-wide truncate" style="color: var(--text-secondary);">Tỷ lệ rảnh</span>
-                  <span class="text-[10px] font-bold" style="color: var(--accent);">${freeList.length}/${totalCount}</span>
+                  <span class="text-[9.5px] font-bold uppercase tracking-wider truncate" style="color: var(--text-secondary);">Tỷ lệ rảnh</span>
+                  <span class="text-[10px] font-extrabold" style="color: var(--ok);">${freeList.length}/${totalCount}</span>
                 </div>
-                <div class="space-y-1">
-                  <span class="as-cb-stat-val text-[17px] sm:text-[18px] font-extrabold leading-none block" style="color: var(--text-primary);">${freePct}%</span>
-                  <div style="background-color: var(--bg-subtle);" class="w-full h-1 rounded-full overflow-hidden">
-                    <div style="width:${freePct}%; background-color: var(--accent);" class="h-full rounded-full transition-all"></div>
+                <div class="space-y-1.5">
+                  <span class="as-cb-stat-val text-[18px] sm:text-[19px] font-extrabold leading-none block" style="color: var(--text-primary);">${freePct}%</span>
+                  <div style="background-color: var(--bg-subtle);" class="w-full h-1.5 rounded-full overflow-hidden">
+                    <div style="width:${freePct}%; background: var(--accent-grad);" class="h-full rounded-full transition-all"></div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="as-cb-split-board min-w-0 space-y-2.5">
+            <div class="as-cb-split-board min-w-0 space-y-3">
               <!-- Section 1: Ekip sẵn sàng -->
-              <section style="background-color: var(--bg-surface); border-color: var(--border-default);" class="as-cb-sec-free rounded-[6px] border p-3 space-y-2">
-                <div style="border-color: var(--border-subtle);" class="as-cb-sec-head flex items-center justify-between gap-2 pb-1.5 border-b">
+              <section class="as-humind-card as-cb-sec-free rounded-[20px] p-3.5 sm:p-4 space-y-3">
+                <div class="as-cb-sec-head flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background-color: var(--accent);"></span>
-                    <h3 class="font-bold text-xs uppercase tracking-tight truncate" style="color: var(--text-primary);">Ekip sẵn sàng (${freeList.length}/${totalCount})</h3>
+                    <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background-color: var(--ok);"></span>
+                    <h3 class="font-extrabold text-[13px] tracking-tight truncate" style="color: var(--text-primary);">Ekip sẵn sàng (${freeList.length}/${totalCount})</h3>
                   </div>
-                  <span class="as-cb-sec-hint text-[10px] font-medium shrink-0" style="color: var(--text-muted);">Chạm thẻ để nổ show</span>
+                  <span class="as-cb-sec-hint text-[10.5px] font-semibold shrink-0" style="color: var(--text-muted);">Chạm thẻ để nổ show</span>
                 </div>
 
                 ${freeList.length === 0 ? `
-                  <div style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--text-muted);" class="py-5 text-center text-[11px] rounded-[5px] border border-dashed">
+                  <div style="background-color: var(--bg-subtle); color: var(--text-muted);" class="py-6 text-center text-[11.5px] rounded-[14px]">
                     Không có nhân sự rảnh trong khoảng ngày này.
                   </div>
                 ` : `
@@ -287,17 +300,17 @@ export function renderCrewBoardTabHtml() {
                       <button
                         type="button"
                         onclick="appActions.openAddModal('${escapeHtml(state.checkStart)}', '${escapeHtml(m.id)}')"
-                        style="background-color: var(--bg-subtle); border-color: var(--border-default);"
-                        class="as-cb-member-card as-cb-card-free p-2 rounded-[5px] border flex items-center justify-between gap-2 text-left cursor-pointer transition"
+                        style="background-color: var(--bg-subtle);"
+                        class="as-cb-member-card as-cb-card-free p-2.5 rounded-[14px] border-0 flex items-center justify-between gap-2.5 text-left cursor-pointer transition active:scale-[0.98]"
                       >
-                        <div class="flex items-center gap-2 min-w-0">
+                        <div class="flex items-center gap-2.5 min-w-0">
                           ${renderAvatarBox(m)}
                           <div class="min-w-0">
-                            <div class="as-cb-mem-name font-bold text-[11.5px] uppercase truncate" style="color: var(--text-primary);">${escapeHtml(m.name)}</div>
-                            <div class="as-cb-free-sub text-[10px] font-semibold" style="color: var(--accent);">Sẵn sàng</div>
+                            <div class="as-cb-mem-name font-extrabold text-[13px] leading-snug truncate" style="color: var(--text-primary);">${escapeHtml(m.name)}</div>
+                            <div class="as-cb-free-sub text-[10.5px] font-bold leading-tight mt-0.5" style="color: var(--ok);">Sẵn sàng</div>
                           </div>
                         </div>
-                        <span style="background-color: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary);" class="as-cb-badge px-2 py-0.5 rounded-[4px] border text-[10px] font-bold shrink-0">+ Show</span>
+                        <span style="background-color: var(--bg-surface); color: var(--accent);" class="as-cb-badge h-7 px-2.5 rounded-full text-[10.5px] font-extrabold inline-flex items-center shrink-0">+ Show</span>
                       </button>
                     `).join('')}
                   </div>
@@ -305,37 +318,37 @@ export function renderCrewBoardTabHtml() {
               </section>
 
               <!-- Section 2: Ekip đang có lịch -->
-              <section style="background-color: var(--bg-surface); border-color: var(--border-default);" class="as-cb-sec-busy rounded-[6px] border p-3 space-y-2">
-                <div style="border-color: var(--border-subtle);" class="as-cb-sec-head flex items-center justify-between gap-2 pb-1.5 border-b">
+              <section class="as-humind-card as-cb-sec-busy rounded-[20px] p-3.5 sm:p-4 space-y-3">
+                <div class="as-cb-sec-head flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
                     <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background-color: var(--warning);"></span>
-                    <h3 class="font-bold text-xs uppercase tracking-tight truncate" style="color: var(--text-primary);">Ekip đang có lịch (${busyList.length}/${totalCount})</h3>
+                    <h3 class="font-extrabold text-[13px] tracking-tight truncate" style="color: var(--text-primary);">Ekip đang có lịch (${busyList.length}/${totalCount})</h3>
                   </div>
-                  <span class="as-cb-sec-hint text-[10px] font-medium shrink-0" style="color: var(--text-muted);">Lịch trùng ngày</span>
+                  <span class="as-cb-sec-hint text-[10.5px] font-semibold shrink-0" style="color: var(--text-muted);">Lịch trùng ngày</span>
                 </div>
 
                 ${busyList.length === 0 ? `
-                  <div style="background-color: var(--bg-subtle); border-color: var(--border-default); color: var(--accent);" class="py-5 text-center text-[11px] font-semibold rounded-[5px] border border-dashed">
+                  <div style="background-color: var(--ok-soft); color: var(--ok);" class="py-5 text-center text-[11.5px] font-bold rounded-[14px]">
                     ✓ Tất cả nhân sự đều đang rảnh.
                   </div>
                 ` : `
                   <div class="as-cb-member-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
                     ${busyList.map(m => {
                       const showLabels = busyMap[m.id] || [];
-                      const firstShow = showLabels[0] || 'Có lịch';
+                      const firstShow = normalizeLocationKey(showLabels[0] || 'Có lịch');
                       const extraCount = showLabels.length > 1 ? ` (+${showLabels.length - 1})` : '';
                       return `
-                        <div style="background-color: var(--bg-subtle); border-color: var(--border-default);" class="as-cb-member-card as-cb-card-busy p-2 rounded-[5px] border flex items-center justify-between gap-2">
-                          <div class="flex items-center gap-2 min-w-0">
+                        <div style="background-color: var(--bg-subtle);" class="as-cb-member-card as-cb-card-busy p-2.5 rounded-[14px] flex items-center justify-between gap-2.5">
+                          <div class="flex items-center gap-2.5 min-w-0">
                             ${renderAvatarBox(m)}
                             <div class="min-w-0">
-                              <div class="as-cb-mem-name font-bold text-[11.5px] uppercase truncate" style="color: var(--text-primary);">${escapeHtml(m.name)}</div>
-                              <div class="as-cb-busy-loc text-[10.5px] font-medium truncate" style="color: var(--text-secondary);" title="${escapeHtml(showLabels.join(', '))}">
+                              <div class="as-cb-mem-name font-extrabold text-[13px] leading-snug truncate" style="color: var(--text-primary);">${escapeHtml(m.name)}</div>
+                              <div class="as-cb-busy-loc text-[11px] font-medium leading-tight mt-0.5 truncate" style="color: var(--text-secondary);" title="${escapeHtml(showLabels.join(', '))}">
                                 ${escapeHtml(firstShow + extraCount)}
                               </div>
                             </div>
                           </div>
-                          <span style="background-color: var(--warning-soft); border-color: var(--warning-border); color: var(--warning);" class="as-cb-badge px-2 py-0.5 rounded-[4px] border text-[10px] font-bold shrink-0">Đi show</span>
+                          <span style="background-color: var(--warning-soft); color: var(--warning);" class="as-cb-badge h-7 px-2.5 rounded-full text-[10px] font-extrabold inline-flex items-center shrink-0">Có lịch</span>
                         </div>
                       `;
                     }).join('')}
