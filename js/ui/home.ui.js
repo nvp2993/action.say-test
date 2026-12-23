@@ -210,18 +210,6 @@ export function renderHomeTabHtml() {
 
   // Top 3 Bảng Vàng tháng đang chọn (MVP mini)
   const monthPrefix = `${targetYear}-${String(targetMonth).padStart(2, '0')}`;
-  const mvpBoard = members
-    .map(m => {
-      const cnt = officialShows.filter(sh => {
-        if (!Array.isArray(sh.memberIds) || !sh.memberIds.includes(m.id)) return false;
-        const dates = getShowActiveDates(sh);
-        return dates.some(d => String(d).startsWith(monthPrefix));
-      }).length;
-      return { member: m, count: cnt };
-    })
-    .filter(x => x.count > 0)
-    .sort((a, b) => b.count - a.count || String(a.member.name || '').localeCompare(String(b.member.name || ''), 'vi'))
-    .slice(0, 3);
   const medalLabels = ['🥇', '🥈', '🥉'];
 
   // Toàn bộ show sắp tới của user (cho vuốt ngang hết danh sách)
