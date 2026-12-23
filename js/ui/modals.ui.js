@@ -221,10 +221,8 @@ export function renderPinModalHtml() {
       ? customLogo
       : './assets/logo.png';
 
-  // Mã hóa dấu nháy đơn thành %27 để không làm vỡ chuỗi JS trong thuộc tính onerror
   const fallbackLogoSvg = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2710%27 fill=%27%230f172a%27/%3E%3Ctext x=%2732%27 y=%2740%27 text-anchor=%27middle%27 font-family=%27Arial,sans-serif%27 font-weight=%27900%27 font-size=%2722%27 fill=%27%23fbbf24%27%3EA%C3%97S%3C/text%3E%3C/svg%3E";
 
-  // Nền ảnh kiểu 2 (Máy quay) phủ sương sáng dịu để avatar luôn nổi bật và nhẹ máy
   const cameraBgUrl = 'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1600&q=75';
   const photoStageStyle = `background-color: #eef2f6; background-image: linear-gradient(135deg, rgba(244, 246, 249, 0.84) 0%, rgba(238, 243, 248, 0.74) 55%, rgba(226, 242, 239, 0.80) 100%), url('${cameraBgUrl}'); background-size: cover; background-position: center; background-repeat: no-repeat;`;
 
@@ -256,7 +254,6 @@ export function renderPinModalHtml() {
     </button>
   `;
 
-  // Giao diện nhập mã PIN trực tiếp ngay trong cùng khung panel (không nhảy kích thước)
   const renderInlinePinHtml = () => {
     const m = getMember(pm.selectedId) || { id: pm.selectedId, name: 'Nhân sự', bg: '#334155', text: '#ffffff' };
     const memIdx = membersList.findIndex(item => item.id === pm.selectedId);
@@ -265,7 +262,6 @@ export function renderPinModalHtml() {
 
     return `
       <div class="as-pin-fade flex-1 flex flex-col justify-between min-h-[280px] md:min-h-0">
-        <!-- Thanh tiêu đề đồng bộ với bước chọn lưới (chỉ hiện trên Desktop) -->
         <div class="hidden md:flex items-center justify-between gap-3 pb-3.5 mb-4 border-b border-slate-900/10">
           <button
             type="button"
@@ -278,7 +274,6 @@ export function renderPinModalHtml() {
           ${memIdx >= 0 ? `<span class="text-[10.5px] font-mono font-bold text-slate-500">#${String(memIdx + 1).padStart(2, '0')}</span>` : ''}
         </div>
 
-        <!-- Nội dung nhập PIN căn giữa cân đối -->
         <div class="my-auto py-3 flex flex-col items-center text-center space-y-5">
           <div class="flex flex-col items-center gap-2.5">
             <div class="w-[76px] h-[76px] md:w-[88px] md:h-[88px] rounded-[8px] overflow-hidden shadow-[0_14px_28px_-12px_rgba(15,23,42,0.35)] shrink-0">
@@ -290,7 +285,6 @@ export function renderPinModalHtml() {
             </div>
           </div>
 
-          <!-- 4 ô mã PIN trực quan + input số phủ lên để gõ/chạm mượt trên cả Desktop & Mobile -->
           <div class="relative inline-flex items-center gap-2.5 md:gap-3">
             ${[0, 1, 2, 3].map(i => {
               const filled = i < len;
@@ -336,7 +330,6 @@ export function renderPinModalHtml() {
             }
           </div>
 
-          <!-- Nút bấm Chọn nhân sự khác riêng cho Mobile, nằm ngay dưới ô nhập PIN -->
           <div class="md:hidden w-full max-w-[240px] pt-1">
             <button
               type="button"
@@ -356,14 +349,12 @@ export function renderPinModalHtml() {
     `;
   };
 
-  // Mobile: chia hàng Sóng Ziczac #10: 3(trái) - 3(phải) - 3(trái) - 4(giữa)
   const mobileZigzagRows = [
     { startIdx: 0, items: membersList.slice(0, 3), alignCls: 'justify-start' },
     { startIdx: 3, items: membersList.slice(3, 6), alignCls: 'justify-end' },
     { startIdx: 6, items: membersList.slice(6, 9), alignCls: 'justify-start' },
     { startIdx: 9, items: membersList.slice(9, 13), alignCls: 'justify-center' }
   ].filter(row => row.items.length > 0);
-  // Hỗ trợ thêm nếu ekip phát sinh trên 13 người
   for (let i = 13; i < membersList.length; i += 4) {
     mobileZigzagRows.push({
       startIdx: i,
@@ -372,7 +363,6 @@ export function renderPinModalHtml() {
     });
   }
 
-  // Desktop: chia hàng 5 - 5 - 3 căn trái
   const desktopRows = [];
   for (let i = 0; i < membersList.length; i += 5) {
     desktopRows.push({
@@ -424,7 +414,6 @@ export function renderPinModalHtml() {
       style="font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);"
       class="fixed inset-0 w-screen h-[100dvh] z-50 flex flex-col md:grid md:grid-cols-[360px_minmax(0,1fr)] lg:grid-cols-[440px_minmax(0,1fr)] xl:grid-cols-[480px_minmax(0,1fr)] bg-[#0b0f17] overflow-hidden tabular-nums"
     >
-      <!-- Sidebar trái (Desktop) / Header trên (Mobile) -->
       <aside class="as-pin-sidebar-dark relative z-10 text-white px-5 pt-5 pb-4 md:p-9 lg:p-12 flex flex-col justify-between gap-3.5 md:gap-6 border-b md:border-b-0 md:border-r border-slate-800 shrink-0">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-3 md:gap-3.5 min-w-0">
@@ -460,21 +449,17 @@ export function renderPinModalHtml() {
         </div>
       </aside>
 
-      <!-- Vùng phải (Desktop) / Dưới (Mobile): Nền ảnh Máy quay + Viewfinder Corners + Chữ CREW 2 lớp -->
       <section style="${photoStageStyle}" class="relative flex-1 min-h-0 flex flex-col justify-between overflow-y-auto custom-scroll text-[#181a20]">
-        <!-- 4 góc khung ngắm Viewfinder mảnh trên Desktop -->
         <span class="hidden md:block pointer-events-none absolute top-6 left-6 w-5 h-5 border-t-2 border-l-2 border-slate-900/20"></span>
         <span class="hidden md:block pointer-events-none absolute top-6 right-6 w-5 h-5 border-t-2 border-r-2 border-slate-900/20"></span>
         <span class="hidden md:block pointer-events-none absolute bottom-6 left-6 w-5 h-5 border-b-2 border-l-2 border-slate-900/20"></span>
         <span class="hidden md:block pointer-events-none absolute bottom-6 right-6 w-5 h-5 border-b-2 border-r-2 border-slate-900/20"></span>
 
-        <!-- Dấu hiệu góc trên trái (Desktop) -->
         <div class="hidden md:flex pointer-events-none select-none absolute top-7 left-10 items-center gap-2 text-[10px] font-mono font-bold tracking-[0.22em] text-slate-900/35 uppercase">
           <span class="w-4 h-[1.5px] bg-[#0f766e]/50"></span>
           <span>CREW ROSTER // ${state.selectedYear || 2026}</span>
         </div>
 
-        <!-- Cụm chữ CREW nghệ thuật 2 lớp -->
         <div class="pointer-events-none select-none absolute -right-2 md:right-12 bottom-7 md:bottom-5 leading-none tracking-tighter">
           <div class="relative">
             <span class="block text-[74px] md:text-[156px] lg:text-[184px] font-black uppercase text-slate-900/[0.048]">CREW</span>
@@ -483,10 +468,8 @@ export function renderPinModalHtml() {
         </div>
 
         <div class="relative z-10 flex-1 flex flex-col justify-center md:items-center px-5 md:px-10 py-4 md:py-10">
-          <!-- Khung kính mờ cố định kích thước trên Desktop để không bị nhảy size khi chuyển sang bước nhập PIN -->
           <div class="w-full md:w-[554px] lg:w-[630px] xl:w-[670px] md:min-h-[396px] lg:min-h-[446px] xl:min-h-[472px] flex flex-col md:bg-white/60 md:backdrop-blur-md md:border md:border-white/80 md:rounded-[12px] md:px-7 md:py-6 lg:px-8 lg:py-7 md:shadow-[0_24px_60px_-24px_rgba(15,23,42,0.18)]">
             ${isPinStep ? renderInlinePinHtml() : `
-              <!-- Thanh tiêu đề nhỏ phía trên lưới (chỉ hiện trên Desktop) -->
               <div class="hidden md:flex items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-900/10">
                 <div class="flex items-center gap-2">
                   <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
@@ -495,7 +478,6 @@ export function renderPinModalHtml() {
                 <span class="text-[11px] font-semibold text-slate-500">${membersList.length} hồ sơ</span>
               </div>
 
-              <!-- Mobile: xếp Sóng Ziczac #10 (3 trái - 3 phải - 3 trái - 4 giữa), bỏ nút Admin -->
               <div class="flex md:hidden flex-col gap-2.5 w-[312px] max-w-full mx-auto">
                 ${mobileZigzagRows.map(row => `
                   <div class="flex items-center ${row.alignCls} gap-2 w-full">
@@ -504,7 +486,6 @@ export function renderPinModalHtml() {
                 `).join('')}
               </div>
 
-              <!-- Desktop: lưới 5-5-3 căn trái -->
               <div class="hidden md:flex flex-col gap-3.5 lg:gap-4 w-fit my-auto">
                 ${desktopRows.map(row => `
                   <div class="flex items-center gap-3.5 lg:gap-4">
@@ -516,29 +497,11 @@ export function renderPinModalHtml() {
           </div>
         </div>
 
-        <!-- Chân trang Mobile gọn sạch -->
         <div class="md:hidden relative z-10 px-5 py-3 border-t border-slate-900/10 flex items-center justify-between text-[10.5px] text-slate-600 font-medium shrink-0">
           <span>Ekip ${membersList.length} thành viên</span>
         </div>
       </section>
     </div>
-  `;
-}
-
-function renderSwitchHtml({ checked = false, onclick = '', label = '', activeBg = 'bg-[#38cab3]' }) {
-  return `
-    <button
-      type="button"
-      role="switch"
-      aria-checked="${checked ? 'true' : 'false'}"
-      onclick="${onclick}"
-      class="inline-flex items-center gap-1.5 cursor-pointer select-none shrink-0 bg-transparent border-0 p-0"
-    >
-      ${label ? `<span class="text-[10.5px] ${checked ? 'text-[#181a20] font-semibold' : 'text-slate-500 font-medium'}">${escapeHtml(label)}</span>` : ''}
-      <span class="relative inline-flex items-center w-7 h-4 rounded-full transition-colors ${checked ? activeBg : 'bg-[#cbd5e1]'}">
-        <span class="w-3 h-3 rounded-full bg-white shadow-xs transition-transform ${checked ? 'translate-x-3.5' : 'translate-x-0.5'}"></span>
-      </span>
-    </button>
   `;
 }
 
@@ -947,7 +910,6 @@ export function renderCrewPassModalHtml() {
   const targetYear = Number(state.selectedYear) || new Date().getFullYear();
   const targetMonth = Number(state.selectedMonth) || (new Date().getMonth() + 1);
 
-  // Tính bảng xếp hạng Năm để xác định hạng thẻ (Top 1-3: Titanium, 4-8: Gold, 9+: Silver)
   const membersArr = Array.isArray(state.members) ? state.members : [];
   const showsArr = Array.isArray(state.shows) ? state.shows : [];
 
@@ -980,7 +942,6 @@ export function renderCrewPassModalHtml() {
   const myBoardRank = myBoardIdx >= 0 ? myBoardIdx + 1 : 1;
   const myBoardShows = myBoardIdx >= 0 ? boardMembers[myBoardIdx].count : 0;
 
-  // Phân hạng thẻ tự động theo thứ hạng năm: 1-3 Titanium, 4-8 Gold, 9+ Silver
   const tierKey = myYearRank <= 3 ? 'titanium' : myYearRank <= 8 ? 'gold' : 'silver';
   const isTitanium = tierKey === 'titanium';
 
@@ -1178,17 +1139,11 @@ export function renderCrewPassModalHtml() {
       style="background:${th.frontBg}; border:1px solid ${th.frontBorder}; box-shadow:${cardShadow}; color:${th.titleColor} !important;"
       class="as-vip-sheen relative overflow-hidden rounded-[12px] p-4 cursor-pointer select-none min-h-[296px] flex flex-col justify-between"
     >
-      <!-- Vòng cung trang trí -->
       <div style="border-color:rgba(${th.accentRgb},${isLight ? '0.14' : '0.07'});" class="pointer-events-none absolute -right-14 -bottom-14 w-48 h-48 rounded-full border"></div>
       <div style="border-color:rgba(${th.accentRgb},${isLight ? '0.09' : '0.045'});" class="pointer-events-none absolute -right-8 -bottom-8 w-36 h-36 rounded-full border"></div>
-
-      <!-- Chữ chìm A×S góc trên phải -->
       <div style="color:${th.watermarkColor};" class="pointer-events-none select-none absolute -right-2 -top-3 text-[72px] font-black tracking-tighter leading-none">A×S</div>
-
-      <!-- Chữ chìm CREW ngay sau cụm VietQR -->
       <div style="color:${th.watermarkColor};" class="pointer-events-none select-none absolute right-2 bottom-7 text-[60px] font-black tracking-tighter leading-none uppercase">CREW</div>
 
-      <!-- Hàng trên: Chip + Thương hiệu + Hạng năm -->
       <div class="relative z-10 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           ${chipSvg}
@@ -1202,7 +1157,6 @@ export function renderCrewPassModalHtml() {
         </span>
       </div>
 
-      <!-- Thông tin thành viên -->
       <div class="relative z-10 flex items-center gap-3 my-3">
         <div class="relative shrink-0" onclick="event.stopPropagation()">
           ${avatarSrc
@@ -1228,10 +1182,8 @@ export function renderCrewPassModalHtml() {
         </div>
       </div>
 
-      <!-- Đường kẻ chuyển sắc mảnh -->
       <div style="background:linear-gradient(90deg, rgba(${th.accentRgb},${isLight ? '0.38' : '0.18'}), rgba(${th.accentRgb},0.06), transparent);" class="relative z-10 h-[1px]"></div>
 
-      <!-- Cụm VietQR + STK -->
       <div
         style="${tierKey === 'gold' ? `background:${th.qrBoxBg}; border:1px solid rgba(138,107,50,0.22);` : isTitanium ? `background:${th.qrBoxBg}; border:1px solid rgba(255,255,255,0.09);` : ''}"
         class="relative z-10 flex items-center justify-between gap-3 mt-3 ${(tierKey === 'gold' || isTitanium) ? 'p-2.5 rounded-[9px]' : ''}"
@@ -1250,7 +1202,6 @@ export function renderCrewPassModalHtml() {
         `}
       </div>
 
-      <!-- Gợi ý lật thẻ -->
       <div style="border-color:${th.dividerColor}; color:${th.mutedColor} !important;" class="relative z-10 pt-2.5 mt-2 border-t flex items-center justify-between text-[9.5px] font-medium">
         <span>Chạm vào thẻ để lật xem Bảng Xếp Hạng</span>
         <span style="color:${th.accent} !important;" class="font-bold shrink-0">Lật 3D ↻</span>
@@ -1265,7 +1216,6 @@ export function renderCrewPassModalHtml() {
     >
       <div style="color:${th.watermarkColor};" class="pointer-events-none select-none absolute -right-3 bottom-2 text-[68px] font-black tracking-tighter leading-none">A×S</div>
 
-      <!-- Header BXH -->
       <div style="border-color:${th.dividerColor};" class="relative z-10 flex items-center justify-between gap-2 pb-2 border-b shrink-0">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
@@ -1284,7 +1234,6 @@ export function renderCrewPassModalHtml() {
         >← Thẻ VIP</button>
       </div>
 
-      <!-- Bộ lọc Tháng / Năm -->
       <div class="relative z-10 flex items-center justify-between gap-2 py-2 shrink-0">
         <div style="background:${th.inputBg}; border-color:${th.dividerColor};" class="inline-flex items-center gap-0.5 p-0.5 rounded-[6px] border">
           <button
@@ -1303,7 +1252,6 @@ export function renderCrewPassModalHtml() {
         <span style="color:${th.mutedColor} !important;" class="font-mono text-[9.5px] font-semibold shrink-0">${boardMembers.length} thành viên</span>
       </div>
 
-      <!-- Danh sách Xếp hạng có thanh tiến độ & nhãn phân hạng -->
       <div class="as-vip-scroll relative z-10 flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-1">
         ${boardMembers.map((item, idx) => {
           const rankNo = idx + 1;
@@ -1389,7 +1337,6 @@ export function renderCrewPassModalHtml() {
         style="background:${th.shellBg}; border:1px solid ${th.shellBorder}; box-shadow:0 32px 72px -20px rgba(0,0,0,0.82); color:${th.titleColor} !important;"
         class="as-sheet-slide-up ios-sheet w-full max-w-[392px] max-h-[90dvh] rounded-[12px] overflow-hidden flex flex-col text-[11.5px]"
       >
-        <!-- Header đồng bộ theo hạng thẻ -->
         <div style="background:${th.headerBg}; border-color:${th.dividerColor};" class="flex items-center justify-between gap-2.5 px-4 py-3 border-b shrink-0">
           <div class="flex items-center gap-2 min-w-0">
             <span style="background:${th.accent};" class="w-[3.5px] h-6 rounded-[2px] shrink-0"></span>
@@ -1405,7 +1352,6 @@ export function renderCrewPassModalHtml() {
           >${M_SVG.close}</button>
         </div>
 
-        <!-- Body -->
         <div style="-webkit-overflow-scrolling: touch;" class="flex-1 min-h-0 overflow-y-auto overscroll-contain as-vip-scroll p-3.5 space-y-3">
           ${state.isEditingCrewProfile ? editFormHtml : `
             <div class="as-vip-flip-scene">
@@ -1415,7 +1361,6 @@ export function renderCrewPassModalHtml() {
               </div>
             </div>
 
-            <!-- Khối INFO đồng bộ theo hạng thẻ -->
             <div style="background:${th.surfaceBg}; border-color:${th.surfaceBorder};" class="p-3 rounded-[10px] border space-y-2 text-[11px]">
               <div style="border-color:${th.dividerColor};" class="flex items-center justify-between gap-1.5 pb-2 border-b">
                 <div class="flex items-center gap-1.5">
@@ -1435,7 +1380,6 @@ export function renderCrewPassModalHtml() {
           `}
         </div>
 
-        <!-- Footer đồng bộ -->
         <div style="background:${th.footerBg}; border-color:${th.dividerColor}; padding-bottom: max(10px, env(safe-area-inset-bottom));" class="px-3.5 pt-2.5 border-t shrink-0">
           ${state.isEditingCrewProfile ? `
             <div class="flex items-center gap-2">
@@ -1743,7 +1687,8 @@ export function renderClientDebtBillModalHtml() {
   const dbm = state.clientDebtBillModal;
   if (!dbm) return '';
   const clientFilter = dbm.clientFilter || 'all';
-  const visibleRows = clientFilter === 'all' ? (dbm.rows || []) : (dbm.rows || []).filter(r => r.clientKey === clientFilter);
+  const allRows = Array.isArray(dbm.rows) ? dbm.rows : [];
+  const visibleRows = clientFilter === 'all' ? allRows : allRows.filter(r => r.clientKey === clientFilter);
   const totalPrice = visibleRows.reduce((s, r) => s + (Number(r.clientPrice) || 0), 0);
   const totalPaid = visibleRows.reduce((s, r) => s + (Number(r.depositPaid) || 0), 0);
   const totalRemaining = visibleRows.reduce((s, r) => s + (Number(r.remaining) || 0), 0);
@@ -1752,6 +1697,8 @@ export function renderClientDebtBillModalHtml() {
   const bankHolderName = (state.officialLegalNames?.[state.currentUserId] || prof.fullName || dbm.ownerName || '').trim().toUpperCase();
   const qrUrl = prof.bankAcc ? buildVietQrUrl(prof.bankBin, prof.bankAcc) : '';
   const noAnim = Boolean(dbm._skipAnim);
+  const clients = Array.isArray(dbm.clients) ? dbm.clients : [];
+  const fmt = (n) => `${Number(n || 0).toLocaleString('vi-VN')}đ`;
 
   return `
     <div
@@ -1765,25 +1712,16 @@ export function renderClientDebtBillModalHtml() {
         style="background-color: var(--bg-elevated); color: var(--text-primary); box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.55);${noAnim ? ' animation: none !important;' : ''}"
         class="as-sheet-slide-up w-full max-w-2xl rounded-t-[26px] sm:rounded-[22px] text-[11.5px] flex flex-col max-h-[90dvh] overflow-hidden"
       >
-        <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="as-debt-bill-head flex items-center justify-between gap-2.5 px-5 py-3.5 border-b shrink-0">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span style="background: var(--accent-grad);" class="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold text-white uppercase shrink-0">CÔNG NỢ</span>
-            <div class="min-w-0">
-              <h3 class="font-extrabold text-[14px] leading-tight truncate">Công nợ khách hàng (${escapeHtml(dbm.periodLabel || '')})</h3>
-              <p style="color: var(--text-secondary);" class="text-[10.5px] font-medium mt-0.5 truncate">Phụ trách: <b style="color: var(--text-primary);">${escapeHtml(dbm.ownerName || '')}</b></p>
+        <!-- Header + bộ lọc khách hàng dạng pill gọn gàng -->
+        <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="as-debt-bill-head px-4 sm:px-5 py-3.5 border-b space-y-2.5 shrink-0">
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span style="background: var(--accent-grad);" class="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold text-white uppercase shrink-0">CÔNG NỢ</span>
+              <div class="min-w-0">
+                <h3 class="font-extrabold text-[14px] leading-tight truncate">Công nợ khách hàng (${escapeHtml(dbm.periodLabel || '')})</h3>
+                <p style="color: var(--text-secondary);" class="text-[10.5px] font-medium mt-0.5 truncate">Phụ trách: <b style="color: var(--text-primary);">${escapeHtml(dbm.ownerName || '')}</b></p>
+              </div>
             </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            ${(dbm.clients || []).length > 1 ? `
-              <select
-                onchange="ownerActions.setClientDebtFilter(this.value)"
-                style="background-color: var(--bg-surface); color: var(--text-primary);"
-                class="h-8 px-2.5 rounded-[10px] border-0 text-[11px] font-bold max-w-[165px] sm:max-w-[220px] focus:outline-none"
-              >
-                <option value="all" ${clientFilter === 'all' ? 'selected' : ''}>Tất cả khách (${(dbm.rows || []).length} show)</option>
-                ${(dbm.clients || []).map(c => `<option value="${escapeHtml(c.key)}" ${clientFilter === c.key ? 'selected' : ''}>${escapeHtml(c.label)} (${c.count} show)</option>`).join('')}
-              </select>
-            ` : ''}
             <button
               type="button"
               onclick="ownerActions.closeClientDebtBill()"
@@ -1792,62 +1730,154 @@ export function renderClientDebtBillModalHtml() {
               class="w-8 h-8 rounded-full border-0 inline-flex items-center justify-center shrink-0 cursor-pointer transition"
             >${M_SVG.close}</button>
           </div>
+
+          ${clients.length > 1 ? `
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" style="-webkit-overflow-scrolling: touch; touch-action: pan-x;">
+              <button
+                type="button"
+                onclick="ownerActions.setClientDebtFilter('all')"
+                style="background: ${clientFilter === 'all' ? 'var(--accent-grad)' : 'var(--bg-surface)'}; color: ${clientFilter === 'all' ? '#ffffff' : 'var(--text-secondary)'};"
+                class="h-7 px-3 rounded-full border-0 text-[10.5px] font-bold shrink-0 cursor-pointer transition"
+              >Tất cả (${allRows.length})</button>
+              ${clients.map(c => {
+                const active = clientFilter === c.key;
+                const safeKey = escapeHtml(String(c.key || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+                return `
+                  <button
+                    type="button"
+                    onclick="ownerActions.setClientDebtFilter('${safeKey}')"
+                    style="background: ${active ? 'var(--accent-grad)' : 'var(--bg-surface)'}; color: ${active ? '#ffffff' : 'var(--text-secondary)'};"
+                    class="h-7 px-3 rounded-full border-0 text-[10.5px] font-bold shrink-0 cursor-pointer transition"
+                  >${escapeHtml(c.label)} (${c.count})</button>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
         </div>
 
-        <div class="as-debt-bill-body flex-1 min-h-0 flex flex-col p-4 sm:p-5 gap-3 overflow-hidden">
-          <div class="as-debt-bill-left flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
-            <div style="-webkit-overflow-scrolling: touch; background-color: var(--bg-subtle);" class="as-debt-bill-table-wrap flex-1 min-h-0 overflow-auto custom-scroll rounded-[14px]">
-              <table class="w-full min-w-[520px] border-collapse text-[11px]">
-                <thead style="background-color: var(--bg-subtle); color: var(--text-muted); border-color: var(--border-subtle);" class="sticky top-0 font-bold border-b">
+        <!-- Body: Danh sách (Mobile thẻ / Desktop bảng) → 3 ô tổng → Mã VietQR -->
+        <div style="-webkit-overflow-scrolling: touch;" class="as-debt-bill-body flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll p-4 sm:p-5 space-y-3">
+          ${visibleRows.length === 0 ? `
+            <div style="background-color: var(--bg-subtle); color: var(--text-muted);" class="py-8 text-center rounded-[14px] text-[12px]">
+              Chưa có show công nợ nào trong danh mục này.
+            </div>
+          ` : `
+            <!-- MOBILE (< 640px): Dạng thẻ gọn 100% vừa màn hình, không cắt cột -->
+            <div class="sm:hidden space-y-2">
+              ${visibleRows.map(r => {
+                const rem = Number(r.remaining) || 0;
+                return `
+                  <div style="background-color: var(--bg-subtle);" class="p-3 rounded-[14px] space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-[10.5px] font-bold" style="color: var(--accent);">${escapeHtml(r.dateLabel || '')}</div>
+                        <div class="text-[12.5px] font-extrabold leading-snug mt-0.5 break-words" style="color: var(--text-primary);">${escapeHtml(r.title || '')}</div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold shrink-0" style="background-color: ${rem > 0 ? 'var(--danger-soft)' : 'var(--ok-soft)'}; color: ${rem > 0 ? 'var(--danger)' : 'var(--ok)'};">
+                        ${rem > 0 ? `Nợ ${fmt(rem)}` : 'Đã xong ✓'}
+                      </span>
+                    </div>
+
+                    <input
+                      type="text"
+                      value="${escapeHtml(r.content || '')}"
+                      oninput="ownerActions.updateClientDebtRowContent('${escapeHtml(r.showId)}', this.value)"
+                      placeholder="Ghi nội dung gửi khách..."
+                      style="background-color: var(--bg-surface); color: var(--text-primary);"
+                      class="w-full h-8 px-2.5 rounded-[9px] border-0 text-[11px] font-medium focus:outline-none"
+                    />
+
+                    <div class="grid grid-cols-3 gap-1.5 text-[10.5px] pt-0.5">
+                      <div>
+                        <span class="block text-[9px] font-bold uppercase" style="color: var(--text-muted);">Báo giá</span>
+                        <b style="color: var(--text-primary);">${fmt(r.clientPrice)}</b>
+                      </div>
+                      <div>
+                        <span class="block text-[9px] font-bold uppercase" style="color: var(--text-muted);">Đã thu</span>
+                        <b style="color: var(--ok);">${fmt(r.depositPaid)}</b>
+                      </div>
+                      <div class="text-right">
+                        <span class="block text-[9px] font-bold uppercase" style="color: var(--text-muted);">Còn lại</span>
+                        <b style="color: ${rem > 0 ? 'var(--danger)' : 'var(--ok)'};">${fmt(rem)}</b>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- DESKTOP (>= 640px): Dạng bảng thoáng 5 cột -->
+            <div style="background-color: var(--bg-subtle);" class="hidden sm:block rounded-[14px] overflow-hidden">
+              <table class="w-full border-collapse text-[11.5px]">
+                <thead style="color: var(--text-muted); border-bottom: 1px solid var(--border-subtle);" class="font-bold">
                   <tr>
-                    <th class="py-2 px-3 text-left">Show / Khách</th>
-                    <th class="py-2 px-2 text-left">Nội dung</th>
-                    <th class="py-2 px-2 text-right">Báo giá</th>
-                    <th class="py-2 px-2 text-right">Đã thu</th>
-                    <th class="py-2 px-3 text-right">Còn lại</th>
+                    <th class="py-2.5 px-3 text-left">Show / Khách</th>
+                    <th class="py-2.5 px-2.5 text-left">Nội dung</th>
+                    <th class="py-2.5 px-2.5 text-right">Báo giá</th>
+                    <th class="py-2.5 px-2.5 text-right">Đã thu</th>
+                    <th class="py-2.5 px-3 text-right">Còn lại</th>
                   </tr>
                 </thead>
                 <tbody style="background-color: var(--bg-surface);">
-                  ${visibleRows.map(r => `
-                    <tr style="border-top: 1px solid var(--border-subtle);">
-                      <td class="py-2 px-3 font-bold">${escapeHtml(r.dateLabel)} • ${escapeHtml(r.title)}</td>
-                      <td class="py-1.5 px-2">
-                        <input type="text" value="${escapeHtml(r.content || '')}" oninput="ownerActions.updateClientDebtRowContent('${escapeHtml(r.showId)}', this.value)" placeholder="Ghi nội dung..." style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-7 px-2 rounded-[8px] border-0 text-[10.5px] focus:outline-none" />
-                      </td>
-                      <td class="py-2 px-2 text-right font-semibold whitespace-nowrap">${Number(r.clientPrice || 0).toLocaleString('vi-VN')}đ</td>
-                      <td class="py-2 px-2 text-right font-semibold whitespace-nowrap" style="color: #10b981;">${Number(r.depositPaid || 0).toLocaleString('vi-VN')}đ</td>
-                      <td class="py-2 px-3 text-right font-extrabold whitespace-nowrap" style="color: var(--danger);">${Number(r.remaining || 0).toLocaleString('vi-VN')}đ</td>
-                    </tr>
-                  `).join('')}
+                  ${visibleRows.map(r => {
+                    const rem = Number(r.remaining) || 0;
+                    return `
+                      <tr style="border-top: 1px solid var(--border-subtle);">
+                        <td class="py-2 px-3 font-bold align-middle">${escapeHtml(r.dateLabel || '')} • ${escapeHtml(r.title || '')}</td>
+                        <td class="py-1.5 px-2.5 align-middle">
+                          <input
+                            type="text"
+                            value="${escapeHtml(r.content || '')}"
+                            oninput="ownerActions.updateClientDebtRowContent('${escapeHtml(r.showId)}', this.value)"
+                            placeholder="Ghi nội dung..."
+                            style="background-color: var(--bg-subtle); color: var(--text-primary);"
+                            class="w-full h-7 px-2 rounded-[7px] border-0 text-[11px] focus:outline-none"
+                          />
+                        </td>
+                        <td class="py-2 px-2.5 text-right font-semibold whitespace-nowrap align-middle">${fmt(r.clientPrice)}</td>
+                        <td class="py-2 px-2.5 text-right font-semibold whitespace-nowrap align-middle" style="color: var(--ok);">${fmt(r.depositPaid)}</td>
+                        <td class="py-2 px-3 text-right font-extrabold whitespace-nowrap align-middle" style="color: ${rem > 0 ? 'var(--danger)' : 'var(--ok)'};">${fmt(rem)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
                 </tbody>
               </table>
             </div>
+          `}
 
-            <div style="background-color: var(--bg-subtle);" class="px-3.5 py-2.5 rounded-[14px] flex flex-wrap items-center justify-between gap-2 text-[11.5px] font-bold shrink-0">
-              <span>Báo giá: ${totalPrice.toLocaleString('vi-VN')}đ</span>
-              <span style="color: #10b981;">Đã thu: ${totalPaid.toLocaleString('vi-VN')}đ</span>
-              <span style="color: var(--danger);">Còn nợ: ${totalRemaining.toLocaleString('vi-VN')}đ</span>
+          <!-- 3 ô tổng nằm dưới danh sách, ngay phía trên mã VietQR -->
+          <div class="grid grid-cols-3 gap-2">
+            <div style="background-color: var(--bg-subtle);" class="px-2.5 py-2 rounded-[12px]">
+              <div class="text-[9.5px] font-bold uppercase" style="color: var(--text-muted);">Báo giá</div>
+              <div class="text-[12.5px] sm:text-[13.5px] font-extrabold mt-0.5 truncate" style="color: var(--text-primary);">${fmt(totalPrice)}</div>
+            </div>
+            <div style="background-color: var(--ok-soft);" class="px-2.5 py-2 rounded-[12px]">
+              <div class="text-[9.5px] font-bold uppercase" style="color: var(--ok);">Đã thu</div>
+              <div class="text-[12.5px] sm:text-[13.5px] font-extrabold mt-0.5 truncate" style="color: var(--ok);">${fmt(totalPaid)}</div>
+            </div>
+            <div style="background-color: ${totalRemaining > 0 ? 'var(--danger-soft)' : 'var(--ok-soft)'};" class="px-2.5 py-2 rounded-[12px]">
+              <div class="text-[9.5px] font-bold uppercase" style="color: ${totalRemaining > 0 ? 'var(--danger)' : 'var(--ok)'};">Còn nợ</div>
+              <div class="text-[12.5px] sm:text-[13.5px] font-extrabold mt-0.5 truncate" style="color: ${totalRemaining > 0 ? 'var(--danger)' : 'var(--ok)'};">${fmt(totalRemaining)}</div>
             </div>
           </div>
 
-          <div class="as-debt-bill-right flex flex-col gap-3 shrink-0">
-            ${qrUrl ? `
-              <div style="background-color: var(--bg-subtle);" class="as-debt-bill-qr flex items-center justify-between gap-3 p-3 rounded-[16px] shrink-0">
-                <div class="text-[11px] space-y-0.5 min-w-0">
-                  <div class="font-extrabold uppercase whitespace-nowrap">Quét mã VietQR</div>
-                  <div style="color: var(--text-secondary);" class="truncate">Ngân hàng: <b style="color: var(--text-primary);">${escapeHtml(getBankName(prof.bankBin))}</b></div>
-                  <div style="color: var(--text-secondary);" class="truncate">Chủ TK: <b class="uppercase" style="color: var(--text-primary);">${escapeHtml(bankHolderName)}</b></div>
-                  <div style="color: var(--text-secondary);" class="truncate">Số TK: <b style="color: var(--accent);">${escapeHtml(prof.bankAcc)}</b></div>
-                </div>
-                <img src="${qrUrl}" alt="VietQR" class="vietqr-img-el w-20 h-20 sm:w-24 sm:h-24 object-contain bg-white p-1.5 rounded-[12px] shrink-0" />
+          ${qrUrl ? `
+            <div style="background-color: var(--bg-subtle);" class="as-debt-bill-qr flex items-center justify-between gap-3 p-3 rounded-[16px]">
+              <div class="text-[11px] space-y-0.5 min-w-0">
+                <div class="font-extrabold uppercase tracking-wide text-[10px] whitespace-nowrap" style="color: var(--text-muted);">Chuyển khoản VietQR</div>
+                <div style="color: var(--text-secondary);" class="truncate">Ngân hàng: <b style="color: var(--text-primary);">${escapeHtml(getBankName(prof.bankBin))}</b></div>
+                <div style="color: var(--text-secondary);" class="truncate">Chủ TK: <b class="uppercase" style="color: var(--text-primary);">${escapeHtml(bankHolderName)}</b></div>
+                <div style="color: var(--text-secondary);" class="truncate">Số TK: <b style="color: var(--accent);">${escapeHtml(prof.bankAcc)}</b></div>
               </div>
-            ` : ''}
-
-            <div style="padding-bottom: max(4px, env(safe-area-inset-bottom));" class="as-debt-bill-actions grid grid-cols-2 gap-2 shrink-0">
-              <button type="button" onclick="ownerActions.captureClientDebtBill()" style="background-color: var(--warning-soft); color: var(--warning);" class="h-10 rounded-[12px] border-0 font-extrabold text-[12px] inline-flex items-center justify-center gap-1.5 cursor-pointer transition">${M_SVG.camera}<span>Xuất Ảnh Bill</span></button>
-              <button type="button" onclick="ownerActions.copyClientDebtText()" style="background: var(--accent-grad);" class="h-10 rounded-[12px] border-0 text-white font-extrabold text-[12px] cursor-pointer transition">Copy Gửi Khách</button>
+              <img src="${qrUrl}" alt="VietQR" class="vietqr-img-el w-20 h-20 sm:w-24 sm:h-24 object-contain bg-white p-1.5 rounded-[12px] shrink-0" />
             </div>
-          </div>
+          ` : ''}
+        </div>
+
+        <!-- Footer hành động -->
+        <div style="padding-bottom: max(12px, env(safe-area-inset-bottom)); background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="as-debt-bill-actions px-4 sm:px-5 pt-3 border-t grid grid-cols-2 gap-2 shrink-0">
+          <button type="button" onclick="ownerActions.captureClientDebtBill()" style="background-color: var(--warning-soft); color: var(--warning);" class="h-10 rounded-[12px] border-0 font-extrabold text-[12px] inline-flex items-center justify-center gap-1.5 cursor-pointer transition">${M_SVG.camera}<span>Xuất Ảnh Bill</span></button>
+          <button type="button" onclick="ownerActions.copyClientDebtText()" style="background: var(--accent-grad);" class="h-10 rounded-[12px] border-0 text-white font-extrabold text-[12px] cursor-pointer transition">Copy Gửi Khách</button>
         </div>
       </div>
     </div>
@@ -2078,7 +2108,6 @@ export function renderMaintenanceScreenHtml() {
       ? customLogo
       : './assets/logo.png';
 
-  // Mã hóa dấu nháy đơn thành %27 để tránh lỗi cú pháp JS khi onerror kích hoạt
   const fallbackSvg = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f172a%27/%3E%3Ctext x=%2732%27 y=%2740%27 text-anchor=%27middle%27 font-family=%27Arial,sans-serif%27 font-weight=%27900%27 font-size=%2722%27 fill=%27%23fbbf24%27%3EA%C3%97S%3C/text%3E%3C/svg%3E";
   const customMaintNote = String(state.studioBroadcast?.maintenanceNote || '').trim();
   const broadcastNote = state.studioBroadcast?.enabled && state.studioBroadcast?.text
@@ -2107,12 +2136,10 @@ export function renderMaintenanceScreenHtml() {
       style="font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif; padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: max(20px, env(safe-area-inset-bottom));"
       class="as-maint-poster-grid fixed inset-0 z-[65] text-[#181a20] flex flex-col justify-between px-6 sm:px-10 overflow-hidden select-none tabular-nums"
     >
-      <!-- Watermark chữ lớn chìm nền -->
       <div class="pointer-events-none absolute -right-6 top-1/2 -translate-y-1/2 font-black text-[110px] sm:text-[170px] leading-none text-slate-900/[0.04] tracking-tighter whitespace-nowrap">
         STANDBY
       </div>
 
-      <!-- Top brand -->
       <div class="relative z-10 w-full max-w-5xl mx-auto flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-[6px] bg-[#181a20] border border-[#dce2ea] overflow-hidden flex items-center justify-center shrink-0">
@@ -2133,7 +2160,6 @@ export function renderMaintenanceScreenHtml() {
         </span>
       </div>
 
-      <!-- Nội dung chính kiểu Studio Poster -->
       <div class="relative z-10 w-full max-w-5xl mx-auto my-auto">
         <div class="max-w-lg space-y-4">
           <div class="w-10 h-1 bg-[#0f766e]"></div>
