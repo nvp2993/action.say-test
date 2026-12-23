@@ -823,7 +823,7 @@ export function renderHomeTabHtml() {
 
         <!-- HÀNG 2: KHỐI LỊCH & ĐIỀU PHỐI (BOX RIÊNG) + BỤC BẢNG VÀNG (BOX RIÊNG) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          <section id="as-home-dispatch-card" class="lg:col-span-9 xl:col-span-10 as-humind-card rounded-[22px] overflow-hidden flex flex-col">
+          <section id="as-home-dispatch-card" class="lg:col-span-8 xl:col-span-9 as-humind-card rounded-[22px] overflow-hidden flex flex-col">
             <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-white" style="background-color: var(--hero-bg);">
               <div class="flex items-center gap-2 min-w-0">
                 <button type="button" onclick="appActions.setMonth(${prevMonth}); appActions.setYear(${prevYear});" class="w-7 h-7 rounded-full border-0 cursor-pointer text-white/80 hover:text-white flex items-center justify-center" style="background-color: rgba(255,255,255,0.08);">‹</button>
@@ -843,7 +843,7 @@ export function renderHomeTabHtml() {
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-[360px_minmax(0,1fr)] items-stretch flex-1" style="background-color: var(--bg-surface); color: var(--text-primary);">
+            <div class="grid grid-cols-1 md:grid-cols-[340px_minmax(0,0.86fr)] items-stretch flex-1" style="background-color: var(--bg-surface); color: var(--text-primary);">
               <div class="p-3 md:border-r" style="border-color: var(--border-subtle);">
                 <div class="rounded-[18px] overflow-hidden h-full flex flex-col justify-between" style="background-color: var(--bg-subtle);">
                   <div style="background-color: var(--bg-surface);" class="pb-2">
@@ -924,8 +924,64 @@ export function renderHomeTabHtml() {
                     ];
                     const daySeed = Number(String(selectedIso || '23').split('-')[2] || 23);
                     const funLine = funLines[daySeed % funLines.length];
+                    const flakes = [
+                      { left: '8%', size: 4, dur: '7.5s', delay: '0s', op: '0.65' },
+                      { left: '21%', size: 6, dur: '9.2s', delay: '-2.5s', op: '0.45' },
+                      { left: '36%', size: 3.5, dur: '6.8s', delay: '-4s', op: '0.7' },
+                      { left: '52%', size: 5.5, dur: '8.8s', delay: '-1.2s', op: '0.5' },
+                      { left: '67%', size: 4, dur: '7.9s', delay: '-5.2s', op: '0.6' },
+                      { left: '81%', size: 6.5, dur: '10.1s', delay: '-3.1s', op: '0.4' },
+                      { left: '92%', size: 4.5, dur: '7.2s', delay: '-6s', op: '0.65' }
+                    ];
                     return `
+                      <style>
+                        @keyframes asSosPulse {
+                          0%, 100% {
+                            transform: scale(1);
+                            box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.32), 0 8px 20px -10px rgba(220, 38, 38, 0.45);
+                          }
+                          50% {
+                            transform: scale(1.015);
+                            box-shadow: 0 0 0 6px rgba(220, 38, 38, 0), 0 10px 24px -10px rgba(220, 38, 38, 0.55);
+                          }
+                        }
+                        @keyframes asSosBeacon {
+                          0%, 100% { opacity: 1; transform: scale(1); }
+                          50% { opacity: 0.4; transform: scale(1.2); }
+                        }
+                        @keyframes asSnowDrift {
+                          0% { transform: translate3d(0, -18px, 0); opacity: 0; }
+                          15% { opacity: 1; }
+                          85% { opacity: 1; }
+                          100% { transform: translate3d(-18px, 230px, 0); opacity: 0; }
+                        }
+                        @keyframes asQuoteFloat {
+                          0%, 100% { transform: translateY(0px); }
+                          50% { transform: translateY(-2px); }
+                        }
+                        .as-sos-rescue-btn { animation: asSosPulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+                        .as-sos-beacon-dot { animation: asSosBeacon 1.4s ease-in-out infinite; }
+                        .as-snow-flake {
+                          position: absolute;
+                          top: -12px;
+                          border-radius: 9999px;
+                          pointer-events: none;
+                          animation-name: asSnowDrift;
+                          animation-timing-function: linear;
+                          animation-iteration-count: infinite;
+                        }
+                        .as-quote-drift { animation: asQuoteFloat 3.6s ease-in-out infinite; }
+                        @media (prefers-reduced-motion: reduce) {
+                          .as-sos-rescue-btn, .as-sos-beacon-dot, .as-snow-flake, .as-quote-drift { animation: none !important; }
+                        }
+                      </style>
                       <div class="relative overflow-hidden rounded-[16px] p-4 sm:p-5 flex flex-col justify-between gap-4 flex-1 min-h-[240px]" style="background: linear-gradient(135deg, var(--bg-subtle) 0%, rgba(148, 163, 184, 0.14) 100%);">
+                        ${flakes.map(f => `
+                          <span
+                            class="as-snow-flake"
+                            style="left:${f.left};width:${f.size}px;height:${f.size}px;animation-duration:${f.dur};animation-delay:${f.delay};opacity:${f.op};background-color:${isDark ? '#e2e8f0' : 'rgba(148, 163, 184, 0.55)'};box-shadow:${isDark ? '0 0 6px rgba(255,255,255,0.6)' : 'none'};"
+                          ></span>
+                        `).join('')}
                         <div class="relative z-10 space-y-1.5 min-w-0">
                           <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background-color: var(--accent-soft); color: var(--accent);">
                             <span>❄ Intermission · ${escapeHtml(formatDayMonth(selectedIso))}</span>
@@ -933,17 +989,17 @@ export function renderHomeTabHtml() {
                           <div class="text-[16px] sm:text-[18px] font-extrabold tracking-tight leading-snug" style="color: var(--text-primary);">
                             Ngày trống <span class="font-serif-italic font-semibold" style="color: var(--accent);">thơ mộng</span>.
                           </div>
-                          <p class="text-[12px] italic leading-relaxed" style="color: var(--text-secondary);">
+                          <p class="as-quote-drift text-[12px] italic leading-relaxed" style="color: var(--text-secondary);">
                             “${escapeHtml(funLine)}”
                           </p>
                         </div>
                         <button
                           type="button"
                           onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
-                          class="relative z-10 h-11 w-full rounded-[13px] text-[12.5px] font-black uppercase tracking-[0.12em] text-white cursor-pointer border-0 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2.5"
+                          class="relative z-10 as-sos-rescue-btn h-11 w-full rounded-[13px] text-[12.5px] font-black uppercase tracking-[0.12em] text-white cursor-pointer border-0 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2.5"
                           style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);"
                         >
-                          <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0"></span>
+                          <span class="as-sos-beacon-dot w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0"></span>
                           <span>CỨU ĐÓI</span>
                         </button>
                       </div>
@@ -999,7 +1055,7 @@ export function renderHomeTabHtml() {
             </div>
           </section>
 
-          <section class="lg:col-span-3 xl:col-span-2 as-humind-card as-podium-stage rounded-[22px] p-3.5 flex flex-col justify-between min-h-[320px]">
+          <section class="lg:col-span-4 xl:col-span-3 as-humind-card as-podium-stage rounded-[22px] p-4 flex flex-col justify-between min-h-[320px]">
             <div class="flex items-center justify-between text-[12.5px] gap-1">
               <span class="font-extrabold truncate">Bảng Vàng · T${targetMonth}</span>
               <button
@@ -1013,7 +1069,7 @@ export function renderHomeTabHtml() {
             ${podiumBoard.length === 0 ? `
               <div class="my-auto py-8 text-center text-[11.5px]" style="color: var(--text-muted);">Chưa có dữ liệu thi đua tháng này.</div>
             ` : `
-              <div class="grid grid-cols-3 items-end gap-1.5 pt-5 min-w-0">
+              <div class="grid grid-cols-3 items-end gap-2 pt-5 min-w-0">
                 ${podiumBoard.map(p => {
                   const m = p.item.member;
                   const prof = state.memberProfiles?.[m.id] || {};
@@ -1023,7 +1079,7 @@ export function renderHomeTabHtml() {
                     : p.rank === 2
                       ? 'height:74px;border-top-left-radius:14px;border-top-right-radius:14px;background:linear-gradient(180deg,rgba(148,163,184,0.18) 0%,rgba(148,163,184,0.02) 100%);border-top:1px solid rgba(148,163,184,0.5);'
                       : 'height:56px;border-top-left-radius:14px;border-top-right-radius:14px;background:linear-gradient(180deg,rgba(217,119,6,0.18) 0%,rgba(217,119,6,0.02) 100%);border-top:1px solid rgba(217,119,6,0.45);';
-                  const ghostSize = p.rank === 1 ? '72px' : p.rank === 2 ? '54px' : '44px';
+                  const ghostSize = p.rank === 1 ? '82px' : p.rank === 2 ? '60px' : '48px';
                   const ghostColor = p.rank === 1 ? 'var(--accent)' : p.rank === 2 ? 'var(--text-primary)' : 'var(--warning)';
                   const ghostOp = p.rank === 1 ? '0.24' : p.rank === 2 ? '0.14' : '0.22';
                   return `
