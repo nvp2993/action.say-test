@@ -747,7 +747,10 @@ export function renderHomeTabHtml() {
           `}
         </div>
 
-        <div class="as-podium-stage p-4 flex flex-col justify-between min-h-[280px]">
+        <div
+          class="as-podium-stage p-4 flex flex-col justify-between min-h-[280px]"
+          style="background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(251, 146, 60, 0.16), transparent 72%);"
+        >
           <div class="flex items-center justify-between">
             <span class="text-[12.5px] font-extrabold">Bảng Vàng · T${targetMonth}</span>
             <button type="button" onclick="appActions.openLeaderboardModal()" class="bg-transparent border-0 text-[10.5px] font-bold cursor-pointer" style="color: var(--accent);">BXH →</button>
@@ -760,6 +763,20 @@ export function renderHomeTabHtml() {
               ${podiumBoard.map(p => {
                 const mem = p.item.member;
                 const av = state.memberProfiles?.[mem.id]?.avatarUrl || state.memberProfiles?.[mem.id]?.avatar || savedAvatars[mem.id] || '';
+                const pedHeight = p.rank === 1 ? '104px' : p.rank === 2 ? '74px' : '56px';
+                const pedBg = p.rank === 1
+                  ? 'linear-gradient(180deg, rgba(249, 115, 22, 0.25) 0%, rgba(249, 115, 22, 0.03) 100%)'
+                  : p.rank === 2
+                    ? 'linear-gradient(180deg, rgba(148, 163, 184, 0.18) 0%, rgba(148, 163, 184, 0.02) 100%)'
+                    : 'linear-gradient(180deg, rgba(217, 119, 6, 0.18) 0%, rgba(217, 119, 6, 0.02) 100%)';
+                const pedBorder = p.rank === 1
+                  ? '1.5px solid rgba(251, 146, 60, 0.7)'
+                  : p.rank === 2
+                    ? '1px solid rgba(148, 163, 184, 0.5)'
+                    : '1px solid rgba(217, 119, 6, 0.45)';
+                const ghostSize = p.rank === 1 ? '86px' : p.rank === 2 ? '64px' : '52px';
+                const ghostColor = p.rank === 1 ? 'var(--accent)' : p.rank === 2 ? 'var(--text-primary)' : 'var(--warning)';
+                const ghostOpacity = p.rank === 1 ? '0.24' : p.rank === 2 ? '0.14' : '0.22';
                 return `
                   <div class="flex flex-col items-center min-w-0">
                     <div class="relative mb-2 flex flex-col items-center">
@@ -776,8 +793,14 @@ export function renderHomeTabHtml() {
                       <div class="text-[11.5px] font-extrabold mt-1.5 truncate max-w-full">${escapeHtml(mem.name)}</div>
                       <div class="text-[10px] font-semibold" style="color: var(--text-muted);">${p.item.count} show</div>
                     </div>
-                    <div class="as-podium-pedestal ${p.cls} w-full">
-                      <span class="as-rank-ghost ${p.ghost}">${p.rank}</span>
+                    <div
+                      class="as-podium-pedestal ${p.cls} w-full flex items-end justify-center pb-1.5 overflow-hidden"
+                      style="height: ${pedHeight}; background: ${pedBg}; border-top: ${pedBorder}; border-top-left-radius: 14px; border-top-right-radius: 14px;"
+                    >
+                      <span
+                        class="as-rank-ghost ${p.ghost} font-black select-none pointer-events-none"
+                        style="font-size: ${ghostSize}; color: ${ghostColor}; opacity: ${ghostOpacity}; letter-spacing: -0.08em; line-height: 0.78;"
+                      >${p.rank}</span>
                     </div>
                   </div>
                 `;
@@ -826,6 +849,7 @@ export function renderHomeTabHtml() {
               type="button"
               onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')"
               class="as-post-card ${isUrgent ? 'is-urgent' : ''} rounded-[15px] px-3.5 py-3 flex flex-col justify-between gap-2.5 text-left cursor-pointer min-w-0"
+              style="background: ${isUrgent ? 'linear-gradient(135deg, rgba(249, 115, 22, 0.14) 0%, var(--bg-subtle) 68%)' : 'var(--bg-subtle)'}; border: 1px solid ${isUrgent ? 'rgba(249, 115, 22, 0.24)' : 'var(--border-subtle)'};"
             >
               <div class="flex items-center justify-between gap-2 text-[10.5px]">
                 <span class="font-extrabold" style="color: ${isUrgent ? 'var(--accent)' : 'var(--text-muted)'};">${escapeHtml(dateStr)}</span>
