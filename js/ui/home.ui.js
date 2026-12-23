@@ -993,11 +993,14 @@ export function renderHomeTabHtml() {
                             “${escapeHtml(funLine)}”
                           </p>
                         </div>
-                        <div class="relative z-10 flex justify-end pt-1">
+                        <div class="relative z-10 flex items-center justify-between gap-3 pt-2.5 border-t" style="border-color: var(--border-subtle);">
+                          <div class="text-[11px] font-semibold truncate" style="color: var(--text-secondary);">
+                            <span style="color: var(--ok); font-weight: 800;">${freeCrewList.length} NS rảnh</span> · Sẵn sàng nhận kèo gấp
+                          </div>
                           <button
                             type="button"
                             onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
-                            class="as-sos-rescue-btn h-10 px-5 rounded-[12px] text-[12px] font-black uppercase tracking-[0.12em] text-white cursor-pointer border-0 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2"
+                            class="as-sos-rescue-btn h-9 px-4 rounded-[11px] text-[11.5px] font-black uppercase tracking-[0.1em] text-white cursor-pointer border-0 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2"
                             style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);"
                           >
                             <span class="as-sos-beacon-dot w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
