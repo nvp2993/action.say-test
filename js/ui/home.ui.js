@@ -1056,19 +1056,28 @@ export function renderHomeTabHtml() {
                             <circle cx="32" cy="49" r="1.8" fill="#141416"/>
                             <circle cx="32" cy="56" r="1.8" fill="#141416"/>
                           </g>
-                        </svg>
-
-                        <div class="relative z-10 space-y-2 min-w-0 pt-2 sm:pr-44">
+                        <div class="relative z-10 space-y-2 min-w-0 pt-2">
                           <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background-color: var(--accent-soft); color: var(--accent);">
                             <span>🎄 Intermission · ${escapeHtml(formatDayMonth(selectedIso))}</span>
                           </div>
-                          <div class="rounded-[14px] px-3.5 py-3 space-y-1" style="background-color: ${isDark ? 'rgba(20, 20, 24, 0.72)' : 'rgba(255, 255, 255, 0.78)'}; border: 1px solid var(--border-subtle); backdrop-filter: blur(4px);">
-                            <div class="text-[16px] sm:text-[18px] font-extrabold tracking-tight leading-snug" style="color: var(--text-primary);">
-                              Ngày trống <span class="font-serif-italic font-semibold" style="color: var(--accent);">thơ mộng</span>.
+                          <div class="w-full rounded-[14px] px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: ${isDark ? 'rgba(20, 20, 24, 0.78)' : 'rgba(255, 255, 255, 0.84)'}; border: 1px solid var(--border-subtle); backdrop-filter: blur(4px);">
+                            <div class="space-y-1 min-w-0 flex-1">
+                              <div class="text-[16px] sm:text-[18px] font-extrabold tracking-tight leading-snug" style="color: var(--text-primary);">
+                                Ngày trống <span class="font-serif-italic font-semibold" style="color: var(--accent);">thơ mộng</span>.
+                              </div>
+                              <p class="as-quote-drift text-[12px] italic leading-relaxed" style="color: var(--text-secondary);">
+                                “${escapeHtml(funLine)}”
+                              </p>
                             </div>
-                            <p class="as-quote-drift text-[12px] italic leading-relaxed" style="color: var(--text-secondary);">
-                              “${escapeHtml(funLine)}”
-                            </p>
+                            <button
+                              type="button"
+                              onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
+                              class="as-sos-rescue-btn h-9 px-4 rounded-[11px] text-[11.5px] font-black uppercase tracking-[0.1em] text-white cursor-pointer border-0 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 self-end sm:self-center"
+                              style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);"
+                            >
+                              <span class="as-sos-beacon-dot w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
+                              <span>CỨU ĐÓI</span>
+                            </button>
                           </div>
                         </div>
 
@@ -1076,15 +1085,6 @@ export function renderHomeTabHtml() {
                           <div class="text-[11px] font-semibold truncate" style="color: var(--text-secondary);">
                             <span style="color: var(--ok); font-weight: 800;">${freeCrewList.length} NS rảnh</span> · Sẵn sàng nhận kèo gấp
                           </div>
-                          <button
-                            type="button"
-                            onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
-                            class="as-sos-rescue-btn h-9 px-4 rounded-[11px] text-[11.5px] font-black uppercase tracking-[0.1em] text-white cursor-pointer border-0 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2"
-                            style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);"
-                          >
-                            <span class="as-sos-beacon-dot w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
-                            <span>CỨU ĐÓI</span>
-                          </button>
                         </div>
                       </div>
                     `;
