@@ -40,7 +40,7 @@ function getStatusTextMeta(sh) {
   }
   return {
     label: 'Đã chốt',
-    textColor: 'var(--accent)',
+    textColor: 'var(--ok)',
     textCls: 'font-semibold',
     stickyBg: 'var(--bg-surface)',
     rowStyle: 'background-color: var(--bg-surface);'
@@ -49,29 +49,31 @@ function getStatusTextMeta(sh) {
 
 function renderFilterMemberPillHtml(member) {
   const isActive = state.filterMemberId === member.id;
-  const bg = member.bg || '#334155';
-  const color = member.text || '#ffffff';
-  const styleStr = isActive
-    ? `background:${bg};color:${color};box-shadow:0 0 0 1.5px var(--text-primary);`
-    : `background:${bg};color:${color};opacity:0.9;`;
+  const dotBg = member.bg || 'var(--accent)';
+  const activeCls = isActive ? 'is-active' : '';
 
   return `
     <button
       type="button"
       onclick="appActions.setFilterMember('${escapeHtml(member.id)}')"
-      style="${styleStr}"
-      class="h-[22px] px-2 rounded-[5px] text-[10px] font-bold tracking-wide uppercase whitespace-nowrap inline-flex items-center justify-center shrink-0 cursor-pointer transition hover:opacity-100"
-    >${escapeHtml(member.name)}</button>
+      class="as-crew-pill-neutral ${activeCls} h-[26px] px-2.5 rounded-full text-[10.5px] font-bold tracking-tight whitespace-nowrap inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition"
+    >
+      <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color:${escapeHtml(dotBg)};"></span>
+      <span>${escapeHtml(member.name)}</span>
+    </button>
   `;
 }
 
 function renderCrewBadgeInRowHtml(memberId) {
   const m = getMember(memberId);
+  const dotBg = m.bg || 'var(--accent)';
   return `
     <span
-      style="background:${m.bg || '#334155'};color:${m.text || '#ffffff'}"
-      class="as-crew-row-pill inline-flex items-center h-[19px] px-2 rounded-[5px] text-[10px] font-bold uppercase tracking-wide whitespace-nowrap shrink-0"
-    >${escapeHtml(m.name)}</span>
+      class="as-crew-row-pill as-crew-pill-neutral inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0"
+    >
+      <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color:${escapeHtml(dotBg)};"></span>
+      <span>${escapeHtml(m.name)}</span>
+    </span>
   `;
 }
 
@@ -201,7 +203,7 @@ function renderTableHtml(filtered) {
               const cleanLoc = String(sh.location || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim() || sh.location || '-';
               const dateStr = formatShowDatesSmart(sh);
               const postText = sh.postStatus === 'done'
-                ? `<span class="ml-1 text-[10px] font-semibold" style="color: var(--accent);">(Xong)</span>`
+                ? `<span class="ml-1 text-[10px] font-semibold" style="color: var(--ok);">(Xong)</span>`
                 : sh.postStatus === 'editing'
                 ? `<span class="ml-1 text-[10px] font-semibold" style="color: var(--warning);">(Đang dựng)</span>`
                 : '';
