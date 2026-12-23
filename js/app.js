@@ -1354,6 +1354,7 @@ window.appActions = {
     renderApp();
   },
   setTab(tab) {
+    document.body.classList.remove('as-ctp-nav-hidden');
     const order = ['home', 'shows', 'matrix', 'free_finder', 'ctp', 'owner_stats'];
     const prevIdx = order.indexOf(state.activeTab);
     const nextIdx = order.indexOf(tab);
@@ -1391,7 +1392,8 @@ window.appActions = {
       mode: 'add', showId: null, location: '', partner: '', hidePartner: false,
       dateMode: 'range', startDate: d, endDate: d, activeDates: [d], splitPickerCursor: d,
       memberIds: [memId || state.currentUserId], roles: {}, externalCrew: [],
-      ownerId: state.currentUserId, creatorId: state.currentUserId, error: ''
+      ownerId: state.currentUserId, creatorId: state.currentUserId, error: '',
+      step: 1, _animateIn: true
     };
     renderApp();
   },
@@ -1415,8 +1417,26 @@ window.appActions = {
         name: p?.name || `NS ${i + 1}`,
         roles: Array.isArray(p?.roles) ? [...p.roles] : []
       })),
-      ownerId: sh.ownerId, creatorId: sh.creatorId || sh.ownerId, error: ''
+      ownerId: sh.ownerId, creatorId: sh.creatorId || sh.ownerId, error: '',
+      step: 1, _animateIn: true
     };
+    renderApp();
+  },
+  goToFormStep(targetStep) {
+    const f = state.formModal;
+    if (!f) return;
+    const nextStep = Math.min(4, Math.max(1, Number(targetStep) || 1));
+    if (nextStep > 1 && !String(f.location || '').trim()) {
+      f.step = 1;
+      f.error = 'Vui lòng nhập địa điểm!';
+      renderApp();
+      requestAnimationFrame(() => {
+        document.getElementById('as-form-location-input')?.focus();
+      });
+      return;
+    }
+    f.error = '';
+    f.step = nextStep;
     renderApp();
   },
   setFormDateMode(mode) {
@@ -1465,6 +1485,12 @@ window.appActions = {
     const f = state.formModal;
     if (!f) return;
     f[k] = v;
+
+    if (k === 'location' && f.error && String(v || '').trim()) {
+      f.error = '';
+      const errBox = document.getElementById('as-form-error-banner');
+      if (errBox) errBox.remove();
+    }
 
     if (k === 'startDate' && v) {
       if (!f.endDate || f.endDate < v) {
@@ -1538,7 +1564,15 @@ window.appActions = {
   async saveShowForm() {
     const f = state.formModal; if (!f) return;
     const loc = String(f.location || '').trim();
-    if (!loc) { f.error = 'Vui lòng nhập địa điểm!'; return renderApp(); }
+    if (!loc) {
+      f.step = 1;
+      f.error = 'Vui lòng nhập địa điểm!';
+      renderApp();
+      requestAnimationFrame(() => {
+        document.getElementById('as-form-location-input')?.focus();
+      });
+      return;
+    }
     f.location = loc;
     f.error = '';
 
@@ -4404,4 +4438,32 @@ if (window.appActions && typeof dismissLiveMarqueeNow === 'function') {
   }, { passive: true });
 
   window.addEventListener('resize', () => setNavHidden(false), { passive: true });
+})();
+
+(() => {
+  let lastCtpY = 0;
+  let ctpTicking = false;
+
+  document.addEventListener('scroll', (e) => {
+    const el = e.target;
+    if (!el || el.id !== 'ctp-shows-scroll-list' || state.activeTab !== 'ctp') return;
+    if (ctpTicking) return;
+    ctpTicking = true;
+
+    window.requestAnimationFrame(() => {
+      const curY = el.scrollTop || 0;
+      const delta = curY - lastCtpY;
+
+      if (curY <= 16) {
+        document.body.classList.remove('as-ctp-nav-hidden');
+      } else if (delta > 6) {
+        document.body.classList.add('as-ctp-nav-hidden');
+      } else if (delta < -6) {
+        document.body.classList.remove('as-ctp-nav-hidden');
+      }
+
+      lastCtpY = curY;
+      ctpTicking = false;
+    });
+  }, { capture: true, passive: true });
 })();
