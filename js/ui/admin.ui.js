@@ -1,16 +1,17 @@
 import { state } from '../state/store.js';
 import { ALL_YEARS, ADMIN_SWATCH_COLORS_30 } from '../config/constants.js';
-import { escapeHtml, getMember, getSortedMembers, formatDayMonth } from '../utils/helpers.js';
+import { escapeHtml, getMember, getSortedMembers, formatDayMonth, showToast } from '../utils/helpers.js';
 import { isYearMonthLocked } from '../services/show.service.js';
+import { pushAdminConfigToCloud } from '../services/admin.service.js';
 
 const DEFAULT_STUDIO_LOGO = './assets/logo.png';
-const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%23fbbf24'%3EA%C3%97S%3C/text%3E%3C/svg%3E";
+const FALLBACK_LOGO_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141416'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%23fb923c'%3EA%C3%97S%3C/text%3E%3C/svg%3E";
 
 const PAGE_SIZE_SHOWS = 100;
 const DEFAULT_TIMELINE_PAGE_SIZE = 50;
 
 const CREW_DISTINCT_PALETTE = [
-  '#0d9488',
+  '#ea580c',
   '#2563eb',
   '#e11d48',
   '#d97706',
@@ -20,9 +21,20 @@ const CREW_DISTINCT_PALETTE = [
   '#0284c7',
   '#4f46e5',
   '#65a30d',
-  '#ea580c',
+  '#f97316',
   '#0891b2',
   '#9333ea'
+];
+
+// Danh sách giao diện dịp đặc biệt hiển thị ở thẻ ngày trống Trang chủ
+const SEASONAL_THEME_OPTIONS = [
+  { id: 'auto',      icon: '✨', label: 'Tự động',    desc: 'Theo tháng lễ trong năm', preview: 'linear-gradient(135deg, #f97316 0%, #dc2626 100%)' },
+  { id: 'none',      icon: '◻️', label: 'Tắt / Gọn',  desc: 'Tối giản, không hiệu ứng', preview: 'linear-gradient(135deg, #27272a 0%, #141416 100%)' },
+  { id: 'christmas', icon: '🎄', label: 'Noel',       desc: 'Tuyết rơi, cây thông, đèn', preview: 'linear-gradient(135deg, #065f46 0%, #991b1b 100%)' },
+  { id: 'tet',       icon: '🧧', label: 'Tết',        desc: 'Hoa mai rơi, đèn lồng đỏ', preview: 'linear-gradient(135deg, #dc2626 0%, #f59e0b 100%)' },
+  { id: 'midautumn', icon: '🏮', label: 'Trung Thu',  desc: 'Trăng rằm & đèn lồng',     preview: 'linear-gradient(135deg, #312e81 0%, #d97706 100%)' },
+  { id: 'halloween', icon: '🎃', label: 'Halloween',  desc: 'Đêm bí ngô & dơi bay',     preview: 'linear-gradient(135deg, #4c1d95 0%, #ea580c 100%)' },
+  { id: 'summer',    icon: '🌴', label: 'Mùa Hè',     desc: 'Nắng vàng, biển xanh',     preview: 'linear-gradient(135deg, #0284c7 0%, #f59e0b 100%)' }
 ];
 
 const ICONS = {
@@ -35,7 +47,6 @@ const ICONS = {
   bolt: `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13.01 3h1l-1 7h3.51c.4 0 .62.19.4.66C12.97 17.55 11 21 11 21z"/></svg>`,
   external: `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="m13 3 3.293 3.293-7 7 1.414 1.414 7-7L21 11V3z"/><path d="M19 19H5V5h7l-2-2H5c-1.103 0-2 .897-2 2v14c0 1.103.897 2 2 2h14c1.103 0 2-.897 2-2v-5l-2-2v7z"/></svg>`,
   card: `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.103 0-2 .897-2 2v12c0 1.103.897 2 2 2h16c1.103 0 2-.897 2-2V6c0-1.103-.897-2-2-2zM4 6h16v2H4V6zm0 12v-6h16.001l.001 6H4z"/><path d="M6 14h6v2H6z"/></svg>`,
-  trendUp: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
   edit: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM5.92 19H5v-.92l9.06-9.06.92.92L5.92 19zM20.71 5.63l-2.34-2.34c-.2-.2-.45-.29-.71-.29s-.51.1-.7.29l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41z"/></svg>`,
   trash: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4h-3.5z"/></svg>`,
   lock: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C9.243 2 7 4.243 7 7v3H6c-1.103 0-2 .897-2 2v8c0 1.103.897 2 2 2h12c1.103 0 2-.897 2-2v-8c0-1.103-.897-2-2-2h-1V7c0-2.757-2.243-5-5-5zm6 10 .002 8H6v-8h12zm-9-2V7c0-1.654 1.346-3 3-3s3 1.346 3 3v3H9z"/></svg>`,
@@ -44,15 +55,40 @@ const ICONS = {
   upload: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M11 15h2V9h3l-4-5-4 5h3z"/><path d="M20 18H4v-7H2v7c0 1.103.897 2 2 2h16c1.103 0 2-.897 2-2v-7h-2v7z"/></svg>`,
   bell: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13.586V10c0-3.217-2.185-5.927-5.145-6.742C13.562 2.52 12.846 2 12 2s-1.562.52-1.855 1.258C7.185 4.074 5 6.783 5 10v3.586l-1.707 1.707A.996.996 0 0 0 3 16v2a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-2a.996.996 0 0 0-.293-.707L19 13.586zM19 17H5v-.586l1.707-1.707A.996.996 0 0 0 7 14v-4c0-2.757 2.243-5 5-5s5 2.243 5 5v4c0 .266.105.52.293.707L19 16.414V17zm-7 5a2.98 2.98 0 0 0 2.818-2H9.182A2.98 2.98 0 0 0 12 22z"/></svg>`,
   search: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M10 18a7.952 7.952 0 0 0 4.897-1.688l4.396 4.396 1.414-1.414-4.396-4.396A7.952 7.952 0 0 0 18 10c0-4.411-3.589-8-8-8s-8 3.589-8 8 3.589 8 8 8zm0-14c3.309 0 6 2.691 6 6s-2.691 6-6 6-6-2.691-6-6 2.691-6 6-6z"/></svg>`,
-  reset: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 16c1.671 0 3-1.331 3-3s-1.329-3-3-3-3 1.331-3 3 1.329 3 3 3z"/><path d="M20.817 11.186a8.94 8.94 0 0 0-1.355-3.219 9.053 9.053 0 0 0-2.43-2.43 8.95 8.95 0 0 0-3.219-1.355 9.028 9.028 0 0 0-1.838-.18V2L8 5l3.975 3V6.002c.484-.002.968.044 1.435.14a6.961 6.961 0 0 1 2.502 1.053 7.005 7.005 0 0 1 1.892 1.892A6.967 6.967 0 0 1 19 13a7.032 7.032 0 0 1-.55 2.725 7.11 7.11 0 0 1-.644 1.188 7.2 7.2 0 0 1-.858 1.039 7.028 7.028 0 0 1-3.536 1.907 7.13 7.13 0 0 1-2.822 0 6.961 6.961 0 0 1-2.503-1.054 7.002 7.002 0 0 1-1.89-1.89A6.996 6.996 0 0 1 5 13H3a9.02 9.02 0 0 0 1.539 5.034 9.096 9.096 0 0 0 2.428 2.428A8.95 8.95 0 0 0 12 22a9.09 9.09 0 0 0 1.814-.183 9.014 9.014 0 0 0 3.218-1.355 8.886 8.886 0 0 0 1.331-1.099 9.228 9.228 0 0 0 1.1-1.332A8.952 8.952 0 0 0 21 13a9.09 9.09 0 0 0-.183-1.814z"/></svg>`
+  reset: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 16c1.671 0 3-1.331 3-3s-1.329-3-3-3-3 1.331-3 3 1.329 3 3 3z"/><path d="M20.817 11.186a8.94 8.94 0 0 0-1.355-3.219 9.053 9.053 0 0 0-2.43-2.43 8.95 8.95 0 0 0-3.219-1.355 9.028 9.028 0 0 0-1.838-.18V2L8 5l3.975 3V6.002c.484-.002.968.044 1.435.14a6.961 6.961 0 0 1 2.502 1.053 7.005 7.005 0 0 1 1.892 1.892A6.967 6.967 0 0 1 19 13a7.032 7.032 0 0 1-.55 2.725 7.11 7.11 0 0 1-.644 1.188 7.2 7.2 0 0 1-.858 1.039 7.028 7.028 0 0 1-3.536 1.907 7.13 7.13 0 0 1-2.822 0 6.961 6.961 0 0 1-2.503-1.054 7.002 7.002 0 0 1-1.89-1.89A6.996 6.996 0 0 1 5 13H3a9.02 9.02 0 0 0 1.539 5.034 9.096 9.096 0 0 0 2.428 2.428A8.95 8.95 0 0 0 12 22a9.09 9.09 0 0 0 1.814-.183 9.014 9.014 0 0 0 3.218-1.355 8.886 8.886 0 0 0 1.331-1.099 9.228 9.228 0 0 0 1.1-1.332A8.952 8.952 0 0 0 21 13a9.09 9.09 0 0 0-.183-1.814z"/></svg>`,
+  close: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`
 };
+
+function isDarkModeActive() {
+  if (typeof document !== 'undefined' && document.documentElement?.getAttribute('data-theme') === 'dark') {
+    return true;
+  }
+  try {
+    return localStorage.getItem('as_theme_mode_2026') === 'dark';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Đọc mã chủ đề dịp đặc biệt đang bật (ưu tiên Cloud rồi fallback localStorage)
+ */
+function getActiveHomeSeasonTheme() {
+  const fromCloud = state.studioBroadcast?.homeSeasonTheme || state.themeConfig?.homeSeasonTheme;
+  if (fromCloud) return String(fromCloud);
+  try {
+    return localStorage.getItem('as_home_season_theme_2026') || 'auto';
+  } catch {
+    return 'auto';
+  }
+}
 
 function renderSectionHeadingHtml(title, rightHtml = '') {
   return `
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="w-[3px] h-3.5 rounded-full bg-[#38cab3] shrink-0"></span>
-        <h3 class="text-[11.5px] font-bold uppercase tracking-wider text-[#22252f]">${escapeHtml(title)}</h3>
+      <div class="flex items-center gap-2 min-w-0">
+        <span style="background: var(--accent-grad);" class="w-[3.5px] h-4 rounded-full shrink-0"></span>
+        <h3 style="color: var(--text-primary);" class="text-[12px] font-extrabold uppercase tracking-wider truncate">${escapeHtml(title)}</h3>
       </div>
       ${rightHtml ? `<div class="flex items-center gap-1.5 flex-wrap">${rightHtml}</div>` : ''}
     </div>
@@ -181,6 +217,33 @@ if (typeof window !== 'undefined' && !window.__asAdminDockBound) {
       });
     }
   };
+
+  /**
+   * Bật/tắt & đổi giao diện dịp đặc biệt cho Trang chủ ngay trong Admin, đồng bộ lên Cloud
+   */
+  window.asSetHomeSeasonTheme = function (themeId) {
+    const cleanId = String(themeId || 'auto');
+    state.themeConfig = { ...(state.themeConfig || {}), homeSeasonTheme: cleanId };
+    state.studioBroadcast = { ...(state.studioBroadcast || {}), homeSeasonTheme: cleanId };
+    try {
+      localStorage.setItem('as_home_season_theme_2026', cleanId);
+    } catch {}
+
+    const opt = SEASONAL_THEME_OPTIONS.find(o => o.id === cleanId);
+    if (typeof showToast === 'function') {
+      showToast(`Trang chủ: ${opt ? `${opt.icon} ${opt.label}` : cleanId}`);
+    }
+
+    try {
+      if (typeof pushAdminConfigToCloud === 'function') {
+        Promise.resolve(pushAdminConfigToCloud()).catch(() => {});
+      }
+    } catch {}
+
+    if (window.adminProActions?.setAdminTab) {
+      window.adminProActions.setAdminTab(state.adminTab || 'pricing');
+    }
+  };
 }
 
 function getFilteredAdminShows() {
@@ -295,7 +358,7 @@ function renderActivityTimelineCardHtml() {
   const curPage = Math.min(Math.max(1, Number(state.adminLogPage) || 1), totalPages);
   const startIdx = (curPage - 1) * effectiveSize;
   const pageItems = filtered.slice(startIdx, startIdx + effectiveSize);
-  const ringColors = ['#f34343', '#38cab3', '#22c55e', '#f59e0b', '#38bdf8', '#ec4899', '#6366f1'];
+  const ringColors = ['#ea580c', '#dc2626', '#10b981', '#f59e0b', '#38bdf8', '#a855f7', '#ec4899'];
 
   const visiblePages = [];
   for (let p = 1; p <= totalPages; p++) {
@@ -307,9 +370,9 @@ function renderActivityTimelineCardHtml() {
   }
 
   return `
-    <div class="bg-white rounded-xl p-4 sm:p-5 border border-[#eaedf1] shadow-2xs flex flex-col space-y-3">
+    <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border flex flex-col space-y-3">
       ${renderSectionHeadingHtml(`Timeline lịch sử chỉnh sửa (${totalItems}/${allItems.length})`, `
-        <span class="text-[11px] text-slate-400">Trang ${curPage}/${totalPages}</span>
+        <span style="color: var(--text-muted);" class="text-[11px] font-semibold">Trang ${curPage}/${totalPages}</span>
       `)}
 
       <div class="flex flex-wrap items-center gap-2">
@@ -320,14 +383,16 @@ function renderActivityTimelineCardHtml() {
             value="${escapeHtml(state.adminLogSearch || '')}"
             oninput="state.adminLogSearch = this.value; state.adminLogPage = 1; window.asRefreshAdminTimeline && window.asRefreshAdminTimeline('adm-log-search-inp');"
             placeholder="Tìm người sửa, địa điểm, thao tác..."
-            class="w-full h-8 pl-8 pr-3 rounded-[5px] bg-white border border-[#eaedf1] text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#38cab3]"
+            style="background-color: var(--bg-subtle); color: var(--text-primary);"
+            class="w-full h-9 pl-8 pr-3 rounded-[11px] border-0 text-xs focus:outline-none"
           />
-          <span class="text-slate-400 absolute left-2.5 top-2">${ICONS.search}</span>
+          <span style="color: var(--text-muted);" class="absolute left-2.5 top-2.5">${ICONS.search}</span>
         </div>
 
         <select
           onchange="state.adminLogActor = this.value; state.adminLogPage = 1; window.asRefreshAdminTimeline && window.asRefreshAdminTimeline();"
-          class="h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#eaedf1] text-xs font-semibold text-slate-700 cursor-pointer focus:outline-none focus:border-[#38cab3]"
+          style="background-color: var(--bg-subtle); color: var(--text-primary);"
+          class="h-9 px-3 rounded-[11px] border-0 text-xs font-semibold cursor-pointer focus:outline-none"
         >
           <option value="all" ${actorFilter === 'all' ? 'selected' : ''}>Tất cả nhân sự</option>
           ${actorOptions.map(name => `<option value="${escapeHtml(name)}" ${actorFilter === name ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('')}
@@ -335,7 +400,8 @@ function renderActivityTimelineCardHtml() {
 
         <select
           onchange="state.adminLogSource = this.value; state.adminLogPage = 1; window.asRefreshAdminTimeline && window.asRefreshAdminTimeline();"
-          class="h-8 px-2.5 rounded-[5px] bg-[#f8f9fa] border border-[#eaedf1] text-xs font-semibold text-slate-700 cursor-pointer focus:outline-none focus:border-[#38cab3]"
+          style="background-color: var(--bg-subtle); color: var(--text-primary);"
+          class="h-9 px-3 rounded-[11px] border-0 text-xs font-semibold cursor-pointer focus:outline-none"
         >
           <option value="all" ${sourceFilter === 'all' ? 'selected' : ''}>Tất cả nguồn</option>
           <option value="log" ${sourceFilter === 'log' ? 'selected' : ''}>Nhật ký chỉnh sửa</option>
@@ -344,7 +410,8 @@ function renderActivityTimelineCardHtml() {
 
         <select
           onchange="state.adminLogPageSize = Number(this.value) || 50; state.adminLogPage = 1; window.asRefreshAdminTimeline && window.asRefreshAdminTimeline();"
-          class="h-8 px-2.5 rounded-[5px] bg-white border border-[#eaedf1] text-xs font-semibold text-slate-700 cursor-pointer focus:outline-none focus:border-[#38cab3]"
+          style="background-color: var(--bg-subtle); color: var(--text-primary);"
+          class="h-9 px-3 rounded-[11px] border-0 text-xs font-semibold cursor-pointer focus:outline-none"
         >
           <option value="30" ${pageSize === 30 ? 'selected' : ''}>30 / trang</option>
           <option value="50" ${pageSize === 50 ? 'selected' : ''}>50 / trang</option>
@@ -355,25 +422,25 @@ function renderActivityTimelineCardHtml() {
 
       <div class="max-h-[520px] overflow-y-auto custom-scroll pt-2 pr-1">
         ${pageItems.length === 0 ? `
-          <div class="text-slate-400 py-10 text-center text-xs">Không tìm thấy lịch sử hoạt động phù hợp</div>
+          <div style="color: var(--text-muted);" class="py-10 text-center text-xs">Không tìm thấy lịch sử hoạt động phù hợp</div>
         ` : `
-          <ol class="relative border-l border-[#eaedf1] ml-2.5 space-y-3">
+          <ol style="border-color: var(--border-subtle);" class="relative border-l ml-2.5 space-y-3">
             ${pageItems.map((item, idx) => {
               const ringColor = ringColors[(startIdx + idx) % ringColors.length];
               const isLog = item.source === 'log';
               return `
-                <li class="ml-4 ${item.showId ? 'cursor-pointer hover:bg-[#f8f9fa] -mx-1.5 px-1.5 py-1 rounded-[5px] transition-colors' : 'py-0.5'}" ${item.showId ? `onclick="adminProActions.openInspectShow('${escapeHtml(item.showId)}')"` : ''}>
-                  <span style="border-color: ${ringColor};" class="absolute -left-[6px] mt-1.5 w-2.5 h-2.5 rounded-full bg-white border-[2px]"></span>
+                <li class="ml-4 ${item.showId ? 'cursor-pointer hover:opacity-85 -mx-1.5 px-1.5 py-1 rounded-[10px] transition' : 'py-0.5'}" ${item.showId ? `onclick="adminProActions.openInspectShow('${escapeHtml(item.showId)}')"` : ''}>
+                  <span style="border-color: ${ringColor}; background-color: var(--bg-surface);" class="absolute -left-[6px] mt-1.5 w-2.5 h-2.5 rounded-full border-[2px]"></span>
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0">
-                      <span class="text-xs font-bold text-[#22252f] truncate">${escapeHtml(item.actor)}</span>
-                      <span class="px-1.5 py-[1px] rounded-[3px] text-[9px] font-bold shrink-0 ${isLog ? 'bg-[#38cab3]/15 text-[#22a08c]' : 'bg-[#eef0f7] text-slate-500'}">
+                      <span style="color: var(--text-primary);" class="text-xs font-extrabold truncate">${escapeHtml(item.actor)}</span>
+                      <span style="${isLog ? 'background-color: var(--accent-soft); color: var(--accent);' : 'background-color: var(--bg-subtle); color: var(--text-secondary);'}" class="px-2 py-[1px] rounded-full text-[9px] font-bold shrink-0">
                         ${isLog ? 'Log' : 'Show'}
                       </span>
                     </div>
-                    <span class="text-[10.5px] text-slate-400 shrink-0">${escapeHtml(item.time)}</span>
+                    <span style="color: var(--text-muted);" class="text-[10.5px] shrink-0">${escapeHtml(item.time)}</span>
                   </div>
-                  <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">${escapeHtml(item.text)}</p>
+                  <p style="color: var(--text-secondary);" class="text-[11.5px] mt-0.5 leading-snug">${escapeHtml(item.text)}</p>
                 </li>
               `;
             }).join('')}
@@ -382,8 +449,8 @@ function renderActivityTimelineCardHtml() {
       </div>
 
       ${totalPages > 1 ? `
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#eaedf1] text-xs tabular-nums">
-          <span class="text-[11px] text-slate-400">
+        <div style="border-color: var(--border-subtle);" class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t text-xs tabular-nums">
+          <span style="color: var(--text-muted);" class="text-[11px]">
             Hiển thị ${startIdx + 1}–${Math.min(totalItems, startIdx + effectiveSize)} / ${totalItems} bản ghi
           </span>
           <div class="flex items-center gap-1">
@@ -391,25 +458,24 @@ function renderActivityTimelineCardHtml() {
               type="button"
               ${curPage <= 1 ? 'disabled' : ''}
               onclick="state.adminLogPage = ${curPage - 1}; window.asRefreshAdminTimeline && window.asRefreshAdminTimeline();"
-              class="px-2.5 h-7 rounded-[4px] border border-[#eaedf1] text-[11px] font-semibold transition ${curPage <= 1 ? 'bg-slate-50 text-slate-300 cursor-not-allowed' : 'bg-white hover:bg-slate-50 text-slate-700'}"
+              style="background-color: var(--bg-subtle); color: var(--text-primary);"
+              class="px-2.5 h-7 rounded-[8px] border-0 text-[11px] font-bold transition disabled:opacity-35 cursor-pointer"
             >‹</button>
             ${visiblePages.map(p => p === '...'
-              ? `<span class="px-1.5 text-slate-400 text-[11px]">…</span>`
+              ? `<span style="color: var(--text-muted);" class="px-1.5 text-[11px]">…</span>`
               : `<button
                   type="button"
                   onclick="state.adminLogPage = ${p}; window.asRefreshAdminTimeline && window.asRefreshAdminTimeline();"
-                  class="min-w-[28px] h-7 px-2 rounded-[4px] text-[11px] font-bold transition ${
-                    p === curPage
-                      ? 'bg-[#38cab3] text-white'
-                      : 'bg-white hover:bg-slate-50 text-slate-600 border border-[#eaedf1]'
-                  }"
+                  style="${p === curPage ? 'background: var(--accent-grad); color: #ffffff;' : 'background-color: var(--bg-subtle); color: var(--text-secondary);'}"
+                  class="min-w-[28px] h-7 px-2 rounded-[8px] border-0 text-[11px] font-bold cursor-pointer transition"
                 >${p}</button>`
             ).join('')}
             <button
               type="button"
               ${curPage >= totalPages ? 'disabled' : ''}
               onclick="state.adminLogPage = ${curPage + 1}; window.asRefreshAdminTimeline && window.asRefreshAdminTimeline();"
-              class="px-2.5 h-7 rounded-[4px] border border-[#eaedf1] text-[11px] font-semibold transition ${curPage >= totalPages ? 'bg-slate-50 text-slate-300 cursor-not-allowed' : 'bg-white hover:bg-slate-50 text-slate-700'}"
+              style="background-color: var(--bg-subtle); color: var(--text-primary);"
+              class="px-2.5 h-7 rounded-[8px] border-0 text-[11px] font-bold transition disabled:opacity-35 cursor-pointer"
             >›</button>
           </div>
         </div>
@@ -429,50 +495,50 @@ function renderAdminInspectModalHtml() {
   const crewList = (sh.memberIds || []).map(mid => {
     const m = getMember(mid);
     const r = Array.isArray(sh.roles?.[mid]) ? sh.roles[mid].join(', ') : (sh.roles?.[mid] || 'Tham gia');
-    return `<div class="py-1.5 flex items-center justify-between text-xs"><span class="font-semibold text-slate-900">${escapeHtml(m.name)}</span><span class="text-[#0f766e] text-[11px]">${escapeHtml(r)}</span></div>`;
+    return `<div class="py-1.5 flex items-center justify-between text-xs"><span style="color: var(--text-primary);" class="font-bold">${escapeHtml(m.name)}</span><span style="color: var(--accent);" class="text-[11px] font-semibold">${escapeHtml(r)}</span></div>`;
   }).join('');
 
   const extList = (sh.externalCrew || []).map((ext, idx) => {
     const label = String(ext?.name || '').trim() || `NS ${idx + 1}`;
     const r = Array.isArray(ext?.roles) && ext.roles.length ? ext.roles.join(', ') : 'Freelancer';
-    return `<div class="py-1.5 flex items-center justify-between text-xs"><span class="font-semibold text-slate-800">${escapeHtml(label)} <span class="text-[10px] text-slate-400">(CTV)</span></span><span class="text-slate-500 text-[11px]">${escapeHtml(r)}</span></div>`;
+    return `<div class="py-1.5 flex items-center justify-between text-xs"><span style="color: var(--text-primary);" class="font-bold">${escapeHtml(label)} <span style="color: var(--text-muted);" class="text-[10px]">(CTV)</span></span><span style="color: var(--text-secondary);" class="text-[11px]">${escapeHtml(r)}</span></div>`;
   }).join('');
 
-  const combinedCrewHtml = (crewList + extList) || '<div class="py-2 text-slate-400 text-xs">Chưa gán nhân sự</div>';
+  const combinedCrewHtml = (crewList + extList) || `<div style="color: var(--text-muted);" class="py-2 text-xs">Chưa gán nhân sự</div>`;
   const totalCrewCount = (sh.memberIds || []).length + (sh.externalCrew || []).length;
 
   return `
-    <div onclick="adminProActions.closeInspectShow()" class="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div onclick="event.stopPropagation()" class="w-full max-w-md bg-white rounded-xl border border-[#eaedf1] p-5 space-y-3 text-xs shadow-2xl max-h-[88dvh] overflow-y-auto">
-        <div class="flex items-start justify-between border-b border-[#eaedf1] pb-2.5">
-          <div>
+    <div onclick="adminProActions.closeInspectShow()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-[3px] flex items-center justify-center p-4">
+      <div onclick="event.stopPropagation()" style="background-color: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-default); box-shadow: 0 28px 70px -20px rgba(0,0,0,0.6);" class="w-full max-w-md rounded-[22px] p-5 space-y-3.5 text-xs max-h-[88dvh] overflow-y-auto custom-scroll">
+        <div style="border-color: var(--border-subtle);" class="flex items-start justify-between border-b pb-3 gap-2">
+          <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="w-[3px] h-3.5 rounded-full bg-[#38cab3]"></span>
-              <span class="text-[10px] font-bold text-[#0f766e] uppercase tracking-wider">Chi tiết Show #${sh.stt || '-'}</span>
+              <span style="background: var(--accent-grad);" class="w-[3px] h-3.5 rounded-full"></span>
+              <span style="color: var(--accent);" class="text-[10px] font-extrabold uppercase tracking-wider">Chi tiết Show #${sh.stt || '-'}</span>
             </div>
-            <h3 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(sh.location || '')} ${sh.partner ? `<span class="text-slate-400 font-normal text-xs">(${escapeHtml(sh.partner)})</span>` : ''}</h3>
+            <h3 class="text-[15px] font-extrabold mt-1 truncate">${escapeHtml(sh.location || '')} ${sh.partner ? `<span style="color: var(--text-muted);" class="font-medium text-xs">(${escapeHtml(sh.partner)})</span>` : ''}</h3>
           </div>
-          <button type="button" onclick="adminProActions.closeInspectShow()" class="w-7 h-7 rounded-[5px] bg-[#eef0f7] hover:bg-slate-200 font-bold text-slate-600 flex items-center justify-center">✕</button>
+          <button type="button" onclick="adminProActions.closeInspectShow()" style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="w-8 h-8 rounded-full border-0 inline-flex items-center justify-center shrink-0 cursor-pointer">${ICONS.close}</button>
         </div>
 
-        <div class="divide-y divide-[#eaedf1] tabular-nums text-xs">
-          <div class="py-1.5 flex justify-between"><span class="text-slate-400">Thời gian</span><span class="font-semibold text-slate-900">${escapeHtml(formatDayMonth(sh.startDate))}${sh.endDate && sh.endDate !== sh.startDate ? ' → ' + escapeHtml(formatDayMonth(sh.endDate)) : ''}</span></div>
-          <div class="py-1.5 flex justify-between"><span class="text-slate-400">Chủ show</span><span class="font-semibold text-slate-900">${escapeHtml(ownerName)}</span></div>
-          <div class="py-1.5 flex justify-between"><span class="text-slate-400">Người tạo</span><span class="font-semibold text-slate-900">${escapeHtml(creatorName)}</span></div>
+        <div style="background-color: var(--bg-subtle);" class="p-3 rounded-[14px] space-y-1.5 tabular-nums text-xs">
+          <div class="flex justify-between"><span style="color: var(--text-muted);">Thời gian</span><span class="font-extrabold">${escapeHtml(formatDayMonth(sh.startDate))}${sh.endDate && sh.endDate !== sh.startDate ? ' → ' + escapeHtml(formatDayMonth(sh.endDate)) : ''}</span></div>
+          <div class="flex justify-between"><span style="color: var(--text-muted);">Chủ show</span><span class="font-bold">${escapeHtml(ownerName)}</span></div>
+          <div class="flex justify-between"><span style="color: var(--text-muted);">Người tạo</span><span class="font-bold">${escapeHtml(creatorName)}</span></div>
         </div>
 
         <div>
-          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Ekip (${totalCrewCount} người)</div>
-          <div class="divide-y divide-[#eaedf1]">${combinedCrewHtml}</div>
+          <div style="color: var(--text-muted);" class="text-[10px] font-extrabold uppercase tracking-wider mb-1">Ekip (${totalCrewCount} người)</div>
+          <div style="border-color: var(--border-subtle);" class="divide-y">${combinedCrewHtml}</div>
         </div>
 
-        ${sh.note ? `<div class="p-2.5 rounded-lg bg-[#f8f9fa] border border-[#eaedf1] text-slate-600 text-[11.5px]"><b>Ghi chú:</b> ${escapeHtml(sh.note)}</div>` : ''}
+        ${sh.note ? `<div style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="p-3 rounded-[12px] text-[11.5px]"><b style="color: var(--text-primary);">Ghi chú:</b> ${escapeHtml(sh.note)}</div>` : ''}
 
-        <div class="grid grid-cols-2 gap-2 pt-1.5">
-          <button type="button" onclick="adminProActions.deleteShowFromAdmin('${escapeHtml(sh.id)}')" class="py-2 rounded-[5px] bg-[#f34343] hover:bg-[#dc2626] text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5 transition">
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="adminProActions.deleteShowFromAdmin('${escapeHtml(sh.id)}')" style="background-color: var(--danger-soft); color: var(--danger);" class="h-10 rounded-[12px] border-0 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
             ${ICONS.trash}<span>Xóa Show</span>
           </button>
-          <button type="button" onclick="adminProActions.closeInspectShow()" class="py-2 rounded-[5px] bg-[#343a40] hover:bg-[#23272b] text-white font-semibold text-xs transition">Đóng</button>
+          <button type="button" onclick="adminProActions.closeInspectShow()" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="h-10 rounded-[12px] border-0 font-bold text-xs cursor-pointer transition">Đóng</button>
         </div>
       </div>
     </div>
@@ -496,9 +562,9 @@ function renderShowSummaryTableHtml(filteredShows, todayKey) {
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return `
-    <div class="bg-white rounded-xl p-4 sm:p-5 border border-[#eaedf1] shadow-2xs space-y-3.5">
+    <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border space-y-3.5">
       ${renderSectionHeadingHtml(`Danh sách toàn bộ Show (${totalItems})`, `
-        <span class="text-[11px] text-slate-400">Trang ${curPage}/${totalPages} • ${PAGE_SIZE_SHOWS} show/trang</span>
+        <span style="color: var(--text-muted);" class="text-[11px] font-semibold">Trang ${curPage}/${totalPages} • ${PAGE_SIZE_SHOWS} show/trang</span>
       `)}
 
       <div class="flex flex-wrap items-center justify-between gap-2.5">
@@ -508,37 +574,39 @@ function renderShowSummaryTableHtml(filteredShows, todayKey) {
             value="${escapeHtml(state.adminSearch || '')}"
             oninput="state.adminTablePage = 1; adminProActions.setAdminSearch(this.value);"
             placeholder="Tìm địa điểm, chủ show, ekip..."
-            class="w-full h-8 pl-8 pr-3 rounded-[5px] bg-white border border-[#eaedf1] text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#38cab3]"
+            style="background-color: var(--bg-subtle); color: var(--text-primary);"
+            class="w-full h-9 pl-8 pr-3 rounded-[11px] border-0 text-xs focus:outline-none"
           />
-          <span class="text-slate-400 absolute left-2.5 top-2">${ICONS.search}</span>
+          <span style="color: var(--text-muted);" class="absolute left-2.5 top-2.5">${ICONS.search}</span>
         </div>
 
         <select
           onchange="state.adminTableScope = this.value; state.adminTablePage = 1; adminProActions.setAdminSearch(state.adminSearch || '');"
-          class="h-8 px-3 rounded-[5px] bg-[#38cab3] text-white font-semibold text-xs cursor-pointer focus:outline-none"
+          style="background: var(--accent-grad); color: #ffffff;"
+          class="h-9 px-3 rounded-[11px] border-0 font-bold text-xs cursor-pointer focus:outline-none"
         >
-          ${scopeOptions.map(o => `<option value="${o.id}" class="bg-white text-slate-900" ${scope === o.id ? 'selected' : ''}>Lọc: ${o.label}</option>`).join('')}
+          ${scopeOptions.map(o => `<option value="${o.id}" style="background-color: var(--bg-surface); color: var(--text-primary);" ${scope === o.id ? 'selected' : ''}>Lọc: ${o.label}</option>`).join('')}
         </select>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full border-collapse border border-[#eaedf1] text-xs tabular-nums">
+      <div style="border-color: var(--border-subtle);" class="overflow-x-auto rounded-[14px] border">
+        <table class="w-full border-collapse text-xs tabular-nums">
           <thead>
-            <tr class="bg-white text-[#22252f] font-bold text-[11.5px]">
-              <th class="border border-[#eaedf1] py-2 px-2.5 text-center w-14">STT</th>
-              <th class="border border-[#eaedf1] py-2 px-2.5 text-left whitespace-nowrap">Ngày chạy</th>
-              <th class="border border-[#eaedf1] py-2 px-2.5 text-left">Địa điểm / Khách hàng</th>
-              <th class="border border-[#eaedf1] py-2 px-2.5 text-left whitespace-nowrap">Chủ show</th>
-              <th class="border border-[#eaedf1] py-2 px-2.5 text-left">Ê-kíp tham gia</th>
-              <th class="border border-[#eaedf1] py-2 px-2.5 text-left whitespace-nowrap">Nguồn nhập</th>
-              <th class="border border-[#eaedf1] py-2 px-2.5 text-center whitespace-nowrap">Trạng thái</th>
-              <th class="border border-[#eaedf1] py-2 px-2.5 text-center w-20">Thao tác</th>
+            <tr style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="font-extrabold text-[11px]">
+              <th style="border-color: var(--border-subtle);" class="border-b py-2.5 px-2.5 text-center w-14">STT</th>
+              <th style="border-color: var(--border-subtle);" class="border-b py-2.5 px-2.5 text-left whitespace-nowrap">Ngày chạy</th>
+              <th style="border-color: var(--border-subtle);" class="border-b py-2.5 px-2.5 text-left">Địa điểm / Khách hàng</th>
+              <th style="border-color: var(--border-subtle);" class="border-b py-2.5 px-2.5 text-left whitespace-nowrap">Chủ show</th>
+              <th style="border-color: var(--border-subtle);" class="border-b py-2.5 px-2.5 text-left">Ê-kíp tham gia</th>
+              <th style="border-color: var(--border-subtle);" class="border-b py-2.5 px-2.5 text-left whitespace-nowrap">Nguồn nhập</th>
+              <th style="border-color: var(--border-subtle);" class="border-b py-2.5 px-2.5 text-center whitespace-nowrap">Trạng thái</th>
+              <th style="border-color: var(--border-subtle);" class="border-b py-2.5 px-2.5 text-center w-20">Thao tác</th>
             </tr>
           </thead>
           <tbody>
             ${pageShows.length === 0 ? `
               <tr>
-                <td colspan="8" class="border border-[#eaedf1] py-8 text-center text-slate-400 text-xs">Chưa có dữ liệu show phù hợp</td>
+                <td colspan="8" style="color: var(--text-muted);" class="py-8 text-center text-xs">Chưa có dữ liệu show phù hợp</td>
               </tr>
             ` : pageShows.map((sh, i) => {
               const globalStt = startIdx + i + 1;
@@ -562,31 +630,31 @@ function renderShowSummaryTableHtml(filteredShows, todayKey) {
                 sourceText = `${Number(d)}/${Number(m)} ${timeStr}`;
               }
 
-              let statusBadge = `<span class="inline-block px-2 py-0.5 rounded-[4px] bg-[#38cab3]/12 text-[#22a08c] font-semibold text-[10.5px]">Chính thức</span>`;
+              let statusBadge = `<span style="background-color: var(--ok-soft); color: var(--ok);" class="inline-block px-2 py-0.5 rounded-full font-bold text-[10px]">Chính thức</span>`;
               if (sh.isCancelled) {
-                statusBadge = `<span class="inline-block px-2 py-0.5 rounded-[4px] bg-[#f34343]/12 text-[#e11d48] font-semibold text-[10.5px]">Đã hủy</span>`;
+                statusBadge = `<span style="background-color: var(--danger-soft); color: var(--danger);" class="inline-block px-2 py-0.5 rounded-full font-bold text-[10px]">Đã hủy</span>`;
               } else if (sh.isHold) {
-                statusBadge = `<span class="inline-block px-2 py-0.5 rounded-[4px] bg-[#f7b731]/15 text-[#d97706] font-semibold text-[10.5px]">Giữ lịch</span>`;
+                statusBadge = `<span style="background-color: var(--warning-soft); color: var(--warning);" class="inline-block px-2 py-0.5 rounded-full font-bold text-[10px]">Giữ lịch</span>`;
               }
 
               return `
-                <tr class="hover:bg-[#f8f9fa] transition-colors">
-                  <td class="border border-[#eaedf1] py-2 px-2.5 text-center text-slate-500 text-[11.5px]">#${String(globalStt).padStart(2, '0')}</td>
-                  <td class="border border-[#eaedf1] py-2 px-2.5 font-semibold text-slate-800 whitespace-nowrap text-[11.5px]">${escapeHtml(dateRange)}</td>
-                  <td class="border border-[#eaedf1] py-2 px-2.5 text-slate-900">
-                    <span class="font-bold text-xs ${sh.isCancelled ? 'line-through text-rose-600' : ''}">${escapeHtml(sh.location || '')}</span>
-                    ${sh.partner ? `<span class="text-slate-400 text-[11px] ml-1">(${escapeHtml(sh.partner)})</span>` : ''}
+                <tr style="border-color: var(--border-subtle);" class="border-t hover:opacity-90 transition-opacity">
+                  <td style="color: var(--text-muted);" class="py-2 px-2.5 text-center text-[11px] font-semibold">#${String(globalStt).padStart(2, '0')}</td>
+                  <td style="color: var(--accent);" class="py-2 px-2.5 font-bold whitespace-nowrap text-[11.5px]">${escapeHtml(dateRange)}</td>
+                  <td class="py-2 px-2.5">
+                    <span class="font-bold text-xs ${sh.isCancelled ? 'line-through' : ''}" style="color: ${sh.isCancelled ? 'var(--danger)' : 'var(--text-primary)'};">${escapeHtml(sh.location || '')}</span>
+                    ${sh.partner ? `<span style="color: var(--text-muted);" class="text-[11px] ml-1">(${escapeHtml(sh.partner)})</span>` : ''}
                   </td>
-                  <td class="border border-[#eaedf1] py-2 px-2.5 text-slate-700 font-semibold whitespace-nowrap text-[11.5px]">${escapeHtml(owner.name)}</td>
-                  <td class="border border-[#eaedf1] py-2 px-2.5 text-slate-500 max-w-[220px] truncate text-[11.5px]" title="${escapeHtml(crewStr)}">${escapeHtml(crewStr)}</td>
-                  <td class="border border-[#eaedf1] py-2 px-2.5 text-slate-400 whitespace-nowrap text-[11px]">${escapeHtml(sourceText)}</td>
-                  <td class="border border-[#eaedf1] py-2 px-2.5 text-center whitespace-nowrap">${statusBadge}</td>
-                  <td class="border border-[#eaedf1] py-2 px-2.5 text-center whitespace-nowrap">
+                  <td style="color: var(--text-primary);" class="py-2 px-2.5 font-semibold whitespace-nowrap text-[11.5px]">${escapeHtml(owner.name)}</td>
+                  <td style="color: var(--text-secondary);" class="py-2 px-2.5 max-w-[220px] truncate text-[11.5px]" title="${escapeHtml(crewStr)}">${escapeHtml(crewStr)}</td>
+                  <td style="color: var(--text-muted);" class="py-2 px-2.5 whitespace-nowrap text-[11px]">${escapeHtml(sourceText)}</td>
+                  <td class="py-2 px-2.5 text-center whitespace-nowrap">${statusBadge}</td>
+                  <td class="py-2 px-2.5 text-center whitespace-nowrap">
                     <div class="inline-flex items-center gap-1">
-                      <button type="button" onclick="adminProActions.openInspectShow('${escapeHtml(sh.id)}')" title="Xem chi tiết" class="w-6 h-6 rounded-[4px] bg-[#38cab3] hover:bg-[#2eb8a2] text-white inline-flex items-center justify-center transition">
+                      <button type="button" onclick="adminProActions.openInspectShow('${escapeHtml(sh.id)}')" title="Xem chi tiết" style="background-color: var(--accent-soft); color: var(--accent);" class="w-7 h-7 rounded-[8px] border-0 inline-flex items-center justify-center cursor-pointer transition">
                         ${ICONS.edit}
                       </button>
-                      <button type="button" onclick="adminProActions.deleteShowFromAdmin('${escapeHtml(sh.id)}')" title="Xóa show" class="w-6 h-6 rounded-[4px] bg-[#ee335e] hover:bg-[#d6244d] text-white inline-flex items-center justify-center transition">
+                      <button type="button" onclick="adminProActions.deleteShowFromAdmin('${escapeHtml(sh.id)}')" title="Xóa show" style="background-color: var(--danger-soft); color: var(--danger);" class="w-7 h-7 rounded-[8px] border-0 inline-flex items-center justify-center cursor-pointer transition">
                         ${ICONS.trash}
                       </button>
                     </div>
@@ -600,7 +668,7 @@ function renderShowSummaryTableHtml(filteredShows, todayKey) {
 
       ${totalPages > 1 ? `
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs tabular-nums">
-          <span class="text-[11px] text-slate-400">
+          <span style="color: var(--text-muted);" class="text-[11px]">
             Hiển thị ${startIdx + 1}–${Math.min(totalItems, startIdx + PAGE_SIZE_SHOWS)} / ${totalItems} show
           </span>
           <div class="flex items-center gap-1">
@@ -608,24 +676,23 @@ function renderShowSummaryTableHtml(filteredShows, todayKey) {
               type="button"
               ${curPage <= 1 ? 'disabled' : ''}
               onclick="state.adminTablePage = ${curPage - 1}; adminProActions.setAdminSearch(state.adminSearch || '');"
-              class="px-2.5 h-7 rounded-[4px] border border-[#eaedf1] text-[11px] font-semibold transition ${curPage <= 1 ? 'bg-slate-50 text-slate-300 cursor-not-allowed' : 'bg-white hover:bg-slate-50 text-slate-700'}"
+              style="background-color: var(--bg-subtle); color: var(--text-primary);"
+              class="px-2.5 h-7 rounded-[8px] border-0 text-[11px] font-bold transition disabled:opacity-35 cursor-pointer"
             >‹</button>
             ${pageNumbers.map(p => `
               <button
                 type="button"
                 onclick="state.adminTablePage = ${p}; adminProActions.setAdminSearch(state.adminSearch || '');"
-                class="min-w-[28px] h-7 px-2 rounded-[4px] text-[11px] font-bold transition ${
-                  p === curPage
-                    ? 'bg-[#38cab3] text-white'
-                    : 'bg-white hover:bg-slate-50 text-slate-600 border border-[#eaedf1]'
-                }"
+                style="${p === curPage ? 'background: var(--accent-grad); color: #ffffff;' : 'background-color: var(--bg-subtle); color: var(--text-secondary);'}"
+                class="min-w-[28px] h-7 px-2 rounded-[8px] border-0 text-[11px] font-bold cursor-pointer transition"
               >${p}</button>
             `).join('')}
             <button
               type="button"
               ${curPage >= totalPages ? 'disabled' : ''}
               onclick="state.adminTablePage = ${curPage + 1}; adminProActions.setAdminSearch(state.adminSearch || '');"
-              class="px-2.5 h-7 rounded-[4px] border border-[#eaedf1] text-[11px] font-semibold transition ${curPage >= totalPages ? 'bg-slate-50 text-slate-300 cursor-not-allowed' : 'bg-white hover:bg-slate-50 text-slate-700'}"
+              style="background-color: var(--bg-subtle); color: var(--text-primary);"
+              class="px-2.5 h-7 rounded-[8px] border-0 text-[11px] font-bold transition disabled:opacity-35 cursor-pointer"
             >›</button>
           </div>
         </div>
@@ -658,16 +725,16 @@ function renderCrewLeaderboardHtml(membersSorted) {
   const yearOptions = Array.from(new Set([...(state.visibleYears || [2026, 2027]), perfYear])).sort((a, b) => a - b);
 
   const filterControlsHtml = `
-    <div class="inline-flex p-0.5 rounded-[5px] bg-[#f4f6fa] border border-[#eaedf1] text-[10px] font-semibold">
-      <button type="button" onclick="adminProActions.setPerfPeriodMode('month')" class="px-2 py-0.5 rounded-[4px] transition ${perfMode === 'month' ? 'bg-[#38cab3] text-white' : 'text-slate-500 hover:text-slate-900'}">Theo Tháng</button>
-      <button type="button" onclick="adminProActions.setPerfPeriodMode('year')" class="px-2 py-0.5 rounded-[4px] transition ${perfMode === 'year' ? 'bg-[#38cab3] text-white' : 'text-slate-500 hover:text-slate-900'}">Theo Năm</button>
+    <div style="background-color: var(--bg-subtle);" class="inline-flex p-0.5 rounded-[9px] text-[10.5px] font-bold">
+      <button type="button" onclick="adminProActions.setPerfPeriodMode('month')" style="${perfMode === 'month' ? 'background: var(--accent-grad); color: #ffffff;' : 'background: transparent; color: var(--text-secondary);'}" class="px-2.5 py-1 rounded-[7px] border-0 cursor-pointer transition">Theo Tháng</button>
+      <button type="button" onclick="adminProActions.setPerfPeriodMode('year')" style="${perfMode === 'year' ? 'background: var(--accent-grad); color: #ffffff;' : 'background: transparent; color: var(--text-secondary);'}" class="px-2.5 py-1 rounded-[7px] border-0 cursor-pointer transition">Theo Năm</button>
     </div>
     ${perfMode === 'month' ? `
-      <select onchange="adminProActions.setPerfPeriodValue(this.value)" class="h-6 px-1.5 rounded-[5px] bg-white border border-[#eaedf1] text-[10.5px] font-semibold text-slate-700 focus:outline-none focus:border-[#38cab3]">
+      <select onchange="adminProActions.setPerfPeriodValue(this.value)" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="h-7 px-2.5 rounded-[9px] border-0 text-[10.5px] font-bold cursor-pointer focus:outline-none">
         ${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => `<option value="${m}" ${perfMonth === m ? 'selected' : ''}>Tháng ${m}/${perfYear}</option>`).join('')}
       </select>
     ` : `
-      <select onchange="adminProActions.setPerfPeriodValue(this.value)" class="h-6 px-1.5 rounded-[5px] bg-white border border-[#eaedf1] text-[10.5px] font-semibold text-slate-700 focus:outline-none focus:border-[#38cab3]">
+      <select onchange="adminProActions.setPerfPeriodValue(this.value)" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="h-7 px-2.5 rounded-[9px] border-0 text-[10.5px] font-bold cursor-pointer focus:outline-none">
         ${yearOptions.map(y => `<option value="${y}" ${perfYear === y ? 'selected' : ''}>Năm ${y}</option>`).join('')}
       </select>
     `}
@@ -677,7 +744,7 @@ function renderCrewLeaderboardHtml(membersSorted) {
   const restList = ranked.slice(3);
 
   return `
-    <div class="bg-white rounded-xl p-4 sm:p-5 border border-[#eaedf1] shadow-2xs flex flex-col space-y-4">
+    <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border flex flex-col space-y-4">
       ${renderSectionHeadingHtml(`Thi đua ekip (${periodShows.length} show)`, filterControlsHtml)}
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 tabular-nums">
@@ -687,20 +754,20 @@ function renderCrewLeaderboardHtml(membersSorted) {
           const sharePct = periodShows.length > 0 ? Math.round((m.cnt / periodShows.length) * 100) : 0;
           const isFirst = rank === 1 && m.cnt > 0;
           return `
-            <div class="p-3 rounded-lg border ${isFirst ? 'bg-[#f0fdfa]/65 border-[#38cab3]/50' : 'bg-[#f8f9fa] border-[#eaedf1]'} space-y-2">
+            <div style="background-color: ${isFirst ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; border-color: ${isFirst ? 'rgba(249,115,22,0.35)' : 'var(--border-subtle)'};" class="p-3.5 rounded-[15px] border space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="w-5 h-5 rounded-[4px] inline-flex items-center justify-center text-[10px] font-extrabold shrink-0 ${isFirst ? 'bg-[#0f766e] text-white' : 'bg-[#22252f] text-white'}">#${rank}</span>
-                  <span class="text-xs font-extrabold text-[#181a20] uppercase truncate">${escapeHtml(m.shortLabel || m.name)}</span>
-                  ${isFirst ? `<span class="px-1.5 py-[1px] rounded-[3px] bg-amber-100 text-amber-800 text-[9px] font-bold uppercase shrink-0">MVP</span>` : ''}
+                  <span style="${isFirst ? 'background: var(--accent-grad); color: #ffffff;' : 'background-color: var(--hero-bg); color: #ffffff;'}" class="w-5 h-5 rounded-[6px] inline-flex items-center justify-center text-[10px] font-black shrink-0">#${rank}</span>
+                  <span style="color: var(--text-primary);" class="text-xs font-extrabold uppercase truncate">${escapeHtml(m.shortLabel || m.name)}</span>
+                  ${isFirst ? `<span style="background: var(--accent-grad); color: #ffffff;" class="px-1.5 py-[1px] rounded-full text-[8.5px] font-black uppercase shrink-0">MVP</span>` : ''}
                 </div>
                 <div class="text-right shrink-0">
-                  <span class="text-xs font-extrabold ${isFirst ? 'text-[#0f766e]' : 'text-[#22252f]'}">${m.cnt} show</span>
-                  <span class="text-[10px] text-slate-400 ml-0.5">(${sharePct}%)</span>
+                  <span class="text-xs font-extrabold" style="color: ${isFirst ? 'var(--accent)' : 'var(--text-primary)'};">${m.cnt} show</span>
+                  <span style="color: var(--text-muted);" class="text-[10px] ml-0.5">(${sharePct}%)</span>
                 </div>
               </div>
-              <div class="w-full h-1.5 rounded-full bg-slate-200/80 overflow-hidden">
-                <div style="width: ${pct}%;" class="h-full rounded-full ${isFirst ? 'bg-[#0f766e]' : 'bg-[#38cab3]'} transition-all duration-300"></div>
+              <div style="background-color: var(--bg-surface);" class="w-full h-1.5 rounded-full overflow-hidden">
+                <div style="width: ${pct}%; background: ${isFirst ? 'var(--accent-grad)' : 'var(--text-secondary)'};" class="h-full rounded-full transition-all duration-300"></div>
               </div>
             </div>
           `;
@@ -708,7 +775,7 @@ function renderCrewLeaderboardHtml(membersSorted) {
       </div>
 
       ${restList.length > 0 ? `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5 pt-2 border-t border-[#eaedf1] tabular-nums">
+        <div style="border-color: var(--border-subtle);" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5 pt-3 border-t tabular-nums">
           ${restList.map((m, idx) => {
             const rank = idx + 4;
             const pct = m.cnt > 0 ? Math.min(100, Math.max(6, Math.round((m.cnt / maxCnt) * 100))) : 0;
@@ -717,16 +784,16 @@ function renderCrewLeaderboardHtml(membersSorted) {
               <div class="space-y-1">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="text-[10px] font-bold text-slate-400 w-5 shrink-0">#${String(rank).padStart(2, '0')}</span>
-                    <span class="text-xs font-bold text-[#22252f] uppercase truncate">${escapeHtml(m.shortLabel || m.name)}</span>
+                    <span style="color: var(--text-muted);" class="text-[10px] font-bold w-5 shrink-0">#${String(rank).padStart(2, '0')}</span>
+                    <span style="color: var(--text-primary);" class="text-xs font-bold uppercase truncate">${escapeHtml(m.shortLabel || m.name)}</span>
                   </div>
                   <div class="inline-flex items-center gap-1 text-[10.5px] shrink-0">
-                    <span class="font-bold text-slate-700">${m.cnt} show</span>
-                    <span class="text-[10px] text-slate-400">(${sharePct}%)</span>
+                    <span style="color: var(--text-primary);" class="font-bold">${m.cnt} show</span>
+                    <span style="color: var(--text-muted);" class="text-[10px]">(${sharePct}%)</span>
                   </div>
                 </div>
-                <div class="w-full h-1.5 rounded-full bg-[#eef2f6] overflow-hidden">
-                  <div style="width: ${pct}%;" class="h-full rounded-full bg-[#64748b] transition-all duration-300"></div>
+                <div style="background-color: var(--bg-subtle);" class="w-full h-1.5 rounded-full overflow-hidden">
+                  <div style="width: ${pct}%; background-color: var(--text-muted);" class="h-full rounded-full transition-all duration-300 opacity-65"></div>
                 </div>
               </div>
             `;
@@ -780,50 +847,49 @@ function renderOverviewTabHtml(membersSorted) {
 
   return `
     <div class="space-y-4 tabular-nums">
-      <div class="bg-white rounded-xl border border-[#eaedf1] shadow-2xs overflow-hidden">
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#eaedf1]">
-          <div class="p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#38cab3] text-white flex items-center justify-center shrink-0">${ICONS.bag}</div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11.5px] text-slate-500 truncate">Show chính thức</span>
-                <span class="px-2 py-0.5 rounded-full bg-[#38cab3]/15 text-[#22a08c] font-semibold text-[10px] shrink-0">+${holdCount} giữ lịch</span>
-              </div>
-              <div class="text-base font-extrabold text-[#22252f] mt-1">${totalShowsCount.toLocaleString('vi-VN')}</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <!-- Hero KPI -->
+        <div style="background: var(--hero-bg); box-shadow: var(--shadow-card);" class="p-4 rounded-[20px] flex items-center gap-3.5 text-white">
+          <div style="background: var(--accent-grad);" class="w-10 h-10 rounded-[13px] text-white flex items-center justify-center shrink-0">${ICONS.bag}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-zinc-400 font-semibold truncate">Show chính thức</span>
+              <span style="background-color: rgba(251,146,60,0.2); color: #fb923c;" class="px-2 py-0.5 rounded-full font-bold text-[10px] shrink-0">+${holdCount} giữ</span>
             </div>
+            <div class="text-[20px] font-black leading-tight mt-1">${totalShowsCount.toLocaleString('vi-VN')}</div>
           </div>
+        </div>
 
-          <div class="p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#f7b731] text-white flex items-center justify-center shrink-0">${ICONS.bolt}</div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11.5px] text-slate-500 truncate">Đã nhập hôm nay</span>
-                <span class="px-2 py-0.5 rounded-full bg-[#f34343]/15 text-[#e11d48] font-semibold text-[10px] shrink-0">${Number(todayKey.split('-')[2])}/${curMonth}</span>
-              </div>
-              <div class="text-base font-extrabold text-[#22252f] mt-1">${addedTodayCount.toLocaleString('vi-VN')}</div>
+        <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="p-4 rounded-[20px] border flex items-center gap-3.5">
+          <div style="background-color: var(--warning-soft); color: var(--warning);" class="w-10 h-10 rounded-[13px] flex items-center justify-center shrink-0">${ICONS.bolt}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span style="color: var(--text-secondary);" class="text-[11px] font-semibold truncate">Đã nhập hôm nay</span>
+              <span style="background-color: var(--accent-soft); color: var(--accent);" class="px-2 py-0.5 rounded-full font-bold text-[10px] shrink-0">${Number(todayKey.split('-')[2])}/${curMonth}</span>
             </div>
+            <div style="color: var(--text-primary);" class="text-[20px] font-black leading-tight mt-1">${addedTodayCount.toLocaleString('vi-VN')}</div>
           </div>
+        </div>
 
-          <div class="p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#f34343] text-white flex items-center justify-center shrink-0">${ICONS.external}</div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11.5px] text-slate-500 truncate">Đã chạy T${curMonth}/${curYear}</span>
-                <span class="px-2 py-0.5 rounded-full bg-[#38cab3]/15 text-[#22a08c] font-semibold text-[10px] shrink-0">${completedPct}%</span>
-              </div>
-              <div class="text-base font-extrabold text-[#22252f] mt-1">${completedThisMonthCount} <span class="text-[11px] font-normal text-slate-400">/ ${thisMonthShows.length}</span></div>
+        <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="p-4 rounded-[20px] border flex items-center gap-3.5">
+          <div style="background-color: var(--ok-soft); color: var(--ok);" class="w-10 h-10 rounded-[13px] flex items-center justify-center shrink-0">${ICONS.external}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span style="color: var(--text-secondary);" class="text-[11px] font-semibold truncate">Đã chạy T${curMonth}/${curYear}</span>
+              <span style="background-color: var(--ok-soft); color: var(--ok);" class="px-2 py-0.5 rounded-full font-bold text-[10px] shrink-0">${completedPct}%</span>
             </div>
+            <div style="color: var(--text-primary);" class="text-[20px] font-black leading-tight mt-1">${completedThisMonthCount} <span style="color: var(--text-muted);" class="text-xs font-semibold">/ ${thisMonthShows.length}</span></div>
           </div>
+        </div>
 
-          <div class="p-4 flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-full bg-[#45aaf2] text-white flex items-center justify-center shrink-0">${ICONS.card}</div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11.5px] text-slate-500 truncate">Sắp chạy T${curMonth}/${curYear}</span>
-                <span class="px-2 py-0.5 rounded-full bg-[#38cab3]/15 text-[#22a08c] font-semibold text-[10px] shrink-0">Hôm nay: ${runningTodayCount}</span>
-              </div>
-              <div class="text-base font-extrabold text-[#22252f] mt-1">${upcomingThisMonthCount.toLocaleString('vi-VN')}</div>
+        <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="p-4 rounded-[20px] border flex items-center gap-3.5">
+          <div style="background-color: var(--accent-soft); color: var(--accent);" class="w-10 h-10 rounded-[13px] flex items-center justify-center shrink-0">${ICONS.card}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span style="color: var(--text-secondary);" class="text-[11px] font-semibold truncate">Sắp chạy T${curMonth}/${curYear}</span>
+              <span style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="px-2 py-0.5 rounded-full font-bold text-[10px] shrink-0">Nay: ${runningTodayCount}</span>
             </div>
+            <div style="color: var(--text-primary);" class="text-[20px] font-black leading-tight mt-1">${upcomingThisMonthCount.toLocaleString('vi-VN')}</div>
           </div>
         </div>
       </div>
@@ -848,26 +914,26 @@ function renderCrewTabHtml(membersSorted) {
   const isAdding = !!state.adminAddMemberOpen;
 
   const addBtnHtml = `
-    <button type="button" onclick="adminProActions.toggleAddMemberForm()" class="px-3 py-1.5 rounded-[5px] bg-[#38cab3] hover:bg-[#2eb8a2] text-white font-semibold text-xs transition">
+    <button type="button" onclick="adminProActions.toggleAddMemberForm()" style="background: var(--accent-grad);" class="h-8 px-3.5 rounded-[10px] border-0 text-white font-bold text-xs cursor-pointer transition">
       ${isAdding ? 'Đóng form' : '+ Thêm nhân sự'}
     </button>
   `;
 
   return `
     <div class="space-y-4 tabular-nums">
-      <div class="bg-white rounded-xl p-4 sm:p-5 border border-[#eaedf1] shadow-2xs space-y-3.5">
+      <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border space-y-3.5">
         ${renderSectionHeadingHtml(`Danh sách nhân sự (${membersSorted.length})`, addBtnHtml)}
 
         ${isAdding ? `
-          <div class="p-3.5 rounded-lg bg-[#f8f9fa] border border-[#eaedf1] space-y-2.5">
-            <div class="font-bold text-[11px] text-slate-600 uppercase">Thêm thành viên mới</div>
+          <div style="background-color: var(--bg-subtle);" class="p-4 rounded-[16px] space-y-2.5">
+            <div style="color: var(--accent);" class="font-extrabold text-[11px] uppercase tracking-wider">Thêm thành viên mới</div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input id="adm-add-name" type="text" placeholder="Tên gọi (VD: Minh, Huy...)" class="px-3 py-2 rounded-[5px] bg-white border border-[#eaedf1] text-xs font-semibold" />
-              <input id="adm-add-legal" type="text" placeholder="Họ tên CCCD / Book vé" class="px-3 py-2 rounded-[5px] bg-white border border-[#eaedf1] text-xs font-semibold uppercase" />
+              <input id="adm-add-name" type="text" placeholder="Tên gọi (VD: Minh, Huy...)" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-9 px-3 rounded-[10px] border-0 text-xs font-semibold focus:outline-none" />
+              <input id="adm-add-legal" type="text" placeholder="Họ tên CCCD / Book vé" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-9 px-3 rounded-[10px] border-0 text-xs font-semibold uppercase focus:outline-none" />
               <div class="flex items-center gap-2">
-                <input id="adm-add-color" type="color" value="#334155" class="w-8 h-8 rounded-[5px] border border-[#eaedf1] cursor-pointer shrink-0 bg-white p-0.5" />
-                <input id="adm-add-order" type="number" min="1" max="50" value="${membersSorted.length + 1}" placeholder="Cột" class="w-16 px-2 py-1.5 rounded-[5px] bg-white border border-[#eaedf1] text-xs font-bold text-center" />
-                <button type="button" onclick="adminProActions.addNewMember()" class="flex-1 py-2 rounded-[5px] bg-[#343a40] hover:bg-[#23272b] text-white font-semibold text-xs">Lưu mới</button>
+                <input id="adm-add-color" type="color" value="#ea580c" class="w-9 h-9 rounded-[10px] border-0 cursor-pointer shrink-0 bg-transparent" />
+                <input id="adm-add-order" type="number" min="1" max="50" value="${membersSorted.length + 1}" placeholder="Cột" style="background-color: var(--bg-surface); color: var(--text-primary);" class="w-16 h-9 px-2 rounded-[10px] border-0 text-xs font-bold text-center focus:outline-none" />
+                <button type="button" onclick="adminProActions.addNewMember()" style="background: var(--accent-grad);" class="flex-1 h-9 rounded-[10px] border-0 text-white font-extrabold text-xs cursor-pointer">Lưu mới</button>
               </div>
             </div>
           </div>
@@ -883,66 +949,66 @@ function renderCrewTabHtml(membersSorted) {
             const accent = CREW_DISTINCT_PALETTE[idx % CREW_DISTINCT_PALETTE.length];
 
             return `
-              <div class="p-3.5 rounded-lg bg-[#f8f9fa]/80 hover:bg-[#f8f9fa] border border-[#eaedf1] space-y-2.5 transition">
+              <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="p-3.5 rounded-[16px] border space-y-2.5 transition">
                 <div class="flex items-start justify-between gap-2.5">
                   <div class="flex items-start gap-2.5 min-w-0 flex-1">
-                    <span style="background:${m.bg || accent};color:${m.text || '#fff'}" class="px-2.5 py-1 rounded-[5px] text-[11px] font-bold shrink-0 mt-0.5">${escapeHtml(m.name)}</span>
+                    <span style="background:${m.bg || accent};color:${m.text || '#fff'}" class="px-2.5 py-1 rounded-[9px] text-[11px] font-extrabold shrink-0 mt-0.5">${escapeHtml(m.name)}</span>
                     <div class="min-w-0 flex-1">
                       <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-[10.5px] font-bold text-slate-400">#${String(ord).padStart(2, '0')}</span>
-                        <span class="text-xs font-bold text-[#22252f] truncate">${escapeHtml(legalVal || m.name)}</span>
+                        <span style="color: var(--text-muted);" class="text-[10.5px] font-bold">#${String(ord).padStart(2, '0')}</span>
+                        <span style="color: var(--text-primary);" class="text-xs font-extrabold truncate">${escapeHtml(legalVal || m.name)}</span>
                       </div>
                       <div class="flex items-center gap-2 flex-wrap mt-1 text-[11px]">
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-white border border-[#eaedf1] text-slate-700 font-semibold">
-                          ${ICONS.lock}<span>PIN: <b class="text-[#0f766e]">${escapeHtml(curPin)}</b></span>
+                        <span style="background-color: var(--bg-surface); color: var(--text-secondary);" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[7px] font-semibold">
+                          ${ICONS.lock}<span>PIN: <b style="color: var(--accent);">${escapeHtml(curPin)}</b></span>
                         </span>
-                        ${prof.phone ? `<span class="text-slate-500">SĐT: <b class="text-slate-700">${escapeHtml(prof.phone)}</b></span>` : ''}
-                        ${prof.bankAcc ? `<span class="text-slate-400 truncate">STK: ${escapeHtml(prof.bankAcc)}</span>` : ''}
+                        ${prof.phone ? `<span style="color: var(--text-secondary);">SĐT: <b style="color: var(--text-primary);">${escapeHtml(prof.phone)}</b></span>` : ''}
+                        ${prof.bankAcc ? `<span style="color: var(--text-muted);" class="truncate">STK: ${escapeHtml(prof.bankAcc)}</span>` : ''}
                       </div>
                     </div>
                   </div>
 
                   <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="adminProActions.toggleEditMember('${escapeHtml(m.id)}')" class="px-2.5 py-1.5 rounded-[5px] font-semibold text-[11px] inline-flex items-center gap-1 transition ${isEd ? 'bg-[#343a40] text-white' : 'bg-white hover:bg-slate-100 border border-[#eaedf1] text-slate-700'}">
+                    <button type="button" onclick="adminProActions.toggleEditMember('${escapeHtml(m.id)}')" style="${isEd ? 'background-color: var(--hero-bg); color: #ffffff;' : 'background-color: var(--bg-surface); color: var(--text-primary);'}" class="h-7 px-2.5 rounded-[9px] border-0 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer transition">
                       ${isEd ? 'Đóng' : `${ICONS.edit}<span>Sửa</span>`}
                     </button>
-                    <button type="button" onclick="adminProActions.deleteMemberFromAdmin('${escapeHtml(m.id)}')" title="Xóa nhân sự" class="w-7 h-7 rounded-[5px] bg-[#ee335e] hover:bg-[#d6244d] text-white flex items-center justify-center transition">
+                    <button type="button" onclick="adminProActions.deleteMemberFromAdmin('${escapeHtml(m.id)}')" title="Xóa nhân sự" style="background-color: var(--danger-soft); color: var(--danger);" class="w-7 h-7 rounded-[9px] border-0 flex items-center justify-center cursor-pointer transition">
                       ${ICONS.trash}
                     </button>
                   </div>
                 </div>
 
                 ${isEd ? `
-                  <div class="p-3 rounded-lg bg-white border border-[#eaedf1] space-y-2.5">
+                  <div style="background-color: var(--bg-surface);" class="p-3.5 rounded-[14px] space-y-2.5">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <div>
-                        <label class="text-[10px] font-bold text-slate-400 uppercase">Tên hiển thị</label>
-                        <input id="adm-ed-name-${escapeHtml(m.id)}" type="text" value="${escapeHtml(m.name)}" class="w-full mt-1 px-2.5 py-1.5 rounded-[5px] bg-[#f8f9fa] border border-[#eaedf1] text-xs font-bold" />
+                        <label style="color: var(--text-muted);" class="text-[10px] font-bold uppercase">Tên hiển thị</label>
+                        <input id="adm-ed-name-${escapeHtml(m.id)}" type="text" value="${escapeHtml(m.name)}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full mt-1 h-8 px-2.5 rounded-[9px] border-0 text-xs font-bold focus:outline-none" />
                       </div>
                       <div>
-                        <label class="text-[10px] font-bold text-slate-400 uppercase">Họ tên book vé (CCCD)</label>
-                        <input id="adm-ed-legal-${escapeHtml(m.id)}" type="text" value="${escapeHtml(legalVal)}" placeholder="NGUYỄN VĂN A" class="w-full mt-1 px-2.5 py-1.5 rounded-[5px] bg-[#f8f9fa] border border-[#eaedf1] text-xs font-bold uppercase" />
+                        <label style="color: var(--text-muted);" class="text-[10px] font-bold uppercase">Họ tên book vé (CCCD)</label>
+                        <input id="adm-ed-legal-${escapeHtml(m.id)}" type="text" value="${escapeHtml(legalVal)}" placeholder="NGUYỄN VĂN A" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full mt-1 h-8 px-2.5 rounded-[9px] border-0 text-xs font-bold uppercase focus:outline-none" />
                       </div>
                       <div class="flex items-end gap-2">
                         <div class="flex-1">
-                          <label class="text-[10px] font-bold text-slate-400 uppercase">Thứ tự cột</label>
-                          <input id="adm-ed-ord-${escapeHtml(m.id)}" type="number" min="1" max="50" value="${ord}" class="w-full mt-1 px-2 py-1.5 rounded-[5px] bg-[#f8f9fa] border border-[#eaedf1] text-xs font-bold text-center" />
+                          <label style="color: var(--text-muted);" class="text-[10px] font-bold uppercase">Thứ tự cột</label>
+                          <input id="adm-ed-ord-${escapeHtml(m.id)}" type="number" min="1" max="50" value="${ord}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full mt-1 h-8 px-2 rounded-[9px] border-0 text-xs font-bold text-center focus:outline-none" />
                         </div>
                         <div>
-                          <label class="text-[10px] font-bold text-slate-400 uppercase block">Màu</label>
-                          <input id="adm-ed-col-${escapeHtml(m.id)}" type="color" value="${m.bg || '#334155'}" class="w-8 h-8 mt-1 rounded-[5px] border border-[#eaedf1] cursor-pointer bg-white p-0.5" />
+                          <label style="color: var(--text-muted);" class="text-[10px] font-bold uppercase block">Màu</label>
+                          <input id="adm-ed-col-${escapeHtml(m.id)}" type="color" value="${m.bg || '#334155'}" class="w-8 h-8 mt-1 rounded-[9px] border-0 cursor-pointer bg-transparent" />
                         </div>
                       </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#eaedf1]">
+                    <div style="border-color: var(--border-subtle);" class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t">
                       <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase">Mã PIN:</span>
-                        <input id="adm-ed-pin-${escapeHtml(m.id)}" type="text" inputmode="numeric" maxlength="4" value="${escapeHtml(curPin)}" class="w-16 px-2 py-1 rounded-[5px] bg-[#f8f9fa] border border-[#eaedf1] font-bold text-center text-xs" />
-                        <button type="button" onclick="adminProActions.resetMemberPinDefault('${escapeHtml(m.id)}')" class="px-2 py-1 rounded-[4px] bg-[#eef0f7] text-slate-700 font-semibold text-[11px]">Reset 1234</button>
-                        <button type="button" onclick="adminProActions.copyAuthPassForMember('${escapeHtml(m.id)}')" class="px-2 py-1 rounded-[4px] bg-[#45aaf2] text-white font-semibold text-[11px]">Copy Pass</button>
+                        <span style="color: var(--text-muted);" class="text-[10px] font-bold uppercase">Mã PIN:</span>
+                        <input id="adm-ed-pin-${escapeHtml(m.id)}" type="text" inputmode="numeric" maxlength="4" value="${escapeHtml(curPin)}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-16 h-7 px-2 rounded-[8px] border-0 font-bold text-center text-xs focus:outline-none" />
+                        <button type="button" onclick="adminProActions.resetMemberPinDefault('${escapeHtml(m.id)}')" style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="h-7 px-2.5 rounded-[8px] border-0 font-semibold text-[11px] cursor-pointer">Reset 1234</button>
+                        <button type="button" onclick="adminProActions.copyAuthPassForMember('${escapeHtml(m.id)}')" style="background-color: var(--accent-soft); color: var(--accent);" class="h-7 px-2.5 rounded-[8px] border-0 font-bold text-[11px] cursor-pointer">Copy Pass</button>
                       </div>
-                      <button type="button" onclick="adminProActions.saveMemberAllInOne('${escapeHtml(m.id)}')" class="px-3.5 py-1.5 rounded-[5px] bg-[#38cab3] hover:bg-[#2eb8a2] text-white font-semibold text-xs transition">
+                      <button type="button" onclick="adminProActions.saveMemberAllInOne('${escapeHtml(m.id)}')" style="background: var(--accent-grad);" class="h-8 px-4 rounded-[10px] border-0 text-white font-extrabold text-xs cursor-pointer transition">
                         Lưu thay đổi
                       </button>
                     </div>
@@ -960,12 +1026,13 @@ function renderCrewTabHtml(membersSorted) {
 function renderPricingAndColorsTabHtml() {
   const rates = state.ctpRatesConfig || {};
   const tc = state.themeConfig || {
-    primaryColor: '#0f766e',
+    primaryColor: '#ea580c',
     dangerColor: '#dc2626',
-    secondaryColor: '#f7b731',
+    secondaryColor: '#f59e0b',
     fontFamily: 'Be Vietnam Pro',
     baseFontSize: '13'
   };
+  const activeSeason = getActiveHomeSeasonTheme();
   const allRules = Array.isArray(state.customColorRules) ? state.customColorRules : [];
   const customRules = allRules
     .map((r, idx) => ({ ...r, _idx: idx }))
@@ -987,37 +1054,73 @@ function renderPricingAndColorsTabHtml() {
 
   return `
     <div class="space-y-4 tabular-nums">
-      <div class="bg-white rounded-xl p-4 sm:p-5 border border-[#eaedf1] shadow-2xs space-y-3.5">
+      <!-- BẬT / TẮT GIAO DIỆN DỊP ĐẶC BIỆT TRÊN TRANG CHỦ -->
+      <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border space-y-3.5">
+        ${renderSectionHeadingHtml('Giao diện Dịp Đặc Biệt (Trang chủ)', `
+          <span style="background-color: var(--accent-soft); color: var(--accent);" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">
+            Đồng bộ Cloud cho cả ekip
+          </span>
+        `)}
+        <p style="color: var(--text-secondary);" class="text-[11.5px]">
+          Chọn nhanh khung cảnh hiển thị trên thẻ <b>Ngày trống</b> ở Trang chủ (Noel, Tết, Trung Thu, Halloween, Mùa Hè hoặc Tắt về tối giản). Chạm để áp dụng ngay.
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+          ${SEASONAL_THEME_OPTIONS.map(opt => {
+            const isActive = activeSeason === opt.id;
+            return `
+              <button
+                type="button"
+                onclick="window.asSetHomeSeasonTheme && window.asSetHomeSeasonTheme('${opt.id}')"
+                style="background-color: ${isActive ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; border: 1.5px solid ${isActive ? 'var(--accent)' : 'transparent'};"
+                class="p-2.5 rounded-[15px] text-left cursor-pointer transition flex flex-col justify-between gap-2 active:scale-[0.98]"
+              >
+                <div class="flex items-center justify-between gap-1">
+                  <span style="background: ${opt.preview};" class="w-7 h-7 rounded-[9px] inline-flex items-center justify-center text-[13px] shadow-xs shrink-0">${opt.icon}</span>
+                  ${isActive ? `<span style="background: var(--accent-grad);" class="px-1.5 py-[1px] rounded-full text-[8.5px] font-black text-white">BẬT</span>` : ''}
+                </div>
+                <div class="min-w-0">
+                  <div style="color: ${isActive ? 'var(--accent)' : 'var(--text-primary)'};" class="text-[11.5px] font-extrabold truncate">${opt.label}</div>
+                  <div style="color: var(--text-muted);" class="text-[9.5px] leading-tight mt-0.5 line-clamp-2">${opt.desc}</div>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- THEME CONFIG -->
+      <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border space-y-3.5">
         ${renderSectionHeadingHtml('Giao diện & Font chữ toàn App (Theme Config)', `
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="adminProActions.resetThemeConfig()" class="px-2.5 py-1.5 rounded-[5px] bg-[#eef0f7] hover:bg-slate-200 text-slate-700 font-semibold text-xs cursor-pointer transition">Khôi phục mặc định</button>
-            <button type="button" onclick="adminProActions.saveThemeConfig()" style="background-color: var(--accent, #0f766e);" class="px-3.5 py-1.5 rounded-[5px] text-white font-semibold text-xs cursor-pointer transition">Lưu giao diện</button>
+            <button type="button" onclick="adminProActions.resetThemeConfig()" style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="h-8 px-3 rounded-[10px] border-0 font-bold text-xs cursor-pointer transition">Khôi phục</button>
+            <button type="button" onclick="adminProActions.saveThemeConfig()" style="background: var(--accent-grad);" class="h-8 px-3.5 rounded-[10px] border-0 text-white font-extrabold text-xs cursor-pointer transition">Lưu giao diện</button>
           </div>
         `)}
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-[6px] bg-[#f8f9fa] border border-[#eaedf1]">
-            <span class="font-semibold text-slate-700">Màu nút chính (Accent)</span>
-            <input id="adm-th-primary" type="color" value="${escapeHtml(tc.primaryColor || '#0f766e')}" class="w-8 h-7 rounded-[4px] border border-[#dce2ea] cursor-pointer bg-white p-0.5" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div style="background-color: var(--bg-subtle);" class="flex items-center justify-between gap-2 p-3 rounded-[13px]">
+            <span style="color: var(--text-primary);" class="font-bold">Màu nút chính (Accent)</span>
+            <input id="adm-th-primary" type="color" value="${escapeHtml(tc.primaryColor || '#ea580c')}" class="w-8 h-7 rounded-[7px] border-0 cursor-pointer bg-transparent" />
           </div>
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-[6px] bg-[#f8f9fa] border border-[#eaedf1]">
-            <span class="font-semibold text-slate-700">Màu nút NỔ SHOW</span>
-            <input id="adm-th-danger" type="color" value="${escapeHtml(tc.dangerColor || '#dc2626')}" class="w-8 h-7 rounded-[4px] border border-[#dce2ea] cursor-pointer bg-white p-0.5" />
+          <div style="background-color: var(--bg-subtle);" class="flex items-center justify-between gap-2 p-3 rounded-[13px]">
+            <span style="color: var(--text-primary);" class="font-bold">Màu nút NỔ SHOW</span>
+            <input id="adm-th-danger" type="color" value="${escapeHtml(tc.dangerColor || '#dc2626')}" class="w-8 h-7 rounded-[7px] border-0 cursor-pointer bg-transparent" />
           </div>
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-[6px] bg-[#f8f9fa] border border-[#eaedf1]">
-            <span class="font-semibold text-slate-700">Màu nút phụ / Note chi</span>
-            <input id="adm-th-secondary" type="color" value="${escapeHtml(tc.secondaryColor || '#f7b731')}" class="w-8 h-7 rounded-[4px] border border-[#dce2ea] cursor-pointer bg-white p-0.5" />
+          <div style="background-color: var(--bg-subtle);" class="flex items-center justify-between gap-2 p-3 rounded-[13px]">
+            <span style="color: var(--text-primary);" class="font-bold">Màu nút phụ / Note chi</span>
+            <input id="adm-th-secondary" type="color" value="${escapeHtml(tc.secondaryColor || '#f59e0b')}" class="w-8 h-7 rounded-[7px] border-0 cursor-pointer bg-transparent" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
-            <span class="text-[11px] font-semibold text-slate-500">Font chữ toàn App:</span>
-            <select id="adm-th-font" class="w-full mt-1 h-8 px-2.5 border border-[#eaedf1] rounded-[5px] font-semibold bg-[#f8f9fa]">
+            <span style="color: var(--text-muted);" class="text-[11px] font-bold">Font chữ toàn App:</span>
+            <select id="adm-th-font" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full mt-1 h-9 px-3 border-0 rounded-[11px] font-bold focus:outline-none">
               ${['Be Vietnam Pro', 'Inter', 'System UI'].map(f => `<option value="${f}" ${(tc.fontFamily || 'Be Vietnam Pro') === f ? 'selected' : ''}>${f}</option>`).join('')}
             </select>
           </div>
           <div>
-            <span class="text-[11px] font-semibold text-slate-500">Cỡ chữ cơ bản:</span>
-            <select id="adm-th-size" class="w-full mt-1 h-8 px-2.5 border border-[#eaedf1] rounded-[5px] font-semibold bg-[#f8f9fa]">
+            <span style="color: var(--text-muted);" class="text-[11px] font-bold">Cỡ chữ cơ bản:</span>
+            <select id="adm-th-size" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full mt-1 h-9 px-3 border-0 rounded-[11px] font-bold focus:outline-none">
               <option value="12" ${String(tc.baseFontSize) === '12' ? 'selected' : ''}>Nhỏ gọn (12px)</option>
               <option value="13" ${String(tc.baseFontSize || '13') === '13' ? 'selected' : ''}>Chuẩn (13px)</option>
               <option value="14" ${String(tc.baseFontSize) === '14' ? 'selected' : ''}>Lớn dễ đọc (14px)</option>
@@ -1026,74 +1129,83 @@ function renderPricingAndColorsTabHtml() {
         </div>
       </div>
 
-      <div class="bg-white rounded-xl p-4 sm:p-5 border border-[#eaedf1] shadow-2xs space-y-3.5">
+      <!-- ĐƠN GIÁ CTP -->
+      <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border space-y-3.5">
         ${renderSectionHeadingHtml('Đơn giá CTP mặc định', `
-          <button type="button" onclick="adminProActions.saveCtpRates()" class="px-3.5 py-1.5 rounded-[5px] bg-[#38cab3] hover:bg-[#2eb8a2] text-white font-semibold text-xs transition">Lưu đơn giá</button>
+          <button type="button" onclick="adminProActions.saveCtpRates()" style="background: var(--accent-grad);" class="h-8 px-3.5 rounded-[10px] border-0 text-white font-extrabold text-xs cursor-pointer transition">Lưu đơn giá</button>
         `)}
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-          <div><span class="text-[11px] text-slate-500">Quay 1 ngày:</span><input id="adm-r-quay1" type="text" value="${Number(rates.quay1Day || 1500000).toLocaleString('vi-VN')}" class="w-full mt-1 px-3 py-1.5 border border-[#eaedf1] rounded-[5px] font-bold bg-[#f8f9fa] focus:bg-white focus:border-[#38cab3] focus:outline-none" /></div>
-          <div><span class="text-[11px] text-slate-500">Quay từ 2 ngày:</span><input id="adm-r-quayN" type="text" value="${Number(rates.quayMultiDay || 1200000).toLocaleString('vi-VN')}" class="w-full mt-1 px-3 py-1.5 border border-[#eaedf1] rounded-[5px] font-bold bg-[#f8f9fa] focus:bg-white focus:border-[#38cab3] focus:outline-none" /></div>
-          <div><span class="text-[11px] text-slate-500">Chụp 1 ngày:</span><input id="adm-r-chup1" type="text" value="${Number(rates.chup1Day || 1500000).toLocaleString('vi-VN')}" class="w-full mt-1 px-3 py-1.5 border border-[#eaedf1] rounded-[5px] font-bold bg-[#f8f9fa] focus:bg-white focus:border-[#38cab3] focus:outline-none" /></div>
-          <div><span class="text-[11px] text-slate-500">Chụp từ 2 ngày:</span><input id="adm-r-chupN" type="text" value="${Number(rates.chupMultiDay || 1200000).toLocaleString('vi-VN')}" class="w-full mt-1 px-3 py-1.5 border border-[#eaedf1] rounded-[5px] font-bold bg-[#f8f9fa] focus:bg-white focus:border-[#38cab3] focus:outline-none" /></div>
-          <div><span class="text-[11px] text-slate-500">Dựng Video:</span><input id="adm-r-dung" type="text" value="${Number(rates.dung || 1000000).toLocaleString('vi-VN')}" class="w-full mt-1 px-3 py-1.5 border border-[#eaedf1] rounded-[5px] font-bold bg-[#f8f9fa] focus:bg-white focus:border-[#38cab3] focus:outline-none" /></div>
-          <div><span class="text-[11px] text-slate-500">Flycam:</span><input id="adm-r-flycam" type="text" value="${Number(rates.flycam || 1000000).toLocaleString('vi-VN')}" class="w-full mt-1 px-3 py-1.5 border border-[#eaedf1] rounded-[5px] font-bold bg-[#f8f9fa] focus:bg-white focus:border-[#38cab3] focus:outline-none" /></div>
-          <div><span class="text-[11px] text-slate-500">Làm hình:</span><input id="adm-r-lamhinh" type="text" value="${Number(rates.lamhinh || 300000).toLocaleString('vi-VN')}" class="w-full mt-1 px-3 py-1.5 border border-[#eaedf1] rounded-[5px] font-bold bg-[#f8f9fa] focus:bg-white focus:border-[#38cab3] focus:outline-none" /></div>
-          <div><span class="text-[11px] text-slate-500">Gimbal:</span><input id="adm-r-gimbal" type="text" value="${Number(rates.gimbal || 200000).toLocaleString('vi-VN')}" class="w-full mt-1 px-3 py-1.5 border border-[#eaedf1] rounded-[5px] font-bold bg-[#f8f9fa] focus:bg-white focus:border-[#38cab3] focus:outline-none" /></div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          ${[
+            ['adm-r-quay1', 'Quay 1 ngày', rates.quay1Day || 1500000],
+            ['adm-r-quayN', 'Quay từ 2 ngày', rates.quayMultiDay || 1200000],
+            ['adm-r-chup1', 'Chụp 1 ngày', rates.chup1Day || 1500000],
+            ['adm-r-chupN', 'Chụp từ 2 ngày', rates.chupMultiDay || 1200000],
+            ['adm-r-dung', 'Dựng Video', rates.dung || 1000000],
+            ['adm-r-flycam', 'Flycam', rates.flycam || 1000000],
+            ['adm-r-lamhinh', 'Làm hình', rates.lamhinh || 300000],
+            ['adm-r-gimbal', 'Gimbal', rates.gimbal || 200000]
+          ].map(([id, lbl, val]) => `
+            <div style="background-color: var(--bg-subtle);" class="p-2.5 rounded-[13px]">
+              <span style="color: var(--text-muted);" class="text-[10.5px] font-bold block">${lbl}</span>
+              <input id="${id}" type="text" value="${Number(val).toLocaleString('vi-VN')}" style="color: var(--text-primary);" class="w-full mt-1 bg-transparent border-0 font-extrabold text-[13px] focus:outline-none" />
+            </div>
+          `).join('')}
         </div>
       </div>
 
-      <div class="bg-white rounded-xl p-4 sm:p-5 border border-[#eaedf1] shadow-2xs space-y-3.5">
+      <!-- MÀU ĐỊA ĐIỂM -->
+      <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border space-y-3.5">
         ${renderSectionHeadingHtml('Màu địa điểm trên Bảng Công Tác', `
-          <button type="button" onclick="adminProActions.saveAndApplyColors()" class="px-3.5 py-1.5 rounded-[5px] bg-[#38cab3] hover:bg-[#2eb8a2] text-white font-semibold text-xs transition">Lưu &amp; Áp Dụng</button>
+          <button type="button" onclick="adminProActions.saveAndApplyColors()" style="background: var(--accent-grad);" class="h-8 px-3.5 rounded-[10px] border-0 text-white font-extrabold text-xs cursor-pointer transition">Lưu &amp; Áp Dụng</button>
         `)}
 
-        <div class="p-3 rounded-lg bg-[#f8f9fa] border border-[#eaedf1] space-y-2.5">
+        <div style="background-color: var(--bg-subtle);" class="p-3.5 rounded-[15px] space-y-2.5">
           <div class="flex gap-2">
-            <input id="adm-new-col-kw" type="text" placeholder="Thêm địa điểm mới (VD: Đi ăn đám cưới, Măng Đen...)" class="flex-1 px-3 py-1.5 border border-[#eaedf1] rounded-[5px] font-semibold bg-white text-xs" />
-            <input id="adm-new-col-hex" type="color" value="${pickedNewHex}" onchange="adminProActions.pickNewColorSwatch(this.value)" class="w-8 h-8 rounded-[5px] border border-[#eaedf1] cursor-pointer shrink-0 bg-white p-0.5" />
-            <button type="button" onclick="adminProActions.addColorRule()" class="px-3.5 py-1.5 rounded-[5px] bg-[#343a40] text-white font-semibold text-xs shrink-0">Thêm</button>
+            <input id="adm-new-col-kw" type="text" placeholder="Thêm địa điểm mới (VD: Đi ăn đám cưới, Măng Đen...)" style="background-color: var(--bg-surface); color: var(--text-primary);" class="flex-1 h-9 px-3 border-0 rounded-[10px] font-semibold text-xs focus:outline-none" />
+            <input id="adm-new-col-hex" type="color" value="${pickedNewHex}" onchange="adminProActions.pickNewColorSwatch(this.value)" class="w-9 h-9 rounded-[10px] border-0 cursor-pointer shrink-0 bg-transparent" />
+            <button type="button" onclick="adminProActions.addColorRule()" style="background-color: var(--hero-bg);" class="h-9 px-4 rounded-[10px] border-0 text-white font-bold text-xs shrink-0 cursor-pointer">Thêm</button>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[10.5px] text-slate-400 mr-1">Chọn nhanh:</span>
+            <span style="color: var(--text-muted);" class="text-[10.5px] font-semibold mr-1">Chọn nhanh:</span>
             ${ADMIN_SWATCH_COLORS_30.map(hex => `
               <button type="button" onclick="adminProActions.pickNewColorSwatch('${hex}')" title="${hex}"
                 style="background:${hex}"
-                class="w-4 h-4 rounded-full border ${pickedNewHex.toLowerCase() === hex.toLowerCase() ? 'ring-2 ring-slate-900 border-slate-900 scale-110' : 'border-black/15'} transition-transform cursor-pointer"></button>
+                class="w-4 h-4 rounded-full border ${pickedNewHex.toLowerCase() === hex.toLowerCase() ? 'ring-2 ring-orange-500 border-white scale-110' : 'border-black/15'} transition-transform cursor-pointer"></button>
             `).join('')}
           </div>
         </div>
 
         <div class="space-y-1.5">
-          <div class="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider">Địa điểm tùy chỉnh riêng (${customRules.length})</div>
+          <div style="color: var(--text-muted);" class="text-[10.5px] font-extrabold uppercase tracking-wider">Địa điểm tùy chỉnh riêng (${customRules.length})</div>
           ${customRules.length > 0 ? `
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               ${customRules.map(r => `
-                <div style="background:${r.color}" class="px-2.5 py-1.5 rounded-lg border border-black/10 flex items-center gap-2">
+                <div style="background:${r.color}" class="px-2.5 py-1.5 rounded-[11px] border border-black/10 flex items-center gap-2">
                   <input type="color" value="${r.color}" onchange="adminProActions.updateColorRule(${r._idx}, 'color', this.value)" class="w-5 h-5 rounded-full border cursor-pointer shrink-0 bg-transparent" />
-                  <input type="text" value="${escapeHtml(r.keyword || '')}" oninput="adminProActions.updateColorRule(${r._idx}, 'keyword', this.value)" class="flex-1 min-w-0 px-2 py-0.5 rounded-[4px] bg-white/90 font-bold text-slate-900 text-[11.5px]" />
-                  <button type="button" onclick="adminProActions.removeColorRule(${r._idx})" class="w-5 h-5 rounded-[4px] bg-white/90 hover:bg-white text-rose-600 font-bold text-[10px] shrink-0">✕</button>
+                  <input type="text" value="${escapeHtml(r.keyword || '')}" oninput="adminProActions.updateColorRule(${r._idx}, 'keyword', this.value)" class="flex-1 min-w-0 px-2 py-0.5 rounded-[6px] bg-white/90 font-bold text-slate-900 text-[11.5px] border-0" />
+                  <button type="button" onclick="adminProActions.removeColorRule(${r._idx})" class="w-5 h-5 rounded-[6px] bg-white/90 hover:bg-white text-rose-600 font-bold text-[10px] shrink-0 border-0 cursor-pointer">✕</button>
                 </div>
               `).join('')}
             </div>
-          ` : `<div class="text-[11px] text-slate-400 italic px-1">Chưa có địa điểm tùy chỉnh riêng.</div>`}
+          ` : `<div style="color: var(--text-muted);" class="text-[11px] italic px-1">Chưa có địa điểm tùy chỉnh riêng.</div>`}
         </div>
 
-        <div class="pt-2 border-t border-[#eaedf1] space-y-2">
-          <div class="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider">Bảng màu mặc định</div>
+        <div style="border-color: var(--border-subtle);" class="pt-3 border-t space-y-2">
+          <div style="color: var(--text-muted);" class="text-[10.5px] font-extrabold uppercase tracking-wider">Bảng màu mặc định</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             ${defaultGroups.map(g => {
               const edited = allRules.find(r => r?.id === g.id);
               const curColor = edited ? edited.color : g.color;
               const curKw = edited ? edited.keyword : g.keyword;
               return `
-                <div style="background:${curColor}" class="px-2.5 py-1.5 rounded-lg border border-black/10 flex items-center gap-2">
+                <div style="background:${curColor}" class="px-2.5 py-1.5 rounded-[11px] border border-black/10 flex items-center gap-2">
                   <input type="color" value="${curColor}" onchange="adminProActions.updateDefaultColorGroup('${g.id}', 'color', this.value, '${escapeHtml(g.keyword)}', '${g.color}')" class="w-5 h-5 rounded-full border cursor-pointer shrink-0 bg-transparent" />
                   ${g.isOther
-                    ? `<span class="flex-1 px-2 py-0.5 rounded-[4px] bg-white/85 font-semibold text-slate-700 text-[11.5px] truncate">${escapeHtml(g.keyword)}</span>`
-                    : `<input type="text" value="${escapeHtml(curKw)}" oninput="adminProActions.updateDefaultColorGroup('${g.id}', 'keyword', this.value, '${escapeHtml(g.keyword)}', '${g.color}')" class="flex-1 min-w-0 px-2 py-0.5 rounded-[4px] bg-white/90 font-bold text-slate-900 text-[11.5px]" />`
+                    ? `<span class="flex-1 px-2 py-0.5 rounded-[6px] bg-white/85 font-semibold text-slate-700 text-[11.5px] truncate">${escapeHtml(g.keyword)}</span>`
+                    : `<input type="text" value="${escapeHtml(curKw)}" oninput="adminProActions.updateDefaultColorGroup('${g.id}', 'keyword', this.value, '${escapeHtml(g.keyword)}', '${g.color}')" class="flex-1 min-w-0 px-2 py-0.5 rounded-[6px] bg-white/90 font-bold text-slate-900 text-[11.5px] border-0" />`
                   }
-                  ${edited ? `<button type="button" title="Khôi phục màu gốc" onclick="adminProActions.resetDefaultColorGroup('${g.id}')" class="w-5 h-5 rounded-[4px] bg-white/90 hover:bg-white text-slate-700 flex items-center justify-center shrink-0">${ICONS.reset}</button>` : ''}
+                  ${edited ? `<button type="button" title="Khôi phục màu gốc" onclick="adminProActions.resetDefaultColorGroup('${g.id}')" class="w-5 h-5 rounded-[6px] bg-white/90 hover:bg-white text-slate-700 flex items-center justify-center shrink-0 border-0 cursor-pointer">${ICONS.reset}</button>` : ''}
                 </div>
               `;
             }).join('')}
@@ -1126,109 +1238,112 @@ function renderSystemTabHtml() {
 
   return `
     <div class="space-y-4 tabular-nums">
-      <div class="bg-white rounded-xl p-4 sm:p-5 border border-[#eaedf1] shadow-2xs space-y-3">
-        ${renderSectionHeadingHtml('Logo thương hiệu Studio')}
-        <div class="flex items-center gap-3 flex-wrap pt-1">
-          <div class="w-11 h-11 rounded-lg bg-[#f8f9fa] border border-[#eaedf1] flex items-center justify-center overflow-hidden shrink-0">
-            <img src="${escapeHtml(curLogo)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Logo" class="w-full h-full object-contain" />
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border space-y-3">
+          ${renderSectionHeadingHtml('Logo thương hiệu Studio')}
+          <div class="flex items-center gap-3 flex-wrap pt-1">
+            <div style="background-color: var(--hero-bg);" class="w-12 h-12 rounded-[14px] flex items-center justify-center overflow-hidden shrink-0">
+              <img src="${escapeHtml(curLogo)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Logo" class="w-full h-full object-cover" />
+            </div>
+            <button type="button" onclick="adminProActions.triggerLogoUpload()" style="background: var(--accent-grad);" class="h-9 px-4 rounded-[11px] border-0 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition">
+              ${ICONS.upload}<span>Chọn ảnh logo mới</span>
+            </button>
+            ${state.customLogoDataUrl ? `<button type="button" onclick="adminProActions.resetLogoDefault()" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="h-9 px-3.5 rounded-[11px] border-0 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition">${ICONS.reset}<span>Mặc định</span></button>` : ''}
+            <input id="adm-logo-file-input" type="file" accept="image/*" onchange="adminProActions.handleLogoUpload(this)" class="hidden" />
           </div>
-          <button type="button" onclick="adminProActions.triggerLogoUpload()" class="px-3.5 py-1.5 rounded-[5px] bg-[#343a40] hover:bg-[#23272b] text-white font-semibold text-xs inline-flex items-center gap-1.5 transition">
-            ${ICONS.upload}<span>Chọn ảnh logo mới</span>
-          </button>
-          ${state.customLogoDataUrl ? `<button type="button" onclick="adminProActions.resetLogoDefault()" class="px-3.5 py-1.5 rounded-[5px] bg-[#eef0f7] hover:bg-slate-200 text-slate-700 font-semibold text-xs inline-flex items-center gap-1.5 transition">${ICONS.reset}<span>Dùng logo mặc định</span></button>` : ''}
-          <input id="adm-logo-file-input" type="file" accept="image/*" onchange="adminProActions.handleLogoUpload(this)" class="hidden" />
         </div>
-      </div>
 
-      <div class="bg-white rounded-xl p-4 sm:p-5 border border-[#eaedf1] shadow-2xs space-y-3">
-        ${renderSectionHeadingHtml('Sao lưu & Backup dữ liệu (.JSON)')}
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button type="button" onclick="adminProActions.exportFullJsonBackup()" class="px-3.5 py-1.5 rounded-[5px] bg-[#38cab3] hover:bg-[#2eb8a2] text-white font-semibold text-xs inline-flex items-center gap-1.5 transition">
-            ${ICONS.download}<span>Tải file Backup (.JSON)</span>
-          </button>
-          <button type="button" onclick="adminProActions.triggerRestoreJsonFile()" class="px-3.5 py-1.5 rounded-[5px] bg-[#17a2b8] hover:bg-[#138496] text-white font-semibold text-xs inline-flex items-center gap-1.5 transition">
-            ${ICONS.upload}<span>Khôi phục từ file (.JSON)</span>
-          </button>
-          <button type="button" onclick="adminProActions.copyFullJsonToClipboard()" class="px-3.5 py-1.5 rounded-[5px] bg-[#eef0f7] hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">Copy JSON</button>
-          <input id="adm-restore-json-input" type="file" accept=".json,application/json" onchange="adminProActions.handleRestoreJsonFile(this)" class="hidden" />
+        <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border space-y-3">
+          ${renderSectionHeadingHtml('Sao lưu & Backup dữ liệu (.JSON)')}
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="adminProActions.exportFullJsonBackup()" style="background: var(--accent-grad);" class="h-9 px-3.5 rounded-[11px] border-0 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition">
+              ${ICONS.download}<span>Tải Backup</span>
+            </button>
+            <button type="button" onclick="adminProActions.triggerRestoreJsonFile()" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="h-9 px-3.5 rounded-[11px] border-0 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition">
+              ${ICONS.upload}<span>Khôi phục JSON</span>
+            </button>
+            <button type="button" onclick="adminProActions.copyFullJsonToClipboard()" style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="h-9 px-3.5 rounded-[11px] border-0 font-bold text-xs cursor-pointer transition">Copy JSON</button>
+            <input id="adm-restore-json-input" type="file" accept=".json,application/json" onchange="adminProActions.handleRestoreJsonFile(this)" class="hidden" />
+          </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white rounded-xl p-4 sm:p-5 border border-[#eaedf1] shadow-2xs space-y-2.5">
+        <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border space-y-3">
           ${renderSectionHeadingHtml('Khóa bảo trì (Maintenance Mode)', `
-            <span class="px-2 py-0.5 rounded-[4px] text-[10px] font-bold ${state.readonlyMaintenanceMode ? 'bg-[#f34343]/15 text-[#e11d48]' : 'bg-[#38cab3]/15 text-[#22a08c]'}">
+            <span style="${state.readonlyMaintenanceMode ? 'background-color: var(--danger-soft); color: var(--danger);' : 'background-color: var(--ok-soft); color: var(--ok);'}" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">
               ${state.readonlyMaintenanceMode ? 'ĐANG BẢO TRÌ' : 'HOẠT ĐỘNG'}
             </span>
           `)}
-          <p class="text-[11.5px] text-slate-500">Bật khi cần hiển thị màn hình bảo trì toàn trang cho thành viên trong lúc đối soát dữ liệu (Admin vẫn thao tác bình thường).</p>
+          <p style="color: var(--text-secondary);" class="text-[11.5px]">Bật khi cần hiển thị màn hình bảo trì toàn trang cho thành viên trong lúc đối soát dữ liệu (Admin vẫn thao tác bình thường).</p>
           <input
             id="adm-maint-note-inp"
             type="text"
             value="${escapeHtml(state.studioBroadcast?.maintenanceNote || '')}"
             placeholder="Ghi chú bảo trì (VD: Đối soát công nợ T12 • Mở lại lúc 14:00)..."
-            class="w-full px-3 py-1.5 rounded-[5px] bg-[#f8f9fa] border border-[#eaedf1] font-semibold text-xs focus:bg-white focus:border-[#38cab3] focus:outline-none"
+            style="background-color: var(--bg-subtle); color: var(--text-primary);"
+            class="w-full h-9 px-3 rounded-[11px] border-0 font-semibold text-xs focus:outline-none"
           />
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="adminProActions.toggleMaintenanceMode()" class="px-3.5 py-1.5 rounded-[5px] font-semibold text-xs text-white inline-flex items-center gap-1.5 transition cursor-pointer ${state.readonlyMaintenanceMode ? 'bg-[#38cab3] hover:bg-[#2eb8a2]' : 'bg-[#f34343] hover:bg-[#dc2626]'}">
+            <button type="button" onclick="adminProActions.toggleMaintenanceMode()" style="background: ${state.readonlyMaintenanceMode ? 'var(--ok)' : 'var(--danger)'};" class="h-9 px-4 rounded-[11px] border-0 font-bold text-xs text-white inline-flex items-center gap-1.5 transition cursor-pointer">
               ${state.readonlyMaintenanceMode ? `${ICONS.unlock}<span>Tắt khóa bảo trì</span>` : `${ICONS.lock}<span>Bật khóa bảo trì</span>`}
             </button>
-            <button type="button" onclick="adminProActions.saveMaintenanceNote()" class="px-3 py-1.5 rounded-[5px] bg-[#eef0f7] hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer">
+            <button type="button" onclick="adminProActions.saveMaintenanceNote()" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="h-9 px-3.5 rounded-[11px] border-0 font-bold text-xs transition cursor-pointer">
               Lưu ghi chú
             </button>
           </div>
         </div>
 
-        <div class="bg-white rounded-xl p-4 sm:p-5 border border-[#eaedf1] shadow-2xs space-y-2.5">
+        <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border space-y-3">
           ${renderSectionHeadingHtml('Bật / Ẩn năm hiển thị')}
-          <p class="text-[11.5px] text-slate-500">Chọn các năm xuất hiện trên thanh chọn đầu ứng dụng.</p>
+          <p style="color: var(--text-secondary);" class="text-[11.5px]">Chọn các năm xuất hiện trên thanh chọn đầu ứng dụng.</p>
           <div class="flex flex-wrap gap-1.5">
-            ${ALL_YEARS.map(yr => `<button type="button" onclick="adminProActions.toggleYear(${yr})" class="px-3 py-1 rounded-[5px] font-bold text-xs border transition ${state.visibleYears.includes(yr) ? 'bg-[#38cab3] border-[#38cab3] text-white' : 'bg-[#eef0f7] border-transparent text-slate-600'}">${yr}</button>`).join('')}
+            ${ALL_YEARS.map(yr => `<button type="button" onclick="adminProActions.toggleYear(${yr})" style="${state.visibleYears.includes(yr) ? 'background: var(--accent-grad); color: #ffffff;' : 'background-color: var(--bg-subtle); color: var(--text-secondary);'}" class="h-8 px-3.5 rounded-[10px] border-0 font-extrabold text-xs cursor-pointer transition">${yr}</button>`).join('')}
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white rounded-xl p-4 sm:p-5 border border-[#eaedf1] shadow-2xs space-y-2.5">
+        <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border space-y-3">
           ${renderSectionHeadingHtml(`Khóa sổ tháng (${lockYear})`, `
             <div class="flex items-center gap-1.5">
-              ${lockedCountInYear > 0 ? `<span class="px-2 py-0.5 rounded-[4px] bg-[#f34343]/15 text-[#e11d48] text-[10px] font-bold">Đã khóa ${lockedCountInYear}/12</span>` : ''}
-              <div class="flex gap-1 bg-[#f4f6fa] p-0.5 rounded-[5px]">
-                ${ALL_YEARS.map(yr => `<button type="button" onclick="adminProActions.setLockViewYear(${yr})" class="px-2 py-0.5 rounded-[4px] text-[10.5px] font-bold ${lockYear === yr ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">${yr}</button>`).join('')}
+              ${lockedCountInYear > 0 ? `<span style="background-color: var(--danger-soft); color: var(--danger);" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold">Đã khóa ${lockedCountInYear}/12</span>` : ''}
+              <div style="background-color: var(--bg-subtle);" class="flex gap-1 p-0.5 rounded-[9px]">
+                ${ALL_YEARS.map(yr => `<button type="button" onclick="adminProActions.setLockViewYear(${yr})" style="${lockYear === yr ? 'background-color: var(--bg-surface); color: var(--text-primary);' : 'background: transparent; color: var(--text-muted);'}" class="px-2 py-0.5 rounded-[7px] border-0 text-[10.5px] font-bold cursor-pointer">${yr}</button>`).join('')}
               </div>
             </div>
           `)}
           <div class="grid grid-cols-6 gap-1.5">
             ${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => {
               const locked = isAdminMonthLockedDirect(lockYear, m);
-              return `<button type="button" onclick="adminProActions.toggleLockMonthAdmin(${m})" title="${locked ? `Tháng ${m}/${lockYear} đang khóa — bấm để mở` : `Bấm để khóa sổ Tháng ${m}/${lockYear}`}" class="py-1.5 rounded-[5px] font-bold text-[10.5px] border inline-flex items-center justify-center gap-1 cursor-pointer transition ${locked ? 'bg-[#f34343] text-white border-[#f34343] shadow-2xs' : 'bg-[#f8f9fa] hover:bg-slate-100 text-slate-700 border-[#eaedf1]'}">${locked ? ICONS.lock : ICONS.unlock}<span>T${m}</span></button>`;
+              return `<button type="button" onclick="adminProActions.toggleLockMonthAdmin(${m})" title="${locked ? `Tháng ${m}/${lockYear} đang khóa — bấm để mở` : `Bấm để khóa sổ Tháng ${m}/${lockYear}`}" style="${locked ? 'background-color: var(--danger); color: #ffffff;' : 'background-color: var(--bg-subtle); color: var(--text-primary);'}" class="h-8 rounded-[10px] border-0 font-bold text-[10.5px] inline-flex items-center justify-center gap-1 cursor-pointer transition">${locked ? ICONS.lock : ICONS.unlock}<span>T${m}</span></button>`;
             }).join('')}
           </div>
         </div>
 
-        <div class="bg-white rounded-xl p-4 sm:p-5 border border-[#eaedf1] shadow-2xs space-y-2.5">
+        <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border space-y-3">
           ${renderSectionHeadingHtml('Thông báo ghim đầu App', `
-            <span class="px-2 py-0.5 rounded-[4px] text-[10px] font-bold ${bc.enabled ? 'bg-[#38cab3]/15 text-[#22a08c]' : 'bg-[#eef0f7] text-slate-500'}">${bc.enabled ? 'ĐANG PHÁT' : 'ĐANG TẮT'}</span>
+            <span style="${bc.enabled ? 'background-color: var(--accent-soft); color: var(--accent);' : 'background-color: var(--bg-subtle); color: var(--text-muted);'}" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">${bc.enabled ? 'ĐANG PHÁT' : 'ĐANG TẮT'}</span>
           `)}
-          <input id="adm-broadcast-inp" type="text" value="${escapeHtml(bc.text || '')}" placeholder="VD: Chốt bill CTP tháng trước ngày 03..." class="w-full px-3 py-1.5 rounded-[5px] bg-[#f8f9fa] border border-[#eaedf1] font-semibold text-xs" />
+          <input id="adm-broadcast-inp" type="text" value="${escapeHtml(bc.text || '')}" placeholder="VD: Chốt bill CTP tháng trước ngày 03..." style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-9 px-3 rounded-[11px] border-0 font-semibold text-xs focus:outline-none" />
           <div class="flex gap-2">
-            <button type="button" onclick="adminProActions.publishBroadcast()" class="flex-1 py-1.5 rounded-[5px] bg-[#38cab3] hover:bg-[#2eb8a2] text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5 transition">
+            <button type="button" onclick="adminProActions.publishBroadcast()" style="background: var(--accent-grad);" class="flex-1 h-9 rounded-[11px] border-0 text-white font-extrabold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
               ${ICONS.bell}<span>Lưu &amp; phát ngay</span>
             </button>
-            ${bc.enabled ? `<button type="button" onclick="adminProActions.disableBroadcast()" class="px-3 py-1.5 rounded-[5px] bg-[#eef0f7] hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">Tắt</button>` : ''}
+            ${bc.enabled ? `<button type="button" onclick="adminProActions.disableBroadcast()" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="h-9 px-3.5 rounded-[11px] border-0 font-bold text-xs cursor-pointer transition">Tắt</button>` : ''}
           </div>
         </div>
       </div>
 
-      <div class="bg-white rounded-xl p-4 sm:p-5 border border-[#eaedf1] shadow-2xs space-y-2.5">
+      <div style="background-color: var(--bg-surface); border-color: var(--border-subtle); box-shadow: var(--shadow-card);" class="rounded-[20px] p-4 sm:p-5 border space-y-2.5">
         ${renderSectionHeadingHtml(`Thùng rác khôi phục show đã xóa (${trash.length})`)}
         <div class="space-y-1.5 max-h-44 overflow-y-auto custom-scroll">
           ${trash.length === 0
-            ? `<div class="text-slate-400 text-xs">Thùng rác trống.</div>`
+            ? `<div style="color: var(--text-muted);" class="text-xs py-2">Thùng rác trống.</div>`
             : trash.map(sh => `
-                <div class="p-2 rounded-lg bg-[#f8f9fa] border border-[#eaedf1] flex items-center justify-between gap-2 text-xs">
-                  <span class="font-semibold truncate">${escapeHtml(sh.location)} <span class="text-slate-400 font-normal">(${escapeHtml(formatDayMonth(sh.startDate))})</span></span>
-                  <button type="button" onclick="adminProActions.restoreDeletedShow('${escapeHtml(sh.id)}')" class="px-2.5 py-1 rounded-[4px] bg-[#38cab3] text-white font-semibold text-[11px] inline-flex items-center gap-1 shrink-0">
+                <div style="background-color: var(--bg-subtle);" class="p-2.5 rounded-[12px] flex items-center justify-between gap-2 text-xs">
+                  <span style="color: var(--text-primary);" class="font-bold truncate">${escapeHtml(sh.location)} <span style="color: var(--text-muted);" class="font-normal">(${escapeHtml(formatDayMonth(sh.startDate))})</span></span>
+                  <button type="button" onclick="adminProActions.restoreDeletedShow('${escapeHtml(sh.id)}')" style="background: var(--accent-grad);" class="h-7 px-3 rounded-[9px] border-0 text-white font-bold text-[11px] inline-flex items-center gap-1 shrink-0 cursor-pointer">
                     ${ICONS.reset}<span>Khôi phục</span>
                   </button>
                 </div>
@@ -1240,22 +1355,41 @@ function renderSystemTabHtml() {
 }
 
 export function renderAdminPortalHtml() {
+  const isDark = isDarkModeActive();
+  const curLogo = getAdminLogoSrc();
+
+  // Màn hình đăng nhập Admin đồng bộ Obsidian + Sunset Coral
   if (!state.isAdminMode) {
     return `
-      <div style="padding-top: max(18px, env(safe-area-inset-top));" class="as-admin-portal w-full h-[100dvh] bg-[#f8f9fa] text-slate-900 flex items-center justify-center p-4">
-        <div class="w-full max-w-sm bg-white border border-[#eaedf1] rounded-xl p-6 space-y-4 shadow-lg">
-          <div class="flex items-center gap-2.5">
-            <span class="w-[3px] h-5 rounded-full bg-[#38cab3]"></span>
+      <div
+        style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary); padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: max(18px, env(safe-area-inset-bottom)); background-image: radial-gradient(circle at 86% 14%, rgba(249, 115, 22, 0.14), transparent 44%), radial-gradient(circle at 12% 88%, rgba(220, 38, 38, 0.08), transparent 44%);"
+        class="as-admin-portal w-full h-[100dvh] flex items-center justify-center p-4 tabular-nums"
+      >
+        <div
+          style="background-color: var(--bg-elevated); border: 1px solid var(--border-default); box-shadow: var(--shadow-card);"
+          class="w-full max-w-[380px] rounded-[24px] p-6 space-y-4 relative overflow-hidden"
+        >
+          <span aria-hidden="true" class="pointer-events-none select-none absolute -right-4 -top-4 text-[82px] font-black tracking-tighter leading-none opacity-[0.04] rotate-[16deg]">A×S</span>
+
+          <div class="relative z-10 flex items-center gap-3">
+            <img src="${escapeHtml(curLogo)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Logo" class="w-10 h-10 rounded-[12px] object-cover bg-zinc-900 shrink-0" />
             <div>
-              <h2 class="font-extrabold text-sm text-[#22252f] uppercase tracking-wide">Studio Control</h2>
-              <div class="text-[11.5px] text-slate-400">Đăng nhập quản trị hệ thống</div>
+              <h2 class="font-extrabold text-[15px] uppercase tracking-wide leading-tight">Studio Control</h2>
+              <div style="color: var(--accent);" class="text-[11px] font-bold">Đăng nhập quản trị hệ thống</div>
             </div>
           </div>
-          ${state.adminLoginInput.error ? `<div class="text-[#e11d48] text-xs font-bold">${escapeHtml(state.adminLoginInput.error)}</div>` : ''}
-          <input type="email" value="${escapeHtml(state.adminLoginInput.email)}" placeholder="Email Admin" oninput="state.adminLoginInput.email = this.value" class="w-full px-3.5 py-2 bg-[#f8f9fa] border border-[#eaedf1] rounded-[5px] text-xs text-slate-900 focus:bg-white focus:border-[#38cab3] focus:outline-none" />
-          <input type="password" value="${escapeHtml(state.adminLoginInput.password)}" placeholder="Mật khẩu Firebase Auth" oninput="state.adminLoginInput.password = this.value" class="w-full px-3.5 py-2 bg-[#f8f9fa] border border-[#eaedf1] rounded-[5px] text-xs text-slate-900 focus:bg-white focus:border-[#38cab3] focus:outline-none" />
-          <button type="button" onclick="appActions.submitBackendAdminLogin()" class="w-full bg-[#38cab3] hover:bg-[#2eb8a2] text-white font-semibold py-2 rounded-[5px] text-xs transition">Đăng Nhập Quản Trị</button>
-          <button type="button" onclick="appActions.exitBackendPortal()" class="w-full text-slate-400 hover:text-slate-700 text-[11.5px] py-1">← Quay lại Lịch Show</button>
+
+          ${state.adminLoginInput.error ? `<div style="background-color: var(--danger-soft); color: var(--danger);" class="px-3 py-2 rounded-[11px] text-xs font-bold">${escapeHtml(state.adminLoginInput.error)}</div>` : ''}
+
+          <div class="relative z-10 space-y-2.5">
+            <input type="email" value="${escapeHtml(state.adminLoginInput.email)}" placeholder="Email Admin" oninput="state.adminLoginInput.email = this.value" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3.5 border-0 rounded-[12px] text-xs font-semibold focus:outline-none" />
+            <input type="password" value="${escapeHtml(state.adminLoginInput.password)}" placeholder="Mật khẩu Firebase Auth" oninput="state.adminLoginInput.password = this.value" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-10 px-3.5 border-0 rounded-[12px] text-xs font-semibold focus:outline-none" />
+          </div>
+
+          <div class="relative z-10 space-y-2 pt-1">
+            <button type="button" onclick="appActions.submitBackendAdminLogin()" style="background: var(--accent-grad);" class="w-full h-10 rounded-[12px] border-0 text-white font-extrabold text-xs cursor-pointer transition active:scale-[0.98]">Đăng Nhập Quản Trị</button>
+            <button type="button" onclick="appActions.exitBackendPortal()" style="color: var(--text-muted);" class="w-full h-8 bg-transparent border-0 text-[11.5px] font-semibold cursor-pointer hover:opacity-80">← Quay lại Lịch Show</button>
+          </div>
         </div>
       </div>
     `;
@@ -1264,7 +1398,6 @@ export function renderAdminPortalHtml() {
   const membersSorted = getSortedMembers();
   const filteredShows = getFilteredAdminShows();
   const curAdminTab = state.adminTab || 'overview';
-  const curLogo = getAdminLogoSrc();
 
   const navGroups = [
     {
@@ -1299,35 +1432,32 @@ export function renderAdminPortalHtml() {
   else bodyHtml = renderOverviewTabHtml(membersSorted);
 
   return `
-    <div class="as-admin-portal w-full h-[100dvh] bg-[#f8f9fa] text-slate-900 flex flex-col lg:flex-row overflow-hidden">
+    <div style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary);" class="as-admin-portal w-full h-[100dvh] flex flex-col lg:flex-row overflow-hidden">
       <!-- VERTICAL LEFT SIDEBAR (DESKTOP) -->
-      <aside class="hidden lg:flex w-60 shrink-0 bg-white border-r border-[#eaedf1] flex-col justify-between">
+      <aside style="background-color: var(--bg-surface); border-color: var(--border-subtle);" class="hidden lg:flex w-60 shrink-0 border-r flex-col justify-between">
         <div class="p-4 space-y-5">
-          <div class="flex items-center gap-2.5 px-2 pt-1 pb-3 border-b border-[#eaedf1]">
-            <img src="${escapeHtml(curLogo)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Action x Say" class="w-8 h-8 rounded-lg object-contain bg-slate-900 p-1 shrink-0" />
-            <div class="min-w-0">
-              <div class="font-extrabold text-sm text-[#22252f] tracking-tight truncate">STUDIO CONTROL</div>
-              <div class="text-[11px] font-semibold text-[#22a08c] truncate">Action &amp; Say</div>
+          <div style="border-color: var(--border-subtle);" class="flex items-center gap-2.5 px-2 pt-1 pb-3.5 border-b">
+            <img src="${escapeHtml(curLogo)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Action x Say" class="w-9 h-9 rounded-[11px] object-cover bg-zinc-900 shrink-0" />
+            <div class="min-w-0 leading-tight">
+              <div class="font-extrabold text-[13.5px] tracking-tight truncate">STUDIO CONTROL</div>
+              <div style="color: var(--accent);" class="text-[10.5px] font-bold truncate">Action × Say</div>
             </div>
           </div>
 
           <div class="space-y-4">
             ${navGroups.map(group => `
               <div class="space-y-1">
-                <div class="px-3 pb-1 text-[10px] font-bold text-[#a3aed0] uppercase tracking-[0.14em]">${group.heading}</div>
+                <div style="color: var(--text-muted);" class="px-3 pb-1 text-[9.5px] font-extrabold uppercase tracking-[0.14em]">${group.heading}</div>
                 ${group.items.map(t => {
                   const isAct = curAdminTab === t.id;
                   return `
                     <button
                       type="button"
                       onclick="adminProActions.setAdminTab('${t.id}')"
-                      class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs transition ${
-                        isAct
-                          ? 'bg-[#38cab3]/12 text-[#22a08c] font-bold'
-                          : 'text-[#4d5875] hover:bg-[#f8f9fa] hover:text-slate-900 font-medium'
-                      }"
+                      style="background-color: ${isAct ? 'var(--accent-soft)' : 'transparent'}; color: ${isAct ? 'var(--accent)' : 'var(--text-secondary)'};"
+                      class="w-full flex items-center gap-3 px-3 py-2.5 rounded-[12px] border-0 text-xs cursor-pointer transition ${isAct ? 'font-extrabold' : 'font-semibold hover:opacity-85'}"
                     >
-                      <span class="${isAct ? 'text-[#38cab3]' : 'text-[#7b8191]'} shrink-0">${t.icon}</span>
+                      <span class="shrink-0">${t.icon}</span>
                       <span>${t.label}</span>
                     </button>
                   `;
@@ -1337,12 +1467,12 @@ export function renderAdminPortalHtml() {
           </div>
         </div>
 
-        <div class="p-4 border-t border-[#eaedf1] space-y-2">
-          <button type="button" onclick="adminProActions.exportFullJsonBackup()" class="w-full py-2 px-3 rounded-[5px] bg-[#eef0f7] hover:bg-slate-200 text-slate-800 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
-            <span class="text-[#7b8191]">${ICONS.download}</span>
+        <div style="border-color: var(--border-subtle);" class="p-4 border-t space-y-2">
+          <button type="button" onclick="adminProActions.exportFullJsonBackup()" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full h-9 px-3 rounded-[11px] border-0 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition">
+            <span>${ICONS.download}</span>
             <span>Backup JSON</span>
           </button>
-          <button type="button" onclick="appActions.exitBackendPortal()" class="w-full py-2 px-3 rounded-[5px] bg-[#343a40] hover:bg-[#23272b] text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+          <button type="button" onclick="appActions.exitBackendPortal()" style="background-color: var(--hero-bg);" class="w-full h-9 px-3 rounded-[11px] border-0 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition">
             <span>← Quay lại Lịch Show</span>
           </button>
         </div>
@@ -1350,34 +1480,43 @@ export function renderAdminPortalHtml() {
 
       <!-- MAIN RIGHT SHELL -->
       <div class="flex-1 min-w-0 min-h-0 flex flex-col">
-        <header style="padding-top: max(10px, env(safe-area-inset-top));" class="bg-white border-b border-[#eaedf1] px-3 sm:px-6 pb-2.5 shrink-0 flex items-center justify-between gap-2 tabular-nums">
+        <header style="padding-top: max(10px, env(safe-area-inset-top)); background-color: var(--bg-header); border-color: var(--border-subtle);" class="border-b px-3 sm:px-6 pb-2.5 shrink-0 flex items-center justify-between gap-2 tabular-nums">
           <div class="flex items-center gap-2 min-w-0">
-            <img src="${escapeHtml(curLogo)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Logo" class="lg:hidden w-8 h-8 rounded-lg object-contain bg-slate-900 p-1 shrink-0" />
-            <div class="min-w-0 flex flex-col lg:flex-row lg:items-center lg:gap-2">
-              <h1 class="lg:hidden font-extrabold text-[11.5px] leading-tight text-[#22252f] tracking-tight truncate">ADMIN</h1>
-              <span class="mt-0.5 lg:mt-0 inline-flex items-center w-fit px-1.5 lg:px-2.5 py-[1px] lg:py-0.5 rounded-[4px] bg-[#38cab3]/15 text-[#22a08c] font-bold text-[10px] lg:text-[11px] shrink-0 whitespace-nowrap">
+            <img src="${escapeHtml(curLogo)}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO_SVG}'" alt="Logo" class="lg:hidden w-8 h-8 rounded-[10px] object-cover bg-zinc-900 shrink-0" />
+            <div class="min-w-0 flex flex-col lg:flex-row lg:items-center lg:gap-2.5">
+              <h1 class="lg:hidden font-extrabold text-[12px] leading-tight tracking-tight truncate">ADMIN</h1>
+              <span style="background-color: var(--accent-soft); color: var(--accent);" class="mt-0.5 lg:mt-0 inline-flex items-center w-fit px-2 lg:px-2.5 py-[1px] lg:py-0.5 rounded-full font-extrabold text-[10px] lg:text-[11px] shrink-0 whitespace-nowrap">
                 ${(state.shows || []).length.toLocaleString('vi-VN')} Shows
               </span>
-              <span class="text-[11px] text-slate-400 hidden sm:inline truncate">Action Media x Say Studios • Hệ thống điều hành trung tâm</span>
+              <span style="color: var(--text-muted);" class="text-[11px] font-medium hidden sm:inline truncate">Action Media × Say Studios • Hệ thống điều hành trung tâm</span>
             </div>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0 flex-nowrap">
-            <button type="button" onclick="adminProActions.exportFullJsonBackup()" title="Tải Backup JSON" aria-label="Backup JSON" class="lg:hidden w-7 h-7 rounded-[5px] bg-[#eef0f7] hover:bg-slate-200 text-slate-700 inline-flex items-center justify-center shrink-0 transition">
+            <button
+              type="button"
+              onclick="appActions.toggleThemeMode()"
+              style="background-color: var(--bg-subtle); color: var(--text-primary);"
+              class="w-8 h-8 rounded-full border-0 text-xs inline-flex items-center justify-center shrink-0 cursor-pointer transition"
+              title="Đổi giao diện Sáng / Tối"
+            >
+              <i class="fa-regular ${isDark ? 'fa-sun text-amber-300' : 'fa-moon'}"></i>
+            </button>
+            <button type="button" onclick="adminProActions.exportFullJsonBackup()" title="Tải Backup JSON" aria-label="Backup JSON" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="lg:hidden w-8 h-8 rounded-full border-0 inline-flex items-center justify-center shrink-0 cursor-pointer transition">
               ${ICONS.download}
             </button>
-            <button type="button" onclick="appActions.logoutAdminToNormalUser()" class="h-7 lg:h-auto px-2.5 lg:px-3 lg:py-1.5 rounded-[5px] bg-[#f34343] hover:bg-[#dc2626] text-white font-semibold text-[11px] lg:text-xs whitespace-nowrap transition">
-              <span class="sm:hidden">Đăng xuất</span>
+            <button type="button" onclick="appActions.logoutAdminToNormalUser()" style="background-color: var(--danger-soft); color: var(--danger);" class="h-8 px-3 rounded-[10px] border-0 font-extrabold text-[11px] lg:text-xs whitespace-nowrap cursor-pointer transition">
+              <span class="sm:hidden">Thoát</span>
               <span class="hidden sm:inline">Đăng xuất Admin</span>
             </button>
-            <button type="button" onclick="appActions.exitBackendPortal()" class="h-7 lg:h-auto px-2.5 lg:px-3 lg:py-1.5 rounded-[5px] bg-[#343a40] hover:bg-[#23272b] text-white font-semibold text-[11px] lg:text-xs whitespace-nowrap transition">← Về App</button>
+            <button type="button" onclick="appActions.exitBackendPortal()" style="background: var(--accent-grad);" class="h-8 px-3 rounded-[10px] border-0 text-white font-extrabold text-[11px] lg:text-xs whitespace-nowrap cursor-pointer transition">← Về App</button>
           </div>
         </header>
 
         <div
           id="as-admin-scroll-body"
           onscroll="window.asHandleAdminDockScroll && window.asHandleAdminDockScroll(this)"
-          class="flex-1 min-h-0 overflow-y-auto custom-scroll p-3.5 sm:p-6 text-xs pb-20 lg:pb-12"
+          class="flex-1 min-h-0 overflow-y-auto custom-scroll p-3.5 sm:p-6 text-xs pb-24 lg:pb-12"
         >
           <div class="max-w-7xl mx-auto">
             ${bodyHtml}
@@ -1385,30 +1524,29 @@ export function renderAdminPortalHtml() {
         </div>
       </div>
 
-      <!-- MOBILE FLOATING BOTTOM DOCK GỌN THẤP, SÁT ĐÁY TRÊN iOS -->
+      <!-- MOBILE FLOATING BOTTOM DOCK ĐỒNG BỘ APP -->
       <div
         id="as-admin-mobile-dock"
         role="navigation"
         aria-label="Điều hướng Admin"
-        style="padding-bottom: max(4px, env(safe-area-inset-bottom));"
-        class="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-2 pt-1 pointer-events-none transition-all duration-200 ease-out"
+        style="padding-bottom: max(6px, env(safe-area-inset-bottom));"
+        class="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-2.5 pt-1 pointer-events-none transition-all duration-200 ease-out"
       >
-        <div class="pointer-events-auto max-w-md mx-auto bg-white/95 backdrop-blur-md border border-[#dce2ea] rounded-[10px] shadow-[0_8px_24px_-8px_rgba(15,23,42,0.18)] px-1 py-1 grid grid-cols-5 gap-0.5">
+        <div
+          style="background-color: var(--bg-elevated); border-color: var(--border-default); box-shadow: var(--shadow-dock);"
+          class="pointer-events-auto max-w-md mx-auto backdrop-blur-md border rounded-[18px] px-1.5 py-1.5 grid grid-cols-5 gap-1"
+        >
           ${flatTabs.map(t => {
             const isAct = curAdminTab === t.id;
             return `
               <button
                 type="button"
                 onclick="adminProActions.setAdminTab('${t.id}')"
-                class="relative flex flex-col items-center justify-center py-1 px-0.5 rounded-[6px] transition-all cursor-pointer active:scale-95 ${
-                  isAct
-                    ? 'bg-[#f1f5f9] text-[#181a20] font-bold'
-                    : 'text-[#94a3b8] hover:text-slate-600 font-medium'
-                }"
+                style="background-color: ${isAct ? 'var(--accent-soft)' : 'transparent'}; color: ${isAct ? 'var(--accent)' : 'var(--text-muted)'};"
+                class="flex flex-col items-center justify-center py-1.5 px-0.5 rounded-[12px] border-0 transition-all cursor-pointer active:scale-95 ${isAct ? 'font-extrabold' : 'font-semibold'}"
               >
-                <span class="${isAct ? 'text-[#181a20]' : 'text-[#94a3b8]'}">${t.icon}</span>
+                <span>${t.icon}</span>
                 <span class="text-[9.5px] leading-none mt-1 tracking-tight truncate max-w-full">${t.label}</span>
-                ${isAct ? `<span class="w-3 h-[2px] rounded-full bg-[#38cab3] mt-0.5"></span>` : `<span class="w-3 h-[2px] mt-0.5 opacity-0"></span>`}
               </button>
             `;
           }).join('')}
