@@ -8,6 +8,25 @@ import {
 } from '../utils/helpers.js';
 import { getActiveNonCancelledShows, getVisiblePartnerText } from '../services/show.service.js';
 
+function getDaysUntil(fromIso, toIso) {
+  if (!fromIso || !toIso) return 0;
+  const a = new Date(`${fromIso}T00:00:00`);
+  const b = new Date(`${toIso}T00:00:00`);
+  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return 0;
+  return Math.round((b.getTime() - a.getTime()) / 86400000);
+}
+
+function cleanHoldTitle(loc) {
+  return String(loc || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim() || 'Giữ lịch';
+}
+
+function formatDateRangeShort(sh) {
+  if (!sh?.startDate) return '';
+  const s = formatDayMonth(sh.startDate);
+  if (!sh.endDate || sh.endDate === sh.startDate) return s;
+  return `${s} → ${formatDayMonth(sh.endDate)}`;
+}
+
 function isDarkModeActive() {
   if (typeof document !== 'undefined' && document.documentElement?.getAttribute('data-theme') === 'dark') {
     return true;
@@ -440,6 +459,14 @@ export function renderHomeTabHtml() {
   const targetYear = Number(state.selectedYear) || new Date().getFullYear();
   const targetMonth = Number(state.selectedMonth) || (new Date().getMonth() + 1);
   const selectedIso = state.homeSelectedDate || todayIso;
+
+  const prevMonth = targetMonth === 1 ? 12 : targetMonth - 1;
+  const prevYear = targetMonth === 1 ? targetYear - 1 : targetYear;
+  const nextMonth = targetMonth === 12 ? 1 : targetMonth + 1;
+  const nextYear = targetMonth === 12 ? targetYear + 1 : targetYear;
+
+  const okColor = isDark ? '#34d399' : '#059669';
+  const okSoft = isDark ? 'rgba(52, 211, 153, 0.14)' : 'rgba(5, 150, 105, 0.12)';
 
   const officialShows = (getActiveNonCancelledShows() || []).filter(sh => sh && !sh.isHold && !sh.isPersonalBusy);
   const activeHolds = (state.shows || []).filter(
