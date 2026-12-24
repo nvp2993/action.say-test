@@ -1302,14 +1302,19 @@ export function renderHomeTabHtml() {
             ${heroVectorSvg}
           </div>
         </div>
+      </section>
+    `;
+  })();
 
-        ${renderBirthdayHomeWidgetHtml({ todayIso, uid, members, savedAvatars, isDark })}
+  return `
+    <main class="as-home-main flex-1 min-h-0 overflow-y-auto custom-scroll p-3 sm:p-5 space-y-4 tabular-nums">
+      ${renderBirthdayHomeWidgetHtml({ todayIso, uid, members, savedAvatars, isDark })}
 
-        <!-- HÀNG 1: HERO (8 cột) + MẬT ĐỘ SHOW 7 NGÀY TỚI (4 cột) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          <div class="lg:col-span-8">
-            ${heroBlockHtml}
-          </div>
+      <!-- HÀNG 1: HERO (8 cột) + MẬT ĐỘ SHOW 7 NGÀY TỚI (4 cột) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div class="lg:col-span-8">
+          ${heroBlockHtml}
+        </div>
 
           <div class="lg:col-span-4">
             <section class="as-humind-card rounded-[22px] p-4 sm:p-5 h-full flex flex-col justify-between gap-3">
@@ -1691,7 +1696,6 @@ export function renderHomeTabHtml() {
             `
           }
         </section>
-      </div>
     </main>
   `;
 }
