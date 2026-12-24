@@ -1017,7 +1017,7 @@ export function renderCrewPassModalHtml() {
             </div>
 
             <div class="relative z-10 flex items-center justify-between gap-3.5 my-1">
-              <!-- Cột trái: Avatar (có đổi ảnh) + Tên + Vai trò -->
+              <!-- Cột trái: Avatar (có đổi ảnh) + Tên thật + Nickname & Vai trò -->
               <div class="min-w-0 flex-1 flex items-center gap-3">
                 <div class="relative shrink-0" onclick="event.stopPropagation()">
                   <div class="w-12 h-12 rounded-full p-[2px]" style="background: var(--accent-grad);">
@@ -1035,8 +1035,12 @@ export function renderCrewPassModalHtml() {
                   <input id="vip-avatar-file-input" type="file" accept="image/*" onchange="appActions.handleVipAvatarUpload(this)" class="hidden" />
                 </div>
                 <div class="min-w-0">
-                  <div class="text-[17px] font-black tracking-tight leading-tight truncate text-white uppercase">${escapeHtml(m.name)}</div>
-                  <div class="text-[10.5px] font-medium text-zinc-400 truncate mt-0.5">${escapeHtml(prof.title || 'Media Crew')}</div>
+                  <div class="text-[15px] font-black tracking-tight leading-snug text-white uppercase line-clamp-2">${escapeHtml(fullName || m.name)}</div>
+                  <div class="text-[10.5px] font-semibold text-zinc-400 mt-0.5 flex items-center gap-1 min-w-0">
+                    <span style="color: #fb923c;" class="font-bold shrink-0">${escapeHtml(m.name)}</span>
+                    <span class="opacity-50 shrink-0">·</span>
+                    <span class="truncate">${escapeHtml(prof.title || 'Media Crew')}</span>
+                  </div>
                 </div>
               </div>
 
@@ -1247,6 +1251,7 @@ export function renderCrewPassModalHtml() {
     </div>
   `;
 }
+// ... existing code ...
 
 export function renderCtpCustomShowModalHtml() {
   const m = state.ctpCustomShowModal;
