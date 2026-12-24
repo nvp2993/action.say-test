@@ -17,41 +17,7 @@ function getDaysUntil(fromIso, toIso) {
 }
 
 function cleanHoldTitle(loc) {
-  return String(loc || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim() || 'Giữ lịch';
-}
-
-function formatDateRangeShort(sh) {
-  if (!sh?.startDate) return '';
-  const s = formatDayMonth(sh.startDate);
-  if (!sh.endDate || sh.endDate === sh.startDate) return s;
-  return `${s} → ${formatDayMonth(sh.endDate)}`;
-}
-
-function isDarkModeActive() {
-  if (typeof document !== 'undefined' && document.documentElement?.getAttribute('data-theme') === 'dark') {
-    return true;
-  }
-  try {
-    return localStorage.getItem('as_theme_mode_2026') === 'dark';
-  } catch {
-    return false;
-  }
-}
-
-function readSavedAvatarsMap() {
-  try {
-    return JSON.parse(localStorage.getItem('as_member_avatars_2026') || '{}') || {};
-  } catch {
-    return {};
-  }
-}
-
-function getMemberInitials(m) {
-  const parts = String(m?.name || m?.shortLabel || 'AS').trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
-  }
-  return String(m?.shortLabel || m?.name || 'AS').slice(0, 2).toUpperCase();
+  return String(loc || '').replace(/^⏳\s*GIỮ LỊCH:\s*/i, '').trim();
 }
 
 function normalizeDobDayMonth(dobRaw) {
@@ -143,7 +109,7 @@ if (typeof window !== 'undefined' && !window.__asHomeBirthdayWidgetBound) {
   };
 }
 
-function renderBirthdayHomeWidgetHtml({ todayIso, uid, members, savedAvatars, isDark }) {
+function renderBirthdayHomeWidgetHtml({ todayIso, uid, members, savedAvatars, hasHeroShow = false }) {
   const bdayMembers = getTodayBirthdayMembers(todayIso, members);
   if (!bdayMembers.length) return '';
 
@@ -208,7 +174,7 @@ function renderBirthdayHomeWidgetHtml({ todayIso, uid, members, savedAvatars, is
           </div>
         </div>
 
-        ${heroShow ? `
+        ${hasHeroShow ? `
           <button
             type="button"
             onclick="state.homeHeroShowBirthday=false; window.appActions?.renderApp ? window.appActions.renderApp() : (window.renderApp && window.renderApp());"
@@ -242,6 +208,40 @@ function renderBirthdayHomeWidgetHtml({ todayIso, uid, members, savedAvatars, is
           >${bState.candlesLit ? '💨 Thổi nến' : '🔥 Thắp nến'}</button>
         </div>
 
+        ${!isSelf ? `
+          <div class="flex items-center gap-1.5 flex-1 sm:max-w-[270px]">
+            <input
+              id="as-home-bday-wish-input"
+              type="text"
+              placeholder="Lời chúc cho ${escapeHtml(person.name)}..."
+              onkeydown="if(event.key==='Enter'){event.preventDefault();window.asHomeBirthdayActions?.sendWish('${escapeHtml(dayKey)}','${escapeHtml(uid)}');}"
+              class="flex-1 min-w-0 h-7 px-2.5 rounded-[9px] border-0 text-[11px] bg-white/12 text-white placeholder:text-zinc-400 focus:outline-none"
+            />
+            <button
+              type="button"
+              onclick="window.asHomeBirthdayActions && window.asHomeBirthdayActions.sendWish('${escapeHtml(dayKey)}', '${escapeHtml(uid)}')"
+              class="h-7 px-2.5 rounded-[9px] border-0 text-white font-extrabold text-[10.5px] cursor-pointer shrink-0"
+              style="background: var(--accent-grad);"
+            >Gửi 🎉</button>
+          </div>
+        ` : ''}
+      </div>
+
+      ${bState.wishes.length > 0 ? `
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          ${bState.wishes.slice(0, 3).map(w => `
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] whitespace-nowrap shrink-0 bg-white/10 text-zinc-200">
+              <b class="text-amber-300">${escapeHtml(w.actor)}:</b> ${escapeHtml(w.text)}
+            </span>
+          `).join('')}
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+/**
+ * Xác định chủ đề dịp đặc biệt cho thẻ Ngày trống trên Trang chủ
         ${!isSelf ? `
           <div class="flex items-center gap-1.5 flex-1 sm:max-w-[270px]">
             <input
@@ -711,6 +711,9 @@ export function renderHomeTabHtml() {
   const showBirthdayInHero = bdayMembers.length > 0 && state.homeHeroShowBirthday !== false;
 
   const heroBlockHtml = (() => {
+    const bdayMembers = getTodayBirthdayMembers(todayIso, members);
+    const showBirthdayInHero = bdayMembers.length > 0 && state.homeHeroShowBirthday !== false;
+
     const greetingHeader = `
       <div class="flex items-center justify-between gap-3">
         <div class="min-w-0">
@@ -749,7 +752,7 @@ export function renderHomeTabHtml() {
         <section class="as-humind-card rounded-[22px] overflow-hidden h-full flex flex-col">
           <div class="p-4 sm:p-5 text-white flex-1 flex flex-col justify-between gap-3" style="background-color: var(--hero-bg);">
             ${greetingHeader}
-            ${renderBirthdayHomeWidgetHtml({ todayIso, uid, members, savedAvatars, isDark })}
+            ${renderBirthdayHomeWidgetHtml({ todayIso, uid, members, savedAvatars, hasHeroShow: Boolean(heroShow) })}
           </div>
         </section>
       `;
