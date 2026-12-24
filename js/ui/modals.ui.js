@@ -450,7 +450,6 @@ export function renderPinModalHtml() {
       style="font-family: var(--app-font); padding-bottom: env(safe-area-inset-bottom); background-color: var(--bg-canvas);"
       class="fixed inset-0 w-screen h-[100dvh] z-50 flex flex-col md:grid md:grid-cols-[360px_minmax(0,1fr)] lg:grid-cols-[430px_minmax(0,1fr)] overflow-hidden tabular-nums"
     >
-      <!-- Cột trái: Obsidian Brand Panel -->
       <aside
         style="padding-top: max(16px, env(safe-area-inset-top));"
         class="as-pin-sidebar-obsidian relative z-10 text-white px-5 pb-3.5 md:p-9 lg:p-11 flex flex-col justify-between gap-2.5 md:gap-6 border-b md:border-b-0 md:border-r border-white/10 shrink-0 overflow-hidden"
@@ -500,7 +499,6 @@ export function renderPinModalHtml() {
         </div>
       </aside>
 
-      <!-- Cột phải: Stage chọn nhân sự / nhập PIN đồng bộ Light & Dark Mode -->
       <section class="as-pin-stage-canvas relative flex-1 min-h-0 flex flex-col justify-between overflow-y-auto custom-scroll">
         <div class="pointer-events-none select-none absolute -right-3 bottom-4 leading-none tracking-tighter text-[76px] md:text-[152px] font-black uppercase opacity-[0.035]" style="color: var(--text-primary);">CREW</div>
 
@@ -623,7 +621,7 @@ export function renderFormModalHtml() {
         <span class="text-[11px] font-bold truncate" style="color: var(--accent);">Chủ show: ${escapeHtml(ownerObj.name)}</span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="space-y-1">
           <label class="text-[11px] font-bold" style="color: var(--text-secondary);">Địa điểm <span class="text-[#e11d48]">*</span></label>
           <input
@@ -654,33 +652,16 @@ export function renderFormModalHtml() {
             class="w-full h-10 px-3.5 rounded-[12px] text-[12.5px] font-semibold border-0 focus:outline-none"
           />
         </div>
-      </div>
 
-      <div class="space-y-1.5 pt-0.5">
-        <label class="text-[11px] font-bold" style="color: var(--text-secondary);">Chủ show</label>
-        <div class="grid grid-rows-2 grid-flow-col auto-cols-max gap-2 overflow-x-auto no-scrollbar py-0.5" style="-webkit-overflow-scrolling: touch; touch-action: pan-x;">
-          ${sortedMembers.map(m => {
-            const active = f.ownerId === m.id;
-            const prof = state.memberProfiles?.[m.id] || {};
-            const av = prof.avatarUrl || prof.avatar || savedAvatars[m.id] || '';
-            return `
-              <button
-                type="button"
-                onclick="appActions.updateFormField('ownerId', '${escapeHtml(m.id)}')"
-                title="${escapeHtml(m.name)}"
-                class="w-[56px] flex flex-col items-center gap-1 bg-transparent border-0 p-0 cursor-pointer transition shrink-0"
-              >
-                <span class="relative w-[36px] h-[36px] rounded-[11px] overflow-hidden inline-flex items-center justify-center shrink-0" style="${active ? 'box-shadow: 0 0 0 2px var(--accent);' : 'box-shadow: inset 0 0 0 1px var(--border-default);'} background:${av ? 'transparent' : (m.bg || '#334155')}; color:${m.text || '#ffffff'};">
-                  ${av
-                    ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover block" />`
-                    : `<span class="text-[10px] font-extrabold">${escapeHtml(getMemberInitials(m))}</span>`
-                  }
-                  ${active ? `<span class="absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full text-white text-[8px] font-black flex items-center justify-center" style="background: var(--accent-grad);">✓</span>` : ''}
-                </span>
-                <span class="w-full px-1 py-[2px] rounded-[6px] text-[9px] font-extrabold truncate leading-tight text-center" style="background:${active ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; color:${active ? 'var(--accent)' : 'var(--text-secondary)'};">${escapeHtml(getShortMemberLabel(m.name))}</span>
-              </button>
-            `;
-          }).join('')}
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold" style="color: var(--text-secondary);">Chủ show</label>
+          <select
+            onchange="appActions.updateFormField('ownerId', this.value)"
+            style="background-color: var(--bg-subtle); color: var(--text-primary);"
+            class="w-full h-10 px-3 rounded-[12px] text-[12.5px] font-bold border-0 focus:outline-none cursor-pointer"
+          >
+            ${sortedMembers.map(m => `<option value="${escapeHtml(m.id)}" ${f.ownerId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+          </select>
         </div>
       </div>
     </div>
@@ -753,39 +734,44 @@ export function renderFormModalHtml() {
         </div>
       </div>
 
-      <div class="grid grid-rows-2 grid-flow-col auto-cols-max gap-2 overflow-x-auto no-scrollbar py-0.5" style="-webkit-overflow-scrolling: touch; touch-action: pan-x;">
+      <div class="flex flex-wrap sm:grid sm:grid-rows-2 sm:grid-flow-col sm:auto-cols-max gap-1.5 sm:gap-2 sm:overflow-x-auto no-scrollbar py-0.5" style="-webkit-overflow-scrolling: touch; touch-action: pan-x;">
         ${sortedMembers.map(m => {
           const picked = selectedIds.includes(m.id);
           const busyShows = busyMap[m.id] || [];
           const hasConflict = busyShows.length > 0;
           const prof = state.memberProfiles?.[m.id] || {};
           const av = prof.avatarUrl || prof.avatar || savedAvatars[m.id] || '';
+          const shortName = getShortMemberLabel(m.name);
           return `
             <button
               type="button"
               onclick="appActions.toggleFormMember('${escapeHtml(m.id)}')"
               title="${escapeHtml(m.name)}${hasConflict ? ` (Trùng: ${escapeHtml(busyShows.join(', '))})` : ''}"
-              class="relative w-[56px] flex flex-col items-center gap-1 bg-transparent border-0 p-0 cursor-pointer transition shrink-0"
+              class="relative w-[48px] h-[48px] sm:w-[56px] sm:h-auto sm:flex-col flex items-center justify-center sm:gap-1 bg-transparent border-0 p-0 cursor-pointer transition shrink-0"
             >
-              <span class="relative w-[36px] h-[36px] rounded-[11px] overflow-hidden inline-flex items-center justify-center shrink-0" style="${picked ? 'box-shadow: 0 0 0 2px var(--accent);' : 'box-shadow: inset 0 0 0 1px var(--border-default);'} background:${av ? 'transparent' : (m.bg || '#334155')}; color:${m.text || '#ffffff'};">
+              <span class="relative w-[48px] h-[48px] sm:w-[36px] sm:h-[36px] rounded-[12px] sm:rounded-[11px] overflow-hidden inline-flex items-center justify-center shrink-0" style="${picked ? 'box-shadow: 0 0 0 2px var(--accent);' : 'box-shadow: inset 0 0 0 1px var(--border-default);'} background:${av ? 'transparent' : (m.bg || '#334155')}; color:${m.text || '#ffffff'};">
                 ${av
                   ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover block" />`
                   : `<span class="text-[10px] font-extrabold">${escapeHtml(getMemberInitials(m))}</span>`
                 }
+                <span class="sm:hidden absolute inset-x-0 bottom-0 pt-2.5 pb-[2px] px-0.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent text-[8.5px] font-extrabold text-white leading-none truncate text-center">${escapeHtml(shortName)}</span>
                 ${picked ? `<span class="absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full text-white text-[8px] font-black flex items-center justify-center" style="background: var(--accent-grad);">✓</span>` : ''}
                 ${hasConflict ? `<span class="w-2 h-2 rounded-full bg-[#ef4444] ring-1 ring-white absolute top-0.5 right-0.5"></span>` : ''}
               </span>
-              <span class="w-full px-1 py-[2px] rounded-[6px] text-[9px] font-extrabold truncate leading-tight text-center" style="background:${picked ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; color:${picked ? 'var(--accent)' : 'var(--text-secondary)'};">${escapeHtml(getShortMemberLabel(m.name))}</span>
+              <span class="hidden sm:block w-full px-1 py-[2px] rounded-[6px] text-[9px] font-extrabold truncate leading-tight text-center" style="background:${picked ? 'var(--accent-soft)' : 'var(--bg-subtle)'}; color:${picked ? 'var(--accent)' : 'var(--text-secondary)'};">${escapeHtml(shortName)}</span>
             </button>
           `;
         }).join('')}
         <button
           type="button"
           onclick="appActions.addExternalCrewDraft()"
-          class="w-[56px] flex flex-col items-center gap-1 bg-transparent border-0 p-0 cursor-pointer transition shrink-0"
+          class="w-[48px] h-[48px] sm:w-[56px] sm:h-auto sm:flex-col flex items-center justify-center sm:gap-1 bg-transparent border-0 p-0 cursor-pointer transition shrink-0"
         >
-          <span class="w-[36px] h-[36px] rounded-[11px] inline-flex items-center justify-center text-[16px] font-black shrink-0" style="background-color: var(--bg-subtle); color: var(--accent);">+</span>
-          <span class="w-full px-1 py-[2px] rounded-[6px] text-[9px] font-extrabold leading-tight text-center" style="background: var(--accent-soft); color: var(--accent);">CTV</span>
+          <span class="relative w-[48px] h-[48px] sm:w-[36px] sm:h-[36px] rounded-[12px] sm:rounded-[11px] inline-flex items-center justify-center text-[16px] font-black shrink-0" style="background-color: var(--bg-subtle); color: var(--accent);">
+            <span>+</span>
+            <span class="sm:hidden absolute bottom-0.5 text-[7.5px] font-extrabold leading-none">CTV</span>
+          </span>
+          <span class="hidden sm:block w-full px-1 py-[2px] rounded-[6px] text-[9px] font-extrabold leading-tight text-center" style="background: var(--accent-soft); color: var(--accent);">CTV</span>
         </button>
       </div>
 
@@ -868,7 +854,7 @@ export function renderFormModalHtml() {
     </div>
   `;
 
-   const activeBodyHtml = step === 1 ? step1Html : step === 2 ? step2Html : step === 3 ? step3Html : step4Html;
+  const activeBodyHtml = step === 1 ? step1Html : step === 2 ? step2Html : step === 3 ? step3Html : step4Html;
 
   return renderModalShellHtml({
     onBackdropClick: 'appActions.closeFormModal()',
@@ -923,9 +909,6 @@ export function renderFormModalHtml() {
   });
 }
 
-/**
- * Thẻ VIP 2 mặt (Obsidian QR Pass) + Form Sửa Hồ Sơ
- */
 export function renderCrewPassModalHtml() {
   if (!state.crewPassModal) return '';
   const uid = state.currentUserId;
@@ -1037,7 +1020,6 @@ export function renderCrewPassModalHtml() {
       <div class="as-vip-scene">
         <div id="as-vip-flip-inner" onclick="appActions.toggleVipCardFlip()" class="as-vip-card-inner ${isFlipped ? 'is-flipped' : ''}" role="button" tabindex="0">
 
-          <!-- MẶT TRƯỚC: Obsidian QR Pass + Watermark A×S in chìm chéo -->
           <section class="as-vip-face as-vip-front p-4 sm:p-5 flex flex-col justify-between cursor-pointer select-none">
             <span class="as-vip-watermark-axs" aria-hidden="true">A×S</span>
 
@@ -1049,7 +1031,6 @@ export function renderCrewPassModalHtml() {
             </div>
 
             <div class="relative z-10 flex items-center justify-between gap-3.5 my-1">
-              <!-- Cột trái: Avatar to hơn + Tên thật + Nickname & Vai trò + Member since -->
               <div class="min-w-0 flex-1 flex items-center gap-3">
                 <div class="relative shrink-0" onclick="event.stopPropagation()">
                   <div class="w-[58px] h-[58px] rounded-full p-[2.5px]" style="background: var(--accent-grad);">
@@ -1081,7 +1062,6 @@ export function renderCrewPassModalHtml() {
                 </div>
               </div>
 
-              <!-- Cột phải: VietQR + Ngân hàng & STK (chạm copy nhanh) -->
               <div onclick="event.stopPropagation(); appActions.copyVipInfoText();" title="Chạm để copy thông tin chuyển khoản" class="shrink-0 flex flex-col items-center gap-1.5">
                 <div class="w-[86px] bg-white rounded-[12px] p-1.5 flex flex-col items-center gap-1 shadow-lg">
                   <div class="w-[74px] h-[74px] shrink-0 flex items-center justify-center">
@@ -1107,7 +1087,6 @@ export function renderCrewPassModalHtml() {
             </div>
           </section>
 
-          <!-- MẶT SAU: Thông tin hồ sơ + 4 tác vụ text nhỏ & icon -->
           <section class="as-vip-face as-vip-back flex flex-col justify-between cursor-pointer select-none">
             <div class="as-vip-mag-stripe mt-3"></div>
 
@@ -1970,10 +1949,6 @@ export function renderDayShowsPickerModalHtml() {
   });
 }
 
-/**
- * Màn hình Bảo trì hệ thống (Maintenance)
- * Đồng bộ hoàn toàn hệ màu Obsidian + Sunset Coral và Light/Dark Mode
- */
 export function renderMaintenanceScreenHtml() {
   const customLogo =
     state.customLogoDataUrl ||
@@ -2031,7 +2006,6 @@ export function renderMaintenanceScreenHtml() {
         style="color: var(--text-primary);"
       >STANDBY</div>
 
-      <!-- Top Header -->
       <div class="relative z-10 w-full max-w-4xl mx-auto flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-[11px] overflow-hidden flex items-center justify-center shrink-0 shadow-sm" style="background-color: var(--hero-bg);">
@@ -2055,7 +2029,6 @@ export function renderMaintenanceScreenHtml() {
         </span>
       </div>
 
-      <!-- Center Card -->
       <div class="relative z-10 w-full max-w-4xl mx-auto my-auto flex justify-center sm:justify-start">
         <div
           style="background-color: var(--bg-elevated); border: 1px solid var(--border-default); box-shadow: var(--shadow-card);"
@@ -2100,7 +2073,6 @@ export function renderMaintenanceScreenHtml() {
         </div>
       </div>
 
-      <!-- Footer -->
       <div class="relative z-10 w-full max-w-4xl mx-auto flex items-center justify-between text-[10.5px] font-semibold" style="color: var(--text-muted);">
         <span>Action × Say Studio</span>
         <span>${state.selectedYear || 2026}</span>
