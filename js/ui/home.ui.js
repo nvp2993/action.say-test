@@ -113,9 +113,31 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
       }
       @keyframes asSeasonDrift {
         0% { transform: translate3d(0, -18px, 0) rotate(0deg); opacity: 0; }
-        15% { opacity: 1; }
-        85% { opacity: 1; }
-        100% { transform: translate3d(-18px, 240px, 0) rotate(140deg); opacity: 0; }
+        15% { opacity: 0.95; }
+        85% { opacity: 0.9; }
+        100% { transform: translate3d(-22px, 250px, 0) rotate(200deg); opacity: 0; }
+      }
+      @keyframes asSeasonRise {
+        0% { transform: translate3d(0, 12px, 0) scale(0.8); opacity: 0; }
+        20% { opacity: 1; }
+        85% { opacity: 0.7; }
+        100% { transform: translate3d(14px, -155px, 0) scale(0.35); opacity: 0; }
+      }
+      @keyframes asSeasonSway {
+        0%, 100% { transform: rotate(-3.5deg); }
+        50% { transform: rotate(3.5deg); }
+      }
+      @keyframes asSeasonBob {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+      }
+      @keyframes asSeasonWave {
+        0%, 100% { transform: translateX(0px); }
+        50% { transform: translateX(-14px); }
+      }
+      @keyframes asSeasonBat {
+        0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
+        50% { transform: translate3d(-10px, -6px, 0) rotate(4deg); }
       }
       @keyframes asQuoteFloat {
         0%, 100% { transform: translateY(0px); }
@@ -127,11 +149,18 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
       }
       .as-sos-rescue-btn { animation: asSosPulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
       .as-sos-beacon-dot { animation: asSosBeacon 1.4s ease-in-out infinite; }
-      .as-season-particle { position: absolute; top: -12px; pointer-events: none; animation-name: asSeasonDrift; animation-timing-function: linear; animation-iteration-count: infinite; }
+      .as-season-particle { position: absolute; top: -12px; pointer-events: none; animation: asSeasonDrift linear infinite; }
+      .as-season-ember { position: absolute; bottom: 14px; pointer-events: none; animation: asSeasonRise ease-out infinite; }
+      .as-season-sway { transform-box: fill-box; transform-origin: top center; animation: asSeasonSway 4.2s ease-in-out infinite; }
+      .as-season-bob { animation: asSeasonBob 3.6s ease-in-out infinite; }
+      .as-season-wave { animation: asSeasonWave 6.4s ease-in-out infinite; }
+      .as-season-bat { animation: asSeasonBat 4.8s ease-in-out infinite; }
       .as-quote-drift { animation: asQuoteFloat 3.6s ease-in-out infinite; }
       .as-twinkle-dot { animation: asTwinkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
       @media (prefers-reduced-motion: reduce) {
-        .as-sos-rescue-btn, .as-sos-beacon-dot, .as-season-particle, .as-quote-drift, .as-twinkle-dot { animation: none !important; }
+        .as-sos-rescue-btn, .as-sos-beacon-dot, .as-season-particle, .as-season-ember,
+        .as-season-sway, .as-season-bob, .as-season-wave, .as-season-bat,
+        .as-quote-drift, .as-twinkle-dot { animation: none !important; }
       }
     </style>
   `;
@@ -168,12 +197,15 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
     `;
   }
 
-  // Cấu hình riêng cho từng dịp lễ hội
+  // Cấu hình 5 dịp lễ hội đã chốt:
+  // Noel (mẫu hiện tại), Tết (Mẫu 2 - Mai vàng & Lộc), Trung Thu (VN: Chú Cuội cây đa + Đèn ông sao + Đèn cá chép),
+  // Halloween (Mẫu 1 - Lâu đài Trăng máu), Mùa Hè (Mẫu 1 - Hoàng hôn Đảo dừa)
   const presets = {
     christmas: {
       badge: `🎄 Noel · ${formatDayMonth(selectedIso)}`,
       title: 'Ngày trống',
       highlight: 'thơ mộng',
+      accentColor: isDark ? '#fb923c' : '#ea580c',
       quotes: [
         'Khoảng lặng giữa những khung hình — tuyết rơi ngoài ô cửa, sạc lại pin chờ cú máy tiếp theo.',
         'Gió mùa lướt qua trường quay vắng — rủ ekip làm ly cà phê nóng, giữ nhịp cho cú bứt tốc kế tiếp.'
@@ -181,6 +213,7 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
       bg: isDark
         ? 'linear-gradient(135deg, rgba(34, 34, 43, 0.96) 0%, rgba(18, 28, 45, 0.92) 55%, rgba(28, 22, 34, 0.96) 100%)'
         : 'linear-gradient(135deg, #eef1f5 0%, #e6edf5 58%, #f1ece8 100%)',
+      particleType: 'fall',
       particleColor: isDark ? '#e2e8f0' : '#ffffff',
       particleShape: 'rounded-full',
       artSvg: `
@@ -208,105 +241,193 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
         </svg>
       `
     },
+
+    // TẾT NGUYÊN ĐÁN — Mẫu 2: Cành Mai Vàng & Thẻ Lộc Xuân
     tet: {
-      badge: `🧧 Tết Nguyên Đán · ${formatDayMonth(selectedIso)}`,
-      title: 'Khai xuân',
-      highlight: 'rực rỡ',
+      badge: `🌼 Xuân An Khang · ${formatDayMonth(selectedIso)}`,
+      title: 'Đón lộc',
+      highlight: 'đầu xuân',
+      accentColor: isDark ? '#fbbf24' : '#b91c1c',
       quotes: [
-        'Hoa mai khoe sắc, lì xì đầy tay — chúc ekip năm mới bùng nổ show lớn, tài lộc dồi dào!',
-        'Trống lịch ngày xuân — nhâm nhi tách trà nóng, chuẩn bị tinh thần rước kèo thơm đầu năm.'
+        'Cành mai vàng khoe sắc, nhâm nhi chén trà nóng — sẵn sàng rước kèo thơm cả năm hanh thông.',
+        'Hoa mai nở rộ, lì xì đầy tay — chúc ekip năm mới bùng nổ show lớn, tài lộc dồi dào!'
       ],
       bg: isDark
-        ? 'linear-gradient(135deg, rgba(58, 18, 22, 0.94) 0%, rgba(36, 18, 24, 0.96) 60%, rgba(52, 34, 16, 0.92) 100%)'
-        : 'linear-gradient(135deg, #fff1f2 0%, #fef3c7 62%, #ffedd5 100%)',
-      particleColor: '#facc15',
-      particleShape: 'rounded-[2px]',
-      artSvg: `
-        <svg viewBox="0 0 320 130" fill="none" class="pointer-events-none select-none absolute inset-x-2 sm:inset-x-auto sm:right-3 bottom-8 w-[calc(100%-16px)] sm:w-[270px] h-[92px] sm:h-auto z-0" preserveAspectRatio="xMidYMax meet">
-          <g transform="translate(210 18)">
-            <line x1="28" y1="0" x2="28" y2="18" stroke="#f59e0b" stroke-width="2"/>
-            <ellipse cx="28" cy="44" rx="22" ry="26" fill="#dc2626" stroke="#f59e0b" stroke-width="2"/>
-            <line x1="28" y1="70" x2="28" y2="96" stroke="#f59e0b" stroke-width="2.5"/>
-          </g>
-          <g transform="translate(120 34)">
-            <line x1="22" y1="0" x2="22" y2="14" stroke="#f59e0b" stroke-width="1.8"/>
-            <ellipse cx="22" cy="34" rx="16" ry="20" fill="#ef4444" stroke="#fbbf24" stroke-width="1.8"/>
-            <line x1="22" y1="54" x2="22" y2="74" stroke="#fbbf24" stroke-width="2"/>
-          </g>
-          <circle class="as-twinkle-dot" cx="72" cy="46" r="5" fill="#facc15"/>
-          <circle class="as-twinkle-dot" cx="92" cy="66" r="4" fill="#fb923c" style="animation-delay:-0.7s;"/>
-          <circle class="as-twinkle-dot" cx="276" cy="54" r="4.5" fill="#facc15" style="animation-delay:-1.3s;"/>
-        </svg>
-      `
-    },
-    midautumn: {
-      badge: `🏮 Trung Thu · ${formatDayMonth(selectedIso)}`,
-      title: 'Đêm trăng',
-      highlight: 'đoàn viên',
-      quotes: [
-        'Trăng rằm sáng tỏ — nghỉ tay làm miếng bánh nướng, uống chén trà sen cùng anh em ekip.',
-        'Lồng đèn lung linh khắp phố — sạc đầy năng lượng cho những dự án rực rỡ cuối năm.'
-      ],
-      bg: isDark
-        ? 'linear-gradient(135deg, rgba(24, 24, 56, 0.96) 0%, rgba(36, 26, 62, 0.94) 58%, rgba(54, 34, 24, 0.92) 100%)'
-        : 'linear-gradient(135deg, #eef2ff 0%, #fef3c7 65%, #ffedd5 100%)',
-      particleColor: '#fde047',
+        ? 'radial-gradient(circle at 86% 22%, rgba(245, 158, 11, 0.28), transparent 48%), linear-gradient(145deg, #2b0f12 0%, #1c0b0e 60%, #26160c 100%)'
+        : 'radial-gradient(circle at 86% 22%, rgba(250, 204, 21, 0.34), transparent 50%), linear-gradient(145deg, #fef2f2 0%, #fffbeb 62%, #fef3c7 100%)',
+      particleType: 'fall',
+      particleColor: isDark ? '#fde047' : '#eab308',
       particleShape: 'rounded-full',
       artSvg: `
-        <svg viewBox="0 0 320 130" fill="none" class="pointer-events-none select-none absolute inset-x-2 sm:inset-x-auto sm:right-3 bottom-8 w-[calc(100%-16px)] sm:w-[270px] h-[92px] sm:h-auto z-0" preserveAspectRatio="xMidYMax meet">
-          <circle cx="242" cy="48" r="32" fill="#fde047" opacity="0.88"/>
-          <circle cx="242" cy="48" r="42" fill="#fbbf24" opacity="0.18"/>
-          <path d="M168 88 Q200 72 232 86 T300 84" stroke="${isDark ? 'rgba(255,255,255,0.28)' : 'rgba(99,102,241,0.25)'}" stroke-width="6" stroke-linecap="round"/>
-          <g transform="translate(104 38)">
-            <polygon points="22,4 27,18 42,18 30,27 34,42 22,33 10,42 14,27 2,18 17,18" fill="#f97316" stroke="#fde047" stroke-width="1.6"/>
+        <svg viewBox="0 0 560 190" fill="none" class="pointer-events-none select-none absolute inset-0 w-full h-full z-0" preserveAspectRatio="xMaxYMin slice">
+          <circle cx="482" cy="74" r="56" fill="#dc2626" opacity="${isDark ? '0.30' : '0.16'}"/>
+          <circle cx="482" cy="74" r="42" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.55"/>
+          <path d="M565 18 Q490 48 440 42 T348 82" stroke="${isDark ? '#78350f' : '#92400e'}" stroke-width="5" stroke-linecap="round"/>
+          <path d="M462 43 Q430 74 398 92" stroke="${isDark ? '#78350f' : '#92400e'}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M512 32 Q502 68 486 96" stroke="${isDark ? '#78350f' : '#92400e'}" stroke-width="2.6" stroke-linecap="round"/>
+          <g transform="translate(442 40)">
+            <circle cx="0" cy="-7" r="5.5" fill="#facc15"/><circle cx="7" cy="-2" r="5.5" fill="#facc15"/>
+            <circle cx="4" cy="6" r="5.5" fill="#facc15"/><circle cx="-4" cy="6" r="5.5" fill="#facc15"/>
+            <circle cx="-7" cy="-2" r="5.5" fill="#facc15"/><circle cx="0" cy="0" r="3" fill="#ea580c"/>
+          </g>
+          <g transform="translate(384 62) scale(0.85)">
+            <circle cx="0" cy="-7" r="5.5" fill="#fde047"/><circle cx="7" cy="-2" r="5.5" fill="#fde047"/>
+            <circle cx="4" cy="6" r="5.5" fill="#fde047"/><circle cx="-4" cy="6" r="5.5" fill="#fde047"/>
+            <circle cx="-7" cy="-2" r="5.5" fill="#fde047"/><circle cx="0" cy="0" r="3" fill="#dc2626"/>
+          </g>
+          <g transform="translate(506 42) scale(1.05)">
+            <circle cx="0" cy="-7" r="5.5" fill="#facc15"/><circle cx="7" cy="-2" r="5.5" fill="#facc15"/>
+            <circle cx="4" cy="6" r="5.5" fill="#facc15"/><circle cx="-4" cy="6" r="5.5" fill="#facc15"/>
+            <circle cx="-7" cy="-2" r="5.5" fill="#facc15"/><circle cx="0" cy="0" r="3" fill="#ea580c"/>
+          </g>
+          <g class="as-season-sway" transform="translate(474 72)">
+            <line x1="12" y1="0" x2="12" y2="18" stroke="#fbbf24" stroke-width="1.5"/>
+            <rect x="0" y="18" width="24" height="34" rx="4" fill="#dc2626" stroke="#fde047" stroke-width="1.6"/>
+            <text x="12" y="39" text-anchor="middle" fill="#fde047" font-size="9.5" font-weight="900">LỘC</text>
+            <line x1="12" y1="52" x2="12" y2="70" stroke="#facc15" stroke-width="2"/>
           </g>
         </svg>
       `
     },
+
+    // TRUNG THU VIỆT NAM: Trăng rằm gốc đa chú Cuội + Đèn ông sao giấy kiếng đỏ vàng + Đèn cá chép
+    midautumn: {
+      badge: `🌕 Tết Trung Thu · ${formatDayMonth(selectedIso)}`,
+      title: 'Đêm rằm',
+      highlight: 'phá cỗ',
+      accentColor: isDark ? '#fde047' : '#c2410c',
+      quotes: [
+        'Trăng rằm soi bóng gốc đa chú Cuội — nghỉ tay cắt miếng bánh nướng, pha ấm trà sen cùng anh em.',
+        'Đèn ông sao rực sáng phố phường — trống lân rộn ràng, sạc đầy năng lượng cho mùa show cuối năm!'
+      ],
+      bg: isDark
+        ? 'radial-gradient(circle at 82% 36%, rgba(253, 224, 71, 0.28), transparent 48%), radial-gradient(circle at 22% 88%, rgba(220, 38, 38, 0.22), transparent 48%), linear-gradient(155deg, #0d122c 0%, #1a183e 54%, #2c1824 100%)'
+        : 'radial-gradient(circle at 82% 36%, rgba(251, 191, 36, 0.36), transparent 50%), linear-gradient(155deg, #e0e7ff 0%, #fef3c7 58%, #ffedd5 100%)',
+      particleType: 'rise',
+      particleColor: isDark ? '#fde047' : '#f97316',
+      particleShape: 'rounded-full',
+      artSvg: `
+        <svg viewBox="0 0 560 190" fill="none" class="pointer-events-none select-none absolute inset-0 w-full h-full z-0" preserveAspectRatio="xMaxYMax slice">
+          <!-- Trăng rằm tháng 8 lớn tỏa hào quang -->
+          <circle cx="468" cy="74" r="66" fill="#fde047" opacity="${isDark ? '0.16' : '0.32'}"/>
+          <circle cx="468" cy="74" r="48" fill="#fef08a" opacity="0.94"/>
+          <!-- Bóng Gốc Đa & Chú Cuội đặc trưng Trung Thu Việt Nam in trên mặt trăng -->
+          <g fill="${isDark ? '#1e1b4b' : '#92400e'}" opacity="0.62">
+            <!-- Tán cây đa cổ thụ -->
+            <path d="M466 118 Q465 92 478 78 Q490 66 504 62 Q488 74 484 90 Q481 104 482 118 Z"/>
+            <ellipse cx="496" cy="54" rx="22" ry="13"/>
+            <ellipse cx="476" cy="60" rx="18" ry="11"/>
+            <ellipse cx="508" cy="66" rx="14" ry="9"/>
+            <!-- Rễ đa buông rủ -->
+            <path d="M482 68 Q480 86 483 102 M496 66 Q498 84 495 104" stroke="${isDark ? '#1e1b4b' : '#92400e'}" stroke-width="1.3" fill="none"/>
+            <!-- Bóng Chú Cuội ngồi tựa gốc đa -->
+            <circle cx="458" cy="96" r="4.2"/>
+            <path d="M453 114 Q454 102 462 102 Q466 108 465 116 H448 Q449 112 453 114 Z"/>
+          </g>
+          <!-- Đám mây lụa vắt ngang chân trăng -->
+          <path class="as-season-wave" d="M388 122 Q428 110 468 120 T552 116" stroke="${isDark ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.85)'}" stroke-width="7" stroke-linecap="round"/>
+          <!-- Đèn Ông Sao 5 cánh giấy kiếng đỏ vàng (treo đung đưa) -->
+          <g class="as-season-sway" transform="translate(344 10)">
+            <line x1="26" y1="-10" x2="26" y2="20" stroke="#fbbf24" stroke-width="1.6"/>
+            <circle cx="26" cy="46" r="24" stroke="#fde047" stroke-width="1.4" opacity="0.72"/>
+            <polygon points="26,20 32,38 51,38 36,49 41,68 26,57 11,68 16,49 1,38 20,38" fill="#dc2626" stroke="#fde047" stroke-width="2" stroke-linejoin="round"/>
+            <circle class="as-twinkle-dot" cx="26" cy="46" r="5" fill="#fef08a"/>
+            <line x1="26" y1="68" x2="26" y2="86" stroke="#facc15" stroke-width="2"/>
+          </g>
+          <!-- Đèn Cá Chép Việt Nam (lơ lửng) -->
+          <g class="as-season-bob" transform="translate(394 126)">
+            <path d="M16 14 Q34 0 56 14 Q34 28 16 14 Z" fill="#f97316" stroke="#fde047" stroke-width="1.5"/>
+            <path d="M16 14 L2 4 L7 14 L2 24 Z" fill="#ef4444" stroke="#fde047" stroke-width="1.2"/>
+            <path d="M32 6 Q38 14 32 22 M42 8 Q47 14 42 20" stroke="#fef08a" stroke-width="1.1" fill="none" opacity="0.75"/>
+            <circle cx="48" cy="12" r="2" fill="#18181b"/>
+          </g>
+          <!-- Đèn kéo quân / hoa đăng nhỏ góc phải dưới -->
+          <g class="as-season-sway" transform="translate(514 82)" style="animation-delay:-1.3s">
+            <line x1="14" y1="-20" x2="14" y2="6" stroke="#fbbf24" stroke-width="1.3"/>
+            <polygon points="14,6 26,14 26,38 14,46 2,38 2,14" fill="#b91c1c" stroke="#fde047" stroke-width="1.4"/>
+            <rect x="7" y="16" width="14" height="20" rx="2" fill="#fef08a" opacity="0.85"/>
+            <line x1="14" y1="46" x2="14" y2="62" stroke="#facc15" stroke-width="1.8"/>
+          </g>
+        </svg>
+      `
+    },
+
+    // HALLOWEEN — Mẫu 1: Lâu Đài Ma & Trăng Máu
     halloween: {
-      badge: `🎃 Halloween · ${formatDayMonth(selectedIso)}`,
+      badge: `🦇 Halloween · ${formatDayMonth(selectedIso)}`,
       title: 'Đêm hội',
-      highlight: 'ma mị',
+      highlight: 'trăng máu',
+      accentColor: isDark ? '#fb923c' : '#c2410c',
       quotes: [
         'Không có show đêm nay — cẩn thận ra đường gặp deadline hóa trang đó nha anh em!',
         'Trick or Treat — bấm CỨU ĐÓI để gọi ngay một kèo thơm không bị hù.'
       ],
       bg: isDark
-        ? 'linear-gradient(135deg, rgba(32, 16, 52, 0.96) 0%, rgba(22, 16, 32, 0.96) 58%, rgba(56, 24, 14, 0.92) 100%)'
-        : 'linear-gradient(135deg, #f3e8ff 0%, #ffedd5 65%, #fef3c7 100%)',
-      particleColor: '#fb923c',
+        ? 'radial-gradient(circle at 82% 30%, rgba(239, 68, 68, 0.34), transparent 46%), linear-gradient(155deg, #160c24 0%, #1c1026 54%, #2b1117 100%)'
+        : 'radial-gradient(circle at 82% 30%, rgba(249, 115, 22, 0.34), transparent 48%), linear-gradient(155deg, #f3e8ff 0%, #ffedd5 60%, #fee2e2 100%)',
+      particleType: 'rise',
+      particleColor: isDark ? '#fb923c' : '#ea580c',
       particleShape: 'rounded-full',
       artSvg: `
-        <svg viewBox="0 0 320 130" fill="none" class="pointer-events-none select-none absolute inset-x-2 sm:inset-x-auto sm:right-3 bottom-8 w-[calc(100%-16px)] sm:w-[270px] h-[92px] sm:h-auto z-0" preserveAspectRatio="xMidYMax meet">
-          <g transform="translate(204 42)">
-            <rect x="27" y="4" width="6" height="12" rx="2" fill="#15803d"/>
-            <ellipse cx="30" cy="40" rx="28" ry="24" fill="#ea580c"/>
-            <polygon class="as-twinkle-dot" points="18,34 25,38 18,41" fill="#fde047"/>
-            <polygon class="as-twinkle-dot" points="42,34 35,38 42,41" fill="#fde047"/>
-            <path d="M18 48 Q30 56 42 48" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+        <svg viewBox="0 0 560 190" fill="none" class="pointer-events-none select-none absolute inset-0 w-full h-full z-0" preserveAspectRatio="xMaxYMax slice">
+          <circle cx="462" cy="64" r="56" fill="#ea580c" opacity="0.22"/>
+          <circle cx="462" cy="64" r="38" fill="#f97316" opacity="0.92"/>
+          <g class="as-season-bat" fill="${isDark ? '#0b0612' : '#4c1d95'}">
+            <path d="M362 52 Q370 43 378 52 Q386 43 394 52 Q383 55 378 60 Q373 55 362 52 Z"/>
+            <path d="M408 32 Q414 26 420 32 Q426 26 432 32 Q424 34 420 38 Q416 34 408 32 Z"/>
           </g>
-          <path d="M120 34 Q132 22 144 34 Q156 22 168 34 Q152 38 144 44 Q136 38 120 34 Z" fill="${isDark ? '#c084fc' : '#6b21a8'}" opacity="0.7"/>
+          <g fill="${isDark ? '#0f091a' : '#581c87'}" opacity="${isDark ? '0.96' : '0.45'}">
+            <path d="M350 190 Q440 132 560 156 V190 Z"/>
+            <rect x="424" y="106" width="16" height="58"/>
+            <polygon points="420,106 432,76 444,106"/>
+            <rect x="444" y="96" width="24" height="68"/>
+            <polygon points="440,96 456,64 472,96"/>
+            <rect x="472" y="114" width="18" height="50"/>
+            <polygon points="468,114 481,88 494,114"/>
+          </g>
+          <rect class="as-twinkle-dot" x="453" y="114" width="6" height="10" rx="3" fill="#fde047"/>
+          <rect class="as-twinkle-dot" x="429" y="122" width="5" height="8" rx="2.5" fill="#fb923c" style="animation-delay:-0.9s"/>
         </svg>
       `
     },
+
+    // MÙA HÈ — Mẫu 1: Hoàng Hôn Đảo Dừa
     summer: {
       badge: `🌴 Mùa Hè · ${formatDayMonth(selectedIso)}`,
-      title: 'Nắng vàng',
-      highlight: 'biển xanh',
+      title: 'Hoàng hôn',
+      highlight: 'biển gọi',
+      accentColor: isDark ? '#fb923c' : '#ea580c',
       quotes: [
-        'Trời xanh nắng đẹp — trống lịch thì đi nạp vitamin Sea hoặc săn kèo resort Hồ Tràm, Phú Quốc!',
+        'Trời xanh nắng vàng — trống lịch thì đi nạp vitamin Sea hoặc săn kèo resort Hồ Tràm, Phú Quốc!',
         'Mùa hè rực nắng — kiểm tra ND filter, sạc đầy pin flycam chờ show biển gọi tên.'
       ],
       bg: isDark
-        ? 'linear-gradient(135deg, rgba(12, 42, 64, 0.95) 0%, rgba(18, 32, 48, 0.95) 60%, rgba(56, 38, 18, 0.9) 100%)'
-        : 'linear-gradient(135deg, #e0f2fe 0%, #fef9c3 65%, #ffedd5 100%)',
-      particleColor: '#38bdf8',
+        ? 'radial-gradient(circle at 78% 45%, rgba(249, 115, 22, 0.34), transparent 48%), linear-gradient(155deg, #1e1633 0%, #2c182a 50%, #3b1e16 100%)'
+        : 'radial-gradient(circle at 78% 45%, rgba(251, 146, 60, 0.35), transparent 50%), linear-gradient(155deg, #ffedd5 0%, #fef3c7 52%, #e0f2fe 100%)',
+      particleType: 'rise',
+      particleColor: isDark ? '#fde047' : '#f97316',
       particleShape: 'rounded-full',
       artSvg: `
-        <svg viewBox="0 0 320 130" fill="none" class="pointer-events-none select-none absolute inset-x-2 sm:inset-x-auto sm:right-3 bottom-8 w-[calc(100%-16px)] sm:w-[270px] h-[92px] sm:h-auto z-0" preserveAspectRatio="xMidYMax meet">
-          <circle cx="250" cy="40" r="24" fill="#fbbf24" opacity="0.9"/>
-          <path d="M0 108 Q60 94 120 108 T240 106 T320 108 V130 H0 Z" fill="#0284c7" opacity="0.32"/>
-          <path d="M0 116 Q80 106 160 116 T320 114 V130 H0 Z" fill="#38bdf8" opacity="0.28"/>
+        <svg viewBox="0 0 560 190" fill="none" class="pointer-events-none select-none absolute inset-0 w-full h-full z-0" preserveAspectRatio="xMaxYMax slice">
+          <defs>
+            <linearGradient id="asSummerSun" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="65%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#e11d48"/>
+            </linearGradient>
+          </defs>
+          <circle cx="448" cy="108" r="48" fill="url(#asSummerSun)" opacity="0.92"/>
+          <rect x="396" y="116" width="104" height="3" fill="${isDark ? '#2c182a' : '#ffedd5'}" opacity="0.55"/>
+          <rect x="396" y="126" width="104" height="4" fill="${isDark ? '#2c182a' : '#ffedd5'}" opacity="0.65"/>
+          <g fill="${isDark ? '#120a1c' : '#7c2d12'}" opacity="0.88">
+            <path d="M532 162 Q518 112 496 74 L504 72 Q528 110 542 162 Z"/>
+            <path d="M498 74 Q468 62 452 80 Q474 74 498 79 Z"/>
+            <path d="M499 74 Q478 44 456 50 Q480 56 499 74 Z"/>
+            <path d="M501 73 Q520 44 548 54 Q524 60 502 75 Z"/>
+            <path d="M502 75 Q536 66 554 88 Q530 78 502 78 Z"/>
+          </g>
+          <path class="as-season-wave" d="M0 156 Q80 144 160 156 T320 156 T480 154 T560 156 V190 H0 Z" fill="#0284c7" opacity="0.34"/>
+          <path class="as-season-wave" d="M0 168 Q90 158 180 168 T360 168 T560 166 V190 H0 Z" fill="#38bdf8" opacity="0.28" style="animation-delay:-2.5s"/>
         </svg>
       `
     }
@@ -314,34 +435,36 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
 
   const cfg = presets[theme] || presets.christmas;
   const quoteText = cfg.quotes[daySeed % cfg.quotes.length];
+  const particleCls = cfg.particleType === 'rise' ? 'as-season-ember' : 'as-season-particle';
   const particles = [
-    { left: '10%', size: 4.5, dur: '7.6s', delay: '0s', op: '0.65' },
-    { left: '26%', size: 6, dur: '9.2s', delay: '-2.5s', op: '0.45' },
-    { left: '44%', size: 4, dur: '6.8s', delay: '-4s', op: '0.7' },
-    { left: '64%', size: 5.5, dur: '8.5s', delay: '-1.4s', op: '0.55' },
-    { left: '84%', size: 4.5, dur: '7.4s', delay: '-5s', op: '0.65' }
+    { left: '10%', size: 4.5, dur: '7.4s', delay: '0s', op: '0.68' },
+    { left: '24%', size: 5.5, dur: '8.8s', delay: '-2.2s', op: '0.48' },
+    { left: '42%', size: 4, dur: '6.6s', delay: '-3.8s', op: '0.72' },
+    { left: '62%', size: 5.5, dur: '8.2s', delay: '-1.3s', op: '0.58' },
+    { left: '78%', size: 4.5, dur: '7.0s', delay: '-4.6s', op: '0.68' },
+    { left: '90%', size: 4, dur: '7.9s', delay: '-2.9s', op: '0.52' }
   ];
 
   return `
     ${baseKeyframes}
-    <div class="relative overflow-hidden rounded-[18px] px-4 sm:px-5 py-4 flex flex-col justify-between gap-3.5 flex-1 min-h-[246px] sm:min-h-[214px]" style="background: ${cfg.bg}; border: 1px solid var(--border-subtle);">
+    <div class="relative overflow-hidden rounded-[18px] px-4 sm:px-5 py-4 flex flex-col justify-between gap-3.5 flex-1 min-h-[246px] sm:min-h-[218px]" style="background: ${cfg.bg}; border: 1px solid var(--border-subtle);">
       ${particles.map(p => `
         <span
-          class="as-season-particle ${cfg.particleShape}"
+          class="${particleCls} ${cfg.particleShape}"
           style="left:${p.left};width:${p.size}px;height:${p.size}px;animation-duration:${p.dur};animation-delay:${p.delay};opacity:${p.op};background-color:${cfg.particleColor};"
         ></span>
       `).join('')}
 
       ${cfg.artSvg}
 
-      <div class="relative z-10 space-y-2 min-w-0 pt-1">
-        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background-color: var(--accent-soft); color: var(--accent);">
+      <div class="relative z-10 space-y-2 min-w-0 pt-1 max-w-[580px]">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background-color: ${isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.82)'}; color: ${cfg.accentColor}; backdrop-filter: blur(6px);">
           <span>${escapeHtml(cfg.badge)}</span>
         </div>
-        <div class="w-full rounded-[14px] px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: ${isDark ? 'rgba(20, 20, 24, 0.72)' : 'rgba(255, 255, 255, 0.76)'}; border: 1px solid var(--border-subtle); backdrop-filter: blur(4px);">
+        <div class="w-full rounded-[15px] px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md" style="background-color: ${isDark ? 'rgba(18, 18, 24, 0.74)' : 'rgba(255, 255, 255, 0.78)'}; border: 1px solid var(--border-subtle); backdrop-filter: blur(6px);">
           <div class="space-y-1 min-w-0 flex-1">
             <div class="text-[16px] sm:text-[18px] font-extrabold tracking-tight leading-snug" style="color: var(--text-primary);">
-              ${escapeHtml(cfg.title)} <span style="color: var(--accent);">${escapeHtml(cfg.highlight)}</span>.
+              ${escapeHtml(cfg.title)} <span style="color: ${cfg.accentColor};">${escapeHtml(cfg.highlight)}</span>.
             </div>
             <p class="as-quote-drift text-[12px] italic leading-relaxed" style="color: var(--text-secondary);">
               “${escapeHtml(quoteText)}”
@@ -352,7 +475,7 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
       </div>
 
       <div class="relative z-10 flex items-center justify-between gap-3 pt-12 sm:pt-2.5 border-t" style="border-color: var(--border-subtle);">
-        <div class="text-[11px] font-semibold truncate" style="color: var(--text-secondary);">
+        <div class="text-[11px] font-semibold truncate" style="color: ${isDark ? 'rgba(255,255,255,0.82)' : 'var(--text-secondary)'};">
           <span style="color: var(--ok); font-weight: 800;">${freeCount} NS rảnh</span> · Sẵn sàng nhận kèo gấp
         </div>
       </div>
