@@ -455,7 +455,7 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
       ${buildSeasonParticlesHtml(cfg, 1)}
       ${cfg.artSvg}
 
-      <div class="relative z-10 space-y-2 min-w-0 pt-1 max-w-[580px]">
+      <div class="relative z-10 space-y-2 min-w-0 w-full pt-1">
         <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background-color: ${isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.82)'}; color: ${cfg.accentColor}; backdrop-filter: blur(6px);">
           <span>${escapeHtml(cfg.badge)}</span>
         </div>
