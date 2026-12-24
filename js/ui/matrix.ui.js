@@ -92,7 +92,6 @@ function getMatrixCellColors(rawColor, isHold, isBusy, isDark) {
   }
 
   const { h, s } = hexToHsl(rawColor || '#dbeafe');
-  // Nếu màu gốc gần như xám -> dùng tông slate xanh mát
   const hue = s < 12 ? 215 : h;
   return {
     bgStyle: `background-color: hsl(${hue}, 38%, 18%);`,
@@ -161,6 +160,12 @@ export function renderMatrixTabHtml() {
   const weekendDayBg = isDark ? '#261a14' : '#fff1e6';
   const normalDayBg = isDark ? '#141418' : '#ffffff';
 
+  // Header dịu mắt thay vì nền đen đặc
+  const headerBg = isDark ? '#1c1d24' : '#eef1f5';
+  const headerColor = isDark ? '#f4f4f6' : '#181a20';
+  const headerStickyBg = isDark ? '#23242d' : '#e4e8ee';
+  const headerBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(20, 20, 22, 0.09)';
+
   return `
     <div
       style="font-family: var(--app-font); background-color: var(--bg-surface); color: var(--text-primary);"
@@ -228,14 +233,14 @@ export function renderMatrixTabHtml() {
           <thead>
             <tr>
               <th
-                style="position: sticky; top: 0; left: 0; z-index: 30; width: 44px; min-width: 44px; max-width: 44px; box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.25); background-color: var(--hero-bg); color: #ffffff;"
-                class="py-2.5 px-1 text-center font-bold text-[9.5px] uppercase tracking-tight"
+                style="position: sticky; top: 0; left: 0; z-index: 30; width: 44px; min-width: 44px; max-width: 44px; box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.14); background-color: ${headerStickyBg}; color: var(--accent); border-right: 1px solid ${headerBorder}; border-bottom: 2px solid var(--accent);"
+                class="py-2 px-1 text-center font-extrabold text-[9.5px] uppercase tracking-tight"
               >NGÀY</th>
 
               ${cols.map(mem => `
                 <th
-                  style="position: sticky; top: 0; z-index: 20; min-width: ${colMinWidth}px; width: ${colMinWidth}px; background-color: var(--hero-bg); color: #ffffff;"
-                  class="as-matrix-th-member font-semibold uppercase text-center py-2.5 px-1 ${compact ? 'text-[9px]' : 'text-[10px]'} truncate"
+                  style="position: sticky; top: 0; z-index: 20; min-width: ${colMinWidth}px; width: ${colMinWidth}px; background-color: ${headerBg}; color: ${headerColor}; border-right: 1px solid ${headerBorder}; border-bottom: 1px solid ${headerBorder};"
+                  class="as-matrix-th-member font-extrabold uppercase text-center py-2 px-1 ${compact ? 'text-[9px]' : 'text-[10px]'} truncate"
                 >${escapeHtml(mem.shortLabel || mem.name)}</th>
               `).join('')}
             </tr>
