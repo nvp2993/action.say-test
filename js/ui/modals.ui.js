@@ -91,7 +91,8 @@ function renderModalShellHtml({
   footerHtml = '',
   bodyNoPadding = false,
   alwaysCenter = false,
-  noAnim = false
+  noAnim = false,
+  fixedMobileHeight = false
 }) {
   const bodyWrapCls = bodyNoPadding
     ? 'flex-1 min-h-0 flex flex-col overflow-hidden'
@@ -105,6 +106,10 @@ function renderModalShellHtml({
     ? 'rounded-[22px] max-h-[88dvh]'
     : 'rounded-t-[26px] sm:rounded-[22px] max-h-[92dvh]';
 
+  const mobileHeightStyle = fixedMobileHeight
+    ? 'height: min(76dvh, 620px); min-height: 460px;'
+    : '';
+
   return `
     <style>
       @keyframes asBackdropFadeIn {
@@ -117,6 +122,12 @@ function renderModalShellHtml({
       }
       .as-backdrop-anim { animation: asBackdropFadeIn 0.2s ease-out both; }
       .as-sheet-slide-up { animation: asSheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      @media (min-width: 768px) {
+        .as-form-modal-sheet {
+          height: min(82dvh, 680px);
+          min-height: 520px;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         .as-backdrop-anim, .as-sheet-slide-up { animation: none !important; }
       }
@@ -128,8 +139,8 @@ function renderModalShellHtml({
     >
       <div
         onclick="event.stopPropagation()"
-        style="background-color: var(--bg-elevated); color: var(--text-primary); box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.45);${noAnim ? ' animation: none !important;' : ''}"
-        class="as-sheet-slide-up ios-sheet w-full ${maxWidthCls} ${sheetRadiusCls} flex flex-col overflow-hidden text-[12px]"
+        style="background-color: var(--bg-elevated); color: var(--text-primary); box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.45);${mobileHeightStyle}${noAnim ? ' animation: none !important;' : ''}"
+        class="as-sheet-slide-up as-form-modal-sheet ios-sheet w-full ${maxWidthCls} ${sheetRadiusCls} flex flex-col overflow-hidden text-[12px]"
       >
         ${headerHtml}
         <div style="-webkit-overflow-scrolling: touch; background-color: var(--bg-elevated);" class="${bodyWrapCls}">
@@ -857,16 +868,17 @@ export function renderFormModalHtml() {
     </div>
   `;
 
-  const activeBodyHtml = step === 1 ? step1Html : step === 2 ? step2Html : step === 3 ? step3Html : step4Html;
+   const activeBodyHtml = step === 1 ? step1Html : step === 2 ? step2Html : step === 3 ? step3Html : step4Html;
 
   return renderModalShellHtml({
     onBackdropClick: 'appActions.closeFormModal()',
-    maxWidthCls: 'max-w-[820px]',
+    maxWidthCls: 'max-w-[960px]',
     bodyNoPadding: true,
+    fixedMobileHeight: true,
     noAnim,
     headerHtml: '',
     bodyHtml: `
-      <div class="grid grid-cols-1 md:grid-cols-[248px_minmax(0,1fr)] flex-1 min-h-0 overflow-hidden">
+      <div class="grid grid-cols-1 md:grid-cols-[268px_minmax(0,1fr)] flex-1 min-h-0 overflow-hidden">
         <aside class="hidden md:flex flex-col justify-between p-5 border-r overflow-y-auto custom-scroll" style="background-color: var(--bg-subtle); border-color: var(--border-subtle);">
           <div class="space-y-5">
             <div class="flex items-center gap-2.5 px-1">
