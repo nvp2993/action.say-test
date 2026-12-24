@@ -35,6 +35,227 @@ function getMemberInitials(m) {
   return String(m?.shortLabel || m?.name || 'AS').slice(0, 2).toUpperCase();
 }
 
+function normalizeDobDayMonth(dobRaw) {
+  const s = String(dobRaw || '').trim();
+  if (!s) return '';
+  const dmy = s.match(/^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?$/);
+  if (dmy) return `${String(dmy[1]).padStart(2, '0')}/${String(dmy[2]).padStart(2, '0')}`;
+  const iso = s.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/);
+  if (iso) return `${String(iso[3]).padStart(2, '0')}/${String(iso[2]).padStart(2, '0')}`;
+  return '';
+}
+
+function getTodayBirthdayMembers(todayIso, members) {
+  const parts = String(todayIso || '').split('-');
+  if (parts.length !== 3) return [];
+  const todayDm = `${parts[2]}/${parts[1]}`;
+  return (members || []).filter(m => {
+    if (!m) return false;
+    const prof = state.memberProfiles?.[m.id] || {};
+    return normalizeDobDayMonth(prof.dob || m.dob || '') === todayDm;
+  });
+}
+
+function readBirthdayWidgetState(dayKey) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(`as_birthday_widget_${dayKey}`) || '{}') || {};
+    return {
+      candlesLit: raw.candlesLit !== false,
+      reactions: {
+        '🎂': Number(raw.reactions?.['🎂']) || 0,
+        '🍻': Number(raw.reactions?.['🍻']) || 0,
+        '🔥': Number(raw.reactions?.['🔥']) || 0,
+        '💸': Number(raw.reactions?.['💸']) || 0
+      },
+      myReacted: raw.myReacted && typeof raw.myReacted === 'object' ? raw.myReacted : {},
+      wishes: Array.isArray(raw.wishes) ? raw.wishes : []
+    };
+  } catch {
+    return {
+      candlesLit: true,
+      reactions: { '🎂': 0, '🍻': 0, '🔥': 0, '💸': 0 },
+      myReacted: {},
+      wishes: []
+    };
+  }
+}
+
+function writeBirthdayWidgetState(dayKey, next) {
+  try {
+    localStorage.setItem(`as_birthday_widget_${dayKey}`, JSON.stringify(next));
+  } catch {}
+}
+
+if (typeof window !== 'undefined' && !window.__asHomeBirthdayWidgetBound) {
+  window.__asHomeBirthdayWidgetBound = true;
+  window.asHomeBirthdayActions = {
+    toggleCandles(dayKey) {
+      const cur = readBirthdayWidgetState(dayKey);
+      cur.candlesLit = !cur.candlesLit;
+      writeBirthdayWidgetState(dayKey, cur);
+      if (window.appActions?.renderApp) window.appActions.renderApp();
+      else if (typeof window.renderApp === 'function') window.renderApp();
+    },
+    toggleReact(dayKey, emoji) {
+      const cur = readBirthdayWidgetState(dayKey);
+      if (cur.myReacted[emoji]) {
+        cur.myReacted[emoji] = false;
+        cur.reactions[emoji] = Math.max(0, (Number(cur.reactions[emoji]) || 0) - 1);
+      } else {
+        cur.myReacted[emoji] = true;
+        cur.reactions[emoji] = (Number(cur.reactions[emoji]) || 0) + 1;
+      }
+      writeBirthdayWidgetState(dayKey, cur);
+      if (window.appActions?.renderApp) window.appActions.renderApp();
+      else if (typeof window.renderApp === 'function') window.renderApp();
+    },
+    sendWish(dayKey, uid) {
+      const inp = document.getElementById('as-home-bday-wish-input');
+      const txt = String(inp?.value || '').trim();
+      if (!txt) return;
+      const actor = getMember(uid)?.name || 'Ekip';
+      const cur = readBirthdayWidgetState(dayKey);
+      cur.wishes = [{ actor, text: txt }, ...(cur.wishes || [])].slice(0, 8);
+      writeBirthdayWidgetState(dayKey, cur);
+      if (inp) inp.value = '';
+      if (window.appActions?.renderApp) window.appActions.renderApp();
+      else if (typeof window.renderApp === 'function') window.renderApp();
+    }
+  };
+}
+
+function renderBirthdayHomeWidgetHtml({ todayIso, uid, members, savedAvatars, isDark }) {
+  const bdayMembers = getTodayBirthdayMembers(todayIso, members);
+  if (!bdayMembers.length) return '';
+
+  const activeIdx = Math.min(Math.max(0, Number(state.homeBirthdayIdx) || 0), bdayMembers.length - 1);
+  const person = bdayMembers[activeIdx];
+  const isSelf = person.id === uid;
+  const prof = state.memberProfiles?.[person.id] || {};
+  const fullName = (state.officialLegalNames?.[person.id] || prof.fullName || person.name || '').trim().toUpperCase();
+  const av = prof.avatarUrl || prof.avatar || savedAvatars[person.id] || '';
+  const dayKey = `${todayIso}_${person.id}`;
+  const bState = readBirthdayWidgetState(dayKey);
+  const dobLabel = formatDayMonth(todayIso);
+
+  const cardBg = isDark
+    ? 'radial-gradient(circle at 82% 28%, rgba(251, 146, 60, 0.24), transparent 52%), linear-gradient(155deg, #231822 0%, #16161d 58%, #1d151b 100%)'
+    : 'radial-gradient(circle at 82% 28%, rgba(251, 191, 36, 0.30), transparent 54%), linear-gradient(155deg, #fff7eb 0%, #fffdf9 58%, #fff1f2 100%)';
+
+  return `
+    <section
+      class="relative overflow-hidden rounded-[22px] p-4 sm:p-5 border"
+      style="background: ${cardBg}; border-color: ${isDark ? 'rgba(251,146,60,0.24)' : 'rgba(234,88,12,0.18)'}; box-shadow: var(--shadow-card);"
+    >
+      <span aria-hidden="true" class="pointer-events-none select-none absolute -top-4 -right-4 text-[84px] font-black tracking-tighter leading-none rotate-[14deg]" style="color:${isDark ? 'rgba(255,255,255,0.035)' : 'rgba(234,88,12,0.05)'};">HBD</span>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-4 items-center">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div
+            onclick="window.asHomeBirthdayActions && window.asHomeBirthdayActions.toggleCandles('${escapeHtml(dayKey)}')"
+            title="Chạm để thổi / thắp nến"
+            class="relative w-16 h-16 rounded-[18px] p-[2.5px] shrink-0 cursor-pointer select-none"
+            style="background: var(--accent-grad);"
+          >
+            <div class="w-full h-full rounded-[15.5px] overflow-hidden flex items-center justify-center text-white font-black text-base" style="background-color: var(--hero-bg);">
+              ${av
+                ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(person.name)}" class="w-full h-full object-cover block" />`
+                : escapeHtml(getMemberInitials(person))
+              }
+            </div>
+            <span class="absolute -bottom-1.5 -right-1.5 px-1.5 py-[1px] rounded-full text-[10px] shadow-sm" style="background-color: var(--bg-elevated);">
+              ${bState.candlesLit ? '🎂' : '💨'}
+            </span>
+          </div>
+
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider" style="background-color: var(--accent-soft); color: var(--accent);">
+                ${isSelf ? '🎂 Sinh nhật của bạn' : '🎉 Sinh nhật đồng đội'} · ${escapeHtml(dobLabel)}
+              </span>
+              ${bdayMembers.length > 1 ? bdayMembers.map((bm, i) => `
+                <button
+                  type="button"
+                  onclick="state.homeBirthdayIdx=${i}; window.appActions?.renderApp ? window.appActions.renderApp() : (window.renderApp && window.renderApp());"
+                  class="px-2 py-0.5 rounded-full text-[9.5px] font-bold border-0 cursor-pointer"
+                  style="background:${i === activeIdx ? 'var(--hero-bg)' : 'var(--bg-subtle)'}; color:${i === activeIdx ? '#fff' : 'var(--text-secondary)'};"
+                >${escapeHtml(bm.name)}</button>
+              `).join('') : ''}
+            </div>
+
+            <div class="text-[17px] sm:text-[19px] font-black tracking-tight uppercase truncate" style="color: var(--text-primary);">
+              ${escapeHtml(fullName)}
+            </div>
+            <p class="text-[11.5px] leading-snug" style="color: var(--text-secondary);">
+              ${isSelf
+                ? 'Chúc bạn tuổi mới sức khỏe dồi dào, kèo show nổ rần rần — xem các react &amp; lời chúc từ ekip bên dưới!'
+                : `Chúc ${escapeHtml(person.name)} tuổi mới bùng nổ show lớn, tay máy vững vàng — thả react hoặc gửi lời chúc ngay!`
+              }
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-2 min-w-0">
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${['🎂', '🍻', '🔥', '💸'].map(emoji => {
+                const cnt = Number(bState.reactions?.[emoji]) || 0;
+                const active = Boolean(bState.myReacted?.[emoji]);
+                return `
+                  <button
+                    type="button"
+                    onclick="window.asHomeBirthdayActions && window.asHomeBirthdayActions.toggleReact('${escapeHtml(dayKey)}', '${emoji}')"
+                    class="h-7 px-2.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition active:scale-95"
+                    style="background:${active ? 'var(--accent-soft)' : 'var(--bg-surface)'}; border:1px solid ${active ? 'var(--accent)' : 'var(--border-subtle)'}; color:${active ? 'var(--accent)' : 'var(--text-primary)'};"
+                  >
+                    <span>${emoji}</span><span>${cnt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <button
+              type="button"
+              onclick="window.asHomeBirthdayActions && window.asHomeBirthdayActions.toggleCandles('${escapeHtml(dayKey)}')"
+              class="h-7 px-2.5 rounded-full text-[10.5px] font-bold border-0 cursor-pointer shrink-0"
+              style="background-color: var(--bg-surface); color: var(--text-primary);"
+            >${bState.candlesLit ? '💨 Thổi nến' : '🔥 Thắp nến'}</button>
+          </div>
+
+          ${!isSelf ? `
+            <div class="flex items-center gap-1.5">
+              <input
+                id="as-home-bday-wish-input"
+                type="text"
+                placeholder="Gửi lời chúc ngắn cho ${escapeHtml(person.name)}..."
+                onkeydown="if(event.key==='Enter'){event.preventDefault();window.asHomeBirthdayActions?.sendWish('${escapeHtml(dayKey)}','${escapeHtml(uid)}');}"
+                class="flex-1 min-w-0 h-8 px-3 rounded-[11px] border-0 text-[11.5px] focus:outline-none"
+                style="background-color: var(--bg-surface); color: var(--text-primary);"
+              />
+              <button
+                type="button"
+                onclick="window.asHomeBirthdayActions && window.asHomeBirthdayActions.sendWish('${escapeHtml(dayKey)}', '${escapeHtml(uid)}')"
+                class="h-8 px-3 rounded-[11px] border-0 text-white font-extrabold text-[11px] cursor-pointer shrink-0"
+                style="background: var(--accent-grad);"
+              >Gửi 🎉</button>
+            </div>
+          ` : ''}
+
+          ${bState.wishes.length > 0 ? `
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+              ${bState.wishes.slice(0, 3).map(w => `
+                <span class="px-2.5 py-1 rounded-full text-[10px] whitespace-nowrap shrink-0" style="background-color: var(--bg-surface); color: var(--text-secondary);">
+                  <b style="color: var(--accent);">${escapeHtml(w.actor)}:</b> ${escapeHtml(w.text)}
+                </span>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
 function formatDateRangeShort(sh) {
   const s = sh?.startDate || '';
   const e = sh?.endDate || s;
@@ -1082,123 +1303,7 @@ export function renderHomeTabHtml() {
           </div>
         </div>
 
-        ${upcomingNext.length > 0 ? `
-          <div class="p-3 sm:px-5 sm:py-3" style="background-color: var(--bg-surface);">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">
-                Lịch sắp tới của bạn (${upcomingNext.length})
-              </span>
-              <span class="text-[10px] font-semibold" style="color: var(--text-muted);">
-                Kéo / vuốt ngang để xem →
-              </span>
-            </div>
-            <div
-              onmousedown="if(event.button!==0)return;const el=this;el.dataset.drag='1';el.dataset.sx=event.pageX;el.dataset.sl=el.scrollLeft;el.dataset.moved='0';"
-              onmousemove="const el=this;if(el.dataset.drag!=='1')return;const dx=event.pageX-Number(el.dataset.sx||0);if(Math.abs(dx)>4)el.dataset.moved='1';el.scrollLeft=Number(el.dataset.sl||0)-dx;"
-              onmouseup="const el=this;el.dataset.drag='0';setTimeout(()=>{el.dataset.moved='0';},0);"
-              onmouseleave="this.dataset.drag='0';"
-              style="-webkit-overflow-scrolling: touch; touch-action: pan-x; cursor: grab;"
-              class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5 select-none"
-            >
-              ${upcomingNext.map(sh => {
-                const p = getVisiblePartnerText(sh);
-                const ow = getMember(sh.ownerId);
-                const days = getShowActiveDates(sh).length || 1;
-                return `
-                  <div
-                    onclick="if(this.parentElement?.dataset?.moved==='1')return;appActions.openShowDetail('${escapeHtml(sh.id)}')"
-                    class="min-w-[195px] sm:min-w-[220px] max-w-[245px] shrink-0 rounded-[12px] px-3 py-2 cursor-pointer transition flex items-center justify-between gap-2 hover:opacity-90"
-                    style="background-color: var(--bg-subtle);"
-                  >
-                    <div class="min-w-0">
-                      <div class="text-[10px] font-extrabold leading-tight" style="color: var(--accent);">
-                        ${escapeHtml(formatDateRangeShort(sh))} <span style="opacity: 0.75;">(${days}n)</span>
-                      </div>
-                      <div class="text-[11.5px] font-bold truncate mt-0.5 leading-snug">${escapeHtml(sh.location)}</div>
-                      <div class="text-[9.5px] truncate leading-tight" style="color: var(--text-muted);">${escapeHtml(p || ow.name)}</div>
-                    </div>
-                    <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style="background-color: var(--bg-surface); color: var(--text-secondary);">
-                      ${(sh.memberIds || []).length} NS
-                    </span>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        ` : ''}
-      </section>
-    `;
-  })();
-
-  return `
-    <main
-      style="font-family: var(--app-font); background-color: var(--bg-canvas); color: var(--text-primary); -webkit-overflow-scrolling: touch;"
-      class="as-home-main flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-5 lg:px-7 tabular-nums"
-    >
-      <div class="w-full max-w-none space-y-4">
-
-        <!-- Header -->
-        <div class="flex items-center justify-between gap-2 pb-0.5">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div
-              onclick="appActions.tapLogoSecret()"
-              class="w-9 h-9 rounded-[11px] overflow-hidden shrink-0 cursor-pointer flex items-center justify-center text-white font-extrabold text-[11px]"
-              style="background-color: var(--hero-bg);"
-            >
-              <img
-                data-brand-logo="true"
-                src="${escapeHtml(logoSrc)}"
-                onerror="this.onerror=null;this.src='${fallbackLogoSvg}'"
-                alt="Action x Say"
-                class="w-full h-full object-cover block"
-              />
-            </div>
-            <div class="min-w-0 leading-tight">
-              <div class="text-[14px] font-extrabold tracking-tight truncate">ACTION x SAY</div>
-              <div class="text-[10.5px] font-semibold flex items-center gap-1.5">
-                <span style="color: var(--text-secondary);">${targetYear}</span>
-                <span class="inline-flex items-center gap-1" style="color: ${state.cloudSynced ? 'var(--ok)' : 'var(--warning)'};">
-                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${state.cloudSynced ? 'var(--ok)' : 'var(--warning)'};"></span>
-                  <span>${state.cloudSynced ? 'Cloud' : 'Local'}</span>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onclick="appActions.toggleThemeMode()"
-              class="as-humind-card w-8 h-8 rounded-full border-0 text-xs inline-flex items-center justify-center cursor-pointer"
-              style="color: var(--text-primary);"
-              title="Đổi giao diện Sáng / Tối"
-            >
-              <i class="fa-regular ${isDark ? 'fa-sun text-amber-300' : 'fa-moon'}"></i>
-            </button>
-            <button
-              type="button"
-              onclick="holdBellActions.openBellDrawer()"
-              class="as-humind-card relative w-8 h-8 rounded-full border-0 text-xs inline-flex items-center justify-center cursor-pointer"
-              style="color: var(--text-primary);"
-              title="Lịch giữ chỗ"
-            >
-              <i class="fa-regular fa-bell"></i>
-              ${activeHolds.length > 0 ? `<span style="background: var(--accent-grad);" class="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full text-white text-[9px] font-bold flex items-center justify-center">${activeHolds.length}</span>` : ''}
-            </button>
-            <button
-              type="button"
-              onclick="appActions.openCrewPassModal()"
-              title="Hồ sơ & Thẻ VIP"
-              class="w-8 h-8 rounded-full overflow-hidden shrink-0 cursor-pointer border-0 p-0 font-bold text-[10px] inline-flex items-center justify-center text-white"
-              style="background-color: ${escapeHtml(curMem.bg || '#141416')};"
-            >
-              ${myAvatarSrc
-                ? `<img src="${escapeHtml(myAvatarSrc)}" alt="${escapeHtml(curMem.name)}" class="w-full h-full object-cover block" />`
-                : escapeHtml(getMemberInitials(curMem))
-              }
-            </button>
-          </div>
-        </div>
+        ${renderBirthdayHomeWidgetHtml({ todayIso, uid, members, savedAvatars, isDark })}
 
         <!-- HÀNG 1: HERO (8 cột) + MẬT ĐỘ SHOW 7 NGÀY TỚI (4 cột) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
