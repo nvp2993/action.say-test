@@ -48,6 +48,14 @@ function readSavedAvatarsMap() {
   }
 }
 
+function readSavedJoinYearsMap() {
+  try {
+    return JSON.parse(localStorage.getItem('as_member_join_years_2026') || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
 function renderModalHeaderHtml({ badge = '', title = '', subtitle = '', onClose = '', tone = 'light' }) {
   const badgeStyle = tone === 'amber'
     ? 'background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff;'
@@ -920,6 +928,9 @@ export function renderCrewPassModalHtml() {
   const bankName = getBankName(prof.bankBin || '970407');
   const qrUrl = (!hidden && prof.bankAcc) ? buildVietQrUrl(prof.bankBin, prof.bankAcc) : '';
   const memberCode = `VIP-${String(m.order || uid || '01').toUpperCase().slice(0, 6)}`;
+  const joinYear = String(m.joinYear || prof.joinYear || readSavedJoinYearsMap()[uid] || '')
+    .replace(/[^0-9]/g, '')
+    .slice(0, 4);
 
   const VIP_SVG = {
     flip: `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`,
@@ -1072,7 +1083,12 @@ export function renderCrewPassModalHtml() {
             </div>
 
             <div class="relative z-10 flex items-center justify-between gap-2 pt-2" style="border-top: 1px solid rgba(255, 255, 255, 0.09);">
-              <span class="text-[9.5px] font-semibold text-zinc-400 truncate">ID: <b class="text-white">${escapeHtml(memberCode)}</b></span>
+              <span class="text-[9.5px] font-semibold text-zinc-400 truncate uppercase tracking-[0.08em]">
+                ${joinYear
+                  ? `Member since <b class="text-white">${escapeHtml(joinYear)}</b>`
+                  : `ID: <b class="text-white">${escapeHtml(memberCode)}</b>`
+                }
+              </span>
               <span class="text-[9.5px] font-bold inline-flex items-center gap-1 shrink-0" style="color: #fb923c;">
                 <span>Lật xem hồ sơ</span>${VIP_SVG.flip}
               </span>
