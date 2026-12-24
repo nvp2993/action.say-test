@@ -82,124 +82,77 @@ function resolveHomeSeasonTheme(selectedIso) {
   return 'none';
 }
 
+const SEASON_KEYFRAMES_STYLE = `
+  <style>
+    @keyframes asSosPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.32), 0 8px 20px -10px rgba(220, 38, 38, 0.45); }
+      50% { transform: scale(1.015); box-shadow: 0 0 0 6px rgba(220, 38, 38, 0), 0 10px 24px -10px rgba(220, 38, 38, 0.55); }
+    }
+    @keyframes asSosBeacon {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.2); }
+    }
+    @keyframes asSeasonDrift {
+      0% { transform: translate3d(0, -18px, 0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.95; }
+      85% { opacity: 0.9; }
+      100% { transform: translate3d(-22px, 250px, 0) rotate(200deg); opacity: 0; }
+    }
+    @keyframes asSeasonRise {
+      0% { transform: translate3d(0, 12px, 0) scale(0.8); opacity: 0; }
+      20% { opacity: 1; }
+      85% { opacity: 0.7; }
+      100% { transform: translate3d(14px, -155px, 0) scale(0.35); opacity: 0; }
+    }
+    @keyframes asSeasonSway {
+      0%, 100% { transform: rotate(-3.5deg); }
+      50% { transform: rotate(3.5deg); }
+    }
+    @keyframes asSeasonBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes asSeasonWave {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(-14px); }
+    }
+    @keyframes asSeasonBat {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
+      50% { transform: translate3d(-10px, -6px, 0) rotate(4deg); }
+    }
+    @keyframes asQuoteFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+    @keyframes asTwinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+    .as-sos-rescue-btn { animation: asSosPulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    .as-sos-beacon-dot { animation: asSosBeacon 1.4s ease-in-out infinite; }
+    .as-season-particle { position: absolute; top: -12px; pointer-events: none; animation: asSeasonDrift linear infinite; }
+    .as-season-ember { position: absolute; bottom: 14px; pointer-events: none; animation: asSeasonRise ease-out infinite; }
+    .as-season-sway { transform-box: fill-box; transform-origin: top center; animation: asSeasonSway 4.2s ease-in-out infinite; }
+    .as-season-bob { animation: asSeasonBob 3.6s ease-in-out infinite; }
+    .as-season-wave { animation: asSeasonWave 6.4s ease-in-out infinite; }
+    .as-season-bat { animation: asSeasonBat 4.8s ease-in-out infinite; }
+    .as-quote-drift { animation: asQuoteFloat 3.6s ease-in-out infinite; }
+    .as-twinkle-dot { animation: asTwinkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @media (prefers-reduced-motion: reduce) {
+      .as-sos-rescue-btn, .as-sos-beacon-dot, .as-season-particle, .as-season-ember,
+      .as-season-sway, .as-season-bob, .as-season-wave, .as-season-bat,
+      .as-quote-drift, .as-twinkle-dot { animation: none !important; }
+    }
+  </style>
+`;
+
 /**
- * Render khung Ngày trống theo chủ đề dịp đặc biệt đã chọn trong Admin
+ * Lấy cấu hình nền, đồ họa SVG và hạt chuyển động cho 5 dịp lễ hội
+ * Dùng chung cho cả ngày trống và ngày có show
  */
-function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
-  const theme = resolveHomeSeasonTheme(selectedIso);
-  const daySeed = Number(String(selectedIso || '23').split('-')[2] || 23);
+function getSeasonThemePreset(theme, selectedIso, isDark) {
+  if (theme === 'none') return null;
 
-  const rescueBtnHtml = `
-    <button
-      type="button"
-      onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
-      class="as-sos-rescue-btn h-9 px-4 rounded-[11px] text-[11.5px] font-black uppercase tracking-[0.1em] text-white cursor-pointer border-0 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 self-end sm:self-center"
-      style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);"
-    >
-      <span class="as-sos-beacon-dot w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
-      <span>CỨU ĐÓI</span>
-    </button>
-  `;
-
-  const baseKeyframes = `
-    <style>
-      @keyframes asSosPulse {
-        0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.32), 0 8px 20px -10px rgba(220, 38, 38, 0.45); }
-        50% { transform: scale(1.015); box-shadow: 0 0 0 6px rgba(220, 38, 38, 0), 0 10px 24px -10px rgba(220, 38, 38, 0.55); }
-      }
-      @keyframes asSosBeacon {
-        0%, 100% { opacity: 1; transform: scale(1); }
-        50% { opacity: 0.4; transform: scale(1.2); }
-      }
-      @keyframes asSeasonDrift {
-        0% { transform: translate3d(0, -18px, 0) rotate(0deg); opacity: 0; }
-        15% { opacity: 0.95; }
-        85% { opacity: 0.9; }
-        100% { transform: translate3d(-22px, 250px, 0) rotate(200deg); opacity: 0; }
-      }
-      @keyframes asSeasonRise {
-        0% { transform: translate3d(0, 12px, 0) scale(0.8); opacity: 0; }
-        20% { opacity: 1; }
-        85% { opacity: 0.7; }
-        100% { transform: translate3d(14px, -155px, 0) scale(0.35); opacity: 0; }
-      }
-      @keyframes asSeasonSway {
-        0%, 100% { transform: rotate(-3.5deg); }
-        50% { transform: rotate(3.5deg); }
-      }
-      @keyframes asSeasonBob {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-6px); }
-      }
-      @keyframes asSeasonWave {
-        0%, 100% { transform: translateX(0px); }
-        50% { transform: translateX(-14px); }
-      }
-      @keyframes asSeasonBat {
-        0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
-        50% { transform: translate3d(-10px, -6px, 0) rotate(4deg); }
-      }
-      @keyframes asQuoteFloat {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-2px); }
-      }
-      @keyframes asTwinkle {
-        0%, 100% { opacity: 0.45; transform: scale(0.92); }
-        50% { opacity: 1; transform: scale(1.18); }
-      }
-      .as-sos-rescue-btn { animation: asSosPulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-      .as-sos-beacon-dot { animation: asSosBeacon 1.4s ease-in-out infinite; }
-      .as-season-particle { position: absolute; top: -12px; pointer-events: none; animation: asSeasonDrift linear infinite; }
-      .as-season-ember { position: absolute; bottom: 14px; pointer-events: none; animation: asSeasonRise ease-out infinite; }
-      .as-season-sway { transform-box: fill-box; transform-origin: top center; animation: asSeasonSway 4.2s ease-in-out infinite; }
-      .as-season-bob { animation: asSeasonBob 3.6s ease-in-out infinite; }
-      .as-season-wave { animation: asSeasonWave 6.4s ease-in-out infinite; }
-      .as-season-bat { animation: asSeasonBat 4.8s ease-in-out infinite; }
-      .as-quote-drift { animation: asQuoteFloat 3.6s ease-in-out infinite; }
-      .as-twinkle-dot { animation: asTwinkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-      @media (prefers-reduced-motion: reduce) {
-        .as-sos-rescue-btn, .as-sos-beacon-dot, .as-season-particle, .as-season-ember,
-        .as-season-sway, .as-season-bob, .as-season-wave, .as-season-bat,
-        .as-quote-drift, .as-twinkle-dot { animation: none !important; }
-      }
-    </style>
-  `;
-
-  // 1. TẮT / TỐI GIẢN (Không hiệu ứng lễ hội)
-  if (theme === 'none') {
-    const cleanQuotes = [
-      'Lịch hôm nay đang trống — tranh thủ sạc pin thiết bị, backup dữ liệu hoặc rủ anh em cà phê.',
-      'Một ngày nhẹ nhàng không chạy set — giữ nhịp nghỉ ngơi để bứt tốc cho show kế tiếp.'
-    ];
-    return `
-      ${baseKeyframes}
-      <div class="relative overflow-hidden rounded-[18px] px-4 sm:px-5 py-4 flex flex-col justify-between gap-4 flex-1 min-h-[196px]" style="background-color: var(--bg-subtle); border: 1px solid var(--border-subtle);">
-        <div class="space-y-2.5">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background-color: var(--accent-soft); color: var(--accent);">
-            Ngày trống · ${escapeHtml(formatDayMonth(selectedIso))}
-          </span>
-          <div class="w-full rounded-[14px] px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle);">
-            <div class="space-y-1 min-w-0 flex-1">
-              <div class="text-[16px] sm:text-[18px] font-extrabold tracking-tight leading-snug" style="color: var(--text-primary);">
-                Lịch trống <span style="color: var(--accent);">thư thái</span>.
-              </div>
-              <p class="text-[12px] leading-relaxed" style="color: var(--text-secondary);">
-                ${escapeHtml(cleanQuotes[daySeed % cleanQuotes.length])}
-              </p>
-            </div>
-            ${rescueBtnHtml}
-          </div>
-        </div>
-        <div class="pt-2.5 border-t text-[11px] font-semibold" style="border-color: var(--border-subtle); color: var(--text-secondary);">
-          <span style="color: var(--ok); font-weight: 800;">${freeCount} NS rảnh</span> · Sẵn sàng nhận kèo gấp
-        </div>
-      </div>
-    `;
-  }
-
-  // Cấu hình 5 dịp lễ hội đã chốt:
-  // Noel (mẫu hiện tại), Tết (Mẫu 2 - Mai vàng & Lộc), Trung Thu (VN: Chú Cuội cây đa + Đèn ông sao + Đèn cá chép),
-  // Halloween (Mẫu 1 - Lâu đài Trăng máu), Mùa Hè (Mẫu 1 - Hoàng hôn Đảo dừa)
   const presets = {
     christmas: {
       badge: `🎄 Noel · ${formatDayMonth(selectedIso)}`,
@@ -242,7 +195,6 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
       `
     },
 
-    // TẾT NGUYÊN ĐÁN — Mẫu 2: Cành Mai Vàng & Thẻ Lộc Xuân
     tet: {
       badge: `🌼 Xuân An Khang · ${formatDayMonth(selectedIso)}`,
       title: 'Đón lộc',
@@ -290,7 +242,6 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
       `
     },
 
-    // TRUNG THU VIỆT NAM: Trăng rằm gốc đa chú Cuội + Đèn ông sao giấy kiếng đỏ vàng + Đèn cá chép
     midautumn: {
       badge: `🌕 Tết Trung Thu · ${formatDayMonth(selectedIso)}`,
       title: 'Đêm rằm',
@@ -308,25 +259,18 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
       particleShape: 'rounded-full',
       artSvg: `
         <svg viewBox="0 0 560 190" fill="none" class="pointer-events-none select-none absolute inset-0 w-full h-full z-0" preserveAspectRatio="xMaxYMax slice">
-          <!-- Trăng rằm tháng 8 lớn tỏa hào quang -->
           <circle cx="468" cy="74" r="66" fill="#fde047" opacity="${isDark ? '0.16' : '0.32'}"/>
           <circle cx="468" cy="74" r="48" fill="#fef08a" opacity="0.94"/>
-          <!-- Bóng Gốc Đa & Chú Cuội đặc trưng Trung Thu Việt Nam in trên mặt trăng -->
           <g fill="${isDark ? '#1e1b4b' : '#92400e'}" opacity="0.62">
-            <!-- Tán cây đa cổ thụ -->
             <path d="M466 118 Q465 92 478 78 Q490 66 504 62 Q488 74 484 90 Q481 104 482 118 Z"/>
             <ellipse cx="496" cy="54" rx="22" ry="13"/>
             <ellipse cx="476" cy="60" rx="18" ry="11"/>
             <ellipse cx="508" cy="66" rx="14" ry="9"/>
-            <!-- Rễ đa buông rủ -->
             <path d="M482 68 Q480 86 483 102 M496 66 Q498 84 495 104" stroke="${isDark ? '#1e1b4b' : '#92400e'}" stroke-width="1.3" fill="none"/>
-            <!-- Bóng Chú Cuội ngồi tựa gốc đa -->
             <circle cx="458" cy="96" r="4.2"/>
             <path d="M453 114 Q454 102 462 102 Q466 108 465 116 H448 Q449 112 453 114 Z"/>
           </g>
-          <!-- Đám mây lụa vắt ngang chân trăng -->
           <path class="as-season-wave" d="M388 122 Q428 110 468 120 T552 116" stroke="${isDark ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.85)'}" stroke-width="7" stroke-linecap="round"/>
-          <!-- Đèn Ông Sao 5 cánh giấy kiếng đỏ vàng (treo đung đưa) -->
           <g class="as-season-sway" transform="translate(344 10)">
             <line x1="26" y1="-10" x2="26" y2="20" stroke="#fbbf24" stroke-width="1.6"/>
             <circle cx="26" cy="46" r="24" stroke="#fde047" stroke-width="1.4" opacity="0.72"/>
@@ -334,14 +278,12 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
             <circle class="as-twinkle-dot" cx="26" cy="46" r="5" fill="#fef08a"/>
             <line x1="26" y1="68" x2="26" y2="86" stroke="#facc15" stroke-width="2"/>
           </g>
-          <!-- Đèn Cá Chép Việt Nam (lơ lửng) -->
           <g class="as-season-bob" transform="translate(394 126)">
             <path d="M16 14 Q34 0 56 14 Q34 28 16 14 Z" fill="#f97316" stroke="#fde047" stroke-width="1.5"/>
             <path d="M16 14 L2 4 L7 14 L2 24 Z" fill="#ef4444" stroke="#fde047" stroke-width="1.2"/>
             <path d="M32 6 Q38 14 32 22 M42 8 Q47 14 42 20" stroke="#fef08a" stroke-width="1.1" fill="none" opacity="0.75"/>
             <circle cx="48" cy="12" r="2" fill="#18181b"/>
           </g>
-          <!-- Đèn kéo quân / hoa đăng nhỏ góc phải dưới -->
           <g class="as-season-sway" transform="translate(514 82)" style="animation-delay:-1.3s">
             <line x1="14" y1="-20" x2="14" y2="6" stroke="#fbbf24" stroke-width="1.3"/>
             <polygon points="14,6 26,14 26,38 14,46 2,38 2,14" fill="#b91c1c" stroke="#fde047" stroke-width="1.4"/>
@@ -352,7 +294,6 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
       `
     },
 
-    // HALLOWEEN — Mẫu 1: Lâu Đài Ma & Trăng Máu
     halloween: {
       badge: `🦇 Halloween · ${formatDayMonth(selectedIso)}`,
       title: 'Đêm hội',
@@ -391,7 +332,6 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
       `
     },
 
-    // MÙA HÈ — Mẫu 1: Hoàng Hôn Đảo Dừa
     summer: {
       badge: `🌴 Mùa Hè · ${formatDayMonth(selectedIso)}`,
       title: 'Hoàng hôn',
@@ -433,28 +373,86 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
     }
   };
 
-  const cfg = presets[theme] || presets.christmas;
-  const quoteText = cfg.quotes[daySeed % cfg.quotes.length];
+  return presets[theme] || presets.christmas;
+}
+
+function buildSeasonParticlesHtml(cfg, opacityScale = 1) {
   const particleCls = cfg.particleType === 'rise' ? 'as-season-ember' : 'as-season-particle';
   const particles = [
-    { left: '10%', size: 4.5, dur: '7.4s', delay: '0s', op: '0.68' },
-    { left: '24%', size: 5.5, dur: '8.8s', delay: '-2.2s', op: '0.48' },
-    { left: '42%', size: 4, dur: '6.6s', delay: '-3.8s', op: '0.72' },
-    { left: '62%', size: 5.5, dur: '8.2s', delay: '-1.3s', op: '0.58' },
-    { left: '78%', size: 4.5, dur: '7.0s', delay: '-4.6s', op: '0.68' },
-    { left: '90%', size: 4, dur: '7.9s', delay: '-2.9s', op: '0.52' }
+    { left: '10%', size: 4.5, dur: '7.4s', delay: '0s', op: 0.68 },
+    { left: '24%', size: 5.5, dur: '8.8s', delay: '-2.2s', op: 0.48 },
+    { left: '42%', size: 4, dur: '6.6s', delay: '-3.8s', op: 0.72 },
+    { left: '62%', size: 5.5, dur: '8.2s', delay: '-1.3s', op: 0.58 },
+    { left: '78%', size: 4.5, dur: '7.0s', delay: '-4.6s', op: 0.68 },
+    { left: '90%', size: 4, dur: '7.9s', delay: '-2.9s', op: 0.52 }
   ];
+  return particles.map(p => `
+    <span
+      class="${particleCls} ${cfg.particleShape}"
+      style="left:${p.left};width:${p.size}px;height:${p.size}px;animation-duration:${p.dur};animation-delay:${p.delay};opacity:${(p.op * opacityScale).toFixed(2)};background-color:${cfg.particleColor};"
+    ></span>
+  `).join('');
+}
+
+/**
+ * Render khung Ngày trống theo chủ đề dịp đặc biệt đã chọn trong Admin
+ */
+function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
+  const theme = resolveHomeSeasonTheme(selectedIso);
+  const daySeed = Number(String(selectedIso || '23').split('-')[2] || 23);
+
+  const rescueBtnHtml = `
+    <button
+      type="button"
+      onclick="appActions.openAddModal('${escapeHtml(selectedIso)}')"
+      class="as-sos-rescue-btn h-9 px-4 rounded-[11px] text-[11.5px] font-black uppercase tracking-[0.1em] text-white cursor-pointer border-0 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 self-end sm:self-center"
+      style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);"
+    >
+      <span class="as-sos-beacon-dot w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
+      <span>CỨU ĐÓI</span>
+    </button>
+  `;
+
+  const cfg = getSeasonThemePreset(theme, selectedIso, isDark);
+
+  // TẮT / TỐI GIẢN
+  if (!cfg) {
+    const cleanQuotes = [
+      'Lịch hôm nay đang trống — tranh thủ sạc pin thiết bị, backup dữ liệu hoặc rủ anh em cà phê.',
+      'Một ngày nhẹ nhàng không chạy set — giữ nhịp nghỉ ngơi để bứt tốc cho show kế tiếp.'
+    ];
+    return `
+      ${SEASON_KEYFRAMES_STYLE}
+      <div class="relative overflow-hidden rounded-[18px] px-4 sm:px-5 py-4 flex flex-col justify-between gap-4 flex-1 min-h-[196px]" style="background-color: var(--bg-subtle); border: 1px solid var(--border-subtle);">
+        <div class="space-y-2.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background-color: var(--accent-soft); color: var(--accent);">
+            Ngày trống · ${escapeHtml(formatDayMonth(selectedIso))}
+          </span>
+          <div class="w-full rounded-[14px] px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle);">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="text-[16px] sm:text-[18px] font-extrabold tracking-tight leading-snug" style="color: var(--text-primary);">
+                Lịch trống <span style="color: var(--accent);">thư thái</span>.
+              </div>
+              <p class="text-[12px] leading-relaxed" style="color: var(--text-secondary);">
+                ${escapeHtml(cleanQuotes[daySeed % cleanQuotes.length])}
+              </p>
+            </div>
+            ${rescueBtnHtml}
+          </div>
+        </div>
+        <div class="pt-2.5 border-t text-[11px] font-semibold" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+          <span style="color: var(--ok); font-weight: 800;">${freeCount} NS rảnh</span> · Sẵn sàng nhận kèo gấp
+        </div>
+      </div>
+    `;
+  }
+
+  const quoteText = cfg.quotes[daySeed % cfg.quotes.length];
 
   return `
-    ${baseKeyframes}
+    ${SEASON_KEYFRAMES_STYLE}
     <div class="relative overflow-hidden rounded-[18px] px-4 sm:px-5 py-4 flex flex-col justify-between gap-3.5 flex-1 min-h-[246px] sm:min-h-[218px]" style="background: ${cfg.bg}; border: 1px solid var(--border-subtle);">
-      ${particles.map(p => `
-        <span
-          class="${particleCls} ${cfg.particleShape}"
-          style="left:${p.left};width:${p.size}px;height:${p.size}px;animation-duration:${p.dur};animation-delay:${p.delay};opacity:${p.op};background-color:${cfg.particleColor};"
-        ></span>
-      `).join('')}
-
+      ${buildSeasonParticlesHtml(cfg, 1)}
       ${cfg.artSvg}
 
       <div class="relative z-10 space-y-2 min-w-0 pt-1 max-w-[580px]">
@@ -478,6 +476,87 @@ function renderEmptyDaySceneHtml({ selectedIso, freeCount, isDark }) {
         <div class="text-[11px] font-semibold truncate" style="color: ${isDark ? 'rgba(255,255,255,0.82)' : 'var(--text-secondary)'};">
           <span style="color: var(--ok); font-weight: 800;">${freeCount} NS rảnh</span> · Sẵn sàng nhận kèo gấp
         </div>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * Render danh sách show trong ngày kèm background dịp đặc biệt (nếu đang bật)
+ */
+function renderShowDaySceneHtml({ selectedIso, dayShows, isDark, savedAvatars }) {
+  const theme = resolveHomeSeasonTheme(selectedIso);
+  const cfg = getSeasonThemePreset(theme, selectedIso, isDark);
+
+  const cardsHtml = dayShows.map(sh => {
+    const partner = getVisiblePartnerText(sh);
+    const crewIds = Array.isArray(sh.memberIds) ? sh.memberIds : [];
+    const ownerObj = getMember(sh.ownerId);
+    const ownerProf = state.memberProfiles?.[sh.ownerId] || {};
+    const ownerAv = ownerProf.avatarUrl || ownerProf.avatar || savedAvatars[sh.ownerId] || '';
+    const crewText = crewIds.length > 0
+      ? crewIds.map(mid => getMember(mid).name).join(', ')
+      : 'Chưa phân công';
+
+    const cardSurfaceStyle = cfg
+      ? `background-color: ${isDark ? 'rgba(18, 18, 24, 0.78)' : 'rgba(255, 255, 255, 0.84)'}; border: 1px solid ${isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(15, 23, 42, 0.08)'}; backdrop-filter: blur(8px); color: var(--text-primary);`
+      : `background-color: var(--bg-subtle); color: var(--text-primary);`;
+
+    return `
+      <div
+        onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')"
+        class="rounded-[14px] p-2.5 sm:p-3 cursor-pointer transition hover:opacity-95 flex items-center justify-between gap-2 min-w-0"
+        style="${cardSurfaceStyle}"
+      >
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <div class="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center text-[10px] font-extrabold text-white shrink-0" style="background-color: ${escapeHtml(ownerObj.bg || '#27272a')};">
+            ${ownerAv
+              ? `<img src="${escapeHtml(ownerAv)}" alt="${escapeHtml(ownerObj.name)}" class="w-full h-full object-cover block" />`
+              : escapeHtml(getMemberInitials(ownerObj))
+            }
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-[12px] font-extrabold truncate leading-snug" style="color: var(--text-primary);">
+                ${escapeHtml(sh.location)}${partner ? ` <span class="font-medium" style="color: var(--text-muted);">· ${escapeHtml(partner)}</span>` : ''}
+              </span>
+              <span class="px-1.5 py-[1px] rounded-full text-[9px] font-extrabold shrink-0" style="background-color: var(--bg-surface); color: var(--text-secondary);">
+                ${escapeHtml(ownerObj.name)}
+              </span>
+            </div>
+            <div class="text-[10.5px] truncate mt-0.5" style="color: var(--text-secondary);">
+              Ekip: ${escapeHtml(crewText)}
+            </div>
+          </div>
+        </div>
+        <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style="background-color: var(--bg-surface); color: var(--text-secondary);">
+          ${crewIds.length} NS
+        </span>
+      </div>
+    `;
+  }).join('');
+
+  if (!cfg) {
+    return `
+      <div class="grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-2 max-h-[380px] overflow-y-auto no-scrollbar pr-0.5">
+        ${cardsHtml}
+      </div>
+    `;
+  }
+
+  return `
+    ${SEASON_KEYFRAMES_STYLE}
+    <div
+      class="relative overflow-hidden rounded-[18px] p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 flex-1 min-h-[246px] sm:min-h-[218px]"
+      style="background: ${cfg.bg}; border: 1px solid var(--border-subtle);"
+    >
+      ${buildSeasonParticlesHtml(cfg, 0.72)}
+      <div class="pointer-events-none select-none absolute inset-0 z-0 opacity-80">
+        ${cfg.artSvg}
+      </div>
+
+      <div class="relative z-10 grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-2 max-h-[360px] overflow-y-auto no-scrollbar pr-0.5">
+        ${cardsHtml}
       </div>
     </div>
   `;
@@ -1349,52 +1428,12 @@ export function renderHomeTabHtml() {
                     selectedIso,
                     freeCount: freeCrewList.length,
                     isDark
-                  }) : `
-                    <div class="grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-2 max-h-[380px] overflow-y-auto no-scrollbar pr-0.5">
-                      ${selectedStats.dayShows.map(sh => {
-                        const partner = getVisiblePartnerText(sh);
-                        const crewIds = Array.isArray(sh.memberIds) ? sh.memberIds : [];
-                        const ownerObj = getMember(sh.ownerId);
-                        const ownerProf = state.memberProfiles?.[sh.ownerId] || {};
-                        const ownerAv = ownerProf.avatarUrl || ownerProf.avatar || savedAvatars[sh.ownerId] || '';
-                        const crewText = crewIds.length > 0
-                          ? crewIds.map(mid => getMember(mid).name).join(', ')
-                          : 'Chưa phân công';
-                        return `
-                          <div
-                            onclick="appActions.openShowDetail('${escapeHtml(sh.id)}')"
-                            class="rounded-[14px] p-2.5 sm:p-3 cursor-pointer transition hover:opacity-90 flex items-center justify-between gap-2 min-w-0"
-                            style="background-color: var(--bg-subtle); color: var(--text-primary);"
-                          >
-                            <div class="flex items-center gap-2 min-w-0 flex-1">
-                              <div class="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center text-[10px] font-extrabold text-white shrink-0" style="background-color: ${escapeHtml(ownerObj.bg || '#27272a')};">
-                                ${ownerAv
-                                  ? `<img src="${escapeHtml(ownerAv)}" alt="${escapeHtml(ownerObj.name)}" class="w-full h-full object-cover block" />`
-                                  : escapeHtml(getMemberInitials(ownerObj))
-                                }
-                              </div>
-                              <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-1.5 min-w-0">
-                                  <span class="text-[12px] font-extrabold truncate leading-snug" style="color: var(--text-primary);">
-                                    ${escapeHtml(sh.location)}${partner ? ` <span class="font-medium" style="color: var(--text-muted);">· ${escapeHtml(partner)}</span>` : ''}
-                                  </span>
-                                  <span class="px-1.5 py-[1px] rounded-full text-[9px] font-extrabold shrink-0" style="background-color: var(--bg-surface); color: var(--text-secondary);">
-                                    ${escapeHtml(ownerObj.name)}
-                                  </span>
-                                </div>
-                                <div class="text-[10.5px] truncate mt-0.5" style="color: var(--text-secondary);">
-                                  Ekip: ${escapeHtml(crewText)}
-                                </div>
-                              </div>
-                            </div>
-                            <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style="background-color: var(--bg-surface); color: var(--text-secondary);">
-                              ${crewIds.length} NS
-                            </span>
-                          </div>
-                        `;
-                      }).join('')}
-                    </div>
-                  `}
+                  }) : renderShowDaySceneHtml({
+                    selectedIso,
+                    dayShows: selectedStats.dayShows,
+                    isDark,
+                    savedAvatars
+                  })}
                 </div>
               </div>
             </div>
