@@ -1037,13 +1037,13 @@ export function renderCrewPassModalHtml() {
             </div>
 
             <div class="relative z-10 flex items-center justify-between gap-3.5 my-1">
-              <!-- Cột trái: Avatar (có đổi ảnh) + Tên thật + Nickname & Vai trò -->
+              <!-- Cột trái: Avatar to hơn + Tên thật + Nickname & Vai trò + Member since -->
               <div class="min-w-0 flex-1 flex items-center gap-3">
                 <div class="relative shrink-0" onclick="event.stopPropagation()">
-                  <div class="w-12 h-12 rounded-full p-[2px]" style="background: var(--accent-grad);">
+                  <div class="w-[58px] h-[58px] rounded-full p-[2.5px]" style="background: var(--accent-grad);">
                     ${avatarSrc
                       ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(m.name)}" class="w-full h-full rounded-full object-cover block" />`
-                      : `<div class="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center text-[13.5px] font-black text-white">${escapeHtml(getMemberInitials(m))}</div>`
+                      : `<div class="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center text-[15.5px] font-black text-white">${escapeHtml(getMemberInitials(m))}</div>`
                     }
                   </div>
                   <button
@@ -1061,6 +1061,11 @@ export function renderCrewPassModalHtml() {
                     <span class="opacity-50 shrink-0">·</span>
                     <span class="truncate">${escapeHtml(prof.title || 'Media Crew')}</span>
                   </div>
+                  ${joinYear ? `
+                    <div class="text-[9px] font-bold uppercase tracking-[0.12em] text-zinc-400 mt-1 truncate">
+                      Member since <b class="text-white">${escapeHtml(joinYear)}</b>
+                    </div>
+                  ` : ''}
                 </div>
               </div>
 
@@ -1083,12 +1088,7 @@ export function renderCrewPassModalHtml() {
             </div>
 
             <div class="relative z-10 flex items-center justify-between gap-2 pt-2" style="border-top: 1px solid rgba(255, 255, 255, 0.09);">
-              <span class="text-[9.5px] font-semibold text-zinc-400 truncate uppercase tracking-[0.08em]">
-                ${joinYear
-                  ? `Member since <b class="text-white">${escapeHtml(joinYear)}</b>`
-                  : `ID: <b class="text-white">${escapeHtml(memberCode)}</b>`
-                }
-              </span>
+              <span class="text-[9.5px] font-semibold text-zinc-400 truncate">ID: <b class="text-white">${escapeHtml(memberCode)}</b></span>
               <span class="text-[9.5px] font-bold inline-flex items-center gap-1 shrink-0" style="color: #fb923c;">
                 <span>Lật xem hồ sơ</span>${VIP_SVG.flip}
               </span>
