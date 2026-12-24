@@ -121,21 +121,28 @@ function getAdminLogoSrc() {
   return DEFAULT_STUDIO_LOGO;
 }
 
-function resolveMemberPinValue(member) {
-  if (!member) return '1234';
-  const id = member.id;
-  const fromStateHints = state.memberPinHints?.[id];
-  const fromStatePins = state.memberPins?.[id];
-  const fromMemberObj = member.pin || member.pinCode;
-  const fromProfile = state.memberProfiles?.[id]?.pin;
-  let fromStorage = '';
+/**
+ * Đọc map năm tham gia team của nhân sự (fallback localStorage)
+ */
+function readSavedJoinYearsMap() {
   try {
-    const parsed = JSON.parse(localStorage.getItem('as_member_pin_hints_2026') || '{}');
-    if (parsed && parsed[id]) fromStorage = parsed[id];
-  } catch {}
+    return JSON.parse(localStorage.getItem('as_member_join_years_2026') || '{}') || {};
+  } catch {
+    return {};
+  }
+}
 
-  const raw = fromStateHints || fromStatePins || fromMemberObj || fromProfile || fromStorage || '1234';
-  return String(raw).trim() || '1234';
+/**
+ * Lấy năm tham gia team của 1 nhân sự
+ */
+function resolveMemberJoinYear(member) {
+  if (!member) return '';
+  const id = member.id;
+  const fromMember = member.joinYear;
+  const fromProfile = state.memberProfiles?.[id]?.joinYear;
+  const fromStorage = readSavedJoinYearsMap()[id];
+  const raw = String(fromMember || fromProfile || fromStorage || '').replace(/[^0-9]/g, '').slice(0, 4);
+  return raw;
 }
 
 function getShowCreatedTimestamp(sh) {
@@ -242,6 +249,72 @@ if (typeof window !== 'undefined' && !window.__asAdminDockBound) {
 
     if (window.adminProActions?.setAdminTab) {
       window.adminProActions.setAdminTab(state.adminTab || 'pricing');
+    }
+  };
+
+  /**
+   * Lưu năm vào team kèm dữ liệu nhân sự khi chỉnh sửa trong Admin
+   */
+  window.asSaveMemberWithJoinYear = function (memberId) {
+    const inp = document.getElementById(`adm-ed-joinyear-${memberId}`);
+    const cleanYear = String(inp?.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+
+    const target = (state.members || []).find(item => item && item.id === memberId);
+    if (target) {
+      if (cleanYear) target.joinYear = cleanYear;
+      else delete target.joinYear;
+    }
+
+    if (!state.memberProfiles) state.memberProfiles = {};
+    state.memberProfiles[memberId] = {
+      ...(state.memberProfiles[memberId] || {}),
+      joinYear: cleanYear
+    };
+
+    try {
+      const savedMap = readSavedJoinYearsMap();
+      if (cleanYear) savedMap[memberId] = cleanYear;
+      else delete savedMap[memberId];
+      localStorage.setItem('as_member_join_years_2026', JSON.stringify(savedMap));
+    } catch {}
+
+    if (window.adminProActions?.saveMemberAllInOne) {
+      window.adminProActions.saveMemberAllInOne(memberId);
+    } else if (typeof pushAdminConfigToCloud === 'function') {
+      Promise.resolve(pushAdminConfigToCloud()).catch(() => {});
+    }
+  };
+
+  /**
+   * Thêm nhân sự mới và gắn luôn Năm vào team nếu có nhập
+   */
+  window.asAddNewMemberWithJoinYear = function () {
+    const yearInp = document.getElementById('adm-add-joinyear');
+    const cleanYear = String(yearInp?.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+    const prevIds = new Set((state.members || []).map(item => item?.id).filter(Boolean));
+
+    if (window.adminProActions?.addNewMember) {
+      window.adminProActions.addNewMember();
+    }
+
+    if (cleanYear) {
+      const added = (state.members || []).find(item => item && item.id && !prevIds.has(item.id));
+      if (added) {
+        added.joinYear = cleanYear;
+        if (!state.memberProfiles) state.memberProfiles = {};
+        state.memberProfiles[added.id] = {
+          ...(state.memberProfiles[added.id] || {}),
+          joinYear: cleanYear
+        };
+        try {
+          const savedMap = readSavedJoinYearsMap();
+          savedMap[added.id] = cleanYear;
+          localStorage.setItem('as_member_join_years_2026', JSON.stringify(savedMap));
+        } catch {}
+        if (typeof pushAdminConfigToCloud === 'function') {
+          Promise.resolve(pushAdminConfigToCloud()).catch(() => {});
+        }
+      }
     }
   };
 }
@@ -912,6 +985,7 @@ function renderActivityTabHtml(filteredShows) {
 function renderCrewTabHtml(membersSorted) {
   const editId = state.adminEditMemberId || null;
   const isAdding = !!state.adminAddMemberOpen;
+  const currentYear = new Date().getFullYear();
 
   const addBtnHtml = `
     <button type="button" onclick="adminProActions.toggleAddMemberForm()" style="background: var(--accent-grad);" class="h-8 px-3.5 rounded-[10px] border-0 text-white font-bold text-xs cursor-pointer transition">
@@ -927,13 +1001,14 @@ function renderCrewTabHtml(membersSorted) {
         ${isAdding ? `
           <div style="background-color: var(--bg-subtle);" class="p-4 rounded-[16px] space-y-2.5">
             <div style="color: var(--accent);" class="font-extrabold text-[11px] uppercase tracking-wider">Thêm thành viên mới</div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
               <input id="adm-add-name" type="text" placeholder="Tên gọi (VD: Minh, Huy...)" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-9 px-3 rounded-[10px] border-0 text-xs font-semibold focus:outline-none" />
               <input id="adm-add-legal" type="text" placeholder="Họ tên CCCD / Book vé" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-9 px-3 rounded-[10px] border-0 text-xs font-semibold uppercase focus:outline-none" />
+              <input id="adm-add-joinyear" type="number" min="2015" max="${currentYear + 1}" value="${currentYear}" placeholder="Năm vào (VD: 2024)" style="background-color: var(--bg-surface); color: var(--text-primary);" class="h-9 px-3 rounded-[10px] border-0 text-xs font-bold focus:outline-none" />
               <div class="flex items-center gap-2">
                 <input id="adm-add-color" type="color" value="#ea580c" class="w-9 h-9 rounded-[10px] border-0 cursor-pointer shrink-0 bg-transparent" />
                 <input id="adm-add-order" type="number" min="1" max="50" value="${membersSorted.length + 1}" placeholder="Cột" style="background-color: var(--bg-surface); color: var(--text-primary);" class="w-16 h-9 px-2 rounded-[10px] border-0 text-xs font-bold text-center focus:outline-none" />
-                <button type="button" onclick="adminProActions.addNewMember()" style="background: var(--accent-grad);" class="flex-1 h-9 rounded-[10px] border-0 text-white font-extrabold text-xs cursor-pointer">Lưu mới</button>
+                <button type="button" onclick="window.asAddNewMemberWithJoinYear()" style="background: var(--accent-grad);" class="flex-1 h-9 rounded-[10px] border-0 text-white font-extrabold text-xs cursor-pointer">Lưu mới</button>
               </div>
             </div>
           </div>
@@ -942,7 +1017,7 @@ function renderCrewTabHtml(membersSorted) {
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-3 pt-1">
           ${membersSorted.map((m, idx) => {
             const isEd = editId === m.id;
-            const curPin = resolveMemberPinValue(m);
+            const joinYear = resolveMemberJoinYear(m);
             const prof = state.memberProfiles?.[m.id] || {};
             const legalVal = state.officialLegalNames?.[m.id] || prof.fullName || '';
             const ord = m.order ?? (idx + 1);
@@ -959,8 +1034,8 @@ function renderCrewTabHtml(membersSorted) {
                         <span style="color: var(--text-primary);" class="text-xs font-extrabold truncate">${escapeHtml(legalVal || m.name)}</span>
                       </div>
                       <div class="flex items-center gap-2 flex-wrap mt-1 text-[11px]">
-                        <span style="background-color: var(--bg-surface); color: var(--text-secondary);" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[7px] font-semibold">
-                          ${ICONS.lock}<span>PIN: <b style="color: var(--accent);">${escapeHtml(curPin)}</b></span>
+                        <span style="background-color: ${joinYear ? 'var(--accent-soft)' : 'var(--bg-surface)'}; color: ${joinYear ? 'var(--accent)' : 'var(--text-muted)'};" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[7px] font-bold">
+                          <span>${joinYear ? `Since ${escapeHtml(joinYear)}` : 'Chưa gắn năm vào'}</span>
                         </span>
                         ${prof.phone ? `<span style="color: var(--text-secondary);">SĐT: <b style="color: var(--text-primary);">${escapeHtml(prof.phone)}</b></span>` : ''}
                         ${prof.bankAcc ? `<span style="color: var(--text-muted);" class="truncate">STK: ${escapeHtml(prof.bankAcc)}</span>` : ''}
@@ -980,7 +1055,7 @@ function renderCrewTabHtml(membersSorted) {
 
                 ${isEd ? `
                   <div style="background-color: var(--bg-surface);" class="p-3.5 rounded-[14px] space-y-2.5">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
                       <div>
                         <label style="color: var(--text-muted);" class="text-[10px] font-bold uppercase">Tên hiển thị</label>
                         <input id="adm-ed-name-${escapeHtml(m.id)}" type="text" value="${escapeHtml(m.name)}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full mt-1 h-8 px-2.5 rounded-[9px] border-0 text-xs font-bold focus:outline-none" />
@@ -988,6 +1063,10 @@ function renderCrewTabHtml(membersSorted) {
                       <div>
                         <label style="color: var(--text-muted);" class="text-[10px] font-bold uppercase">Họ tên book vé (CCCD)</label>
                         <input id="adm-ed-legal-${escapeHtml(m.id)}" type="text" value="${escapeHtml(legalVal)}" placeholder="NGUYỄN VĂN A" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full mt-1 h-8 px-2.5 rounded-[9px] border-0 text-xs font-bold uppercase focus:outline-none" />
+                      </div>
+                      <div>
+                        <label style="color: var(--accent);" class="text-[10px] font-bold uppercase">Năm vào team</label>
+                        <input id="adm-ed-joinyear-${escapeHtml(m.id)}" type="number" min="2015" max="${currentYear + 1}" value="${escapeHtml(joinYear)}" placeholder="VD: 2023" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-full mt-1 h-8 px-2.5 rounded-[9px] border-0 text-xs font-bold focus:outline-none" />
                       </div>
                       <div class="flex items-end gap-2">
                         <div class="flex-1">
@@ -1002,13 +1081,13 @@ function renderCrewTabHtml(membersSorted) {
                     </div>
 
                     <div style="border-color: var(--border-subtle);" class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t">
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        <span style="color: var(--text-muted);" class="text-[10px] font-bold uppercase">Mã PIN:</span>
-                        <input id="adm-ed-pin-${escapeHtml(m.id)}" type="text" inputmode="numeric" maxlength="4" value="${escapeHtml(curPin)}" style="background-color: var(--bg-subtle); color: var(--text-primary);" class="w-16 h-7 px-2 rounded-[8px] border-0 font-bold text-center text-xs focus:outline-none" />
-                        <button type="button" onclick="adminProActions.resetMemberPinDefault('${escapeHtml(m.id)}')" style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="h-7 px-2.5 rounded-[8px] border-0 font-semibold text-[11px] cursor-pointer">Reset 1234</button>
-                        <button type="button" onclick="adminProActions.copyAuthPassForMember('${escapeHtml(m.id)}')" style="background-color: var(--accent-soft); color: var(--accent);" class="h-7 px-2.5 rounded-[8px] border-0 font-bold text-[11px] cursor-pointer">Copy Pass</button>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span style="color: var(--text-muted);" class="inline-flex items-center gap-1 text-[10.5px] font-semibold">
+                          ${ICONS.lock}<span>Bảo mật PIN</span>
+                        </span>
+                        <button type="button" onclick="adminProActions.resetMemberPinDefault('${escapeHtml(m.id)}')" style="background-color: var(--warning-soft); color: var(--warning);" class="h-7 px-3 rounded-[8px] border-0 font-bold text-[11px] cursor-pointer transition">Reset PIN về 1234</button>
                       </div>
-                      <button type="button" onclick="adminProActions.saveMemberAllInOne('${escapeHtml(m.id)}')" style="background: var(--accent-grad);" class="h-8 px-4 rounded-[10px] border-0 text-white font-extrabold text-xs cursor-pointer transition">
+                      <button type="button" onclick="window.asSaveMemberWithJoinYear('${escapeHtml(m.id)}')" style="background: var(--accent-grad);" class="h-8 px-4 rounded-[10px] border-0 text-white font-extrabold text-xs cursor-pointer transition">
                         Lưu thay đổi
                       </button>
                     </div>
