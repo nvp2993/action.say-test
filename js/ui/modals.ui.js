@@ -221,10 +221,7 @@ export function renderPinModalHtml() {
       ? customLogo
       : './assets/logo.png';
 
-  const fallbackLogoSvg = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2710%27 fill=%27%230f172a%27/%3E%3Ctext x=%2732%27 y=%2740%27 text-anchor=%27middle%27 font-family=%27Arial,sans-serif%27 font-weight=%27900%27 font-size=%2722%27 fill=%27%23fbbf24%27%3EA%C3%97S%3C/text%3E%3C/svg%3E";
-
-  const cameraBgUrl = 'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1600&q=75';
-  const photoStageStyle = `background-color: #eef2f6; background-image: linear-gradient(135deg, rgba(244, 246, 249, 0.84) 0%, rgba(238, 243, 248, 0.74) 55%, rgba(226, 242, 239, 0.80) 100%), url('${cameraBgUrl}'); background-size: cover; background-position: center; background-repeat: no-repeat;`;
+  const fallbackLogoSvg = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23141416%27/%3E%3Ctext x=%2732%27 y=%2740%27 text-anchor=%27middle%27 font-family=%27Arial,sans-serif%27 font-weight=%27900%27 font-size=%2722%27 fill=%27%23fb923c%27%3EA%C3%97S%3C/text%3E%3C/svg%3E";
 
   const renderTileArt = (m, isPinCard = false) => {
     const prof = state.memberProfiles?.[m.id] || {};
@@ -232,56 +229,59 @@ export function renderPinModalHtml() {
     if (av) {
       return `<img src="${escapeHtml(av)}" alt="${escapeHtml(m.name)}" loading="lazy" decoding="async" class="w-full h-full object-cover block" />`;
     }
-    const bgTop = m.bg || '#334155';
+    const bgTop = m.bg || '#27272a';
     return `
-      <div style="background: linear-gradient(155deg, ${bgTop} 0%, #0b0f17 145%); color: ${m.text || '#ffffff'};" class="w-full h-full flex items-center justify-center">
-        <span class="${isPinCard ? 'text-xl' : 'text-[14px] md:text-[17px] -mt-2'} font-extrabold tracking-tight">${escapeHtml(getMemberInitials(m))}</span>
+      <div style="background: linear-gradient(155deg, ${bgTop} 0%, #101013 145%); color: ${m.text || '#ffffff'};" class="w-full h-full flex items-center justify-center">
+        <span class="${isPinCard ? 'text-2xl' : 'text-[15px] md:text-[17px] -mt-2'} font-black tracking-tight">${escapeHtml(getMemberInitials(m))}</span>
       </div>
     `;
   };
 
-  const renderMemberTile = (m, idx, sizeCls) => `
+  const renderMemberTile = (m, idx) => `
     <button
       type="button"
       onclick="appActions.chooseMemberForPin('${escapeHtml(m.id)}')"
-      class="as-pin-crew-tile ${sizeCls} shrink-0 cursor-pointer text-left group"
+      class="as-pin-crew-tile aspect-square w-full cursor-pointer text-left group"
     >
       ${renderTileArt(m, false)}
-      <span class="pointer-events-none absolute top-1.5 left-1.5 px-1 py-[1px] rounded-[3px] bg-black/50 text-white/90 text-[7px] md:text-[8px] font-mono font-bold leading-none">#${String(idx + 1).padStart(2, '0')}</span>
-      <div class="pointer-events-none absolute inset-x-0 bottom-0 pt-5 pb-1.5 px-1.5 md:px-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
-        <span class="block text-[9.5px] md:text-[11px] font-extrabold text-white tracking-tight truncate">${escapeHtml(m.name)}</span>
+      <span class="pointer-events-none absolute top-1.5 left-1.5 px-1.5 py-[2px] rounded-[5px] bg-black/55 backdrop-blur-[2px] text-white/90 text-[7.5px] md:text-[8px] font-mono font-bold leading-none">#${String(idx + 1).padStart(2, '0')}</span>
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 pt-6 pb-1.5 px-2 bg-gradient-to-t from-black/85 via-black/45 to-transparent">
+        <span class="block text-[10px] md:text-[11px] font-extrabold text-white tracking-tight truncate">${escapeHtml(m.name)}</span>
       </div>
     </button>
   `;
 
   const renderInlinePinHtml = () => {
-    const m = getMember(pm.selectedId) || { id: pm.selectedId, name: 'Nhân sự', bg: '#334155', text: '#ffffff' };
+    const m = getMember(pm.selectedId) || { id: pm.selectedId, name: 'Nhân sự', bg: '#27272a', text: '#ffffff' };
     const memIdx = membersList.findIndex(item => item.id === pm.selectedId);
     const curPin = String(pm.pinInput || '');
     const len = curPin.length;
 
     return `
-      <div class="as-pin-fade flex-1 flex flex-col justify-between min-h-[280px] md:min-h-0">
-        <div class="hidden md:flex items-center justify-between gap-3 pb-3.5 mb-4 border-b border-slate-900/10">
+      <div class="as-pin-fade flex-1 flex flex-col justify-between min-h-[290px] md:min-h-0">
+        <div class="flex items-center justify-between gap-3 pb-3.5 mb-3 border-b" style="border-color: var(--border-subtle);">
           <button
             type="button"
             onclick="appActions.backToSelectMemberPin()"
-            class="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-slate-600 hover:text-[#0f766e] cursor-pointer transition bg-transparent border-0 p-0"
+            style="color: var(--text-secondary);"
+            class="inline-flex items-center gap-1.5 text-[11.5px] font-bold hover:opacity-80 cursor-pointer transition bg-transparent border-0 p-0"
           >
-            <span>←</span>
+            <span style="color: var(--accent);">←</span>
             <span>Chọn nhân sự khác</span>
           </button>
-          ${memIdx >= 0 ? `<span class="text-[10.5px] font-mono font-bold text-slate-500">#${String(memIdx + 1).padStart(2, '0')}</span>` : ''}
+          ${memIdx >= 0 ? `<span style="background-color: var(--bg-subtle); color: var(--text-muted);" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold">#${String(memIdx + 1).padStart(2, '0')}</span>` : ''}
         </div>
 
         <div class="my-auto py-3 flex flex-col items-center text-center space-y-5">
           <div class="flex flex-col items-center gap-2.5">
-            <div class="w-[76px] h-[76px] md:w-[88px] md:h-[88px] rounded-[8px] overflow-hidden shadow-[0_14px_28px_-12px_rgba(15,23,42,0.35)] shrink-0">
-              ${renderTileArt(m, true)}
+            <div class="w-[82px] h-[82px] md:w-[92px] md:h-[92px] rounded-[22px] p-[2.5px] shrink-0 shadow-lg" style="background: var(--accent-grad);">
+              <div class="w-full h-full rounded-[19.5px] overflow-hidden bg-zinc-900">
+                ${renderTileArt(m, true)}
+              </div>
             </div>
             <div class="space-y-0.5">
-              <div class="font-black text-[17px] md:text-[19px] text-[#181a20] uppercase tracking-tight leading-tight">${escapeHtml(m.name)}</div>
-              <div class="text-[11.5px] text-slate-500 font-medium">Nhập mã PIN 4 số để tiếp tục</div>
+              <div style="color: var(--text-primary);" class="font-black text-[18px] md:text-[20px] uppercase tracking-tight leading-tight">${escapeHtml(m.name)}</div>
+              <div style="color: var(--text-muted);" class="text-[11.5px] font-medium">Nhập mã PIN 4 số để tiếp tục</div>
             </div>
           </div>
 
@@ -289,20 +289,16 @@ export function renderPinModalHtml() {
             ${[0, 1, 2, 3].map(i => {
               const filled = i < len;
               const isCurrent = i === Math.min(len, 3);
+              const slotStateCls = pm.error
+                ? 'is-error'
+                : filled
+                  ? 'is-filled'
+                  : isCurrent
+                    ? 'is-current'
+                    : '';
               return `
-                <div
-                  data-pin-slot="${i}"
-                  class="w-12 h-12 md:w-14 md:h-14 rounded-[8px] bg-white/95 border flex items-center justify-center shadow-[0_2px_8px_-3px_rgba(15,23,42,0.12)] transition-all ${
-                    pm.error
-                      ? 'border-rose-400 bg-rose-50/70'
-                      : filled
-                        ? 'border-[#0f766e] ring-2 ring-[#0f766e]/15'
-                        : isCurrent
-                          ? 'border-slate-400'
-                          : 'border-slate-200/90'
-                  }"
-                >
-                  <span data-pin-dot="1" class="w-2.5 h-2.5 rounded-full transition-all ${filled ? 'bg-[#0f766e] scale-100' : 'bg-slate-200 scale-75'}"></span>
+                <div data-pin-slot="${i}" class="as-pin-slot ${slotStateCls}">
+                  <span data-pin-dot="1" class="as-pin-dot ${filled ? 'is-filled' : ''}"></span>
                 </div>
               `;
             }).join('')}
@@ -315,196 +311,197 @@ export function renderPinModalHtml() {
               autocomplete="one-time-code"
               aria-label="Nhập mã PIN 4 số"
               value="${escapeHtml(curPin)}"
-              oninput="const c=this.value.replace(/[^0-9]/g,'').slice(0,4);this.value=c;document.querySelectorAll('[data-pin-slot]').forEach((slot,i)=>{const f=i<c.length;const cur=i===Math.min(c.length,3);slot.className='w-12 h-12 md:w-14 md:h-14 rounded-[8px] bg-white/95 border flex items-center justify-center shadow-[0_2px_8px_-3px_rgba(15,23,42,0.12)] transition-all '+(f?'border-[#0f766e] ring-2 ring-[#0f766e]/15':cur?'border-slate-400':'border-slate-200/90');const dot=slot.querySelector('[data-pin-dot]');if(dot)dot.className='w-2.5 h-2.5 rounded-full transition-all '+(f?'bg-[#0f766e] scale-100':'bg-slate-200 scale-75');});appActions.handleNativePinInput(c);"
+              oninput="const c=this.value.replace(/[^0-9]/g,'').slice(0,4);this.value=c;document.querySelectorAll('[data-pin-slot]').forEach((slot,i)=>{const f=i<c.length;const cur=i===Math.min(c.length,3);slot.className='as-pin-slot '+(f?'is-filled':cur?'is-current':'');const dot=slot.querySelector('[data-pin-dot]');if(dot)dot.className='as-pin-dot '+(f?'is-filled':'');});appActions.handleNativePinInput(c);"
               autofocus
               class="absolute inset-0 w-full h-full opacity-0 cursor-text"
             />
           </div>
 
-          <div class="min-h-[20px] flex items-center justify-center">
+          <div class="min-h-[24px] flex items-center justify-center">
             ${pm.error
-              ? `<span class="px-2.5 py-1 rounded-[5px] bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-600">${escapeHtml(pm.error)}</span>`
+              ? `<span style="background-color: var(--danger-soft); color: var(--danger);" class="px-3 py-1 rounded-full text-[11px] font-bold">${escapeHtml(pm.error)}</span>`
               : pm.loading
-                ? `<span class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#0f766e]"><span class="w-2 h-2 rounded-full bg-[#0f766e] animate-pulse"></span>Đang xác thực mã PIN...</span>`
-                : `<span class="text-[11px] text-slate-600 font-medium">Chạm vào các ô để nhập mật khẩu</span>`
+                ? `<span style="color: var(--accent);" class="inline-flex items-center gap-1.5 text-[11.5px] font-bold"><span style="background-color: var(--accent);" class="w-2 h-2 rounded-full animate-pulse"></span>Đang xác thực mã PIN...</span>`
+                : `<span style="color: var(--text-muted);" class="text-[11px] font-medium">Chạm vào các ô để nhập mật khẩu</span>`
             }
-          </div>
-
-          <div class="md:hidden w-full max-w-[240px] pt-1">
-            <button
-              type="button"
-              onclick="appActions.backToSelectMemberPin()"
-              class="w-full h-10 px-4 rounded-[8px] bg-white/90 hover:bg-white active:scale-[0.98] border border-slate-900/12 shadow-[0_8px_20px_-10px_rgba(15,23,42,0.28)] text-[#181a20] font-bold text-[12px] inline-flex items-center justify-center gap-2 cursor-pointer transition"
-            >
-              <span class="text-[#0f766e]">←</span>
-              <span>Chọn nhân sự khác</span>
-            </button>
           </div>
         </div>
 
-        <div class="hidden md:flex pt-3 border-t border-slate-900/10 items-center justify-center">
-          <span class="text-[10.5px] text-slate-500 font-medium">Tự động đăng nhập khi đủ 4 chữ số</span>
+        <div class="pt-3 border-t flex items-center justify-center" style="border-color: var(--border-subtle);">
+          <span style="color: var(--text-muted);" class="text-[10.5px] font-medium">Tự động đăng nhập khi đủ 4 chữ số</span>
         </div>
       </div>
     `;
   };
 
-  const mobileZigzagRows = [
-    { startIdx: 0, items: membersList.slice(0, 3), alignCls: 'justify-start' },
-    { startIdx: 3, items: membersList.slice(3, 6), alignCls: 'justify-end' },
-    { startIdx: 6, items: membersList.slice(6, 9), alignCls: 'justify-start' },
-    { startIdx: 9, items: membersList.slice(9, 13), alignCls: 'justify-center' }
-  ].filter(row => row.items.length > 0);
-  for (let i = 13; i < membersList.length; i += 4) {
-    mobileZigzagRows.push({
-      startIdx: i,
-      items: membersList.slice(i, i + 4),
-      alignCls: 'justify-center'
-    });
-  }
-
-  const desktopRows = [];
-  for (let i = 0; i < membersList.length; i += 5) {
-    desktopRows.push({
-      startIdx: i,
-      items: membersList.slice(i, i + 5)
-    });
-  }
-
   const isPinStep = pm.step === 'pin' && Boolean(pm.selectedId);
 
   return `
     <style>
-      .as-pin-sidebar-dark {
+      .as-pin-sidebar-obsidian {
         background:
-          radial-gradient(circle at 12% 10%, rgba(56, 202, 179, 0.18), transparent 48%),
-          radial-gradient(circle at 88% 92%, rgba(251, 191, 36, 0.07), transparent 44%),
-          linear-gradient(165deg, #0b0f17 0%, #111827 100%);
+          radial-gradient(circle at 14% 12%, rgba(249, 115, 22, 0.24), transparent 46%),
+          radial-gradient(circle at 88% 92%, rgba(220, 38, 38, 0.16), transparent 44%),
+          linear-gradient(155deg, #1b1b20 0%, #101013 62%, #181316 100%);
       }
-      .as-pin-art-stroke {
-        color: transparent;
-        -webkit-text-stroke: 1.5px rgba(15, 23, 42, 0.13);
+      .as-pin-stage-canvas {
+        background-color: var(--bg-canvas);
+        background-image:
+          radial-gradient(circle at 88% 12%, rgba(249, 115, 22, 0.09), transparent 42%),
+          radial-gradient(circle at 10% 88%, rgba(220, 38, 38, 0.06), transparent 42%);
       }
       .as-pin-crew-tile {
         position: relative;
-        border-radius: 6px;
+        border-radius: 14px;
         overflow: hidden;
-        border: 0;
-        background-color: transparent;
-        box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.28);
-        transition: transform 0.14s ease, box-shadow 0.14s ease;
+        border: 1px solid var(--border-subtle);
+        background-color: var(--bg-subtle);
+        box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.35);
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
       }
       .as-pin-crew-tile:hover {
         transform: translateY(-2px);
-        box-shadow: 0 14px 26px -10px rgba(15, 23, 42, 0.42), 0 0 0 2px rgba(15, 118, 110, 0.35);
+        border-color: rgba(249, 115, 22, 0.55);
+        box-shadow: 0 14px 26px -12px rgba(234, 88, 12, 0.38), 0 0 0 2px rgba(249, 115, 22, 0.25);
       }
       .as-pin-crew-tile:active {
         transform: scale(0.96);
       }
+      .as-pin-slot {
+        width: 48px;
+        height: 52px;
+        border-radius: 14px;
+        background-color: var(--bg-subtle);
+        border: 1.5px solid var(--border-default);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s ease;
+      }
+      @media (min-width: 768px) {
+        .as-pin-slot {
+          width: 56px;
+          height: 58px;
+          border-radius: 16px;
+        }
+      }
+      .as-pin-slot.is-current {
+        border-color: var(--text-muted);
+      }
+      .as-pin-slot.is-filled {
+        background-color: var(--accent-soft);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14);
+      }
+      .as-pin-slot.is-error {
+        background-color: var(--danger-soft);
+        border-color: var(--danger);
+      }
+      .as-pin-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 9999px;
+        background-color: var(--border-default);
+        transform: scale(0.75);
+        transition: all 0.15s ease;
+      }
+      .as-pin-dot.is-filled {
+        background: var(--accent-grad);
+        transform: scale(1);
+      }
       @keyframes asPinFadeSlide {
-        from { opacity: 0; transform: translateY(6px); }
+        from { opacity: 0; transform: translateY(8px); }
         to { opacity: 1; transform: translateY(0); }
       }
       .as-pin-fade {
-        animation: asPinFadeSlide 0.18s ease-out both;
+        animation: asPinFadeSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
       }
     </style>
 
     <div
-      style="font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);"
-      class="fixed inset-0 w-screen h-[100dvh] z-50 flex flex-col md:grid md:grid-cols-[360px_minmax(0,1fr)] lg:grid-cols-[440px_minmax(0,1fr)] xl:grid-cols-[480px_minmax(0,1fr)] bg-[#0b0f17] overflow-hidden tabular-nums"
+      style="font-family: var(--app-font); padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); background-color: var(--bg-canvas);"
+      class="fixed inset-0 w-screen h-[100dvh] z-50 flex flex-col md:grid md:grid-cols-[360px_minmax(0,1fr)] lg:grid-cols-[430px_minmax(0,1fr)] overflow-hidden tabular-nums"
     >
-      <aside class="as-pin-sidebar-dark relative z-10 text-white px-5 pt-5 pb-4 md:p-9 lg:p-12 flex flex-col justify-between gap-3.5 md:gap-6 border-b md:border-b-0 md:border-r border-slate-800 shrink-0">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-3 md:gap-3.5 min-w-0">
+      <!-- Cột trái: Obsidian Brand Panel -->
+      <aside class="as-pin-sidebar-obsidian relative z-10 text-white px-5 pt-4 pb-4 md:p-9 lg:p-11 flex flex-col justify-between gap-3 md:gap-6 border-b md:border-b-0 md:border-r border-white/10 shrink-0 overflow-hidden">
+        <span aria-hidden="true" class="pointer-events-none select-none absolute -right-5 -top-4 text-[108px] md:text-[148px] font-black tracking-tighter leading-none text-white/[0.04] rotate-[16deg]">A×S</span>
+
+        <div class="relative z-10 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
             <img
               data-brand-logo="true"
               src="${escapeHtml(logoSrc)}"
               onerror="this.onerror=null;this.src='${fallbackLogoSvg}';"
               alt="Action x Say"
-              class="w-10 h-10 md:w-12 md:h-12 lg:w-14 lg:h-14 rounded-[8px] border border-white/15 object-cover shrink-0 bg-slate-900 shadow-sm"
+              class="w-10 h-10 md:w-12 md:h-12 rounded-[12px] border border-white/15 object-cover shrink-0 bg-zinc-900 shadow-md"
             />
-            <span class="text-[11.5px] md:text-[13px] font-extrabold uppercase tracking-[0.2em] text-[#38cab3] truncate">ACTION × SAY</span>
+            <div class="min-w-0 leading-tight">
+              <div class="text-[12.5px] md:text-[14px] font-extrabold uppercase tracking-[0.14em] text-white truncate">ACTION × SAY</div>
+              <div class="text-[9.5px] font-bold uppercase tracking-[0.16em]" style="color: #fb923c;">Crew Portal · ${state.selectedYear || 2026}</div>
+            </div>
           </div>
-        </div>
 
-        <div class="space-y-1.5 md:space-y-4 md:my-auto">
-          <div class="w-7 md:w-9 h-[2.5px] md:h-[3px] bg-[#38cab3]"></div>
-          <h1 class="text-[20px] md:text-[34px] lg:text-[38px] font-black tracking-tight leading-[1.1] text-white">
-            <span class="md:hidden">Chọn hồ sơ của bạn.</span>
-            <span class="hidden md:inline">Chọn hồ sơ<br/>của bạn.</span>
-          </h1>
-          <p class="text-[11.5px] md:text-[13.5px] text-slate-300/80 leading-relaxed md:max-w-[320px]">
-            Chạm trực tiếp vào avatar và nhập mã PIN để đăng nhập.
-          </p>
-        </div>
-
-        <div class="hidden md:flex items-center justify-between pt-4 border-t border-white/10 text-[11.5px] text-slate-400">
-          <span>Ekip ${membersList.length} thành viên</span>
           <button
             type="button"
             onclick="appActions.enterBackendPortal()"
-            class="h-7 px-3 rounded-[5px] bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-[#5eead4] cursor-pointer transition"
+            class="md:hidden h-7 px-2.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold text-orange-300 cursor-pointer transition shrink-0"
+          >Admin</button>
+        </div>
+
+        <div class="relative z-10 space-y-1.5 md:space-y-3.5 md:my-auto">
+          <div class="w-8 md:w-10 h-[3px] rounded-full" style="background: var(--accent-grad);"></div>
+          <h1 class="text-[20px] md:text-[34px] lg:text-[38px] font-black tracking-tight leading-[1.12] text-white">
+            <span class="md:hidden">Chọn hồ sơ <span class="font-serif-italic font-semibold" style="color: #fb923c;">của bạn</span>.</span>
+            <span class="hidden md:inline">Chọn hồ sơ<br/><span class="font-serif-italic font-semibold" style="color: #fb923c;">của bạn</span>.</span>
+          </h1>
+          <p class="text-[11.5px] md:text-[13.5px] text-zinc-400 leading-relaxed md:max-w-[300px]">
+            Chạm vào ảnh đại diện và nhập mã PIN 4 số để vào lịch chạy show &amp; công nợ.
+          </p>
+        </div>
+
+        <div class="relative z-10 hidden md:flex items-center justify-between pt-4 border-t border-white/10 text-[11.5px] text-zinc-400">
+          <span>Ekip <b class="text-white">${membersList.length}</b> thành viên</span>
+          <button
+            type="button"
+            onclick="appActions.enterBackendPortal()"
+            class="h-8 px-3.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-orange-300 cursor-pointer transition"
           >Admin →</button>
         </div>
       </aside>
 
-      <section style="${photoStageStyle}" class="relative flex-1 min-h-0 flex flex-col justify-between overflow-y-auto custom-scroll text-[#181a20]">
-        <span class="hidden md:block pointer-events-none absolute top-6 left-6 w-5 h-5 border-t-2 border-l-2 border-slate-900/20"></span>
-        <span class="hidden md:block pointer-events-none absolute top-6 right-6 w-5 h-5 border-t-2 border-r-2 border-slate-900/20"></span>
-        <span class="hidden md:block pointer-events-none absolute bottom-6 left-6 w-5 h-5 border-b-2 border-l-2 border-slate-900/20"></span>
-        <span class="hidden md:block pointer-events-none absolute bottom-6 right-6 w-5 h-5 border-b-2 border-r-2 border-slate-900/20"></span>
+      <!-- Cột phải: Stage chọn nhân sự / nhập PIN đồng bộ Light & Dark Mode -->
+      <section class="as-pin-stage-canvas relative flex-1 min-h-0 flex flex-col justify-between overflow-y-auto custom-scroll">
+        <div class="pointer-events-none select-none absolute -right-3 bottom-4 leading-none tracking-tighter text-[76px] md:text-[152px] font-black uppercase opacity-[0.035]" style="color: var(--text-primary);">CREW</div>
 
-        <div class="hidden md:flex pointer-events-none select-none absolute top-7 left-10 items-center gap-2 text-[10px] font-mono font-bold tracking-[0.22em] text-slate-900/35 uppercase">
-          <span class="w-4 h-[1.5px] bg-[#0f766e]/50"></span>
-          <span>CREW ROSTER // ${state.selectedYear || 2026}</span>
-        </div>
-
-        <div class="pointer-events-none select-none absolute -right-2 md:right-12 bottom-7 md:bottom-5 leading-none tracking-tighter">
-          <div class="relative">
-            <span class="block text-[74px] md:text-[156px] lg:text-[184px] font-black uppercase text-slate-900/[0.048]">CREW</span>
-            <span class="as-pin-art-stroke absolute -top-2 -left-1.5 md:-top-3.5 md:-left-2.5 text-[74px] md:text-[156px] lg:text-[184px] font-black uppercase">CREW</span>
-          </div>
-        </div>
-
-        <div class="relative z-10 flex-1 flex flex-col justify-center md:items-center px-5 md:px-10 py-4 md:py-10">
-          <div class="w-full md:w-[554px] lg:w-[630px] xl:w-[670px] md:min-h-[396px] lg:min-h-[446px] xl:min-h-[472px] flex flex-col md:bg-white/60 md:backdrop-blur-md md:border md:border-white/80 md:rounded-[12px] md:px-7 md:py-6 lg:px-8 lg:py-7 md:shadow-[0_24px_60px_-24px_rgba(15,23,42,0.18)]">
+        <div class="relative z-10 flex-1 flex flex-col justify-center items-center px-4 sm:px-6 md:px-10 py-5 md:py-10">
+          <div
+            style="background-color: var(--bg-elevated); border: 1px solid var(--border-default); box-shadow: var(--shadow-card); color: var(--text-primary);"
+            class="w-full max-w-[640px] rounded-[24px] p-4 sm:p-6 md:p-7 flex flex-col"
+          >
             ${isPinStep ? renderInlinePinHtml() : `
-              <div class="hidden md:flex items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-900/10">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
-                  <span class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#181a20]">Danh sách nhân sự</span>
+              <div class="flex items-center justify-between gap-3 pb-3.5 mb-4 border-b" style="border-color: var(--border-subtle);">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--accent-grad);"></span>
+                  <span class="text-[11.5px] font-extrabold uppercase tracking-[0.12em] truncate">Danh sách nhân sự</span>
                 </div>
-                <span class="text-[11px] font-semibold text-slate-500">${membersList.length} hồ sơ</span>
+                <span style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0">${membersList.length} hồ sơ</span>
               </div>
 
-              <div class="flex md:hidden flex-col gap-2.5 w-[312px] max-w-full mx-auto">
-                ${mobileZigzagRows.map(row => `
-                  <div class="flex items-center ${row.alignCls} gap-2 w-full">
-                    ${row.items.map((m, idx) => renderMemberTile(m, row.startIdx + idx, 'w-[72px] h-[72px]')).join('')}
-                  </div>
-                `).join('')}
-              </div>
-
-              <div class="hidden md:flex flex-col gap-3.5 lg:gap-4 w-fit my-auto">
-                ${desktopRows.map(row => `
-                  <div class="flex items-center gap-3.5 lg:gap-4">
-                    ${row.items.map((m, idx) => renderMemberTile(m, row.startIdx + idx, 'w-[88px] h-[88px] lg:w-[100px] lg:h-[100px] xl:w-[108px] xl:h-[108px]')).join('')}
-                  </div>
-                `).join('')}
+              <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 sm:gap-3">
+                ${membersList.map((m, idx) => renderMemberTile(m, idx)).join('')}
               </div>
             `}
           </div>
         </div>
 
-        <div class="md:hidden relative z-10 px-5 py-3 border-t border-slate-900/10 flex items-center justify-between text-[10.5px] text-slate-600 font-medium shrink-0">
+        <div class="md:hidden relative z-10 px-5 py-2.5 border-t flex items-center justify-between text-[10.5px] font-semibold shrink-0" style="border-color: var(--border-subtle); color: var(--text-muted);">
           <span>Ekip ${membersList.length} thành viên</span>
+          <span>Action × Say</span>
         </div>
       </section>
     </div>
   `;
 }
-
 export function renderFormModalHtml() {
   const f = state.formModal;
   if (!f) return '';
