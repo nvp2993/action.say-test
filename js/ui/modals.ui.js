@@ -195,6 +195,10 @@ export function renderToastHtml() {
   `;
 }
 
+/**
+ * Màn hình Đăng nhập (Chọn nhân sự + Nhập mã PIN 4 số)
+ * Đồng bộ hoàn toàn hệ màu Obsidian + Sunset Coral và Light/Dark Mode
+ */
 export function renderPinModalHtml() {
   const pm = state.pinModal || { step: 'select', selectedId: null, pinInput: '', error: '', loading: false };
   const savedAvatars = readSavedAvatarsMap();
@@ -232,7 +236,7 @@ export function renderPinModalHtml() {
     const bgTop = m.bg || '#27272a';
     return `
       <div style="background: linear-gradient(155deg, ${bgTop} 0%, #101013 145%); color: ${m.text || '#ffffff'};" class="w-full h-full flex items-center justify-center">
-        <span class="${isPinCard ? 'text-2xl' : 'text-[15px] md:text-[17px] -mt-2'} font-black tracking-tight">${escapeHtml(getMemberInitials(m))}</span>
+        <span class="${isPinCard ? 'text-2xl' : 'text-[13px] sm:text-[15px] md:text-[17px] -mt-1.5 sm:-mt-2'} font-black tracking-tight">${escapeHtml(getMemberInitials(m))}</span>
       </div>
     `;
   };
@@ -244,9 +248,9 @@ export function renderPinModalHtml() {
       class="as-pin-crew-tile aspect-square w-full cursor-pointer text-left group"
     >
       ${renderTileArt(m, false)}
-      <span class="pointer-events-none absolute top-1.5 left-1.5 px-1.5 py-[2px] rounded-[5px] bg-black/55 backdrop-blur-[2px] text-white/90 text-[7.5px] md:text-[8px] font-mono font-bold leading-none">#${String(idx + 1).padStart(2, '0')}</span>
-      <div class="pointer-events-none absolute inset-x-0 bottom-0 pt-6 pb-1.5 px-2 bg-gradient-to-t from-black/85 via-black/45 to-transparent">
-        <span class="block text-[10px] md:text-[11px] font-extrabold text-white tracking-tight truncate">${escapeHtml(m.name)}</span>
+      <span class="pointer-events-none absolute top-1 left-1 sm:top-1.5 sm:left-1.5 px-1 sm:px-1.5 py-[1.5px] sm:py-[2px] rounded-[4px] sm:rounded-[5px] bg-black/55 backdrop-blur-[2px] text-white/90 text-[6.5px] sm:text-[7.5px] md:text-[8px] font-mono font-bold leading-none">#${String(idx + 1).padStart(2, '0')}</span>
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 pt-4 pb-1 px-1.5 sm:pt-6 sm:pb-1.5 sm:px-2 bg-gradient-to-t from-black/85 via-black/45 to-transparent">
+        <span class="block text-[9px] sm:text-[10.5px] md:text-[11px] font-extrabold text-white tracking-tight truncate">${escapeHtml(m.name)}</span>
       </div>
     </button>
   `;
@@ -352,12 +356,17 @@ export function renderPinModalHtml() {
       }
       .as-pin-crew-tile {
         position: relative;
-        border-radius: 14px;
+        border-radius: 11px;
         overflow: hidden;
         border: 1px solid var(--border-subtle);
         background-color: var(--bg-subtle);
-        box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.35);
         transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      }
+      @media (min-width: 640px) {
+        .as-pin-crew-tile {
+          border-radius: 14px;
+        }
       }
       .as-pin-crew-tile:hover {
         transform: translateY(-2px);
@@ -419,11 +428,14 @@ export function renderPinModalHtml() {
     </style>
 
     <div
-      style="font-family: var(--app-font); padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); background-color: var(--bg-canvas);"
+      style="font-family: var(--app-font); padding-bottom: env(safe-area-inset-bottom); background-color: var(--bg-canvas);"
       class="fixed inset-0 w-screen h-[100dvh] z-50 flex flex-col md:grid md:grid-cols-[360px_minmax(0,1fr)] lg:grid-cols-[430px_minmax(0,1fr)] overflow-hidden tabular-nums"
     >
       <!-- Cột trái: Obsidian Brand Panel -->
-      <aside class="as-pin-sidebar-obsidian relative z-10 text-white px-5 pt-4 pb-4 md:p-9 lg:p-11 flex flex-col justify-between gap-3 md:gap-6 border-b md:border-b-0 md:border-r border-white/10 shrink-0 overflow-hidden">
+      <aside
+        style="padding-top: max(16px, env(safe-area-inset-top));"
+        class="as-pin-sidebar-obsidian relative z-10 text-white px-5 pb-3.5 md:p-9 lg:p-11 flex flex-col justify-between gap-2.5 md:gap-6 border-b md:border-b-0 md:border-r border-white/10 shrink-0 overflow-hidden"
+      >
         <span aria-hidden="true" class="pointer-events-none select-none absolute -right-5 -top-4 text-[108px] md:text-[148px] font-black tracking-tighter leading-none text-white/[0.04] rotate-[16deg]">A×S</span>
 
         <div class="relative z-10 flex items-center justify-between gap-2">
@@ -451,8 +463,8 @@ export function renderPinModalHtml() {
         <div class="relative z-10 space-y-1.5 md:space-y-3.5 md:my-auto">
           <div class="w-8 md:w-10 h-[3px] rounded-full" style="background: var(--accent-grad);"></div>
           <h1 class="text-[20px] md:text-[34px] lg:text-[38px] font-black tracking-tight leading-[1.12] text-white">
-            <span class="md:hidden">Chọn hồ sơ <span class="font-serif-italic font-semibold" style="color: #fb923c;">của bạn</span>.</span>
-            <span class="hidden md:inline">Chọn hồ sơ<br/><span class="font-serif-italic font-semibold" style="color: #fb923c;">của bạn</span>.</span>
+            <span class="md:hidden">Chọn hồ sơ <span style="color: #fb923c;">của bạn</span>.</span>
+            <span class="hidden md:inline">Chọn hồ sơ<br/><span style="color: #fb923c;">của bạn</span>.</span>
           </h1>
           <p class="text-[11.5px] md:text-[13.5px] text-zinc-400 leading-relaxed md:max-w-[300px]">
             Chạm vào ảnh đại diện và nhập mã PIN 4 số để vào lịch chạy show &amp; công nợ.
@@ -473,21 +485,21 @@ export function renderPinModalHtml() {
       <section class="as-pin-stage-canvas relative flex-1 min-h-0 flex flex-col justify-between overflow-y-auto custom-scroll">
         <div class="pointer-events-none select-none absolute -right-3 bottom-4 leading-none tracking-tighter text-[76px] md:text-[152px] font-black uppercase opacity-[0.035]" style="color: var(--text-primary);">CREW</div>
 
-        <div class="relative z-10 flex-1 flex flex-col justify-center items-center px-4 sm:px-6 md:px-10 py-5 md:py-10">
+        <div class="relative z-10 flex-1 flex flex-col justify-center items-center px-3.5 sm:px-6 md:px-10 py-3.5 md:py-10">
           <div
             style="background-color: var(--bg-elevated); border: 1px solid var(--border-default); box-shadow: var(--shadow-card); color: var(--text-primary);"
-            class="w-full max-w-[640px] rounded-[24px] p-4 sm:p-6 md:p-7 flex flex-col"
+            class="w-full max-w-[640px] rounded-[20px] sm:rounded-[24px] p-3.5 sm:p-6 md:p-7 flex flex-col"
           >
             ${isPinStep ? renderInlinePinHtml() : `
-              <div class="flex items-center justify-between gap-3 pb-3.5 mb-4 border-b" style="border-color: var(--border-subtle);">
+              <div class="flex items-center justify-between gap-3 pb-2.5 mb-3 sm:pb-3.5 sm:mb-4 border-b" style="border-color: var(--border-subtle);">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--accent-grad);"></span>
-                  <span class="text-[11.5px] font-extrabold uppercase tracking-[0.12em] truncate">Danh sách nhân sự</span>
+                  <span class="text-[11px] sm:text-[11.5px] font-extrabold uppercase tracking-[0.12em] truncate">Danh sách nhân sự</span>
                 </div>
-                <span style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0">${membersList.length} hồ sơ</span>
+                <span style="background-color: var(--bg-subtle); color: var(--text-secondary);" class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[10.5px] font-bold shrink-0">${membersList.length} hồ sơ</span>
               </div>
 
-              <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 sm:gap-3">
+              <div class="grid grid-cols-4 md:grid-cols-5 gap-2 sm:gap-3">
                 ${membersList.map((m, idx) => renderMemberTile(m, idx)).join('')}
               </div>
             `}
@@ -502,6 +514,7 @@ export function renderPinModalHtml() {
     </div>
   `;
 }
+
 export function renderFormModalHtml() {
   const f = state.formModal;
   if (!f) return '';
@@ -890,7 +903,9 @@ export function renderFormModalHtml() {
   });
 }
 
-// ... existing code ...
+/**
+ * Thẻ VIP 2 mặt (Obsidian QR Pass) + Form Sửa Hồ Sơ
+ */
 export function renderCrewPassModalHtml() {
   if (!state.crewPassModal) return '';
   const uid = state.currentUserId;
@@ -906,7 +921,6 @@ export function renderCrewPassModalHtml() {
   const qrUrl = (!hidden && prof.bankAcc) ? buildVietQrUrl(prof.bankBin, prof.bankAcc) : '';
   const memberCode = `VIP-${String(m.order || uid || '01').toUpperCase().slice(0, 6)}`;
 
-  // Icon SVG tối giản cho 4 tác vụ mặt sau và nút lật/ẩn hiện
   const VIP_SVG = {
     flip: `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`,
     users: `<svg width="10.5" height="10.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
@@ -918,7 +932,6 @@ export function renderCrewPassModalHtml() {
       : `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`
   };
 
-  // Form chỉnh sửa hồ sơ đồng bộ design tokens của app (giữ nguyên toàn bộ ID input gốc)
   const editFormModalHtml = `
     <div
       onclick="event.stopPropagation()"
@@ -985,7 +998,6 @@ export function renderCrewPassModalHtml() {
     </div>
   `;
 
-  // Thẻ VIP 2 mặt Obsidian QR Pass
   const vipCardStageHtml = `
     <div onclick="event.stopPropagation()" class="as-sheet-slide-up w-full max-w-[404px] flex flex-col items-center gap-2.5">
       <div class="w-full flex items-center justify-between px-1">
@@ -1248,7 +1260,6 @@ export function renderCrewPassModalHtml() {
     </div>
   `;
 }
-// ... existing code ...
 
 export function renderCtpCustomShowModalHtml() {
   const m = state.ctpCustomShowModal;
@@ -1564,7 +1575,6 @@ export function renderClientDebtBillModalHtml() {
         style="background-color: var(--bg-elevated); color: var(--text-primary); box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.55);${noAnim ? ' animation: none !important;' : ''}"
         class="as-sheet-slide-up w-full max-w-2xl rounded-t-[26px] sm:rounded-[22px] text-[11.5px] flex flex-col max-h-[90dvh] overflow-hidden"
       >
-        <!-- Header + bộ lọc khách hàng dạng pill gọn gàng -->
         <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="as-debt-bill-head px-4 sm:px-5 py-3.5 border-b space-y-2.5 shrink-0">
           <div class="flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -1607,14 +1617,12 @@ export function renderClientDebtBillModalHtml() {
           ` : ''}
         </div>
 
-        <!-- Body: Danh sách (Mobile thẻ / Desktop bảng) → 3 ô tổng → Mã VietQR -->
         <div style="-webkit-overflow-scrolling: touch;" class="as-debt-bill-body flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll p-4 sm:p-5 space-y-3">
           ${visibleRows.length === 0 ? `
             <div style="background-color: var(--bg-subtle); color: var(--text-muted);" class="py-8 text-center rounded-[14px] text-[12px]">
               Chưa có show công nợ nào trong danh mục này.
             </div>
           ` : `
-            <!-- MOBILE (< 640px): Dạng thẻ gọn 100% vừa màn hình, không cắt cột -->
             <div class="sm:hidden space-y-2">
               ${visibleRows.map(r => {
                 const rem = Number(r.remaining) || 0;
@@ -1658,7 +1666,6 @@ export function renderClientDebtBillModalHtml() {
               }).join('')}
             </div>
 
-            <!-- DESKTOP (>= 640px): Dạng bảng thoáng 5 cột -->
             <div style="background-color: var(--bg-subtle);" class="hidden sm:block rounded-[14px] overflow-hidden">
               <table class="w-full border-collapse text-[11.5px]">
                 <thead style="color: var(--text-muted); border-bottom: 1px solid var(--border-subtle);" class="font-bold">
@@ -1697,7 +1704,6 @@ export function renderClientDebtBillModalHtml() {
             </div>
           `}
 
-          <!-- 3 ô tổng nằm dưới danh sách, ngay phía trên mã VietQR -->
           <div class="grid grid-cols-3 gap-2">
             <div style="background-color: var(--bg-subtle);" class="px-2.5 py-2 rounded-[12px]">
               <div class="text-[9.5px] font-bold uppercase" style="color: var(--text-muted);">Báo giá</div>
@@ -1726,7 +1732,6 @@ export function renderClientDebtBillModalHtml() {
           ` : ''}
         </div>
 
-        <!-- Footer hành động -->
         <div style="padding-bottom: max(12px, env(safe-area-inset-bottom)); background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="as-debt-bill-actions px-4 sm:px-5 pt-3 border-t grid grid-cols-2 gap-2 shrink-0">
           <button type="button" onclick="ownerActions.captureClientDebtBill()" style="background-color: var(--warning-soft); color: var(--warning);" class="h-10 rounded-[12px] border-0 font-extrabold text-[12px] inline-flex items-center justify-center gap-1.5 cursor-pointer transition">${M_SVG.camera}<span>Xuất Ảnh Bill</span></button>
           <button type="button" onclick="ownerActions.copyClientDebtText()" style="background: var(--accent-grad);" class="h-10 rounded-[12px] border-0 text-white font-extrabold text-[12px] cursor-pointer transition">Copy Gửi Khách</button>
@@ -1937,6 +1942,10 @@ export function renderDayShowsPickerModalHtml() {
   });
 }
 
+/**
+ * Màn hình Bảo trì hệ thống (Maintenance)
+ * Đồng bộ hoàn toàn hệ màu Obsidian + Sunset Coral và Light/Dark Mode
+ */
 export function renderMaintenanceScreenHtml() {
   const customLogo =
     state.customLogoDataUrl ||
@@ -2031,7 +2040,7 @@ export function renderMaintenanceScreenHtml() {
 
             <h1 class="text-[28px] sm:text-[36px] font-black tracking-tight leading-[1.08]">
               Hệ thống đang<br/>
-              <span class="font-serif-italic font-semibold" style="color: var(--accent);">tạm nghỉ chút</span>.
+              <span style="color: var(--accent);">tạm nghỉ chút</span>.
             </h1>
 
             <p style="color: var(--text-secondary);" class="text-[13px] sm:text-[13.5px] font-medium leading-relaxed">
