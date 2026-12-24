@@ -676,6 +676,10 @@ export function renderHomeTabHtml() {
         <rect x="10" y="15" width="18" height="12" rx="2" fill="#f97316" fill-opacity="0.28" stroke="#fb923c" stroke-width="1.1"/>
         <circle cx="38" cy="18" r="2.6" fill="#ef4444"/>
         <circle cx="38" cy="26" r="2" fill="#fb923c"/>
+      </g>
+    </svg>
+  `;
+
   const bdayMembers = getTodayBirthdayMembers(todayIso, members);
   const showBirthdayInHero = bdayMembers.length > 0 && state.homeHeroShowBirthday !== false;
 
