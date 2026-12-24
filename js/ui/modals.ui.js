@@ -1960,7 +1960,7 @@ export function renderMaintenanceScreenHtml() {
       ? customLogo
       : './assets/logo.png';
 
-  const fallbackSvg = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f172a%27/%3E%3Ctext x=%2732%27 y=%2740%27 text-anchor=%27middle%27 font-family=%27Arial,sans-serif%27 font-weight=%27900%27 font-size=%2722%27 fill=%27%23fbbf24%27%3EA%C3%97S%3C/text%3E%3C/svg%3E";
+  const fallbackSvg = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23141416%27/%3E%3Ctext x=%2732%27 y=%2740%27 text-anchor=%27middle%27 font-family=%27Arial,sans-serif%27 font-weight=%27900%27 font-size=%2722%27 fill=%27%23fb923c%27%3EA%C3%97S%3C/text%3E%3C/svg%3E";
   const customMaintNote = String(state.studioBroadcast?.maintenanceNote || '').trim();
   const broadcastNote = state.studioBroadcast?.enabled && state.studioBroadcast?.text
     ? String(state.studioBroadcast.text).trim()
@@ -1969,81 +1969,104 @@ export function renderMaintenanceScreenHtml() {
 
   return `
     <style>
-      .as-maint-poster-grid {
-        background-color: #f6f7f9;
+      .as-maint-stage {
+        background-color: var(--bg-canvas);
         background-image:
-          linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
-        background-size: 28px 28px;
+          radial-gradient(circle at 86% 16%, rgba(249, 115, 22, 0.14), transparent 44%),
+          radial-gradient(circle at 12% 86%, rgba(220, 38, 38, 0.09), transparent 44%);
       }
       @keyframes asMaintBlink {
         0%, 100% { opacity: 1; transform: scale(1); }
-        50% { opacity: 0.3; transform: scale(0.85); }
+        50% { opacity: 0.35; transform: scale(0.84); }
       }
       .as-maint-dot-blink {
-        animation: asMaintBlink 1.3s ease-in-out infinite;
+        animation: asMaintBlink 1.35s ease-in-out infinite;
       }
     </style>
-    <div
-      style="font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif; padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: max(20px, env(safe-area-inset-bottom));"
-      class="as-maint-poster-grid fixed inset-0 z-[65] text-[#181a20] flex flex-col justify-between px-6 sm:px-10 overflow-hidden select-none tabular-nums"
-    >
-      <div class="pointer-events-none absolute -right-6 top-1/2 -translate-y-1/2 font-black text-[110px] sm:text-[170px] leading-none text-slate-900/[0.04] tracking-tighter whitespace-nowrap">
-        STANDBY
-      </div>
 
-      <div class="relative z-10 w-full max-w-5xl mx-auto flex items-center justify-between gap-2">
+    <div
+      style="font-family: var(--app-font); color: var(--text-primary); padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: max(20px, env(safe-area-inset-bottom));"
+      class="as-maint-stage fixed inset-0 z-[65] flex flex-col justify-between px-5 sm:px-10 overflow-hidden select-none tabular-nums"
+    >
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -right-6 top-1/2 -translate-y-1/2 font-black text-[104px] sm:text-[176px] leading-none tracking-tighter whitespace-nowrap opacity-[0.04]"
+        style="color: var(--text-primary);"
+      >STANDBY</div>
+
+      <!-- Top Header -->
+      <div class="relative z-10 w-full max-w-4xl mx-auto flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-[6px] bg-[#181a20] border border-[#dce2ea] overflow-hidden flex items-center justify-center shrink-0">
+          <div class="w-9 h-9 rounded-[11px] overflow-hidden flex items-center justify-center shrink-0 shadow-sm" style="background-color: var(--hero-bg);">
             <img
               data-brand-logo="true"
               src="${escapeHtml(logoSrc)}"
               onerror="this.onerror=null;this.src='${fallbackSvg}';"
               alt="Action x Say"
-              class="w-full h-full object-cover"
+              class="w-full h-full object-cover block"
             />
           </div>
-          <span class="text-[11px] font-extrabold tracking-[0.12em] uppercase text-[#181a20]">Action × Say</span>
+          <div class="leading-tight">
+            <div class="text-[12.5px] font-extrabold tracking-tight uppercase">Action × Say</div>
+            <div class="text-[9.5px] font-bold uppercase tracking-[0.12em]" style="color: var(--text-muted);">System Standby</div>
+          </div>
         </div>
 
-        <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#b45309]">
-          <span class="w-2 h-2 rounded-full bg-[#f59e0b] as-maint-dot-blink"></span>
+        <span style="background-color: var(--accent-soft); color: var(--accent);" class="px-3 py-1 rounded-full inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+          <span style="background-color: var(--accent);" class="w-2 h-2 rounded-full as-maint-dot-blink"></span>
           <span>Maintenance</span>
         </span>
       </div>
 
-      <div class="relative z-10 w-full max-w-5xl mx-auto my-auto">
-        <div class="max-w-lg space-y-4">
-          <div class="w-10 h-1 bg-[#0f766e]"></div>
+      <!-- Center Card -->
+      <div class="relative z-10 w-full max-w-4xl mx-auto my-auto flex justify-center sm:justify-start">
+        <div
+          style="background-color: var(--bg-elevated); border: 1px solid var(--border-default); box-shadow: var(--shadow-card);"
+          class="w-full max-w-[480px] rounded-[26px] p-6 sm:p-8 space-y-5 relative overflow-hidden"
+        >
+          <span aria-hidden="true" class="pointer-events-none select-none absolute -right-4 -top-4 text-[96px] font-black tracking-tighter leading-none opacity-[0.045] rotate-[16deg]" style="color: var(--text-primary);">A×S</span>
 
-          <h1 class="text-[30px] sm:text-[42px] font-black tracking-tight leading-[1.06] text-[#181a20]">
-            Hệ thống đang<br/>tạm nghỉ chút.
-          </h1>
+          <div class="relative z-10 space-y-3">
+            <div class="w-10 h-[3.5px] rounded-full" style="background: var(--accent-grad);"></div>
 
-          <p class="text-[13px] sm:text-[14px] text-slate-500 font-medium leading-relaxed">
-            Đang cập nhật hệ thống - Vui lòng quay lại sau vài phút.
-          </p>
+            <h1 class="text-[28px] sm:text-[36px] font-black tracking-tight leading-[1.08]">
+              Hệ thống đang<br/>
+              <span class="font-serif-italic font-semibold" style="color: var(--accent);">tạm nghỉ chút</span>.
+            </h1>
+
+            <p style="color: var(--text-secondary);" class="text-[13px] sm:text-[13.5px] font-medium leading-relaxed">
+              Đang nâng cấp và đồng bộ dữ liệu — Vui lòng quay lại sau vài phút.
+            </p>
+          </div>
 
           ${noteText ? `
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-[5px] bg-white border border-[#dce2ea] text-[11.5px] font-semibold text-[#181a20] shadow-2xs max-w-full">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#0f766e] shrink-0"></span>
-              <span class="break-words">${escapeHtml(noteText)}</span>
+            <div style="background-color: var(--bg-subtle); border-color: var(--border-subtle);" class="relative z-10 flex items-start gap-2.5 px-3.5 py-2.5 rounded-[14px] border text-[12px] font-semibold">
+              <span style="background: var(--accent-grad);" class="w-2 h-2 rounded-full mt-1.5 shrink-0"></span>
+              <span class="break-words leading-snug" style="color: var(--text-primary);">${escapeHtml(noteText)}</span>
             </div>
           ` : ''}
 
-          <div class="pt-1 flex items-center gap-2.5 flex-wrap">
+          <div class="relative z-10 pt-1 flex items-center gap-2.5 flex-wrap">
             <button
               type="button"
               onclick="appActions.checkMaintenanceStatus()"
-              class="h-9 px-5 rounded-[5px] bg-[#181a20] hover:bg-slate-800 text-white font-bold text-[11.5px] cursor-pointer transition"
+              style="background: var(--accent-grad); box-shadow: 0 10px 24px -10px rgba(234, 88, 12, 0.55);"
+              class="h-10 px-5 rounded-[13px] border-0 text-white font-extrabold text-[12px] cursor-pointer transition active:scale-[0.98]"
             >Kiểm tra lại</button>
             <button
               type="button"
               onclick="appActions.enterBackendPortal()"
-              class="h-9 px-3.5 rounded-[5px] bg-white hover:bg-slate-50 border border-[#dce2ea] text-slate-600 hover:text-[#181a20] font-semibold text-[11px] cursor-pointer transition"
+              style="background-color: var(--bg-subtle); color: var(--text-secondary);"
+              class="h-10 px-4 rounded-[13px] border-0 font-bold text-[11.5px] cursor-pointer transition hover:opacity-85"
             >Quản trị viên →</button>
           </div>
         </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="relative z-10 w-full max-w-4xl mx-auto flex items-center justify-between text-[10.5px] font-semibold" style="color: var(--text-muted);">
+        <span>Action × Say Studio</span>
+        <span>${state.selectedYear || 2026}</span>
       </div>
     </div>
   `;
